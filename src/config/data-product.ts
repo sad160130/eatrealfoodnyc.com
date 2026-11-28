@@ -16,8 +16,8 @@ export const DATA_PRODUCT = {
 /** One-time Excel file. Not the Compliance Weekly subscription. */
 export const NEIGHBORHOOD_INSPECTION_REPORT = {
   name: "NYC Neighborhood Inspection Report",
-  priceUsd: 99,
-  stripePaymentLink: "https://buy.stripe.com/28E7sLgNt5AkfYW91zcV205",
+  priceUsd: 109,
+  stripePaymentLink: "https://buy.stripe.com/28E9ATeFl9QAbIG0v3cV206",
 } as const
 
 export const DOHMH_DATASET = {
