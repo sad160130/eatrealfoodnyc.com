@@ -24,12 +24,11 @@ export function teamOpeningText(): string {
 }
 
 /**
- * Last reader-visible copy change on /about/our-data, from git.
- * 2026-11-26: the hero cites dataset 43nn-pn8j, and the data-source block
- * names the 2020 Neighborhood Tabulation Areas. The inspection-date stamp
- * that followed is not a content revision.
+ * Last reader-visible copy change on /about/our-data.
+ * 2026-11-29: question headings, a source table, and a reviewer line.
+ * 2026-11-26: the hero cites dataset 43nn-pn8j.
  */
-export const OUR_DATA_PAGE_DATE = "2026-11-26"
+export const OUR_DATA_PAGE_DATE = "2026-11-29"
 
 /** The editorial standards page gained its DOHMH dataset sentence on this day. */
 export const EDITORIAL_VISIBLE_DATE = "2026-11-26"

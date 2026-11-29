@@ -78,6 +78,15 @@ assert.equal(bloom?.title, "Bloom Cafe Staten Island: What Score 10 Means #nycfo
 assert.equal(bloom?.uploadDate, "2026-11-25")
 assert.equal(bloom?.thumbnailUrl, "https://i.ytimg.com/vi/8mRDp2VpGCc/hqdefault.jpg")
 assert.equal(bloom?.duration, undefined)
+const retro = getYoutubeShort("retro-polish-restaurant-and-wine-bar")
+assert.equal(retro?.videoId, "TnUO2QBQVcg")
+assert.equal(
+  retro?.title,
+  "Retro Polish Restaurant and Wine Bar, Greenpoint: What Grade A Score 11 Means #nycfoodguide"
+)
+assert.equal(retro?.uploadDate, "2026-11-29")
+assert.equal(retro?.duration, undefined)
+assert.equal(retro?.embedUrl, "https://www.youtube-nocookie.com/embed/TnUO2QBQVcg")
 const bloomSchema = buildYoutubeShortVideoObject(bloom!, "https://www.eatrealfoodnyc.com/restaurants/bloom-cafe")
 assert.equal(bloomSchema.name, bloom?.title)
 assert.equal(bloomSchema.thumbnailUrl[0], "https://i.ytimg.com/vi/8mRDp2VpGCc/hqdefault.jpg")
