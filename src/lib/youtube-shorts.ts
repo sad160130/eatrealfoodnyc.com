@@ -164,8 +164,29 @@ const BLOOM_CAFE_SHORT: YoutubeShort = {
   fallbackThumbnailUrl: "https://i.ytimg.com/vi/8mRDp2VpGCc/hqdefault.jpg",
 }
 
+/**
+ * Retro Polish's Short is not in the checked-in map. Title is the YouTube
+ * oEmbed title. uploadDate is the watch-page dateText "Nov 29, 2026".
+ * The page did not expose a length, so duration is omitted.
+ */
+const RETRO_POLISH_SHORT: YoutubeShort = {
+  videoId: "TnUO2QBQVcg",
+  title: "Retro Polish Restaurant and Wine Bar, Greenpoint: What Grade A Score 11 Means #nycfoodguide",
+  uploadDate: "2026-11-29",
+  slug: "retro-polish-restaurant-and-wine-bar",
+  series: "listing",
+  embedPriority: 0,
+  shortUrl: "https://www.youtube.com/shorts/TnUO2QBQVcg",
+  embedUrl: "https://www.youtube-nocookie.com/embed/TnUO2QBQVcg",
+  thumbnailUrl: "https://i.ytimg.com/vi/TnUO2QBQVcg/hqdefault.jpg",
+  fallbackThumbnailUrl: "https://i.ytimg.com/vi/TnUO2QBQVcg/hqdefault.jpg",
+}
+
+const EXTRA_SHORTS = [BLOOM_CAFE_SHORT, RETRO_POLISH_SHORT]
+const extraBySlug = new Map(EXTRA_SHORTS.map((short) => [short.slug, short]))
+
 export function getYoutubeShort(slug: string): YoutubeShort | null {
-  return bySlug.get(slug) ?? (slug === BLOOM_CAFE_SHORT.slug ? BLOOM_CAFE_SHORT : null)
+  return bySlug.get(slug) ?? extraBySlug.get(slug) ?? null
 }
 
 export function listYoutubeShorts(): readonly YoutubeShort[] {

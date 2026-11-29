@@ -3,11 +3,16 @@ import Link from "next/link"
 import { getCanonicalUrl } from "@/config/seo"
 import { pageMeta } from "@/lib/page-meta"
 import AboutThisData from "@/components/about-this-data"
+import FAQSchema from "@/components/faq-schema"
 import { getPublishedDirectoryCounts } from "@/lib/directory-stats"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
-import { dohmhRefreshSentence } from "@/lib/dohmh-cadence"
+import { dohmhRefreshSentence, DOHMH_REFRESH_CRON, DOHMH_REFRESH_PATH } from "@/lib/dohmh-cadence"
+import { dataAsOfSentence, getSiteStats, type SiteStats } from "@/lib/site-stats"
+import { DOHMH_DATASET } from "@/config/data-product"
 import { UpdatedWebPage } from "@/components/updated-webpage"
 import { OUR_DATA_PAGE_DATE } from "@/lib/visible-dates"
+
+export const revalidate = 86400
 
 export async function generateMetadata(): Promise<Metadata> {
   const { restaurants } = await getPublishedDirectoryCounts()
@@ -19,9 +24,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function OurDataPage() {
-  const snapshot = await getDirectorySnapshot()
+  const [snapshot, stats] = await Promise.all([getDirectorySnapshot(), getSiteStats()])
   const newest = snapshot.latestInspectionLabel
   const gradeCopy = `${dohmhRefreshSentence()}${newest ? ` The newest inspection date on a published listing is ${newest}.` : ""} Each listing shows the inspection date on the matched record. New listings are published weekly.`
+  const faqs = ourDataFaqs(stats)
   return (
     <div className="min-h-screen pt-16" style={{ backgroundColor: "var(--color-cream)" }}>
       <script
@@ -65,11 +71,73 @@ export default async function OurDataPage() {
             urlPath="/about/our-data"
             labelStyle={{ color: "rgba(255,255,255,0.7)" }}
           />
+          <p className="mt-3 text-sm" style={{ color: "rgba(255,255,255,0.7)" }}>
+            Reviewed by <Link href="/about" className="underline underline-offset-4">Snket Desai</Link>.
+          </p>
         </div>
       </div>
 
       {/* Main content */}
       <div className="mx-auto max-w-4xl px-6 py-16">
+        <FAQSchema faqs={faqs} />
+        <section className="mb-16">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-sage">QUESTIONS</p>
+          <div className="space-y-10">
+            {faqs.map((faq) => (
+              <div key={faq.question}>
+                <h2 className="text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>{faq.question}</h2>
+                <p className="mt-4 text-lg leading-relaxed text-gray-700">{faq.answer}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mb-16">
+          <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+            Which fields does each source update?
+          </h2>
+          <div className="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm">
+            <table className="w-full text-left text-sm">
+              <caption className="px-4 py-3 text-left text-gray-700">
+                Sources used on this page, the fields they supply, and how often those fields are refreshed.
+              </caption>
+              <thead>
+                <tr className="border-b border-gray-100 text-gray-500">
+                  <th className="px-4 py-3 font-medium">Source</th>
+                  <th className="px-4 py-3 font-medium">Fields</th>
+                  <th className="px-4 py-3 font-medium">Update cadence</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-t border-gray-100">
+                  <td className="px-4 py-3">
+                    <a href={DOHMH_DATASET.url} className="font-semibold text-jade underline underline-offset-4">
+                      NYC DOHMH dataset {DOHMH_DATASET.id}
+                    </a>
+                  </td>
+                  <td className="px-4 py-3">Inspection grade, score, and inspection date</td>
+                  <td className="px-4 py-3">Every day at 7:00 AM ET. Cron {DOHMH_REFRESH_CRON} UTC calls {DOHMH_REFRESH_PATH}.</td>
+                </tr>
+                <tr className="border-t border-gray-100">
+                  <td className="px-4 py-3">This directory</td>
+                  <td className="px-4 py-3">Published flag and operational status</td>
+                  <td className="px-4 py-3">New listings are published weekly. Directory pages cache for 24 hours.</td>
+                </tr>
+                <tr className="border-t border-gray-100">
+                  <td className="px-4 py-3">Google Maps</td>
+                  <td className="px-4 py-3">Rating, review count, and open or closed status</td>
+                  <td className="px-4 py-3">Updated periodically.</td>
+                </tr>
+                <tr className="border-t border-gray-100">
+                  <td className="px-4 py-3">Editorial review</td>
+                  <td className="px-4 py-3">Dietary tags</td>
+                  <td className="px-4 py-3">Reviewed before a tag is applied.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
         {/* Data Sources */}
         <section className="mb-16">
           <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-sage">DATA SOURCES</p>
@@ -188,4 +256,33 @@ export default async function OurDataPage() {
       </div>
     </div>
   )
+}
+
+function ourDataFaqs(stats: SiteStats): Array<{ question: string; answer: string }> {
+  const published = stats.publishedListings.toLocaleString("en-US")
+  const graded = stats.gradedListings.toLocaleString("en-US")
+  const gradeA = stats.gradeAListings.toLocaleString("en-US")
+  const asOf = dataAsOfSentence(stats.dataAsOfLabel)
+  return [
+    {
+      question: "Where do the grades come from?",
+      answer: `Inspection grades on this site come from the NYC Department of Health and Mental Hygiene restaurant inspection results, NYC Open Data dataset ${DOHMH_DATASET.id}. A published listing shows the grade, score, and inspection date on the matched record. Grade A is fewer than 14 points on the initial inspection or the reinspection. Grade B is 14 to 27 points on a reinspection. Grade C is 28 or more points on a reinspection.`,
+    },
+    {
+      question: "How often is the data refreshed?",
+      answer: `${dohmhRefreshSentence()} Directory pages cache for 24 hours. New listings are published weekly. ${asOf}`,
+    },
+    {
+      question: "What's the difference between published and graded restaurants?",
+      answer: `A published restaurant is an operational listing a diner can open. A graded restaurant is a published listing whose matched NYC DOHMH grade is A, B, or C. This directory currently has ${published} published listings, ${graded} with an A, B, or C, and ${gradeA} with Grade A. ${asOf} A listing without A, B, or C stays in the published count and is not called graded.`,
+    },
+    {
+      question: "Why might a restaurant show Grade Pending or no grade?",
+      answer: "Grade Pending is city code Z or P, and it is not an A, B, or C. A blank letter, or N in the city file, is Not Yet Graded, not a passing grade. Z means the letter for that inspection cycle is not final. P is a Grade Pending card issued on re-opening after a closure.",
+    },
+    {
+      question: "How do you decide a restaurant is healthy/dietary-tagged?",
+      answer: "A published listing is an operational restaurant with is_published set. A dietary tag is applied only when the restaurant identifies that way or has substantial dedicated menu coverage. A tag is not a health-inspection grade and not a certification this directory issues. The grade does not add a diet tag.",
+    },
+  ]
 }
