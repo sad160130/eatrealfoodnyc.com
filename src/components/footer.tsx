@@ -4,6 +4,7 @@ import NewsletterSignup from "@/components/newsletter-signup"
 import { getSiteStats } from "@/lib/site-stats"
 import { loadNavDietTags } from "@/lib/diet-hub-index"
 import { shortenRevalidate } from "@/lib/db-fallback"
+import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
 
 const BOROUGHS = ["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"]
 
@@ -231,6 +232,8 @@ export default async function Footer() {
             }}
           >
             &copy; {new Date().getFullYear()} Eat Real Food NYC. All rights reserved.
+            <span className="mx-2" style={{ color: "rgba(248, 246, 241, 0.25)" }}>·</span>
+            <a href={`mailto:${PARTNER_INQUIRY_EMAIL}`} style={{ color: "rgba(248, 246, 241, 0.55)" }}>{PARTNER_INQUIRY_EMAIL}</a>
             <span className="mx-2" style={{ color: "rgba(248, 246, 241, 0.25)" }}>·</span>
             <a href="/sitemap" style={{ color: "rgba(248, 246, 241, 0.55)" }}>Site index</a>
             <span className="mx-2" style={{ color: "rgba(248, 246, 241, 0.25)" }}>·</span>

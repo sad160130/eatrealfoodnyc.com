@@ -187,7 +187,7 @@ export default function PrivacyPage() {
               <p className="text-sm leading-relaxed text-gray-700">
                 <span className="font-semibold text-forest">Form submissions</span> (corrections, experience reports,
                 contact messages) are retained for as long as they are operationally useful. If you would like us
-                to delete a submission you made, contact us at hello@eatrealfoodnyc.com and we will process the
+                to delete a submission you made, contact us at partner@eatrealfoodnyc.com and we will process the
                 deletion within 30 days.
               </p>
               <p className="text-sm leading-relaxed text-gray-700">
@@ -225,8 +225,8 @@ export default function PrivacyPage() {
             </div>
             <p className="mt-4 text-sm leading-relaxed text-gray-700">
               To exercise any of these rights, email us at{" "}
-              <a href="mailto:hello@eatrealfoodnyc.com" className="font-semibold text-jade hover:text-forest">
-                hello@eatrealfoodnyc.com
+              <a href="mailto:partner@eatrealfoodnyc.com" className="font-semibold text-jade hover:text-forest">
+                partner@eatrealfoodnyc.com
               </a>{" "}
               with the subject line &quot;Privacy Request.&quot; We will respond within 30 days.
             </p>
@@ -243,10 +243,10 @@ export default function PrivacyPage() {
             reach out to us.
           </p>
           <a
-            href="mailto:hello@eatrealfoodnyc.com"
+            href="mailto:partner@eatrealfoodnyc.com"
             className="mt-8 inline-block rounded-xl bg-sage px-8 py-4 font-semibold text-white transition-all hover:bg-white hover:text-forest"
           >
-            hello@eatrealfoodnyc.com →
+            partner@eatrealfoodnyc.com →
           </a>
         </section>
       </div>

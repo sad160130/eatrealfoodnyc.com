@@ -17,7 +17,7 @@ Set on the Vercel project for Production and Preview. Do not commit the values.
 | `RESEND_API_KEY` | Sends the Monday email. |
 | `CRON_SECRET` | Required `Authorization: Bearer` value. Vercel Cron sends this when the env var is set. |
 
-`DATABASE_URL` is already set. `eatrealfoodnyc.com` must be verified in Resend so `compliance@eatrealfoodnyc.com` can send.
+`DATABASE_URL` is already set. `eatrealfoodnyc.com` must be verified in Resend so `partner@eatrealfoodnyc.com` can send.
 
 The code reads the price ids from the env vars. It does not hardcode them.
 

@@ -274,7 +274,7 @@ assert(maskEmail("not-an-email") === "***", "a value without a domain masks to a
 
 const message = dataSampleMessage("ada@example.com", "Hello rows")
 assert(message.from === COMPLIANCE_FROM, "the sample uses the compliance From address")
-assert(message.from.includes("compliance@eatrealfoodnyc.com"), "the From mailbox is the compliance sender")
+assert(message.from.includes("partner@eatrealfoodnyc.com"), "the From mailbox is the partner address")
 assert(message.reply_to === PARTNER_INQUIRY_EMAIL, "replies go to the partner inbox")
 assert(message.subject === DATA_SAMPLE_SUBJECT, "the subject is the free sample")
 assert(message.to.length === 1 && message.to[0] === "ada@example.com", "one recipient is the requester")
@@ -315,7 +315,7 @@ async function main() {
     const failed = await sendDataSampleEmail("ada@example.com", "Hello rows")
     assert(failed === "failed", "a Resend error is a failed send")
     assert(auth === "Bearer re_test_key", "the request uses the Resend key")
-    assert(body.includes("compliance@eatrealfoodnyc.com"), "the payload uses the compliance From address")
+    assert(body.includes("partner@eatrealfoodnyc.com"), "the payload uses the partner From address")
     assert(body.includes(PARTNER_INQUIRY_EMAIL), "the payload sets reply_to")
     assert(!body.includes("re_test_key"), "the message body does not contain the API key")
     assert(warnings.some((line) => line.includes("data_sample_email_failed") && !line.includes("ada@example.com")), "a failed send logs a masked warning")

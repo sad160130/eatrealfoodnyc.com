@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { GENERAL_CONTACT_EMAIL, PARTNER_INQUIRY_EMAIL, PRESS_CONTACT_EMAIL } from "@/config/contact"
+import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
 
 const FREE_RULES = [
   {
@@ -226,16 +226,8 @@ export default function EditorialPartnershipPolicy() {
           For policy questions or to report a concern, use the{" "}
           <Link href="/contact" className="font-semibold text-jade hover:text-forest">contact page</Link>
           {" "}or{" "}
-          <a href={`mailto:${GENERAL_CONTACT_EMAIL}`} className="font-semibold text-jade hover:text-forest">
-            {GENERAL_CONTACT_EMAIL}
-          </a>
-          . Partnership inquiries:{" "}
           <a href={`mailto:${PARTNER_INQUIRY_EMAIL}`} className="font-semibold text-jade hover:text-forest">
             {PARTNER_INQUIRY_EMAIL}
-          </a>
-          . Media inquiries:{" "}
-          <a href={`mailto:${PRESS_CONTACT_EMAIL}`} className="font-semibold text-jade hover:text-forest">
-            {PRESS_CONTACT_EMAIL}
           </a>
           .
         </p>
