@@ -1,5 +1,6 @@
 import type { RestaurantReview, ReviewsSummary } from "./reviews"
 import { presentGrade } from "@/lib/grade-display"
+import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
 import { founderPersons, guideAuthors } from "@/lib/founders"
 import { listingStamp } from "@/lib/listing-stamp"
 import { stripReviewMarkup } from "@/lib/review-text"
@@ -24,7 +25,7 @@ export const ORGANIZATION_SCHEMA = {
     "Kosher restaurants NYC",
     "NYC Department of Health restaurant grading",
   ],
-  contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "hello@eatrealfoodnyc.com" },
+  contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: PARTNER_INQUIRY_EMAIL },
   sameAs: ["https://www.youtube.com/@EatRealFoodNYC"],
   founder: founderPersons(),
 }

@@ -41,11 +41,11 @@ export default function ContactPage() {
           <div className="rounded-2xl border border-gray-100 bg-white p-8 shadow-sm text-center">
             <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-sage">EMAIL US</p>
             <a
-              href="mailto:hello@eatrealfoodnyc.com"
+              href="mailto:partner@eatrealfoodnyc.com"
               className="text-3xl font-bold text-forest transition-colors hover:text-jade"
               style={{ fontFamily: "Georgia, serif" }}
             >
-              hello@eatrealfoodnyc.com
+              partner@eatrealfoodnyc.com
             </a>
             <p className="mt-4 text-base" style={{ color: "var(--color-muted)" }}>
               We respond within 48 hours. For urgent data corrections, please include the restaurant
@@ -66,28 +66,28 @@ export default function ContactPage() {
                 icon: "📊",
                 category: "Data Corrections",
                 description: "Found an incorrect inspection grade, a wrong address, a missing dietary tag, or a restaurant that has closed? Data corrections are our highest priority. Include the restaurant name, what is wrong, and what the correct information should be.",
-                email: "hello@eatrealfoodnyc.com",
+                email: "partner@eatrealfoodnyc.com",
                 subject: "Subject: Data Correction — [Restaurant Name]",
               },
               {
                 icon: "🍽️",
                 category: "Restaurant Submissions",
                 description: "Know a healthy restaurant in NYC that is not in our directory? We welcome submissions. Please include the restaurant name, address, borough, and why you think it belongs in Eat Real Food NYC. We will verify it against our data sources and add it if it meets our criteria.",
-                email: "hello@eatrealfoodnyc.com",
+                email: "partner@eatrealfoodnyc.com",
                 subject: "Subject: Restaurant Submission — [Restaurant Name]",
               },
               {
                 icon: "📰",
                 category: "Press Inquiries",
                 description: "Journalists, bloggers, and media professionals looking for information about Eat Real Food NYC, our data, or our methodology should reach out to our dedicated press email. We provide data, quotes, and background on NYC healthy dining trends.",
-                email: "press@eatrealfoodnyc.com",
+                email: "partner@eatrealfoodnyc.com",
                 subject: "Subject: Press Inquiry — [Publication Name]",
               },
               {
                 icon: "💬",
                 category: "General Feedback",
                 description: "Have a feature suggestion, a question about how we calculate our Health Score, or just want to share your experience using the site? We genuinely appreciate hearing from our users. Your feedback directly shapes our product roadmap.",
-                email: "hello@eatrealfoodnyc.com",
+                email: "partner@eatrealfoodnyc.com",
                 subject: "Subject: Feedback — [Topic]",
               },
             ].map((item) => (
@@ -143,8 +143,8 @@ export default function ContactPage() {
             <p className="mt-4 text-base leading-relaxed text-gray-700">
               Every restaurant listing page includes an accuracy feedback option that allows you to flag specific
               data points for review. You can also email us directly at{" "}
-              <a href="mailto:hello@eatrealfoodnyc.com" className="font-semibold text-jade hover:text-forest">
-                hello@eatrealfoodnyc.com
+              <a href="mailto:partner@eatrealfoodnyc.com" className="font-semibold text-jade hover:text-forest">
+                partner@eatrealfoodnyc.com
               </a>{" "}
               with the subject line &quot;Restaurant Owner — [Your Restaurant Name].&quot;
             </p>
@@ -167,10 +167,10 @@ export default function ContactPage() {
             Not sure which category?
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-base text-white/60">
-            Just send your message to hello@eatrealfoodnyc.com and we will route it to the right person.
+            Just send your message to partner@eatrealfoodnyc.com and we will route it to the right person.
           </p>
           <a
-            href="mailto:hello@eatrealfoodnyc.com"
+            href="mailto:partner@eatrealfoodnyc.com"
             className="mt-8 inline-block rounded-xl bg-sage px-8 py-4 font-semibold text-white transition-all hover:bg-white hover:text-forest"
           >
             Email us →

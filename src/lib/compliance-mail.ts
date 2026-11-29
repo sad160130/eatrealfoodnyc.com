@@ -1,6 +1,7 @@
 import { DOHMH_DATASET } from "@/config/data-product"
+import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
 
-export const COMPLIANCE_FROM = "Eat Real Food NYC <compliance@eatrealfoodnyc.com>"
+export const COMPLIANCE_FROM = `Eat Real Food NYC <${PARTNER_INQUIRY_EMAIL}>`
 
 export function mondayKey(date: Date): string {
   const parts = new Intl.DateTimeFormat("en-US", {

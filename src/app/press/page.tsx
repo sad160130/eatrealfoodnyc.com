@@ -150,11 +150,11 @@ export default async function PressPage() {
               <div>
                 <p className="text-base font-semibold text-forest">For all press and media inquiries:</p>
                 <a
-                  href="mailto:press@eatrealfoodnyc.com"
+                  href="mailto:partner@eatrealfoodnyc.com"
                   className="mt-2 block text-2xl font-bold text-jade transition-colors hover:text-forest"
                   style={{ fontFamily: "Georgia, serif" }}
                 >
-                  press@eatrealfoodnyc.com
+                  partner@eatrealfoodnyc.com
                 </a>
                 <p className="mt-3 text-sm" style={{ color: "var(--color-muted)" }}>
                   We prioritize press requests and can typically provide data, quotes, or background
@@ -193,8 +193,8 @@ export default async function PressPage() {
             </p>
             <p className="mt-4 text-sm" style={{ color: "var(--color-muted)" }}>
               Media kit download coming soon. In the meantime, contact{" "}
-              <a href="mailto:press@eatrealfoodnyc.com" className="font-semibold text-jade hover:text-forest">
-                press@eatrealfoodnyc.com
+              <a href="mailto:partner@eatrealfoodnyc.com" className="font-semibold text-jade hover:text-forest">
+                partner@eatrealfoodnyc.com
               </a>{" "}
               and we will send assets directly.
             </p>
