@@ -16,6 +16,7 @@ if (!process.env.DATABASE_URL) {
 }
 
 import { HEAVY_PLATE, heavyPlateAbout } from "../lib/host-kitchen"
+import { HEAVY_PLATE_PHOTOS } from "../lib/heavy-plate-photos"
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { prisma } = require("../lib/db") as { prisma: import("@prisma/client").PrismaClient }
@@ -92,7 +93,7 @@ async function main() {
     rating: null,
     reviews: 0,
     phone: null,
-    photo: null,
+    photo: HEAVY_PLATE_PHOTOS.hero.src,
     street_view: null,
     working_hours: null,
     dietary_tags: null,

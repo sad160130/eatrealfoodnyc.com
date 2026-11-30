@@ -9,6 +9,7 @@ import {
   heavyPlateAbout,
   hostKitchenNote,
 } from "../lib/host-kitchen"
+import { HEAVY_PLATE_PHOTO_CREDIT, HEAVY_PLATE_PHOTOS } from "../lib/heavy-plate-photos"
 import permit from "../data/heavy-plate-host-permit.json"
 
 const about = heavyPlateAbout()
@@ -95,7 +96,14 @@ assert.equal(schema.address.postalCode, "10022")
 assert.deepEqual(schema.sameAs, [HEAVY_PLATE.website, HEAVY_PLATE.instagram])
 assert.equal("servesCuisine" in schema, false)
 assert.equal("telephone" in schema, false)
-assert.equal("image" in schema, false)
+assert.equal("image" in schema, true)
+const images = schema.image as Array<{ url: string; contentUrl?: string }>
+assert.ok(images.some((image) => image.url.endsWith("/the-heavyweight-steak-bowl.webp")))
+assert.ok(images.some((image) => image.url.endsWith("/double-smoke-carnitas-bowl.webp")))
+assert.ok(images.some((image) => image.url.endsWith("/logo-square-light.webp")))
+assert.equal(schema.logo.url.endsWith("/logo-square-light.webp"), true)
+assert.equal(schema.logo.contentUrl.endsWith("/logo-square-light.svg"), true)
+assert.doesNotMatch(JSON.stringify(schema.image), /128/)
 assert.equal("openingHoursSpecification" in schema, false)
 assert.ok(schema.additionalProperty.some((row) => row.value === "NYC DOHMH Grade A (inspected under host kitchen permit)"))
 assert.ok(schema.additionalProperty.some((row) => row.name === "Host kitchen permit CAMIS" && row.value === "50156850"))
@@ -140,6 +148,19 @@ assert.doesNotMatch(description, /The Heavy Plate holds/)
 
 const page = readFileSync(new URL("../app/restaurants/[slug]/page.tsx", import.meta.url), "utf8")
 const card = readFileSync(new URL("../components/restaurant-card.tsx", import.meta.url), "utf8")
+const photos = readFileSync(new URL("../components/heavy-plate-photos.tsx", import.meta.url), "utf8")
+assert.equal(HEAVY_PLATE_PHOTO_CREDIT, "Photos courtesy of The Heavy Plate")
+assert.match(photos, /HEAVY_PLATE_PHOTO_CREDIT/)
+assert.equal(HEAVY_PLATE_PHOTOS.hero.width, 512)
+assert.equal(HEAVY_PLATE_PHOTOS.hero.height, 341)
+assert.equal(HEAVY_PLATE_PHOTOS.second.width, 512)
+assert.equal(HEAVY_PLATE_PHOTOS.logo.display, 160)
+assert.match(HEAVY_PLATE_PHOTOS.hero.src, /the-heavyweight-steak-bowl\.webp/)
+assert.match(HEAVY_PLATE_PHOTOS.second.src, /double-smoke-carnitas-bowl\.webp/)
+assert.match(HEAVY_PLATE_PHOTOS.logo.src, /logo-square-light\.webp/)
+assert.match(HEAVY_PLATE_PHOTOS.logo.svg, /logo-square-light\.svg/)
+assert.doesNotMatch(photos, /campfire-steak|golden-tofu|firehouse|smoky-barbacoa|smokey-barbacoa/)
+assert.match(page, /HeavyPlatePhotos/)
 assert.match(page, /inspected under host kitchen permit/)
 assert.match(page, /Sources/)
 assert.equal(HOST_KITCHEN_CARD_NOTE, "inspected under host kitchen permit")

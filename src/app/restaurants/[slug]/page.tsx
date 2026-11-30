@@ -53,6 +53,8 @@ import FAQSection from "@/components/faq-section"
 import { nearbyGradeA } from "@/lib/nearby-grade-a"
 import { restaurantFaqs } from "@/lib/restaurant-faq"
 import { HEAVY_PLATE, heavyPlateAbout, hostKitchenNote, isHostKitchenPermit } from "@/lib/host-kitchen"
+import { HEAVY_PLATE_PHOTOS } from "@/lib/heavy-plate-photos"
+import { HeavyPlatePhotos } from "@/components/heavy-plate-photos"
 import { formatMonthYear, parseInspectionDate } from "@/lib/inspection-dates"
 import { DirectionsLink, OutboundWebsiteLink } from "@/components/tracked-external-link"
 import { isClosedSlug, pausedNotice } from "@/config/listing-overrides"
@@ -160,7 +162,11 @@ export async function generateMetadata({
       description,
       url: canonicalUrl,
       type: "website",
-      ...(restaurant.photo ? { images: [{ url: restaurant.photo, alt: restaurant.name }] } : { images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: restaurant.name }] }),
+      ...(restaurant.slug === HEAVY_PLATE.slug
+        ? { images: [{ url: HEAVY_PLATE_PHOTOS.hero.src, width: HEAVY_PLATE_PHOTOS.hero.width, height: HEAVY_PLATE_PHOTOS.hero.height, alt: HEAVY_PLATE_PHOTOS.hero.alt }] }
+        : restaurant.photo
+          ? { images: [{ url: restaurant.photo, alt: restaurant.name }] }
+          : { images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: restaurant.name }] }),
     },
     robots: { index: true, follow: true },
   }
@@ -530,14 +536,18 @@ export default async function RestaurantPage({
       </header>
 
       {/* ─── PHOTO GALLERY — comes after the hero, editorial-style ─── */}
-      <RestaurantPhotoGallery
-        photo={restaurant.photo}
-        name={restaurant.name}
-        alt={getRestaurantImageAlt({ name: restaurant.name, type: restaurant.type, neighborhood: restaurant.neighborhood, borough: restaurant.borough })}
-        neighborhood={restaurant.neighborhood}
-        borough={restaurant.borough}
-        type={restaurant.type}
-      />
+      {restaurant.slug === HEAVY_PLATE.slug ? (
+        <HeavyPlatePhotos />
+      ) : (
+        <RestaurantPhotoGallery
+          photo={restaurant.photo}
+          name={restaurant.name}
+          alt={getRestaurantImageAlt({ name: restaurant.name, type: restaurant.type, neighborhood: restaurant.neighborhood, borough: restaurant.borough })}
+          neighborhood={restaurant.neighborhood}
+          borough={restaurant.borough}
+          type={restaurant.type}
+        />
+      )}
 
       {/* ─── MAIN: TWO-COLUMN ─── */}
       <div className="mx-auto max-w-7xl px-6 py-12">

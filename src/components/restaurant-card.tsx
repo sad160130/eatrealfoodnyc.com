@@ -18,6 +18,7 @@ import PartnerLabel from "@/components/partner-label"
 import { isPartnerStatus } from "@/lib/partner-status"
 import { presentGrade } from "@/lib/grade-display"
 import { HOST_KITCHEN_CARD_NOTE, isHostKitchenPermit } from "@/lib/host-kitchen"
+import { HEAVY_PLATE_PHOTOS } from "@/lib/heavy-plate-photos"
 import OfficialGradeLink from "@/components/official-grade-link"
 import { skipImageOptimizer } from "@/lib/photo-src"
 
@@ -68,12 +69,16 @@ export default function RestaurantCard({ restaurant, priority = false }: Restaur
           {restaurant.photo && !imageError ? (
             <Image
               src={restaurant.photo}
-              alt={getRestaurantImageAlt({
-                name: restaurant.name,
-                type: restaurant.type,
-                neighborhood: restaurant.neighborhood,
-                borough: restaurant.borough,
-              })}
+              alt={
+                restaurant.photo === HEAVY_PLATE_PHOTOS.hero.src
+                  ? HEAVY_PLATE_PHOTOS.hero.alt
+                  : getRestaurantImageAlt({
+                      name: restaurant.name,
+                      type: restaurant.type,
+                      neighborhood: restaurant.neighborhood,
+                      borough: restaurant.borough,
+                    })
+              }
               fill
               className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
