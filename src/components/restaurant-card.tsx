@@ -17,6 +17,7 @@ import VerifiedBadge from "@/components/VerifiedBadge"
 import PartnerLabel from "@/components/partner-label"
 import { isPartnerStatus } from "@/lib/partner-status"
 import { presentGrade } from "@/lib/grade-display"
+import { HOST_KITCHEN_CARD_NOTE, isHostKitchenPermit } from "@/lib/host-kitchen"
 import OfficialGradeLink from "@/components/official-grade-link"
 import { skipImageOptimizer } from "@/lib/photo-src"
 
@@ -192,7 +193,12 @@ export default function RestaurantCard({ restaurant, priority = false }: Restaur
         </div>
         {gradeView.dataGrade && (
           <p className="mt-1 text-xs">
-            <OfficialGradeLink name={restaurant.name} />
+            <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} />
+            {isHostKitchenPermit(restaurant.inspection_attribution) && (
+              <span className="mt-1 block" style={{ color: "var(--color-muted)" }}>
+                {HOST_KITCHEN_CARD_NOTE}
+              </span>
+            )}
           </p>
         )}
 

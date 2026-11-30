@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db"
 import { softRead } from "@/lib/db-fallback"
 import { presentGrade } from "@/lib/grade-display"
+import { hostKitchenNote, isHostKitchenPermit } from "@/lib/host-kitchen"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 
 const MIN_PEERS = 5
@@ -15,6 +16,10 @@ interface InspectionRestaurant {
   inspection_grade: string | null
   inspection_score: number | null
   inspection_date: string | null
+  address?: string | null
+  inspection_camis?: string | null
+  inspection_permit_dba?: string | null
+  inspection_attribution?: string | null
 }
 
 function variantIndex(slug: string, count: number) {
@@ -90,6 +95,9 @@ async function queryPeerAverage(where: {
 export default async function InspectionRecord({ restaurant }: { restaurant: InspectionRestaurant }) {
   const gradeView = presentGrade(restaurant.inspection_grade)
   const grade = gradeView.dataGrade || null
+  if (isHostKitchenPermit(restaurant.inspection_attribution)) {
+    return <HostKitchenRecord restaurant={restaurant} grade={grade} gradeTitle={gradeView.title} />
+  }
   const score = restaurant.inspection_score
   const parsed = parseInspectionDate(restaurant.inspection_date)
   if (!grade && score == null && !parsed) return null
@@ -163,6 +171,68 @@ export default async function InspectionRecord({ restaurant }: { restaurant: Ins
             Last inspection date on file: <time dateTime={parsed.toISOString().slice(0, 10)}>{formatLongDate(parsed)}</time>.
           </p>
         )}
+      </div>
+    </section>
+  )
+}
+
+function HostKitchenRecord({
+  restaurant,
+  grade,
+  gradeTitle,
+}: {
+  restaurant: InspectionRestaurant
+  grade: string | null
+  gradeTitle: string
+}) {
+  const parsed = parseInspectionDate(restaurant.inspection_date)
+  const when = parsed ? formatLongDate(parsed) : null
+  const note = hostKitchenNote(restaurant.slug)
+  const sameVisit =
+    note && parsed ? parsed.toISOString().slice(0, 10) === note.inspectionIso : false
+  const camis = restaurant.inspection_camis ?? "the host permit"
+  const dba = restaurant.inspection_permit_dba ?? "the host kitchen"
+  const score = restaurant.inspection_score
+  const record = [grade ? `Grade ${grade}` : gradeTitle, score != null ? `score ${score}` : null]
+    .filter(Boolean)
+    .join(", ")
+
+  return (
+    <section aria-label="Inspection record">
+      <p className="eyebrow">NYC DOHMH</p>
+      <h2 className="h2-serif mt-2">Inspection record</h2>
+      <div className="mt-4 space-y-3 text-base leading-relaxed" style={{ color: "var(--color-text)", maxWidth: "65ch" }}>
+        <p>
+          {dba}&apos;s permit, CAMIS {camis}, is the inspection record for the kitchen
+          {restaurant.address ? ` at ${restaurant.address}` : ""}.
+          {note ? ` The latest graded visit in the file is a ${note.inspectionType}` : " The latest graded visit in the file"}
+          {when ? ` on ${when}` : ""} and shows {record}. {restaurant.name} has no inspection row under its own name.
+          Lower scores are better.
+        </p>
+        {note ? (
+          <p>
+            The permit&apos;s cuisine description is {note.permitCuisine}. That is {dba}&apos;s filed cuisine, not {restaurant.name}&apos;s.
+            The city file&apos;s 2010 NTA for this address is {note.ntaCode} ({note.ntaLabel}). This directory files the listing under {restaurant.neighborhood || "its neighborhood"}.
+          </p>
+        ) : null}
+        {sameVisit && note ? (
+          <>
+            <p>Violations recorded on that {when} visit:</p>
+            <ul className="list-disc space-y-2 pl-5">
+              {note.violations.map((row) => (
+                <li key={row.code}>
+                  <span className="tabular">{row.code}</span> {row.critical} — {row.summary}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+        {parsed && (
+          <p>
+            Last inspection date on this permit: <time dateTime={parsed.toISOString().slice(0, 10)}>{when}</time>.
+          </p>
+        )}
+        <p>This listing is inspected under a host kitchen permit.</p>
       </div>
     </section>
   )

@@ -15,7 +15,8 @@ import { memoizeSuccess } from "@/lib/success-memo"
 export const RESTAURANT_REST_COLUMNS = [
   "id", "name", "slug", "type", "borough", "neighborhood", "address", "street", "city", "state",
   "latitude", "longitude", "rating", "reviews", "price_range", "dietary_tags", "inspection_grade",
-  "inspection_date", "inspection_score", "description", "phone", "website", "working_hours", "photo",
+  "inspection_date", "inspection_score", "inspection_camis", "inspection_permit_dba", "inspection_attribution",
+  "description", "phone", "website", "working_hours", "photo",
   "street_view", "business_status", "is_hidden_gem", "is_published", "is_verified", "priority_rank",
   "email", "company_facebook", "company_instagram", "company_linkedin", "company_x",
   "created_at", "updated_at",

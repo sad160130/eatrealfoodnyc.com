@@ -29,6 +29,7 @@ import NewsletterSignup from "@/components/newsletter-signup"
 import NeighborhoodSponsorSlot from "@/components/neighborhood-sponsor-slot"
 import { NeighborhoodGradeContext } from "@/components/inspection-context"
 import { HubRecord } from "@/components/hub-record"
+import { HostKitchenMention } from "@/components/host-kitchen-mention"
 import { hubStamp } from "@/lib/hub-record"
 
 export async function generateStaticParams() {
@@ -225,6 +226,7 @@ export default async function NeighborhoodPage({
           <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
             {capsule}
           </p>
+          <HostKitchenMention restaurants={restaurants} />
           <h2 className="h2-serif mt-8">How many Grade A restaurants are in {neighborhoodName}?</h2>
           <p className="mt-3 text-base leading-relaxed" style={{ maxWidth: "62ch" }}>
             {gradedCount === 0

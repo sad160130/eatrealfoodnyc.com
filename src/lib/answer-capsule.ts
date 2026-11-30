@@ -1,5 +1,6 @@
 import { formatInspectionMonth } from "./seo-titles"
 import { parseInspectionDate } from "./inspection-dates"
+import { isHostKitchenPermit } from "./host-kitchen"
 
 export function wordCount(text: string) {
   return text.trim().split(/\s+/).filter(Boolean).length
@@ -35,10 +36,22 @@ export function restaurantCapsule(input: {
   tags: string[]
   address: string | null
   type: string | null
+  inspectionAttribution?: string | null
+  inspectionCamis?: string | null
+  inspectionPermitDba?: string | null
 }) {
   const place = [input.neighborhood, input.borough].filter(Boolean).join(", ") || "New York City"
   const month = formatInspectionMonth(input.inspectionDate)
   const grade = input.grade?.trim() || null
+  if (isHostKitchenPermit(input.inspectionAttribution) && grade && input.inspectionCamis) {
+    const dba = input.inspectionPermitDba?.trim() || "the host kitchen"
+    const score = input.score != null ? `, score ${input.score}` : ""
+    const dated = month ? `, ${month}` : ""
+    return fitCapsule(
+      `${input.name} in ${place} is inspected under ${dba}'s host kitchen permit, CAMIS ${input.inspectionCamis}, which holds NYC DOHMH Grade ${grade}${score}${dated}`,
+      []
+    )
+  }
   let required: string
   if (grade && input.score != null && month) {
     required = `${input.name} in ${place} holds NYC DOHMH Grade ${grade} (score ${input.score}, inspected ${month})`

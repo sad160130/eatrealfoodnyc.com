@@ -9,7 +9,8 @@
  *
  * Dry-run by default. --apply writes only address matches (building, street,
  * zip, and borough when both sides have one). Name-only matches are skipped.
- * The restaurants table has no CAMIS column, so there is no CAMIS join.
+ * Ordinary rows still match on address. A row that stores inspection_camis
+ * is updated from that CAMIS. Name-only matches stay skipped.
  * A grade that stays the same still updates when the inspection date or
  * score changed. This full lookback trusts the fetched latest even when
  * that calendar day is older than the stored text. The daily cron does not:
@@ -63,6 +64,7 @@ async function main() {
         inspection_grade: true,
         inspection_score: true,
         inspection_date: true,
+        inspection_camis: true,
       },
     }),
     fetchDohmhInspections({
@@ -87,7 +89,7 @@ async function main() {
   console.log(`Address rows to write: ${plan.writes.length}`)
   console.log(`Grade letter would change: ${gradeChanges.length}`)
   console.log(`Name-only matches skipped: ${plan.skippedNameOnly}`)
-  console.log("CAMIS matches: 0 (restaurants has no CAMIS column)")
+  console.log(`CAMIS rows to write: ${plan.writes.filter((write) => write.matchedBy === "camis").length}`)
   const byId = new Map(restaurants.map((row) => [row.id, row]))
   const interesting = plan.writes.filter((write) =>
     /chamoun|ras plant|coletta|loaded|tap brazilian/i.test(byId.get(write.id)?.name ?? "")
@@ -106,7 +108,7 @@ async function main() {
   }
 
   if (!apply) {
-    console.log("\nDry run only. Re-run with --apply to write address matches. Name-only matches stay unchanged.")
+    console.log("\nDry run only. Re-run with --apply to write address and CAMIS matches. Name-only matches stay unchanged.")
     await prisma.$disconnect()
     return
   }
@@ -116,7 +118,7 @@ async function main() {
     since,
     applied: plan.writes.length,
     skippedNameOnly: plan.skippedNameOnly,
-    camisMatches: 0,
+    camisMatches: plan.writes.filter((write) => write.matchedBy === "camis").length,
     rows: plan.writes.map((write) => {
       const row = byId.get(write.id)
       return {

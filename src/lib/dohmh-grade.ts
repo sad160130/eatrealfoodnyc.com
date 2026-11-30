@@ -40,6 +40,8 @@ export interface RestaurantGradeTarget {
   name: string
   borough: string | null
   address: string | null
+  /** When set, this CAMIS is the write key. Address and name are not used. */
+  inspection_camis?: string | null
 }
 
 export interface GradeChange {
@@ -49,7 +51,7 @@ export interface GradeChange {
   score: number | null
   inspectionDate: string
   camis: string
-  matchedBy: "address" | "name"
+  matchedBy: "address" | "name" | "camis"
 }
 
 export interface InspectionTarget extends RestaurantGradeTarget {
@@ -69,7 +71,7 @@ export interface InspectionWrite {
   toDate: string
   inspectionIso: string
   camis: string
-  matchedBy: "address"
+  matchedBy: "address" | "camis"
 }
 
 export interface InspectionPlan {
@@ -201,11 +203,13 @@ function storedScore(score: number | null): number | null {
 interface GradeIndexes {
   byAddress: Map<string, GradeSnapshot[]>
   byName: Map<string, GradeSnapshot[]>
+  byCamis: Map<string, GradeSnapshot>
 }
 
 function indexGradeSnapshots(snapshots: GradeSnapshot[]): GradeIndexes {
   const byAddress = new Map<string, GradeSnapshot[]>()
   const byName = new Map<string, GradeSnapshot[]>()
+  const byCamis = new Map<string, GradeSnapshot>()
   for (const snapshot of snapshots) {
     if (snapshot.addressKey) {
       const list = byAddress.get(snapshot.addressKey) ?? []
@@ -219,14 +223,25 @@ function indexGradeSnapshots(snapshots: GradeSnapshot[]): GradeIndexes {
       list.push(snapshot)
       byName.set(key, list)
     }
+    const camis = snapshot.camis.trim()
+    const current = byCamis.get(camis)
+    if (!current || current.inspectionDate < snapshot.inspectionDate) byCamis.set(camis, snapshot)
   }
-  return { byAddress, byName }
+  return { byAddress, byName, byCamis }
 }
 
 function chooseSnapshot(
   restaurant: RestaurantGradeTarget,
   indexes: GradeIndexes
-): { snapshot: GradeSnapshot; matchedBy: "address" | "name" } | null {
+): { snapshot: GradeSnapshot; matchedBy: "address" | "name" | "camis" } | null {
+  const camis = restaurant.inspection_camis?.trim()
+  if (camis) {
+    const snapshot = indexes.byCamis.get(camis)
+    // A stored CAMIS is the only write key. A missing CAMIS in this pull
+    // must not fall through to a name match on the permit holder.
+    if (!snapshot) return null
+    return { snapshot, matchedBy: "camis" }
+  }
   const addressKey = addressKeyFromListing(restaurant.address)
   const borough = normalizeBorough(restaurant.borough)
   const addressHits = (addressKey ? indexes.byAddress.get(addressKey) ?? [] : []).filter((snapshot) => {
@@ -285,7 +300,10 @@ function canonicalStoredDate(isoDate: string): string | null {
 /**
  * Rows to write onto existing restaurants.
  *
- * Address is the only write key. A fetched inspection older than the stored
+ * Address is the write key for ordinary rows. A listing that stores
+ * `inspection_camis` is written from that CAMIS instead, including a host
+ * kitchen whose street wording does not match the filed address.
+ * Name-only matches are still skipped. A fetched inspection older than the stored
  * calendar day is skipped unless `replaceOlder` is set (the manual full
  * lookback trusts the fetched latest). Same values write nothing, so a second
  * run is a no-op. Dates are compared as calendar days, not as M/D/YYYY text.
@@ -358,7 +376,7 @@ export function planInspectionUpdates(
       toDate,
       inspectionIso,
       camis: chosen.snapshot.camis,
-      matchedBy: "address",
+      matchedBy: chosen.matchedBy === "camis" ? "camis" : "address",
     })
   }
 
