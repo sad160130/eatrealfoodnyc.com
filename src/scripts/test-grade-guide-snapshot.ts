@@ -41,7 +41,7 @@ assert.equal(empty.gradeAShareOfPublished, 0)
 assert.equal(empty.latestInspectionIso, null)
 assert.equal(empty.latestInspectionLabel, null)
 
-assert.equal(HEALTH_GRADE_FAQS.length, 6, "grades guide uses the GSC/PAA question set")
+assert.equal(HEALTH_GRADE_FAQS.length, 8, "grades guide keeps the PAA set and the two restored questions")
 const questions = HEALTH_GRADE_FAQS.map((faq) => faq.question)
 assert.equal(new Set(questions).size, questions.length, "FAQ questions are not duplicated")
 for (const expected of [
@@ -51,6 +51,8 @@ for (const expected of [
   "How bad is a C rating restaurant?",
   "What does Grade Pending mean?",
   "Why do restaurants get C ratings?",
+  "How do NYC restaurant inspection grades work?",
+  "Where can I check a NYC restaurant's health inspection?",
 ]) {
   assert.ok(questions.includes(expected), expected)
 }
@@ -65,6 +67,14 @@ const bBad = HEALTH_GRADE_FAQS.find((faq) => faq.question === "Is a B rating for
 assert.match(bBad?.answer ?? "", /5 to 7 months/)
 assert.match(bBad?.answer ?? "", /11 to 13 months/)
 assert.doesNotMatch(HEALTH_GRADE_FAQS.map((faq) => faq.answer).join(" "), /30 to 45/)
+const howGrades = HEALTH_GRADE_FAQS.find((faq) => faq.question === "How do NYC restaurant inspection grades work?")
+assert.match(howGrades?.answer ?? "", /0 to 13/)
+assert.match(howGrades?.answer ?? "", /14 to 27/)
+assert.match(howGrades?.answer ?? "", /28 or more/)
+const whereCheck = HEALTH_GRADE_FAQS.find((faq) => faq.question === "Where can I check a NYC restaurant's health inspection?")
+assert.ok(whereCheck)
+assert.ok((whereCheck?.answer.indexOf("https://a816-health.nyc.gov/ABCEatsRestaurants") ?? -1) < (whereCheck?.answer.indexOf("43nn-pn8j") ?? -1))
+assert.match(whereCheck?.answer ?? "", /matched grade, score, and inspection date/)
 const ledeWords = HEALTH_GRADES_LEDE.trim().split(/\s+/)
 assert.ok(ledeWords.length >= 40 && ledeWords.length <= 60, `lede is ${ledeWords.length} words`)
 assert.equal(HEALTH_GRADES_LEDE.match(/NYC restaurant grades/g)?.length, 1)

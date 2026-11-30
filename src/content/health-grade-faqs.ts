@@ -37,4 +37,14 @@ export const HEALTH_GRADE_FAQS = [
     answer:
       "They receive a C when a reinspection totals 28 or more points for sanitary violations. Points come from how well the restaurant follows City and State food safety rules. The Health Department's \"How We Score and Grade\" guide assigns at least 7 points for a public health hazard (for example, food at an unsafe temperature), at least 5 points for a critical violation, and at least 2 points for a general violation, with more points as the condition is more extensive. Only sanitary violations are scored for the grade.",
   },
+  {
+    question: "How do NYC restaurant inspection grades work?",
+    answer:
+      `${HEALTH_GRADES_LEDE} Grade Pending includes Z or P in the city data. The restaurant posts the card the Department issued.`,
+  },
+  {
+    question: "Where can I check a NYC restaurant's health inspection?",
+    answer:
+      "Start with the official ABCEats lookup at https://a816-health.nyc.gov/ABCEatsRestaurants. The same records are in NYC Open Data dataset 43nn-pn8j at https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j. A published listing on this directory shows the matched grade, score, and inspection date when a record is matched. The card in the window is the one the restaurant has to post.",
+  },
 ]

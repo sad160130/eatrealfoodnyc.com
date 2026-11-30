@@ -28,6 +28,7 @@ import { gradeAListAnswer, gradeAListQuestion } from "@/lib/grade-a-faq"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
 import { ExplainerAudio } from "@/components/explainer-audio"
+import { WilliamsburgCityFile } from "@/components/williamsburg-city-file"
 
 export interface GradeAScope {
   boroughName?: string
@@ -169,6 +170,9 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
           <TopicalBreadcrumb items={crumbs} />
           <p className="eyebrow mt-6">NYC DOHMH Grade A</p>
           <h1 className="display-1 mt-3">Grade A restaurants in {place}</h1>
+          {scope.boroughName === "Brooklyn" && scope.neighborhoodName === "Williamsburg" && scope.page === 1 ? (
+            <WilliamsburgCityFile />
+          ) : null}
           <HubRecord
             place={place}
             urlPath={pathFor({ ...scope, page: scope.page })}

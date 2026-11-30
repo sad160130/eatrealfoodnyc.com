@@ -1,0 +1,3641 @@
+{
+  "datasetId": "43nn-pn8j",
+  "datasetUrl": "https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j",
+  "rowsUpdatedAt": "2026-11-27T23:09:49.000Z",
+  "recordDateLabel": "November 27, 2026",
+  "method": "One latest grade per CAMIS in 2010 NTAs BK72 (Williamsburg) and BK73 (North Side-South Side). The grade date is used when it exists; otherwise the inspection date. A row is kept when that latest grade is A. East Williamsburg (BK90) is not included.",
+  "query": "nta in('BK72','BK73') AND grade IS NOT NULL",
+  "gradeA": 402,
+  "ntaCounts": [
+    {
+      "code": "BK73",
+      "name": "North Side-South Side",
+      "gradeA": 398
+    },
+    {
+      "code": "BK72",
+      "name": "Williamsburg",
+      "gradeA": 4
+    }
+  ],
+  "restaurants": [
+    {
+      "camis": "50145945",
+      "name": "11:11 CAFE",
+      "address": "65 RICHARDSON STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2025-08-12"
+    },
+    {
+      "camis": "50018577",
+      "name": "12 CHAIRS CAFE",
+      "address": "342 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-05-11"
+    },
+    {
+      "camis": "50136287",
+      "name": "16 HANDLES",
+      "address": "139 NORTH    7 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-10-07"
+    },
+    {
+      "camis": "50134610",
+      "name": "74WYTHE / SUPERIOR INGREDIENTS / JBIRD COCKTAILS",
+      "address": "74 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2024-05-02"
+    },
+    {
+      "camis": "50142580",
+      "name": "7TH STREET BURGER",
+      "address": "177 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-11-05"
+    },
+    {
+      "camis": "50033665",
+      "name": "ABBA BAR & GRILL",
+      "address": "492 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-11-05"
+    },
+    {
+      "camis": "50107989",
+      "name": "ACE'S PIZZA",
+      "address": "637 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-09-12"
+    },
+    {
+      "camis": "50151922",
+      "name": "AFURI RAMEN & DUMPLING",
+      "address": "61 NORTH   11 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-11-23"
+    },
+    {
+      "camis": "50091130",
+      "name": "AINSLIE",
+      "address": "76 AINSLIE STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 8,
+      "inspectionDate": "2024-11-20"
+    },
+    {
+      "camis": "50104936",
+      "name": "ALIGN COFFEE",
+      "address": "319 HOOPER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2026-11-25"
+    },
+    {
+      "camis": "41626109",
+      "name": "ALLSWELL",
+      "address": "124 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 8,
+      "inspectionDate": "2024-12-18"
+    },
+    {
+      "camis": "50170991",
+      "name": "ANGEL'S CAFE",
+      "address": "103 NORTH    7 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-12-28"
+    },
+    {
+      "camis": "50078251",
+      "name": "ANIMAL",
+      "address": "64 FROST STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-09-02"
+    },
+    {
+      "camis": "41694170",
+      "name": "ANTICA PESA",
+      "address": "115 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-06-27"
+    },
+    {
+      "camis": "50147969",
+      "name": "ANTS COFFEE",
+      "address": "102 BROADWAY, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2026-07-31"
+    },
+    {
+      "camis": "50182098",
+      "name": "ANTS COFFEE",
+      "address": "718 LORIMER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-05-14"
+    },
+    {
+      "camis": "50160747",
+      "name": "APOLLO BAGELS",
+      "address": "133 NORTH    7 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-11-12"
+    },
+    {
+      "camis": "50049804",
+      "name": "ASKA",
+      "address": "47 SOUTH    5 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2026-04-17"
+    },
+    {
+      "camis": "50107151",
+      "name": "ATITHI INDIAN CUISINE",
+      "address": "159 GRAND STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-06-17"
+    },
+    {
+      "camis": "40983620",
+      "name": "AURORA",
+      "address": "70 GRAND STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2024-10-03"
+    },
+    {
+      "camis": "50110044",
+      "name": "BABA ON WITHERS",
+      "address": "47 WITHERS STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-06-27"
+    },
+    {
+      "camis": "50004261",
+      "name": "BABY'S ALL RIGHT",
+      "address": "146 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-10-28"
+    },
+    {
+      "camis": "41127209",
+      "name": "BACI & ABBRACCI",
+      "address": "204 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-09-11"
+    },
+    {
+      "camis": "41041733",
+      "name": "BAGELSMITH",
+      "address": "189 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2026-08-10"
+    },
+    {
+      "camis": "41425426",
+      "name": "BAKERI",
+      "address": "150 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-01-15"
+    },
+    {
+      "camis": "50154009",
+      "name": "BALKAN GRIND",
+      "address": "5 WITHERS STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 4,
+      "inspectionDate": "2025-05-09"
+    },
+    {
+      "camis": "40370015",
+      "name": "BAMONTE'S",
+      "address": "32 WITHERS STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2025-06-06"
+    },
+    {
+      "camis": "50155426",
+      "name": "BANG BANG BANGKOK",
+      "address": "131 GRAND STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-01-16"
+    },
+    {
+      "camis": "41558805",
+      "name": "BANTER",
+      "address": "132 HAVEMEYER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-02-12"
+    },
+    {
+      "camis": "41647897",
+      "name": "BAR BLONDEAU",
+      "address": "80 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-06-18"
+    },
+    {
+      "camis": "50147630",
+      "name": "BAR MADONNA",
+      "address": "367 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2025-12-18"
+    },
+    {
+      "camis": "50118592",
+      "name": "BAR MILAGRO",
+      "address": "21 DUNHAM PLACE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-02-18"
+    },
+    {
+      "camis": "41058206",
+      "name": "BARCADE",
+      "address": "388 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-08-20"
+    },
+    {
+      "camis": "50169700",
+      "name": "BARRY'S WILLIAMSBURG",
+      "address": "510 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-01-15"
+    },
+    {
+      "camis": "50166006",
+      "name": "BATHHOUSE",
+      "address": "103 NORTH   10 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-03-24"
+    },
+    {
+      "camis": "50065863",
+      "name": "BEATS KARAOKE CAFE",
+      "address": "219 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 8,
+      "inspectionDate": "2025-02-05"
+    },
+    {
+      "camis": "50087025",
+      "name": "BECO",
+      "address": "45 RICHARDSON STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2025-10-20"
+    },
+    {
+      "camis": "50053278",
+      "name": "BEDFORD GARDENS / MAMA PHO",
+      "address": "172 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 6,
+      "inspectionDate": "2026-02-18"
+    },
+    {
+      "camis": "50131209",
+      "name": "BEE'S KNEES",
+      "address": "65 NORTH    7 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-05-28"
+    },
+    {
+      "camis": "40925336",
+      "name": "BEMBE",
+      "address": "81 SOUTH    6 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-06-27"
+    },
+    {
+      "camis": "41435053",
+      "name": "BERRY PARK",
+      "address": "4 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2025-01-15"
+    },
+    {
+      "camis": "50179016",
+      "name": "BERTONI GELATO",
+      "address": "303 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 4,
+      "inspectionDate": "2026-09-01"
+    },
+    {
+      "camis": "41411423",
+      "name": "BEST PIZZA",
+      "address": "33 HAVEMEYER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-08-12"
+    },
+    {
+      "camis": "50167057",
+      "name": "BIRDEE",
+      "address": "292 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-04-13"
+    },
+    {
+      "camis": "50060105",
+      "name": "BIRDS OF A FEATHER",
+      "address": "191 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-06-09"
+    },
+    {
+      "camis": "50137803",
+      "name": "BIRRIA LES",
+      "address": "170 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 4,
+      "inspectionDate": "2025-12-22"
+    },
+    {
+      "camis": "50124698",
+      "name": "BIS BAS",
+      "address": "536 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 4,
+      "inspectionDate": "2025-09-18"
+    },
+    {
+      "camis": "50111292",
+      "name": "BISTRO SO",
+      "address": "530 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-05-06"
+    },
+    {
+      "camis": "50079002",
+      "name": "BLACK BRICK",
+      "address": "300 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-08-03"
+    },
+    {
+      "camis": "50119758",
+      "name": "BLACK SEED BAGELS",
+      "address": "214 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2026-03-23"
+    },
+    {
+      "camis": "50118529",
+      "name": "BLACK STAR BAKERY & CAFE",
+      "address": "548 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2026-11-17"
+    },
+    {
+      "camis": "50136169",
+      "name": "BLEND WILLIAMSBURG",
+      "address": "291 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-02-13"
+    },
+    {
+      "camis": "50155542",
+      "name": "BLUE BOTTLE COFFEE",
+      "address": "76 NORTH    4 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-10-08"
+    },
+    {
+      "camis": "50142691",
+      "name": "BONDI SUSHI",
+      "address": "156 NORTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2026-02-03"
+    },
+    {
+      "camis": "50165867",
+      "name": "BORO BRINE",
+      "address": "109 SOUTH    6 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2025-12-17"
+    },
+    {
+      "camis": "41015818",
+      "name": "BOZU",
+      "address": "296 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2025-04-09"
+    },
+    {
+      "camis": "50132881",
+      "name": "BRECKENRIDGE CANNABIS CAFE",
+      "address": "319 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2023-09-01"
+    },
+    {
+      "camis": "50099367",
+      "name": "BRIGHT SIDE",
+      "address": "184 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-03-10"
+    },
+    {
+      "camis": "50086805",
+      "name": "BROOKLYN BILLIARDS",
+      "address": "90 NORTH   11 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 8,
+      "inspectionDate": "2023-04-20"
+    },
+    {
+      "camis": "41420128",
+      "name": "BROOKLYN BOWL",
+      "address": "61 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-04-18"
+    },
+    {
+      "camis": "50106423",
+      "name": "BROOKLYN BREWERY",
+      "address": "79 NORTH   11 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-06-18"
+    },
+    {
+      "camis": "41579178",
+      "name": "BROOKLYN CUPCAKE",
+      "address": "335 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2026-08-04"
+    },
+    {
+      "camis": "50056970",
+      "name": "BUTLER",
+      "address": "95 SOUTH    5 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-10-21"
+    },
+    {
+      "camis": "50100399",
+      "name": "BUTLER",
+      "address": "101 NORTH    8 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 8,
+      "inspectionDate": "2026-03-24"
+    },
+    {
+      "camis": "50119337",
+      "name": "CAFE BALEARICA",
+      "address": "44 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2023-11-18"
+    },
+    {
+      "camis": "50103170",
+      "name": "CAFE BAR J.F",
+      "address": "50 WITHERS STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 6,
+      "inspectionDate": "2026-05-15"
+    },
+    {
+      "camis": "50123732",
+      "name": "CAFE BUREAU",
+      "address": "251 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2025-11-14"
+    },
+    {
+      "camis": "41243544",
+      "name": "CAFE COLETTE",
+      "address": "79 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2026-03-26"
+    },
+    {
+      "camis": "41644360",
+      "name": "CAFE MOGADOR",
+      "address": "133 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2025-06-26"
+    },
+    {
+      "camis": "50111814",
+      "name": "CAFFE VALENCIA",
+      "address": "255 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-07-15"
+    },
+    {
+      "camis": "40738973",
+      "name": "CARIBBEAN SOCIAL CLUB",
+      "address": "244 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-04-04"
+    },
+    {
+      "camis": "50104810",
+      "name": "CARNEVAL",
+      "address": "507 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-09-12"
+    },
+    {
+      "camis": "50105116",
+      "name": "CASA ANDREA",
+      "address": "318 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-02-04"
+    },
+    {
+      "camis": "50065354",
+      "name": "CASA PUBLICA",
+      "address": "594 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2024-09-19"
+    },
+    {
+      "camis": "50129564",
+      "name": "CAVA",
+      "address": "174 NORTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2025-05-29"
+    },
+    {
+      "camis": "50095247",
+      "name": "CEREMONIA BAKESHOP",
+      "address": "743 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-02-04"
+    },
+    {
+      "camis": "50148490",
+      "name": "CHARMS",
+      "address": "119 NORTH    1 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-02-21"
+    },
+    {
+      "camis": "50054369",
+      "name": "CHEESEBOAT",
+      "address": "80 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2023-12-20"
+    },
+    {
+      "camis": "50148574",
+      "name": "CHICKEN KOOP",
+      "address": "188 HAVEMEYER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-02-25"
+    },
+    {
+      "camis": "50118399",
+      "name": "CHINO GRANDE",
+      "address": "253 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-05-15"
+    },
+    {
+      "camis": "50106939",
+      "name": "CHIP CITY",
+      "address": "123 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2025-11-24"
+    },
+    {
+      "camis": "50054829",
+      "name": "CHIPOTLE MEXICAN GRILL",
+      "address": "130 NORTH    4 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2025-12-12"
+    },
+    {
+      "camis": "50174354",
+      "name": "CHIPOTLE MEXICAN GRILL #3056",
+      "address": "219 HAVEMEYER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-01-12"
+    },
+    {
+      "camis": "40963082",
+      "name": "CLEM'S",
+      "address": "264 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2026-03-18"
+    },
+    {
+      "camis": "50064110",
+      "name": "CLOVER SMOOTHIE & TEA",
+      "address": "295 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-08-05"
+    },
+    {
+      "camis": "50188560",
+      "name": "COFFEE STAIN",
+      "address": "142 HAVEMEYER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 3,
+      "inspectionDate": "2026-07-30"
+    },
+    {
+      "camis": "50102529",
+      "name": "COPPER MUG COFFEE",
+      "address": "131 NORTH    4 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2026-09-22"
+    },
+    {
+      "camis": "50178017",
+      "name": "COTTI COFFEE / VIVI TEA / MD FRIED CHICKEN",
+      "address": "314 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-04-07"
+    },
+    {
+      "camis": "50073880",
+      "name": "COURT STREET GROCERS",
+      "address": "378 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 3,
+      "inspectionDate": "2026-02-10"
+    },
+    {
+      "camis": "50164601",
+      "name": "DA FRANCESCO PIZZA & CUCINA",
+      "address": "552 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-10-19"
+    },
+    {
+      "camis": "50078323",
+      "name": "DE MOLE",
+      "address": "2 HOPE STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-12-17"
+    },
+    {
+      "camis": "50122687",
+      "name": "DE TANDOORI KNIGHT",
+      "address": "353 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2025-06-16"
+    },
+    {
+      "camis": "50122895",
+      "name": "DEUX CHATS",
+      "address": "27 BROADWAY, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-04-17"
+    },
+    {
+      "camis": "50177378",
+      "name": "DEVOCION",
+      "address": "148 GRAND STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-02-19"
+    },
+    {
+      "camis": "50079058",
+      "name": "DIG INN",
+      "address": "166 NORTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-03-23"
+    },
+    {
+      "camis": "50163470",
+      "name": "DINASTIA ECUADORIAN FOOD II",
+      "address": "394 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2025-09-11"
+    },
+    {
+      "camis": "40675892",
+      "name": "DINER",
+      "address": "85 BROADWAY, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2024-05-24"
+    },
+    {
+      "camis": "41139219",
+      "name": "DOKEBI GRILL",
+      "address": "199 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-11-19"
+    },
+    {
+      "camis": "50016018",
+      "name": "DON PANCHO VILLA",
+      "address": "189 BORINQUEN PLACE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2025-06-05"
+    },
+    {
+      "camis": "50119696",
+      "name": "DOS TOROS",
+      "address": "189 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2024-10-15"
+    },
+    {
+      "camis": "50099887",
+      "name": "DOUGHNUT PLANT",
+      "address": "198 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-05-01"
+    },
+    {
+      "camis": "41374397",
+      "name": "DUFF'S",
+      "address": "168 MARCY AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2026-10-07"
+    },
+    {
+      "camis": "50002612",
+      "name": "DUNKIN",
+      "address": "182 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-10-07"
+    },
+    {
+      "camis": "50014098",
+      "name": "DUNKIN",
+      "address": "272 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-04-14"
+    },
+    {
+      "camis": "50006762",
+      "name": "DZIUPLA",
+      "address": "194 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2019-12-16"
+    },
+    {
+      "camis": "50173371",
+      "name": "EARTHBAR",
+      "address": "24 RIVER STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 0,
+      "inspectionDate": "2026-11-23"
+    },
+    {
+      "camis": "41016607",
+      "name": "EAST RIVER",
+      "address": "97 SOUTH    6 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-08-15"
+    },
+    {
+      "camis": "50110703",
+      "name": "EDITH'S SANDWICH COUNTER",
+      "address": "495 LORIMER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-07-15"
+    },
+    {
+      "camis": "50164815",
+      "name": "EL GRAN CANARIO",
+      "address": "174 BORINQUEN PLACE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-05-05"
+    },
+    {
+      "camis": "50149901",
+      "name": "ESSE TACO",
+      "address": "142 NORTH    5 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-05-20"
+    },
+    {
+      "camis": "50106401",
+      "name": "FANDI MATA",
+      "address": "74 BAYARD STREET, Brooklyn, NY 11222",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2026-11-18"
+    },
+    {
+      "camis": "50056854",
+      "name": "FEDOROFF'S ROAST PORK",
+      "address": "178 NORTH   10 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2025-06-05"
+    },
+    {
+      "camis": "50173455",
+      "name": "FIGO IL GELATO ITALIANO",
+      "address": "109 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-12-31"
+    },
+    {
+      "camis": "50126709",
+      "name": "FINI PIZZA",
+      "address": "305 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2025-09-18"
+    },
+    {
+      "camis": "50071317",
+      "name": "FOOD SING",
+      "address": "172 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2025-12-01"
+    },
+    {
+      "camis": "50169401",
+      "name": "FOOLPROOF WHISKEY BAR",
+      "address": "476 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-01-15"
+    },
+    {
+      "camis": "50164292",
+      "name": "FORTUNE PLACE",
+      "address": "286 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-09-16"
+    },
+    {
+      "camis": "50106017",
+      "name": "FRANCIE",
+      "address": "134 BROADWAY, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-08-15"
+    },
+    {
+      "camis": "50044965",
+      "name": "FRESH KILLS BAR",
+      "address": "161 GRAND STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-11-24"
+    },
+    {
+      "camis": "41644006",
+      "name": "FULL CIRCLE BAR",
+      "address": "318 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-02-04"
+    },
+    {
+      "camis": "41632319",
+      "name": "FUSHIMI",
+      "address": "475 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-11-05"
+    },
+    {
+      "camis": "50144080",
+      "name": "GABRIELA",
+      "address": "90 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-08-29"
+    },
+    {
+      "camis": "50118466",
+      "name": "GARDEN CARVER",
+      "address": "187 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2026-08-05"
+    },
+    {
+      "camis": "50073840",
+      "name": "GELATERIA GENTILE",
+      "address": "253 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-03-31"
+    },
+    {
+      "camis": "50016669",
+      "name": "GEORGE AND JACKS TAP ROOM",
+      "address": "103 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-09-08"
+    },
+    {
+      "camis": "40389732",
+      "name": "GIANDO",
+      "address": "412 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2026-04-09"
+    },
+    {
+      "camis": "50169334",
+      "name": "GLORY DAYS",
+      "address": "544 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-12-07"
+    },
+    {
+      "camis": "50184111",
+      "name": "GNOCCHI ON 9TH",
+      "address": "251 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-06-30"
+    },
+    {
+      "camis": "50144181",
+      "name": "GORKHALI BROOKLYN",
+      "address": "160 HAVEMEYER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-02-04"
+    },
+    {
+      "camis": "41080814",
+      "name": "GOTTLIEB'S",
+      "address": "352 ROEBLING STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-08-05"
+    },
+    {
+      "camis": "50035038",
+      "name": "GRAN TORINO CAFE",
+      "address": "131 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-09-15"
+    },
+    {
+      "camis": "50175764",
+      "name": "GUAC TIME",
+      "address": "153 GRAND STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-04-26"
+    },
+    {
+      "camis": "50108108",
+      "name": "GUARAPO",
+      "address": "58 NORTH    3 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2025-12-17"
+    },
+    {
+      "camis": "50159098",
+      "name": "GUS & MARTY'S",
+      "address": "232 N 12TH ST, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2024-10-24"
+    },
+    {
+      "camis": "50089214",
+      "name": "GUSTO LATINO",
+      "address": "583 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2026-04-07"
+    },
+    {
+      "camis": "50042398",
+      "name": "HAVE & MEYER",
+      "address": "103 HAVEMEYER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2024-10-20"
+    },
+    {
+      "camis": "50171229",
+      "name": "HELLO SWEET SPOT",
+      "address": "380 SOUTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-01-20"
+    },
+    {
+      "camis": "50131480",
+      "name": "HIDDEN GROUNDS",
+      "address": "400 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-02-04"
+    },
+    {
+      "camis": "50106363",
+      "name": "HOLE IN THE WALL",
+      "address": "292 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-09-25"
+    },
+    {
+      "camis": "50124080",
+      "name": "HONEYBIRD COFFEE",
+      "address": "2 NORTH    6 PLACE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-05-18"
+    },
+    {
+      "camis": "41688078",
+      "name": "HORSES & DIVORCES",
+      "address": "285 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-03-18"
+    },
+    {
+      "camis": "50103207",
+      "name": "HUNGRY GHOST",
+      "address": "231 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2026-09-15"
+    },
+    {
+      "camis": "50171130",
+      "name": "I CAVALLINI",
+      "address": "284 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-09-24"
+    },
+    {
+      "camis": "50175338",
+      "name": "IMPACT KITCHEN",
+      "address": "510 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-10-05"
+    },
+    {
+      "camis": "50178498",
+      "name": "INSOMNIA COOKIES",
+      "address": "122 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-01-23"
+    },
+    {
+      "camis": "40748959",
+      "name": "IONA",
+      "address": "180 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-09-01"
+    },
+    {
+      "camis": "50175315",
+      "name": "ISLA & CO.",
+      "address": "66 GRAND STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-10-23"
+    },
+    {
+      "camis": "50125088",
+      "name": "IWAK",
+      "address": "340 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2025-10-15"
+    },
+    {
+      "camis": "50117954",
+      "name": "JACK'S WIFE FREDA",
+      "address": "258 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-05-19"
+    },
+    {
+      "camis": "50002070",
+      "name": "JACKBAR",
+      "address": "143 HAVEMEYER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-08-28"
+    },
+    {
+      "camis": "50141149",
+      "name": "JAJAJA MEXICANA",
+      "address": "119 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-01-03"
+    },
+    {
+      "camis": "50034725",
+      "name": "JANE MOTORCYCLES",
+      "address": "396 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2025-12-22"
+    },
+    {
+      "camis": "50169390",
+      "name": "JOE & THE JUICE",
+      "address": "296 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-12-18"
+    },
+    {
+      "camis": "50037645",
+      "name": "JOE'S PIZZA",
+      "address": "216 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-06-08"
+    },
+    {
+      "camis": "50010165",
+      "name": "JUICE GENERATION",
+      "address": "210 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-10-05"
+    },
+    {
+      "camis": "50079594",
+      "name": "JUICERY KITCHEN",
+      "address": "568 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 3,
+      "inspectionDate": "2025-11-19"
+    },
+    {
+      "camis": "41227319",
+      "name": "JULIETTE",
+      "address": "135 NORTH    5 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-08-28"
+    },
+    {
+      "camis": "50122436",
+      "name": "JUST SALAD",
+      "address": "182 NORTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-01-15"
+    },
+    {
+      "camis": "50078937",
+      "name": "K'FAR",
+      "address": "97 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-04-23"
+    },
+    {
+      "camis": "50119194",
+      "name": "KABOB SHACK",
+      "address": "182 HAVEMEYER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2025-06-18"
+    },
+    {
+      "camis": "50001843",
+      "name": "KEG & LANTERN",
+      "address": "104 SOUTH    4 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-08-27"
+    },
+    {
+      "camis": "50137192",
+      "name": "KIJITORA COFFEE",
+      "address": "578 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-03-18"
+    },
+    {
+      "camis": "50133892",
+      "name": "KITH TREATS",
+      "address": "25 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2025-08-05"
+    },
+    {
+      "camis": "50103228",
+      "name": "KOKOMO",
+      "address": "65 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2024-02-09"
+    },
+    {
+      "camis": "50179647",
+      "name": "KORN'S BAKERY",
+      "address": "454 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-09-01"
+    },
+    {
+      "camis": "50127235",
+      "name": "KRU",
+      "address": "190 NORTH   14 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2024-12-05"
+    },
+    {
+      "camis": "50060943",
+      "name": "L'INDUSTRIE PIZZERIA",
+      "address": "254 SOUTH    2 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2025-01-15"
+    },
+    {
+      "camis": "50098967",
+      "name": "LA BICYCLETTE BAKERY",
+      "address": "667 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2025-11-12"
+    },
+    {
+      "camis": "50175254",
+      "name": "LA LUZ DEL PUENTE",
+      "address": "231 SOUTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-05-05"
+    },
+    {
+      "camis": "50116762",
+      "name": "LA MANCHA TAPAS BAR",
+      "address": "568 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-01-02"
+    },
+    {
+      "camis": "50005984",
+      "name": "LA NONNA RISTORANTE & BAR",
+      "address": "184 KENT AVE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-07-22"
+    },
+    {
+      "camis": "50170545",
+      "name": "LA PETITE JOIE",
+      "address": "577 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-10-09"
+    },
+    {
+      "camis": "41343370",
+      "name": "LA SUPERIOR",
+      "address": "295 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2024-09-03"
+    },
+    {
+      "camis": "50102850",
+      "name": "LA TAQUERIA",
+      "address": "572 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-05-15"
+    },
+    {
+      "camis": "50116794",
+      "name": "LAMONTE",
+      "address": "557 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-11-05"
+    },
+    {
+      "camis": "41405616",
+      "name": "LAS TAINAS",
+      "address": "347 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 4,
+      "inspectionDate": "2025-12-04"
+    },
+    {
+      "camis": "50078698",
+      "name": "LASER WOLF",
+      "address": "97 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2023-10-17"
+    },
+    {
+      "camis": "50125371",
+      "name": "LAVENDER LAKE",
+      "address": "53 BROADWAY, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2024-12-05"
+    },
+    {
+      "camis": "50138662",
+      "name": "LAYLA",
+      "address": "352 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-01-15"
+    },
+    {
+      "camis": "41647899",
+      "name": "LE CROCODILE",
+      "address": "80 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-04-03"
+    },
+    {
+      "camis": "50108453",
+      "name": "LE DOGGIE COOL",
+      "address": "149 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2023-05-23"
+    },
+    {
+      "camis": "50078833",
+      "name": "LEMONS & OLIVES",
+      "address": "98A S 4TH ST, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-02-03"
+    },
+    {
+      "camis": "50100699",
+      "name": "LEO",
+      "address": "318 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2024-10-06"
+    },
+    {
+      "camis": "50141640",
+      "name": "LEON'S BAGELS",
+      "address": "128 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2025-12-17"
+    },
+    {
+      "camis": "50177795",
+      "name": "LETISH CAFE",
+      "address": "171 SOUTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-01-02"
+    },
+    {
+      "camis": "50104882",
+      "name": "LEVAIN BAKERY",
+      "address": "164 NORTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 0,
+      "inspectionDate": "2026-04-15"
+    },
+    {
+      "camis": "41555577",
+      "name": "LIGHTHOUSE",
+      "address": "145 BORINQUEN PLACE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2024-03-01"
+    },
+    {
+      "camis": "50145205",
+      "name": "LILI AND CATA",
+      "address": "44 SOUTH    3 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-05-08"
+    },
+    {
+      "camis": "50017938",
+      "name": "LILIA",
+      "address": "567 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-11-19"
+    },
+    {
+      "camis": "50133213",
+      "name": "LILLISTAR",
+      "address": "353 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2024-10-26"
+    },
+    {
+      "camis": "50128934",
+      "name": "LIMOSNEROS",
+      "address": "366 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-05-09"
+    },
+    {
+      "camis": "50043137",
+      "name": "LION'S MILK",
+      "address": "104 ROEBLING STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-09-22"
+    },
+    {
+      "camis": "50185551",
+      "name": "LION'S MILK",
+      "address": "104 ROEBLING STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-11-12"
+    },
+    {
+      "camis": "50157682",
+      "name": "LITTLE ITALY",
+      "address": "179 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-01-30"
+    },
+    {
+      "camis": "50164170",
+      "name": "LITTLE RUBY'S",
+      "address": "98 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-04-28"
+    },
+    {
+      "camis": "50171402",
+      "name": "LOAF ON PAPER",
+      "address": "64 GRAND STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 6,
+      "inspectionDate": "2025-08-04"
+    },
+    {
+      "camis": "50134984",
+      "name": "LORA SPORTS BAR",
+      "address": "163 MARCY AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-06-04"
+    },
+    {
+      "camis": "41431051",
+      "name": "LUCKY DOG",
+      "address": "303 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2026-03-20"
+    },
+    {
+      "camis": "50102221",
+      "name": "LUCY'S VIETNAMESE",
+      "address": "112 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-06-08"
+    },
+    {
+      "camis": "41543951",
+      "name": "MABLE'S SMOKEHOUSE & BANQUET HALL",
+      "address": "44 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-08-27"
+    },
+    {
+      "camis": "50123259",
+      "name": "MACOLETTA BRICK OVEN PIZZERIA",
+      "address": "56 NORTH    9 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 4,
+      "inspectionDate": "2024-01-11"
+    },
+    {
+      "camis": "50161792",
+      "name": "MAMASUSHI WILLIAMSBURG",
+      "address": "391 HOOPER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-04-09"
+    },
+    {
+      "camis": "50076132",
+      "name": "MARCY & MYRTLE",
+      "address": "101 NORTH   10 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-09-15"
+    },
+    {
+      "camis": "50051269",
+      "name": "MARTHA'S COUNTRY BAKERY",
+      "address": "263 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-08-31"
+    },
+    {
+      "camis": "50058799",
+      "name": "MARTHA'S COUNTRY BAKERY",
+      "address": "175 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 3,
+      "inspectionDate": "2025-10-20"
+    },
+    {
+      "camis": "50175130",
+      "name": "MARU COFFEE",
+      "address": "320 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 4,
+      "inspectionDate": "2026-02-21"
+    },
+    {
+      "camis": "50114896",
+      "name": "MASQUERADE",
+      "address": "351 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2024-03-01"
+    },
+    {
+      "camis": "50159814",
+      "name": "MATCHAFUL",
+      "address": "92 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-07-08"
+    },
+    {
+      "camis": "50044993",
+      "name": "MCDONALD'S",
+      "address": "267 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-04-17"
+    },
+    {
+      "camis": "50008761",
+      "name": "MEADOWSWEET",
+      "address": "149 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-11-01"
+    },
+    {
+      "camis": "50164858",
+      "name": "MEILI",
+      "address": "160 NORTH   12 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-04-13"
+    },
+    {
+      "camis": "50141153",
+      "name": "MERAKI GREEK BISTRO",
+      "address": "252 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2024-09-27"
+    },
+    {
+      "camis": "50175491",
+      "name": "METROPOLITAN BAR",
+      "address": "559 LORIMER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-12-22"
+    },
+    {
+      "camis": "41722445",
+      "name": "MIDNIGHTS",
+      "address": "149 NORTH    6 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-11-24"
+    },
+    {
+      "camis": "50146374",
+      "name": "MIDO OMAKASE ROOM",
+      "address": "221 SOUTH    1 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2025-11-21"
+    },
+    {
+      "camis": "41490788",
+      "name": "MIDWAY BAR",
+      "address": "272 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2026-05-15"
+    },
+    {
+      "camis": "50124394",
+      "name": "MILK BAR",
+      "address": "382 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2025-10-15"
+    },
+    {
+      "camis": "50081437",
+      "name": "MISI",
+      "address": "325 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-01-30"
+    },
+    {
+      "camis": "50139258",
+      "name": "MISIPASTA",
+      "address": "46 GRAND STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-03-31"
+    },
+    {
+      "camis": "50121787",
+      "name": "MISSION SANDWICH SOCIAL",
+      "address": "326 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-01-30"
+    },
+    {
+      "camis": "50080573",
+      "name": "MIZU SUSHI",
+      "address": "311 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2025-12-02"
+    },
+    {
+      "camis": "50053112",
+      "name": "MODERN LOVE",
+      "address": "317 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 8,
+      "inspectionDate": "2024-10-06"
+    },
+    {
+      "camis": "50116098",
+      "name": "MOGE TEE",
+      "address": "76 NORTH    4 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-09-18"
+    },
+    {
+      "camis": "41411052",
+      "name": "MOLE",
+      "address": "178 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2025-01-30"
+    },
+    {
+      "camis": "50001204",
+      "name": "MON CHER MARKET",
+      "address": "339 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 8,
+      "inspectionDate": "2025-07-18"
+    },
+    {
+      "camis": "50084708",
+      "name": "MONARCH IZAKAYA",
+      "address": "146 METROPOLITAN AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-06-27"
+    },
+    {
+      "camis": "50094640",
+      "name": "MONTESACRO",
+      "address": "432 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2025-02-18"
+    },
+    {
+      "camis": "50154201",
+      "name": "MOONBURGER",
+      "address": "126 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2024-10-03"
+    },
+    {
+      "camis": "50001228",
+      "name": "MOTORINO",
+      "address": "139 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2025-10-30"
+    },
+    {
+      "camis": "50145465",
+      "name": "MR. MELO",
+      "address": "61 WITHERS STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2026-04-01"
+    },
+    {
+      "camis": "50124536",
+      "name": "MUGS ALE HOUSE / RICK & PETE'S",
+      "address": "125 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2025-12-04"
+    },
+    {
+      "camis": "50162133",
+      "name": "MUMBAI PLACE",
+      "address": "493 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2025-01-02"
+    },
+    {
+      "camis": "50057786",
+      "name": "MUSASHI ASIAN CUISINE",
+      "address": "495 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-03-30"
+    },
+    {
+      "camis": "50061459",
+      "name": "MUSIC HALL OF WILLIAMSBURG",
+      "address": "66 NORTH    6 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2022-06-10"
+    },
+    {
+      "camis": "50142806",
+      "name": "MYA & BROOKLYN",
+      "address": "46 ROEBLING STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2025-01-02"
+    },
+    {
+      "camis": "50189160",
+      "name": "MYHOUSE COFFEE",
+      "address": "390 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-11-10"
+    },
+    {
+      "camis": "41102075",
+      "name": "MYMOON",
+      "address": "184 NORTH   10 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2025-01-17"
+    },
+    {
+      "camis": "50114172",
+      "name": "NAMI NORI",
+      "address": "236 NORTH   12 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-10-24"
+    },
+    {
+      "camis": "50137037",
+      "name": "NAN XIANG EXPRESS",
+      "address": "167 GRAND STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-10-05"
+    },
+    {
+      "camis": "50161189",
+      "name": "NARA CHICKEN KOREAN CUISINE",
+      "address": "137 HAVEMEYER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-02-17"
+    },
+    {
+      "camis": "50160226",
+      "name": "NAYA",
+      "address": "203 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-10-20"
+    },
+    {
+      "camis": "50146919",
+      "name": "NEM'S JAPANDI BISTRO / KOI BA",
+      "address": "80 NORTH    6 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-03-21"
+    },
+    {
+      "camis": "50003918",
+      "name": "NEW APOLO",
+      "address": "508 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2025-12-01"
+    },
+    {
+      "camis": "50103790",
+      "name": "NICKY'S UNISEX",
+      "address": "90 SOUTH    4 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-01-15"
+    },
+    {
+      "camis": "41458613",
+      "name": "NIGHT OF JOY",
+      "address": "667 LORIMER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-11-19"
+    },
+    {
+      "camis": "50128133",
+      "name": "NIPPON CHA",
+      "address": "214 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 8,
+      "inspectionDate": "2026-06-08"
+    },
+    {
+      "camis": "41591414",
+      "name": "NITEHAWK CINEMA/ LO-RES BAR",
+      "address": "136 METROPOLITAN AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2024-12-12"
+    },
+    {
+      "camis": "50161323",
+      "name": "NOZOMI",
+      "address": "130 GRAND STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-01-16"
+    },
+    {
+      "camis": "50168950",
+      "name": "NYC FILM LAB",
+      "address": "185 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2026-02-13"
+    },
+    {
+      "camis": "50144496",
+      "name": "NYLA CAFE",
+      "address": "402 SOUTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-03-23"
+    },
+    {
+      "camis": "50091699",
+      "name": "OASIS",
+      "address": "168 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2025-07-29"
+    },
+    {
+      "camis": "50177199",
+      "name": "OBERON",
+      "address": "482 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-05-01"
+    },
+    {
+      "camis": "50108441",
+      "name": "ODDFELLOWS ICE CREAM CO.",
+      "address": "40 S RIVER ST, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2025-07-29"
+    },
+    {
+      "camis": "50076322",
+      "name": "OH BOY",
+      "address": "84 HAVEMEYER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-05-13"
+    },
+    {
+      "camis": "50118970",
+      "name": "OLAS COFFEE COMPANY",
+      "address": "495 LORIMER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-11-16"
+    },
+    {
+      "camis": "41718493",
+      "name": "ON TRACK BAR (OTB)",
+      "address": "141 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-11-05"
+    },
+    {
+      "camis": "41430562",
+      "name": "ONTARIO",
+      "address": "559 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-04-22"
+    },
+    {
+      "camis": "41686481",
+      "name": "OREGANO",
+      "address": "102 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2026-11-23"
+    },
+    {
+      "camis": "50176166",
+      "name": "OSLO COFFEE ROASTERS",
+      "address": "133 ROEBLING STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-10-14"
+    },
+    {
+      "camis": "50178283",
+      "name": "OSLO COFFEE ROASTERS",
+      "address": "328 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-03-06"
+    },
+    {
+      "camis": "50117495",
+      "name": "PALOMA COFFEE & BAKERY",
+      "address": "349 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2025-12-05"
+    },
+    {
+      "camis": "50004337",
+      "name": "PANINI LA CAFE",
+      "address": "45 LEE AVENUE, Brooklyn, NY 11211",
+      "nta": "BK72",
+      "ntaName": "Williamsburg",
+      "score": 13,
+      "inspectionDate": "2026-08-10"
+    },
+    {
+      "camis": "50169071",
+      "name": "PAOLINA",
+      "address": "287 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2026-02-12"
+    },
+    {
+      "camis": "50170509",
+      "name": "PARIS BAGUETTE",
+      "address": "185 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2025-07-02"
+    },
+    {
+      "camis": "50159498",
+      "name": "PARTEA XP WILLIAMSBURG",
+      "address": "292 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2025-05-27"
+    },
+    {
+      "camis": "50103299",
+      "name": "PARTNERS COFFEE",
+      "address": "125 NORTH    6 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2025-11-28"
+    },
+    {
+      "camis": "50003685",
+      "name": "PATISSERIE TOMOKO",
+      "address": "568 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 8,
+      "inspectionDate": "2026-08-25"
+    },
+    {
+      "camis": "41263597",
+      "name": "PATRIZIA'S OF WILLIAMSBURG",
+      "address": "35 BROADWAY, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-08-28"
+    },
+    {
+      "camis": "40736005",
+      "name": "PETE'S CANDY STORE",
+      "address": "709 LORIMER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-08-29"
+    },
+    {
+      "camis": "40364335",
+      "name": "PETER LUGER STEAKHOUSE",
+      "address": "178 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-04-06"
+    },
+    {
+      "camis": "50079989",
+      "name": "PICA PICA CON SABOR",
+      "address": "392 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK72",
+      "ntaName": "Williamsburg",
+      "score": 5,
+      "inspectionDate": "2026-03-19"
+    },
+    {
+      "camis": "41444866",
+      "name": "PIES-N-THIGHS",
+      "address": "166 SOUTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 4,
+      "inspectionDate": "2026-04-20"
+    },
+    {
+      "camis": "41471348",
+      "name": "PINKERTON WINE BAR",
+      "address": "263 NORTH    6 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 6,
+      "inspectionDate": "2025-07-18"
+    },
+    {
+      "camis": "50112428",
+      "name": "PINKFROG CAFE",
+      "address": "221 NORTH    9 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 6,
+      "inspectionDate": "2025-01-17"
+    },
+    {
+      "camis": "50125712",
+      "name": "PLAYA BOWLS",
+      "address": "181 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-01-20"
+    },
+    {
+      "camis": "50113356",
+      "name": "POETICA COFFEE",
+      "address": "561 LORIMER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2026-09-22"
+    },
+    {
+      "camis": "50175950",
+      "name": "POKE BURRITO WILLIAMSBURG",
+      "address": "265 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-04-06"
+    },
+    {
+      "camis": "50140575",
+      "name": "POKEBAB",
+      "address": "209 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2026-11-04"
+    },
+    {
+      "camis": "50172727",
+      "name": "POKEWORKS",
+      "address": "169 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-11-19"
+    },
+    {
+      "camis": "50032828",
+      "name": "POKITO",
+      "address": "155 SOUTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-08-29"
+    },
+    {
+      "camis": "50116861",
+      "name": "POPEYES",
+      "address": "275 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2025-12-02"
+    },
+    {
+      "camis": "50166720",
+      "name": "POPUP BAGELS",
+      "address": "661 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-11-10"
+    },
+    {
+      "camis": "50083577",
+      "name": "PPL COFFEE",
+      "address": "233 SOUTH    1 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-08-17"
+    },
+    {
+      "camis": "50112919",
+      "name": "PROPAGANDA",
+      "address": "360 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-01-21"
+    },
+    {
+      "camis": "50153837",
+      "name": "PSARAKI",
+      "address": "420 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 8,
+      "inspectionDate": "2024-10-18"
+    },
+    {
+      "camis": "50110325",
+      "name": "PUEBLO QUERIDO COFFEE",
+      "address": "34 NORTH    6 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 8,
+      "inspectionDate": "2026-06-01"
+    },
+    {
+      "camis": "50163108",
+      "name": "PURA VIDA",
+      "address": "25 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-07-08"
+    },
+    {
+      "camis": "50137625",
+      "name": "QUINOA KITCHEN",
+      "address": "287 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-09-08"
+    },
+    {
+      "camis": "41286440",
+      "name": "RADEGAST HALL & BIERGARTEN",
+      "address": "113 NORTH    3 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-04-28"
+    },
+    {
+      "camis": "50179034",
+      "name": "RAFFAELLA",
+      "address": "229 SOUTH    3 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-12-22"
+    },
+    {
+      "camis": "40365546",
+      "name": "REBEN LUNCHEONETTE",
+      "address": "229 HAVEMEYER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-08-31"
+    },
+    {
+      "camis": "50161309",
+      "name": "RECESS GROVE",
+      "address": "327 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2026-07-17"
+    },
+    {
+      "camis": "50112047",
+      "name": "RECETTE",
+      "address": "103 HAVEMEYER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 3,
+      "inspectionDate": "2025-03-03"
+    },
+    {
+      "camis": "40943621",
+      "name": "REDD'S TAVERN",
+      "address": "511 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-11-19"
+    },
+    {
+      "camis": "50159883",
+      "name": "REFORESTERS LABORATORY",
+      "address": "147 METROPOLITAN AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-01-03"
+    },
+    {
+      "camis": "50168465",
+      "name": "RHYTHM ZERO",
+      "address": "209 NORTH   11 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2026-02-27"
+    },
+    {
+      "camis": "50014419",
+      "name": "ROCKA ROLLA",
+      "address": "486 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-07-16"
+    },
+    {
+      "camis": "50125669",
+      "name": "ROEBLING PIZZERIA",
+      "address": "326 ROEBLING STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2026-03-11"
+    },
+    {
+      "camis": "41156745",
+      "name": "ROEBLING SPORTING CLUB",
+      "address": "225 NORTH    8 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-02-04"
+    },
+    {
+      "camis": "50122743",
+      "name": "ROKA MODERN MEDITERRANEAN",
+      "address": "349 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-02-04"
+    },
+    {
+      "camis": "50089510",
+      "name": "ROSA'S PIZZA",
+      "address": "374 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2026-10-26"
+    },
+    {
+      "camis": "50112535",
+      "name": "ROSSI'S LOUNGE",
+      "address": "25 BROADWAY, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-10-05"
+    },
+    {
+      "camis": "50161757",
+      "name": "ROUND TABLE BREWERY",
+      "address": "245 SOUTH    1 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-03-19"
+    },
+    {
+      "camis": "50160095",
+      "name": "RUDE MOUTH",
+      "address": "359 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2025-11-06"
+    },
+    {
+      "camis": "41530529",
+      "name": "SABOR LATINO",
+      "address": "347 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-08-05"
+    },
+    {
+      "camis": "50033708",
+      "name": "SAMURAI MAMA",
+      "address": "205 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2024-10-26"
+    },
+    {
+      "camis": "50115166",
+      "name": "SANTA FE BK",
+      "address": "178 NORTH    8 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-05-15"
+    },
+    {
+      "camis": "50101489",
+      "name": "SAUCED",
+      "address": "331 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-05-06"
+    },
+    {
+      "camis": "50093071",
+      "name": "SAVORY THAI",
+      "address": "378 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 4,
+      "inspectionDate": "2026-02-04"
+    },
+    {
+      "camis": "41123001",
+      "name": "SAZON PEREZ",
+      "address": "417 SOUTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-01-02"
+    },
+    {
+      "camis": "50043829",
+      "name": "SETAGAYA",
+      "address": "280 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-10-09"
+    },
+    {
+      "camis": "50083578",
+      "name": "SHAKE SHACK",
+      "address": "160 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2025-12-01"
+    },
+    {
+      "camis": "50001546",
+      "name": "SHALOM JAPAN",
+      "address": "310 SOUTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-12-17"
+    },
+    {
+      "camis": "50088354",
+      "name": "SILVER LIGHT TAVERN",
+      "address": "689 LORIMER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-10-09"
+    },
+    {
+      "camis": "41243506",
+      "name": "SIMPLE CAFE",
+      "address": "346 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-04-18"
+    },
+    {
+      "camis": "41495525",
+      "name": "SINGAS FAMOUS PIZZA",
+      "address": "512 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 8,
+      "inspectionDate": "2025-08-28"
+    },
+    {
+      "camis": "41716520",
+      "name": "SKINNY DENNIS",
+      "address": "152 METROPOLITAN AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2025-07-24"
+    },
+    {
+      "camis": "50104827",
+      "name": "SOCIAL HOUSE CAFE",
+      "address": "60 BROADWAY, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2025-10-09"
+    },
+    {
+      "camis": "50147377",
+      "name": "SPRINGBONE KITCHEN",
+      "address": "277 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-07-16"
+    },
+    {
+      "camis": "41472439",
+      "name": "ST. ANSELM",
+      "address": "355 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2025-11-06"
+    },
+    {
+      "camis": "41644539",
+      "name": "ST. MAZIE",
+      "address": "345 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-01-08"
+    },
+    {
+      "camis": "50013019",
+      "name": "STARBUCKS",
+      "address": "405 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 0,
+      "inspectionDate": "2026-10-30"
+    },
+    {
+      "camis": "50171165",
+      "name": "STRETCH PIZZA",
+      "address": "320 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2026-01-22"
+    },
+    {
+      "camis": "50135041",
+      "name": "SUGARFISH",
+      "address": "157 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 0,
+      "inspectionDate": "2025-07-08"
+    },
+    {
+      "camis": "50177323",
+      "name": "SUMP COFFEE",
+      "address": "347A BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-02-26"
+    },
+    {
+      "camis": "50056175",
+      "name": "SUNDAY IN BROOKLYN",
+      "address": "348 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-03-23"
+    },
+    {
+      "camis": "50135554",
+      "name": "SUNGOLD / WATER TOWER BAR / ART WILLIAMSBURG / LOBBY BAR / MIRROR BAR",
+      "address": "96 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2025-01-15"
+    },
+    {
+      "camis": "50139286",
+      "name": "SUNRISE EAST CHINESE",
+      "address": "562 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-09-08"
+    },
+    {
+      "camis": "50131168",
+      "name": "SUPER BURRITO",
+      "address": "320 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-07-31"
+    },
+    {
+      "camis": "50131915",
+      "name": "SUPREME PIZZA",
+      "address": "297 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-05-13"
+    },
+    {
+      "camis": "40799991",
+      "name": "SURF BAR",
+      "address": "139 NORTH    6 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-11-12"
+    },
+    {
+      "camis": "50168063",
+      "name": "SUSHI SHIRO",
+      "address": "568 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2026-02-12"
+    },
+    {
+      "camis": "41701697",
+      "name": "SUZUME",
+      "address": "545 LORIMER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2025-06-18"
+    },
+    {
+      "camis": "50004403",
+      "name": "SWALLOW CAFE",
+      "address": "205 NORTH    9 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 8,
+      "inspectionDate": "2026-05-26"
+    },
+    {
+      "camis": "41692608",
+      "name": "SWEET CHICK",
+      "address": "164 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2025-06-26"
+    },
+    {
+      "camis": "50165389",
+      "name": "SWEET FIRE CAFE & STUDIO",
+      "address": "338 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK72",
+      "ntaName": "Williamsburg",
+      "score": 5,
+      "inspectionDate": "2026-10-26"
+    },
+    {
+      "camis": "50017284",
+      "name": "SWEETGREEN",
+      "address": "162 NORTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 3,
+      "inspectionDate": "2026-04-29"
+    },
+    {
+      "camis": "41047941",
+      "name": "SWEETWATER",
+      "address": "105 NORTH    6 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 4,
+      "inspectionDate": "2025-11-10"
+    },
+    {
+      "camis": "41449122",
+      "name": "TABARE",
+      "address": "221 SOUTH    1 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2024-12-26"
+    },
+    {
+      "camis": "50122705",
+      "name": "TACO BELL",
+      "address": "283 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-09-10"
+    },
+    {
+      "camis": "50114598",
+      "name": "TACO SANTANA",
+      "address": "301 KEAP STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2026-04-07"
+    },
+    {
+      "camis": "50084684",
+      "name": "TACOCINA",
+      "address": "25 RIVER STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2025-07-24"
+    },
+    {
+      "camis": "50099117",
+      "name": "TACOMBI",
+      "address": "242 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-01-12"
+    },
+    {
+      "camis": "50079608",
+      "name": "TAIYAKI NYC",
+      "address": "294 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2025-10-06"
+    },
+    {
+      "camis": "41690338",
+      "name": "TEA BAR",
+      "address": "506 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-12-04"
+    },
+    {
+      "camis": "50033492",
+      "name": "TEDDY'S BAR & GRILL",
+      "address": "96 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-08-27"
+    },
+    {
+      "camis": "50078935",
+      "name": "THE APARTMENT / HOX COFFEE SHOP",
+      "address": "97 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 0,
+      "inspectionDate": "2026-05-11"
+    },
+    {
+      "camis": "41498400",
+      "name": "THE BEDFORD",
+      "address": "110 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2026-01-15"
+    },
+    {
+      "camis": "50014882",
+      "name": "THE BIG WHISKEY",
+      "address": "524 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2025-05-07"
+    },
+    {
+      "camis": "50076943",
+      "name": "THE BUTCHER'S DAUGHTER",
+      "address": "271 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 8,
+      "inspectionDate": "2025-03-31"
+    },
+    {
+      "camis": "50117780",
+      "name": "THE CACTUS SHOP",
+      "address": "231 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2025-12-17"
+    },
+    {
+      "camis": "50175490",
+      "name": "THE CHARLESTON",
+      "address": "174 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-08-03"
+    },
+    {
+      "camis": "50115620",
+      "name": "THE CLONARD",
+      "address": "506 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-08-12"
+    },
+    {
+      "camis": "41046913",
+      "name": "THE CONTINENTAL",
+      "address": "75 RUTLEDGE STREET, Brooklyn, NY 11249",
+      "nta": "BK72",
+      "ntaName": "Williamsburg",
+      "score": 12,
+      "inspectionDate": "2026-03-06"
+    },
+    {
+      "camis": "50057940",
+      "name": "THE CRAIC",
+      "address": "488 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-12-12"
+    },
+    {
+      "camis": "41677257",
+      "name": "THE EXLEY",
+      "address": "1 JACKSON STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-08-08"
+    },
+    {
+      "camis": "50034287",
+      "name": "THE FOUR HORSEMEN",
+      "address": "295 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 8,
+      "inspectionDate": "2026-09-23"
+    },
+    {
+      "camis": "41363092",
+      "name": "THE GIBSON",
+      "address": "108 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 11,
+      "inspectionDate": "2026-04-09"
+    },
+    {
+      "camis": "41268000",
+      "name": "THE GUTTER",
+      "address": "200 NORTH   14 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 8,
+      "inspectionDate": "2025-05-28"
+    },
+    {
+      "camis": "41635973",
+      "name": "THE KENT ALE HOUSE",
+      "address": "51 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-11-24"
+    },
+    {
+      "camis": "50064079",
+      "name": "THE LE LABO CAFE OF WILLIAMSBURG BROOKLYN N.Y.C",
+      "address": "120 NORTH    6 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2026-01-28"
+    },
+    {
+      "camis": "41085065",
+      "name": "THE LEVEE",
+      "address": "212 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-06-18"
+    },
+    {
+      "camis": "50112607",
+      "name": "THE MCCARREN",
+      "address": "595 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2026-04-01"
+    },
+    {
+      "camis": "50156484",
+      "name": "THE MOUTH",
+      "address": "24 MARCY AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-08-25"
+    },
+    {
+      "camis": "50169843",
+      "name": "THE QUARTER CLUB",
+      "address": "312 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-12-06"
+    },
+    {
+      "camis": "50160010",
+      "name": "THE SNAIL",
+      "address": "544 MANHATTAN AVENUE, Brooklyn, NY 11222",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-07-02"
+    },
+    {
+      "camis": "50163679",
+      "name": "THE TEST BREWERY",
+      "address": "302 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2025-12-06"
+    },
+    {
+      "camis": "41525768",
+      "name": "THE WEST",
+      "address": "379 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-10-21"
+    },
+    {
+      "camis": "41524607",
+      "name": "THE WHISKEY BROOKLYN",
+      "address": "44 BERRY STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2024-10-18"
+    },
+    {
+      "camis": "41404797",
+      "name": "THE WOODS / DOMINGO'S",
+      "address": "48 SOUTH    4 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2024-10-03"
+    },
+    {
+      "camis": "50063788",
+      "name": "THINK COFFEE",
+      "address": "10 DEVOE STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-09-03"
+    },
+    {
+      "camis": "50090601",
+      "name": "TIPSY SCOOP",
+      "address": "270 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-04-04"
+    },
+    {
+      "camis": "50144814",
+      "name": "TITI'S EMPANADAS",
+      "address": "160 HAVEMEYER STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2026-02-27"
+    },
+    {
+      "camis": "50123379",
+      "name": "TONCHIN BROOKLYN",
+      "address": "109 NORTH    3 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-07-08"
+    },
+    {
+      "camis": "41472695",
+      "name": "TRAIF",
+      "address": "229 SOUTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 5,
+      "inspectionDate": "2026-06-05"
+    },
+    {
+      "camis": "40375108",
+      "name": "TURKEY'S NEST TAVERN",
+      "address": "94 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-11-26"
+    },
+    {
+      "camis": "50100989",
+      "name": "TWO HANDS",
+      "address": "262 KENT AVE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-04-25"
+    },
+    {
+      "camis": "50080387",
+      "name": "UME",
+      "address": "237 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2022-11-03"
+    },
+    {
+      "camis": "50088478",
+      "name": "VAN LEEUWEN ICE CREAM",
+      "address": "204 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2026-01-15"
+    },
+    {
+      "camis": "41630803",
+      "name": "VANESSA'S DUMPLING HOUSE",
+      "address": "310 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-01-22"
+    },
+    {
+      "camis": "41232125",
+      "name": "VELVET LOUNGE",
+      "address": "174 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2025-05-14"
+    },
+    {
+      "camis": "50128374",
+      "name": "VERA CRUZ ON BEDFORD AVE",
+      "address": "195 BEDFORD AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2025-09-12"
+    },
+    {
+      "camis": "50156797",
+      "name": "VINNIE'S PIZZERIA",
+      "address": "148 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 2,
+      "inspectionDate": "2024-10-02"
+    },
+    {
+      "camis": "50179914",
+      "name": "WAYNE & SONS",
+      "address": "404 WYTHE AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-10-05"
+    },
+    {
+      "camis": "50087104",
+      "name": "WE GOT COMPANY",
+      "address": "441 METROPOLITAN AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 9,
+      "inspectionDate": "2026-04-15"
+    },
+    {
+      "camis": "50070083",
+      "name": "WEEKENDS",
+      "address": "155 SOUTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-11-06"
+    },
+    {
+      "camis": "50060315",
+      "name": "WEI'S WILLIAMSBURG",
+      "address": "145 BORINQUEN PLACE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-01-17"
+    },
+    {
+      "camis": "50182705",
+      "name": "WENDY'S",
+      "address": "277 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2026-04-16"
+    },
+    {
+      "camis": "50130753",
+      "name": "WESTVILLE",
+      "address": "658 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2025-03-10"
+    },
+    {
+      "camis": "50073073",
+      "name": "WILD GINGER",
+      "address": "182 NORTH   10 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-09-11"
+    },
+    {
+      "camis": "41721782",
+      "name": "WILLIAMSBURG CINEMAS",
+      "address": "217 GRAND STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 4,
+      "inspectionDate": "2026-08-10"
+    },
+    {
+      "camis": "41672156",
+      "name": "WILLIAMSBURG PIZZA",
+      "address": "265 UNION AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-10-14"
+    },
+    {
+      "camis": "50084746",
+      "name": "WILLIAMSBURG THAI CUISINE",
+      "address": "212 BEDFORD AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2025-08-21"
+    },
+    {
+      "camis": "50086994",
+      "name": "WING STOP",
+      "address": "284 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-10-27"
+    },
+    {
+      "camis": "50153049",
+      "name": "WONDER",
+      "address": "200 KENT AVENUE, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2025-03-20"
+    },
+    {
+      "camis": "41472755",
+      "name": "WOODHUL WINE BAR",
+      "address": "644 DRIGGS AVENUE, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 10,
+      "inspectionDate": "2026-08-20"
+    },
+    {
+      "camis": "50099946",
+      "name": "WORK CAFE",
+      "address": "85 NORTH    6 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-08-27"
+    },
+    {
+      "camis": "50157154",
+      "name": "X-GOLF BROOKLYN",
+      "address": "105 NORTH   13 STREET, Brooklyn, NY 11249",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2026-05-19"
+    },
+    {
+      "camis": "50131182",
+      "name": "XI'AN FAMOUS FOODS",
+      "address": "209 NORTH    8 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2026-01-27"
+    },
+    {
+      "camis": "41662349",
+      "name": "XIXA",
+      "address": "241 SOUTH    4 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 12,
+      "inspectionDate": "2025-11-24"
+    },
+    {
+      "camis": "41411291",
+      "name": "ZAMAAN",
+      "address": "349 BROADWAY, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 13,
+      "inspectionDate": "2024-11-19"
+    },
+    {
+      "camis": "50063130",
+      "name": "ZEFF'S PIZZERIA",
+      "address": "312 SOUTH    3 STREET, Brooklyn, NY 11211",
+      "nta": "BK73",
+      "ntaName": "North Side-South Side",
+      "score": 7,
+      "inspectionDate": "2026-10-05"
+    }
+  ]
+}
