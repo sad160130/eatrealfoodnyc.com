@@ -317,6 +317,7 @@ export function restaurantListingTitle(input: {
   snapshot: Date
   rating?: number | null
   reviews?: number | null
+  hostPermit?: boolean
 }): string {
   const grade = letterGrade(input.grade)
   const month = formatInspectionMonth(input.inspectionDate)
@@ -343,7 +344,16 @@ export function restaurantListingTitle(input: {
           `${shortName} Reviews`,
         ]
     : []
-  const titled = grade
+  const titled = grade && input.hostPermit
+    ? fitTitle(
+        [
+          hood ? `${shortName}, ${hood} | Host permit Grade ${grade}` : null,
+          `${shortName} | Host permit Grade ${grade}`,
+          shortName,
+        ],
+        { allowBrand: false, max: TITLE_MAX, cap: TITLE_MAX }
+      )
+    : grade
     ? fitTitle(
         [
           ...reviewCandidates,
@@ -389,6 +399,7 @@ export function restaurantListingDescription(input: {
   rating: number | null
   reviews: number | null
   tags: string[]
+  hostPermit?: { camis: string; dba: string } | null
 }): string {
   const grade = letterGrade(input.grade)
   const month = input.snapshot && !inspectionIsRecent(input.inspectionDate, input.snapshot)
@@ -402,7 +413,12 @@ export function restaurantListingDescription(input: {
       ? `${input.name}: ${type} in ${place}.`
       : `${input.name}${place ? ` in ${place}` : ""}.`
   let gradeSentence: string
-  if (grade) {
+  if (input.hostPermit && grade) {
+    const bits = [`NYC DOHMH Grade ${grade}`]
+    if (input.score != null) bits.push(`score ${input.score}`)
+    if (month) bits.push(`inspected ${month}`)
+    gradeSentence = `Inspected under host kitchen permit ${input.hostPermit.dba}, CAMIS ${input.hostPermit.camis}: ${bits.join(", ")}.`
+  } else if (grade) {
     const bits = [`NYC DOHMH Grade ${grade}`]
     if (input.score != null) bits.push(`score ${input.score}`)
     if (month) bits.push(`inspected ${month}`)

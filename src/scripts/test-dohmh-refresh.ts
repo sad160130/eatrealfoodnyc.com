@@ -173,6 +173,62 @@ const notYetGraded = planInspectionUpdates(
 )
 assert(notYetGraded.writes.length === 1 && notYetGraded.writes[0].toGrade === null, "a newer N code clears the letter instead of painting a badge")
 
+const heavyPlateAddress = "800 Third Avenue, New York, NY 10022"
+const wonderAddressKey = "800|3 ave|10022"
+assert(
+  addressKeyFromListing(heavyPlateAddress) !== wonderAddressKey,
+  "Third Avenue and 3 AVENUE do not share an address key"
+)
+const hostKitchenWrite = planInspectionUpdates(
+  [
+    listing({
+      id: 50,
+      name: "The Heavy Plate",
+      address: heavyPlateAddress,
+      borough: "Manhattan",
+      inspection_grade: "A",
+      inspection_score: 11,
+      inspection_date: "10/2/2025",
+      inspection_camis: "50156850",
+    }),
+  ],
+  [
+    snapshot({
+      camis: "50156850",
+      name: "WONDER",
+      inspectionDate: "2026-12-01",
+      grade: "B",
+      score: 20,
+      addressKey: wonderAddressKey,
+    }),
+    snapshot({
+      camis: "40403657",
+      name: "J.F. SEAGRAM & SONS, INC (BFS)",
+      inspectionDate: "2026-12-01",
+      grade: "A",
+      score: 2,
+      addressKey: wonderAddressKey,
+    }),
+  ]
+)
+assert(
+  hostKitchenWrite.writes.length === 1 && hostKitchenWrite.writes[0].matchedBy === "camis" && hostKitchenWrite.writes[0].camis === "50156850" && hostKitchenWrite.writes[0].toGrade === "B",
+  "a stored CAMIS updates the host-kitchen listing even when the street keys differ"
+)
+const camisMissing = planInspectionUpdates(
+  [listing({ id: 51, name: "Wonder", address: "1 Other St, New York, NY 10001", inspection_camis: "50156850" })],
+  [snapshot({ camis: "999", name: "Wonder", inspectionDate: "2026-12-01", addressKey: "1|other st|10001" })]
+)
+assert(camisMissing.writes.length === 0 && camisMissing.unmatched === 1, "a stored CAMIS does not fall through to a name or address match")
+const sharedCamis = planInspectionUpdates(
+  [
+    listing({ id: 52, name: "The Heavy Plate", address: heavyPlateAddress, inspection_camis: "50156850", inspection_date: "10/2/2025" }),
+    listing({ id: 53, name: "Wonder Midtown East", address: "800 3 Avenue, New York, NY 10022", inspection_camis: "50156850", inspection_date: "10/2/2025" }),
+  ],
+  [snapshot({ camis: "50156850", name: "WONDER", inspectionDate: "2026-12-02", grade: "A", score: 9, addressKey: wonderAddressKey })]
+)
+assert(sharedCamis.writes.length === 2 && sharedCamis.writes.every((write) => write.camis === "50156850"), "two listings can share one host CAMIS")
+
 const snapshots = snapshotsFromInspections([
   {
     camis: "1",

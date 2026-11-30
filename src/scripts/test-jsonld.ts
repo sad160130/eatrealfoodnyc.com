@@ -91,7 +91,7 @@ const unrated = buildRestaurantSchema({
   updated_at: "2026-01-01T00:00:00.000Z",
 })
 assert.equal("aggregateRating" in unrated, false)
-assert.deepEqual(JSON.parse(JSON.stringify(unrated)).servesCuisine, ["Healthy food"])
+assert.equal("servesCuisine" in JSON.parse(JSON.stringify(unrated)), false)
 
 const list = buildHubItemList({
   name: "Healthy Restaurants in SoHo",

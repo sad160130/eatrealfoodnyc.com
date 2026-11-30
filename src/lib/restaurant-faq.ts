@@ -1,4 +1,5 @@
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
+import { hostKitchenFaqs, isHostKitchenPermit } from "@/lib/host-kitchen"
 import { letterGrade } from "@/lib/seo-titles"
 import { parseDietaryTags, parseWorkingHours } from "@/lib/utils"
 import type { NearbyGradeA } from "@/lib/nearby-grade-a"
@@ -17,7 +18,25 @@ export function restaurantFaqs(input: {
   reviews: number | null
   dataMonth: string
   nearby: NearbyGradeA[]
+  inspectionAttribution?: string | null
+  inspectionCamis?: string | null
+  inspectionPermitDba?: string | null
+  menuUrl?: string | null
+  instagramUrl?: string | null
 }): Array<{ question: string; answer: string }> {
+  if (isHostKitchenPermit(input.inspectionAttribution)) {
+    return hostKitchenFaqs({
+      name: input.name,
+      grade: input.grade,
+      score: input.score,
+      inspectionDate: input.inspectionDate,
+      address: input.address,
+      camis: input.inspectionCamis ?? null,
+      permitDba: input.inspectionPermitDba ?? null,
+      menuUrl: input.menuUrl ?? null,
+      instagramUrl: input.instagramUrl ?? null,
+    })
+  }
   const faqs: Array<{ question: string; answer: string }> = []
   const grade = letterGrade(input.grade)
   const parsed = parseInspectionDate(input.inspectionDate)

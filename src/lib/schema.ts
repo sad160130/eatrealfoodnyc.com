@@ -1,5 +1,6 @@
 import type { RestaurantReview, ReviewsSummary } from "./reviews"
 import { presentGrade } from "@/lib/grade-display"
+import { hostKitchenGradeValue, isHostKitchenPermit } from "@/lib/host-kitchen"
 import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
 import { founderPersons, guideAuthors } from "@/lib/founders"
 import { listingStamp } from "@/lib/listing-stamp"
@@ -120,22 +121,49 @@ export function openingHoursSpecification(raw: string | null | undefined) {
   return specs.length > 0 ? specs : undefined
 }
 
+function postalCode(address: string | null | undefined): string | undefined {
+  return address?.match(/\b(\d{5})(?:-\d{4})?\b/)?.[1]
+}
+
 export function buildRestaurantSchema(restaurant: {
-  name: string; slug: string; address: string; city?: string | null; state?: string | null;
+  name: string; slug: string; address: string; street?: string | null; city?: string | null; state?: string | null;
   latitude: number | null; longitude: number | null;
-  phone: string | null; website: string | null; type: string | null; rating: number | null;
+  phone: string | null; website: string | null; company_instagram?: string | null;
+  type: string | null; rating: number | null;
   reviews: number | null; inspection_grade: string | null; inspection_score?: number | null;
   inspection_date?: string | null;
+  inspection_camis?: string | null;
+  inspection_permit_dba?: string | null;
+  inspection_attribution?: string | null;
   photo?: string | null;
   working_hours?: string | null;
   updated_at: string | Date;
 }) {
   const gradeView = presentGrade(restaurant.inspection_grade)
+  const hostPermit = isHostKitchenPermit(restaurant.inspection_attribution)
   const hours = openingHoursSpecification(restaurant.working_hours)
+  const street = restaurant.street?.trim()
+  const zip = street ? postalCode(restaurant.address) : undefined
+  const sameAs = [restaurant.website, restaurant.company_instagram]
+    .map((value) => value?.trim())
+    .filter((value): value is string => Boolean(value))
   const additionalProperty = [
-    { "@type": "PropertyValue" as const, name: "NYC Health Inspection Grade", value: gradeView.title },
+    {
+      "@type": "PropertyValue" as const,
+      name: "NYC Health Inspection Grade",
+      value: hostPermit ? hostKitchenGradeValue(gradeView.title) : gradeView.title,
+    },
     ...(restaurant.inspection_score != null
       ? [{ "@type": "PropertyValue" as const, name: "NYC Health Inspection Score", value: restaurant.inspection_score }]
+      : []),
+    ...(hostPermit && restaurant.inspection_camis
+      ? [{ "@type": "PropertyValue" as const, name: "Host kitchen permit CAMIS", value: restaurant.inspection_camis }]
+      : []),
+    ...(hostPermit && restaurant.inspection_permit_dba
+      ? [{ "@type": "PropertyValue" as const, name: "Host kitchen permit DBA", value: restaurant.inspection_permit_dba }]
+      : []),
+    ...(hostPermit
+      ? [{ "@type": "PropertyValue" as const, name: "Inspection attribution", value: restaurant.inspection_attribution }]
       : []),
   ]
   return {
@@ -145,17 +173,18 @@ export function buildRestaurantSchema(restaurant: {
     url: `${SITE_URL}/restaurants/${restaurant.slug}`,
     address: {
       "@type": "PostalAddress",
-      streetAddress: restaurant.address,
+      streetAddress: street || restaurant.address,
       addressLocality: restaurant.city || "New York",
       addressRegion: stateCode(restaurant.state),
+      ...(zip ? { postalCode: zip } : {}),
       addressCountry: "US",
     },
     ...(restaurant.photo ? { image: restaurant.photo } : {}),
     ...(restaurant.latitude && restaurant.longitude && { geo: { "@type": "GeoCoordinates", latitude: restaurant.latitude, longitude: restaurant.longitude } }),
     ...(restaurant.phone && { telephone: restaurant.phone }),
-    ...(restaurant.website && { sameAs: restaurant.website }),
+    ...(sameAs.length === 1 ? { sameAs: sameAs[0] } : sameAs.length > 1 ? { sameAs } : {}),
     ...(hours ? { openingHoursSpecification: hours } : {}),
-    servesCuisine: restaurant.type ? [restaurant.type] : ["Healthy food"],
+    ...(restaurant.type ? { servesCuisine: [restaurant.type] } : {}),
     additionalProperty,
     publisher: PUBLISHER_REF,
     dateModified: (listingStamp(restaurant) ?? new Date(restaurant.updated_at)).toISOString(),

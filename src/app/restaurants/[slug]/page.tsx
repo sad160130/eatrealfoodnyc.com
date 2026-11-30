@@ -52,6 +52,7 @@ import NearbyGradeAList from "@/components/nearby-grade-a"
 import FAQSection from "@/components/faq-section"
 import { nearbyGradeA } from "@/lib/nearby-grade-a"
 import { restaurantFaqs } from "@/lib/restaurant-faq"
+import { HEAVY_PLATE, heavyPlateAbout, hostKitchenNote, isHostKitchenPermit } from "@/lib/host-kitchen"
 import { formatMonthYear, parseInspectionDate } from "@/lib/inspection-dates"
 import { DirectionsLink, OutboundWebsiteLink } from "@/components/tracked-external-link"
 import { isClosedSlug, pausedNotice } from "@/config/listing-overrides"
@@ -117,6 +118,7 @@ export async function generateMetadata({
   }
 
   const snapshot = await listingSnapshot()
+  const hostPermit = isHostKitchenPermit(restaurant.inspection_attribution)
   const title = restaurantListingTitle({
     name: restaurant.name,
     neighborhood: restaurant.neighborhood,
@@ -127,6 +129,7 @@ export async function generateMetadata({
     snapshot: snapshot.lastPublishAt ?? new Date(),
     rating: restaurant.rating,
     reviews: restaurant.reviews,
+    hostPermit,
   })
   const description = restaurantListingDescription({
     name: restaurant.name,
@@ -141,6 +144,9 @@ export async function generateMetadata({
     rating: restaurant.rating,
     reviews: restaurant.reviews,
     tags: parseDietaryTags(restaurant.dietary_tags),
+    hostPermit: hostPermit && restaurant.inspection_camis
+      ? { camis: restaurant.inspection_camis, dba: restaurant.inspection_permit_dba || "host kitchen" }
+      : null,
   })
 
   const canonicalUrl = getCanonicalUrl(`/restaurants/${restaurant.slug}`)
@@ -209,6 +215,8 @@ export default async function RestaurantPage({
 
   const todayName = DAYS_ORDER[new Date().getDay()]
   const gradeView = presentGrade(restaurant.inspection_grade)
+  const hostKitchen = isHostKitchenPermit(restaurant.inspection_attribution)
+  const hostNote = hostKitchen ? hostKitchenNote(restaurant.slug) : null
   const parsedInspection = parseInspectionDate(restaurant.inspection_date)
   const snapshot = await listingSnapshot()
   const dataThrough = parsedInspection
@@ -256,7 +264,7 @@ export default async function RestaurantPage({
       <header className="mx-auto max-w-7xl px-6 pb-10 pt-8">
         {/* Eyebrow — restaurant type if known, else generic */}
         <p className="eyebrow">
-          {restaurant.type || "Healthy restaurant"}
+          {hostKitchen ? "Wonder delivery and pickup" : restaurant.type || "Healthy restaurant"}
           {restaurant.is_hidden_gem && (
             <>
               <span aria-hidden="true" className="mx-2" style={{ color: "var(--color-muted)" }}>·</span>
@@ -303,6 +311,9 @@ export default async function RestaurantPage({
                 tags: tags.map(formatDietaryTag),
                 address: restaurant.address,
                 type: restaurant.type,
+                inspectionAttribution: restaurant.inspection_attribution,
+                inspectionCamis: restaurant.inspection_camis,
+                inspectionPermitDba: restaurant.inspection_permit_dba,
               })}
             </p>
             <p className="mt-2 text-sm" style={{ color: "var(--color-muted)" }}>
@@ -320,8 +331,13 @@ export default async function RestaurantPage({
                   {gradeView.dataGrade && (
                     <>
                       {" "}
-                      <OfficialGradeLink name={restaurant.name} />
+                      <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} />
                     </>
+                  )}
+                  {hostKitchen && (
+                    <span className="mt-1 block" style={{ color: "var(--color-muted)" }}>
+                      inspected under host kitchen permit
+                    </span>
                   )}
                 </dd>
               </div>
@@ -373,7 +389,7 @@ export default async function RestaurantPage({
             <span className="eyebrow" style={{ color: "var(--color-muted)" }}>
               {gradeView.title}
             </span>
-            {gradeView.dataGrade && <OfficialGradeLink name={restaurant.name} />}
+            {gradeView.dataGrade && <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} />}
           </div>
         </div>
 
@@ -421,9 +437,21 @@ export default async function RestaurantPage({
               className="eyebrow inline-flex items-center gap-1.5 transition-colors"
               style={{ color: "var(--color-forest)" }}
             >
-              Visit website
+              {hostKitchen ? "Order menu" : "Visit website"}
               <span aria-hidden="true" style={{ color: "var(--color-jade)" }}>↗</span>
             </OutboundWebsiteLink>
+          )}
+          {restaurant.company_instagram && (
+            <a
+              href={restaurant.company_instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="eyebrow inline-flex items-center gap-1.5 transition-colors"
+              style={{ color: "var(--color-forest)" }}
+            >
+              Instagram
+              <span aria-hidden="true" style={{ color: "var(--color-jade)" }}>↗</span>
+            </a>
           )}
           {restaurant.phone && (
             <a
@@ -522,6 +550,44 @@ export default async function RestaurantPage({
             <section>
               <p className="eyebrow">The brief</p>
               <h2 className="h2-serif mt-2">About {restaurant.name}</h2>
+              {hostKitchen && (
+                <div className="mt-4 space-y-3 text-base leading-relaxed" style={{ color: "var(--color-text)", maxWidth: "65ch" }}>
+                  <p>{restaurant.description || heavyPlateAbout()}</p>
+                  <p>
+                    {restaurant.website && (
+                      <>
+                        <a href={restaurant.website} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }} rel="noopener noreferrer">
+                          Order {restaurant.name} on Wonder
+                        </a>
+                        .{" "}
+                      </>
+                    )}
+                    {restaurant.company_instagram && (
+                      <>
+                        <a href={restaurant.company_instagram} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }} rel="noopener noreferrer">
+                          @{restaurant.company_instagram.replace(/\/$/, "").split("/").pop()} on Instagram
+                        </a>
+                        .
+                      </>
+                    )}
+                  </p>
+                  <h2 className="h2-serif">Sources</h2>
+                  <ul className="list-disc space-y-2 pl-5">
+                    <li>
+                      <a href={hostNote?.datasetUrl || "https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j"} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+                        NYC Open Data 43nn-pn8j
+                      </a>
+                      , DOHMH New York City Restaurant Inspection Results
+                      {hostNote ? `, record date ${hostNote.recordDateLabel}` : ""}. Host permit CAMIS {restaurant.inspection_camis}.
+                    </li>
+                    {restaurant.slug === HEAVY_PLATE.slug && (
+                      <li>
+                        The Heavy Plate, email to partner@eatrealfoodnyc.com on November 30, 2026: the brand cooks at Wonder&apos;s Midtown East kitchen and sent the menu and Instagram links.
+                      </li>
+                    )}
+                  </ul>
+                </div>
+              )}
               <ListingBodyLinks restaurant={restaurant} validHubs={validHubs} />
             </section>
 
@@ -531,7 +597,8 @@ export default async function RestaurantPage({
                 <h2 className="h2-serif mt-2">{gradeView.title}</h2>
                 {gradeView.dataGrade && (
                   <p className="mt-2 text-sm">
-                    <OfficialGradeLink name={restaurant.name} />
+                    <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} />
+                    {hostKitchen ? " · inspected under host kitchen permit" : ""}
                   </p>
                 )}
                 <div className="mt-5 flex items-start gap-5">
@@ -554,7 +621,7 @@ export default async function RestaurantPage({
                     )}
                     {restaurant.inspection_date && (
                       <p className="text-sm" style={{ color: "var(--color-text)" }}>
-                        <span className="eyebrow mr-2" style={{ color: "var(--color-muted)" }}>Inspected</span>
+                        <span className="eyebrow mr-2" style={{ color: "var(--color-muted)" }}>{hostKitchen ? "Permit inspected" : "Inspected"}</span>
                         <span className="tabular">{restaurant.inspection_date}</span>
                       </p>
                     )}
@@ -718,8 +785,21 @@ export default async function RestaurantPage({
                     </a>
                   </ContactRow>
                 )}
+                {restaurant.company_instagram && (
+                  <ContactRow label="Instagram">
+                    <a
+                      href={restaurant.company_instagram}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="truncate transition-colors hover:underline"
+                      style={{ color: "var(--color-forest)", textUnderlineOffset: "2px" }}
+                    >
+                      {restaurant.company_instagram.replace(/^https?:\/\//, "")}
+                    </a>
+                  </ContactRow>
+                )}
                 {restaurant.website && (
-                  <ContactRow label="Web">
+                  <ContactRow label={hostKitchen ? "Menu" : "Web"}>
                     <OutboundWebsiteLink
                       href={restaurant.website}
                       rel={partnerLinkRel(partnerStatus)}
@@ -940,6 +1020,11 @@ async function RestaurantFaq({
     working_hours: string | null
     rating: number | null
     reviews: number | null
+    inspection_attribution?: string | null
+    inspection_camis?: string | null
+    inspection_permit_dba?: string | null
+    website?: string | null
+    company_instagram?: string | null
     id: number
     latitude: number | null
     longitude: number | null
@@ -968,6 +1053,11 @@ async function RestaurantFaq({
     reviews: restaurant.reviews,
     dataMonth: snapshot.lastPublishLabel ?? formatMonthYear(new Date()),
     nearby,
+    inspectionAttribution: restaurant.inspection_attribution,
+    inspectionCamis: restaurant.inspection_camis,
+    inspectionPermitDba: restaurant.inspection_permit_dba,
+    menuUrl: restaurant.website,
+    instagramUrl: restaurant.company_instagram,
   })
   if (faqs.length < 3) return null
   return <FAQSection faqs={faqs} heading={`${restaurant.name}`} />

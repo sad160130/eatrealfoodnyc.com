@@ -24,6 +24,26 @@ assert.ok(graded.includes("score 9"))
 assert.ok(graded.includes("Mar 2026"))
 assert.ok(!graded.toLowerCase().includes("highly acclaimed"))
 
+const hostKitchen = restaurantCapsule({
+  name: "The Heavy Plate",
+  neighborhood: "Midtown East",
+  borough: "Manhattan",
+  grade: "A",
+  score: 11,
+  inspectionDate: "10/2/2025",
+  tags: [],
+  address: "800 Third Avenue, New York, NY 10022",
+  type: null,
+  inspectionAttribution: "inspected_under_host_kitchen_permit",
+  inspectionCamis: "50156850",
+  inspectionPermitDba: "WONDER",
+})
+expectRange("host kitchen", hostKitchen)
+assert.match(hostKitchen, /inspected under WONDER's host kitchen permit, CAMIS 50156850/)
+assert.match(hostKitchen, /which holds NYC DOHMH Grade A/)
+assert.doesNotMatch(hostKitchen, /The Heavy Plate holds/)
+assert.doesNotMatch(hostKitchen, /The Heavy Plate was inspected/)
+
 const bare = restaurantCapsule({
   name: "Corner Spot",
   neighborhood: "Astoria",

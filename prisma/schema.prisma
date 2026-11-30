@@ -36,6 +36,14 @@ model Restaurant {
   inspection_grade String?
   inspection_date  String?
   inspection_score Int?
+  /// CAMIS on the NYC DOHMH permit this grade was copied from.
+  /// Set for a delivery brand that cooks in a host kitchen. Null on ordinary listings.
+  inspection_camis String?
+  /// DBA filed on that permit. For a host kitchen this is the permit holder, not the brand.
+  inspection_permit_dba String?
+  /// `inspected_under_host_kitchen_permit` when the letter belongs to a host kitchen.
+  /// Null means the grade is the listing's own matched record.
+  inspection_attribution String?
   description      String?
   phone            String?
   website          String?

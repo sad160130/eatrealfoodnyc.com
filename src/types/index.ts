@@ -18,6 +18,10 @@ export interface Restaurant {
   inspection_grade: string | null
   inspection_date: string | null
   inspection_score: number | null
+  inspection_camis?: string | null
+  inspection_permit_dba?: string | null
+  inspection_attribution?: string | null
+  company_instagram?: string | null
   description: string | null
   phone: string | null
   website: string | null

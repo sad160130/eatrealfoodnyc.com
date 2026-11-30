@@ -13,6 +13,8 @@ import { placeFaqs, placeIntro } from "@/lib/hub-copy"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
 import RestaurantCard from "@/components/restaurant-card"
+import { HostKitchenMention } from "@/components/host-kitchen-mention"
+import { isHostKitchenPermit } from "@/lib/host-kitchen"
 import FAQSection from "@/components/faq-section"
 import BackToTop from "@/components/back-to-top"
 import TopicalBreadcrumb from "@/components/topical-breadcrumb"
@@ -383,6 +385,7 @@ export default async function BoroughPage({
                     <h2 className="h2-serif mt-2">
                       Healthy restaurants in {neighborhood}
                     </h2>
+                    <HostKitchenMention restaurants={neighborhoodRestaurants} />
                     <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                       {gradeAInHood > 0 && (
                         <span style={{ color: "var(--color-muted)" }}>
@@ -438,7 +441,9 @@ export default async function BoroughPage({
                                 style={{ color: "var(--color-forest)" }}
                               >
                                 {restaurant.name}
-                                {restaurant.inspection_grade ? ` (${presentGrade(restaurant.inspection_grade).title})` : ""}
+                                {restaurant.inspection_grade
+                                  ? ` (${presentGrade(restaurant.inspection_grade).title}${isHostKitchenPermit(restaurant.inspection_attribution) ? ", inspected under host kitchen permit" : ""})`
+                                  : ""}
                               </a>
                             </li>
                           ))}

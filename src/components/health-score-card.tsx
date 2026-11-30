@@ -1,5 +1,6 @@
 import type { Restaurant } from "@/types"
 import { computeHealthScore } from "@/lib/utils"
+import { isHostKitchenPermit } from "@/lib/host-kitchen"
 
 interface HealthScoreCardProps {
   restaurant: Restaurant
@@ -71,6 +72,9 @@ export default function HealthScoreCard({ restaurant }: HealthScoreCardProps) {
         <p className="text-xs leading-relaxed" style={{ color: "var(--color-muted)" }}>
           Score based on NYC Health Department grade, dietary transparency, community ratings, and
           review volume. Updated when inspection data refreshes.
+          {isHostKitchenPermit(restaurant.inspection_attribution)
+            ? " The inspection portion is the host kitchen permit, not a separate inspection of this brand."
+            : ""}
         </p>
       </div>
     </div>
