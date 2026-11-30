@@ -42,16 +42,20 @@ const article = {
 
 const faqs = [
   {
-    q: "How many NYC restaurants were closed in fall 2026?",
-    a: "From September 1 through November 10, 2026, the Health Department ordered 118 still-active restaurants closed, in 158 closure or re-closure events. The same dates in 2025 still show 99 restaurants and 128 events in the current active file. That file omits restaurants that later left active status, so the 2025 figure is not a complete historical census.",
+    q: "How do I look up NYC restaurant grades?",
+    a: "Use the city's ABCEats restaurant inspection search at https://a816-health.nyc.gov/ABCEatsRestaurants, and search by name or address. The same records are in NYC Open Data dataset 43nn-pn8j. A is 0 to 13 points, B is 14 to 27, and C is 28 or more. N means not yet graded. Z means Grade Pending. This Fall 2026 report is a dated extract of those records, not a live ticker. Last updated November 15, 2026, America/New_York, from the November 13, 2026 extract (inspections through November 10, 2026).",
   },
   {
-    q: "How many NYC restaurants have never been inspected?",
-    a: "In the November 13, 2026 extract, 4,059 of 31,502 active establishments have the placeholder inspection date of January 1, 1900. The city uses that date for an establishment that has not yet been inspected. Some of those records may be permitted and not yet open.",
+    q: "What do NYC restaurant grades mean?",
+    a: "NYC restaurant grades are letters from a sanitary inspection score assigned by the Department of Health and Mental Hygiene. A is 0 to 13 points, on the initial inspection or the reinspection. B is 14 to 27 points on a reinspection. C is 28 or more points on a reinspection. Grade Pending, including Z or P in the city data, is not a letter grade. A letter grade is a food-safety score, not a nutrition rating.",
   },
   {
-    q: "Does Grade A mean a restaurant is healthy?",
-    a: "No. Grade A means the latest inspection score is 0–13. It is a food-safety grade, not a nutrition rating and not one of Eat Real Food NYC’s dietary tags.",
+    q: "Can you find restaurant health inspection reports online?",
+    a: "Yes. Official results for New York City restaurants are on ABCEats and in NYC Open Data dataset 43nn-pn8j, published by the Department of Health and Mental Hygiene. This page adds dated citywide aggregates from the November 13, 2026 extract of that file. How Eat Real Food NYC joins those records to listings is explained at /about/our-data.",
+  },
+  {
+    q: "How many restaurants are closed in NYC?",
+    a: "This page does not publish a live, citywide total of every closed restaurant. In the November 13, 2026 extract of dataset 43nn-pn8j, from September 1 through November 10, 2026, the Health Department ordered 118 still-active restaurants closed, in 158 closure or re-closure events. The same dates in 2025 still show 99 restaurants and 128 events in the current active file, which omits restaurants that later left active status, so the 2025 figure is not a complete historical census. Those figures count DOHMH closure actions in a dated window, not every restaurant that has gone out of business.",
   },
 ]
 
@@ -203,6 +207,15 @@ export default function InspectionReportPage() {
             </section>
           ))}
         </div>
+
+        <h2 className="h2-serif mt-12">Sources</h2>
+        <ol className="mt-4 list-decimal space-y-3 pl-5 text-base leading-relaxed">
+          <li><a href="https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>NYC Open Data dataset 43nn-pn8j</a></li>
+          <li><a href="https://www.eatrealfoodnyc.com/about/our-data" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>How this site uses the DOHMH file</a></li>
+          <li><a href="https://a816-health.nyc.gov/ABCEatsRestaurants" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>ABCEats restaurant inspection lookup</a></li>
+          <li><a href="https://www.nyc.gov/site/doh/business/food-operators/letter-grading-for-restaurants.page" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>NYC Health letter-grade cutoffs</a></li>
+          <li><a href="https://www.nyc.gov/site/doh/services/restaurant-grades.page" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>NYC Health, Food Establishment Inspections</a></li>
+        </ol>
 
         <h2 className="h2-serif mt-12">Method</h2>
         <div className="mt-4 space-y-3 text-base leading-relaxed">

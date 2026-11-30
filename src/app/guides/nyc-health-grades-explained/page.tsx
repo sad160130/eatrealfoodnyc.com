@@ -789,6 +789,18 @@ export default async function NYCHealthGradesGuide() {
           </div>
         </section>
 
+        <section className="mb-16 scroll-mt-24" aria-labelledby="grades-sources">
+          <h2 id="grades-sources" className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>Sources</h2>
+          <ol className="list-decimal space-y-3 pl-5 text-base leading-relaxed text-gray-700">
+            <li><a href="https://www.nyc.gov/site/doh/business/food-operators/letter-grading-for-restaurants.page" className="font-semibold text-jade hover:text-forest">NYC Health, Letter Grading for Restaurants</a></li>
+            <li><a href="https://www.nyc.gov/assets/doh/downloads/pdf/rii/restaurant-grading-faq.pdf" className="font-semibold text-jade hover:text-forest">NYC Health, How We Score and Grade</a></li>
+            <li><a href="https://www.nyc.gov/assets/doh/downloads/pdf/about/healthcode/health-code-chapter23.pdf" className="font-semibold text-jade hover:text-forest">24 RCNY Chapter 23, Food Service Establishment Inspection Procedures</a></li>
+            <li><a href="https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j" className="font-semibold text-jade hover:text-forest">NYC Open Data, DOHMH New York City Restaurant Inspection Results</a></li>
+            <li><a href="https://www.eatrealfoodnyc.com/about/our-data" className="font-semibold text-jade hover:text-forest">Eat Real Food NYC, Our Data</a></li>
+            <li><a href="https://a816-health.nyc.gov/ABCEatsRestaurants" className="font-semibold text-jade hover:text-forest">ABCEats restaurant inspection search</a></li>
+          </ol>
+        </section>
+
         <GuideCTA
           heading="See grades on restaurant listings"
           body="Every published listing shows the NYC health inspection grade, score, and date we have on file. Start with a borough hub."
