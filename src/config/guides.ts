@@ -18,6 +18,13 @@ import {
   PERUVIAN_SHORT_TITLE,
   PERUVIAN_TITLE,
 } from "@/data/peruvian-restaurants-nyc"
+import {
+  BROOKLYN_HUB,
+  GREENPOINT_HUB,
+  POLISH_DESCRIPTION,
+  POLISH_SHORT_TITLE,
+  POLISH_TITLE,
+} from "@/data/polish-restaurants-nyc"
 import { GUIDE_DESCRIPTIONS, HEALTH_GRADES_GUIDE_TITLE, guideTitle, lateNightGuideTitle } from "@/lib/seo-titles"
 
 export interface GuideArticle {
@@ -441,6 +448,31 @@ export const GUIDES: GuideArticle[] = [
       { label: "Healthy restaurants in Long Island City", href: "/nyc/queens/long-island-city/healthy-restaurants" },
       { label: "NYC restaurant grades", href: "/guides/nyc-health-grades-explained" },
       { label: "NYC restaurant health grade report", href: "/data/nyc-restaurant-health-grade-report" },
+    ],
+  },
+  {
+    slug: "polish-restaurants-nyc",
+    title: POLISH_TITLE,
+    metaTitle: POLISH_TITLE,
+    shortTitle: POLISH_SHORT_TITLE,
+    description: POLISH_DESCRIPTION,
+    category: "Health & Safety",
+    emoji: "A",
+    readTime: "6 min read",
+    featured: false,
+    publishedDate: "2026-11-30",
+    updatedDate: "2026-11-30",
+    keywords: ["polish restaurants nyc"],
+    relatedGuides: [
+      "nyc-health-grades-explained",
+      "peruvian-restaurants-nyc",
+      "ethiopian-restaurants-nyc",
+    ],
+    relatedHubPages: [
+      { label: "Retro Polish Restaurant and Wine Bar", href: "/restaurants/retro-polish-restaurant-and-wine-bar" },
+      { label: "Healthy restaurants in Greenpoint", href: GREENPOINT_HUB },
+      { label: "Healthy restaurants in Brooklyn", href: BROOKLYN_HUB },
+      { label: "The score 13 cliff", href: "/data/nyc-restaurant-score-13-cliff" },
     ],
   },
   {

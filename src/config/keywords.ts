@@ -8,6 +8,7 @@ export const GUIDE_KEYWORDS = {
   "nyc-health-grades-explained": "nyc restaurant grades",
   "ethiopian-restaurants-nyc": "Ethiopian restaurants NYC",
   "peruvian-restaurants-nyc": "peruvian restaurants nyc",
+  "polish-restaurants-nyc": "polish restaurants nyc",
   "best-bagels-nyc": "best bagels nyc",
   "healthy-breakfast-nyc": "healthy breakfast near me",
   "best-restaurants-flushing": "restaurants in flushing",

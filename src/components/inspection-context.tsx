@@ -115,6 +115,7 @@ export function NeighborhoodGradeContext({
   if (!share) return null
   const flushing = neighborhood.trim().toLowerCase() === "flushing" && borough.trim().toLowerCase() === "queens"
   const longIslandCity = neighborhood.trim().toLowerCase() === "long island city" && borough.trim().toLowerCase() === "queens"
+  const greenpoint = neighborhood.trim().toLowerCase() === "greenpoint" && borough.trim().toLowerCase() === "brooklyn"
   return (
     <div className="mt-3 space-y-2 text-sm" style={{ color: "var(--color-text)", maxWidth: "62ch", lineHeight: 1.55 }}>
       <ShareSentence share={share} />
@@ -132,6 +133,14 @@ export function NeighborhoodGradeContext({
             peruvian restaurants nyc
           </Link>
           {" includes Jora and the other Peruvian establishments in the city inspection file."}
+        </p>
+      ) : null}
+      {greenpoint ? (
+        <p>
+          <Link href="/guides/polish-restaurants-nyc" className={linkClass} style={linkStyle}>
+            polish restaurants nyc
+          </Link>
+          {" includes Retro Polish Restaurant and Wine Bar and the other Polish establishments in the city inspection file."}
         </p>
       ) : null}
     </div>
