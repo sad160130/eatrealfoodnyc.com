@@ -27,13 +27,12 @@ export const metadata: Metadata = {
 }
 
 const GUIDE_FAQS = [
-  { question: "Who inspects NYC restaurants?", answer: "The NYC Department of Health and Mental Hygiene (DOHMH) employs trained health inspectors who conduct unannounced visits to every food service establishment in the city. Inspectors are public health professionals trained to evaluate food safety across dozens of specific criteria." },
-  { question: "How often are NYC restaurants inspected?", answer: "All NYC restaurants are inspected at least once per year. Restaurants that receive a Grade B or C are re-inspected within 30 to 45 days. New restaurants receive their first inspection within their first year of operation. High-risk establishments may be inspected more frequently." },
-  { question: "What is the difference between critical and general violations?", answer: "Critical violations are practices that directly contribute to foodborne illness — such as improper food temperatures, evidence of pests, or bare-hand contact with ready-to-eat food. General violations relate to facility maintenance and conditions that could contribute to illness if not corrected. Critical violations carry higher point values." },
-  { question: "Can a restaurant appeal its inspection grade?", answer: "Yes. Restaurants can request a hearing at the Office of Administrative Trials and Hearings (OATH) to contest their inspection results. During the appeal, the restaurant displays a Grade Pending sign. If the appeal is successful, the grade is adjusted accordingly." },
-  { question: "What does Grade Pending mean?", answer: "Grade Pending means the letter grade for the current cycle is still being determined. A reinspection of 14 or more points, if the restaurant is not closed, produces both a letter-grade card and a Grade Pending card. The restaurant posts one of them until it has a chance to be heard at OATH. A first inspection of 14 or more does not issue that card." },
-  { question: "What does Z mean on a NYC inspection record?", answer: "In the DOHMH open dataset, Z means Grade Pending. P means Grade Pending issued on re-opening after an initial inspection that resulted in a closure. N means Not Yet Graded." },
-  { question: "How can I look up a restaurant's inspection history?", answer: "Every NYC restaurant inspection record is public data. You can search by restaurant name on the NYC Open Data portal at data.cityofnewyork.us. Our directory also shows the current grade, score, and inspection date for every listed restaurant." },
+  { question: "What does Grade Pending mean?", answer: "Grade Pending means the letter grade for the current cycle is still being determined. When a reinspection scores 14 or more and the restaurant is not closed, the Department issues both the letter-grade card for that score and a Grade Pending card. The restaurant may post either card until it has a chance to be heard at the OATH Health Tribunal. A first inspection of 14 or more does not itself issue a Grade Pending card. In the DOHMH open dataset, Z means Grade Pending, and P means Grade Pending issued on re-opening after an initial inspection that resulted in a closure." },
+  { question: "How often do restaurants get inspected?", answer: "The Health Department inspects every restaurant in New York City on an unannounced schedule at least once a year. How soon the next cycle begins depends on the score. The Department's inspection-cycle overview says an initial score of 0 to 13 points leads to the next initial inspection in about 11 to 13 months. If the initial score is 14 or more, a reinspection is scheduled no sooner than 7 days later. The next cycle then starts about 5 to 7 months later (150 to 210 days) if the higher of the initial or reinspection scores is 14 to 27 points, or about 3 to 5 months later (90 to 150 days) if that higher score is 28 or more. After a Department closure, a new cycle's initial inspection is conducted within 60 to 120 days of authorized reopening. The Department may also inspect sooner when it believes there is an increased risk to public health, including complaints. Do not describe a general \"30 to 45 day\" reinspection rule; that figure is not in these official documents." },
+  { question: "Who does health inspections for restaurants?", answer: "In New York City, the Department of Health and Mental Hygiene (DOHMH) conducts the sanitary inspections that produce letter grades. Inspectors check compliance with City and State food safety regulations." },
+  { question: "What happens if a business fails a health & safety inspection?", answer: "New York City restaurants are not graded on a simple pass/fail. The inspection score becomes a letter: A is 0 to 13 points; a reinspection of 14 to 27 is a B; a reinspection of 28 or more is a C. If the initial inspection scores 14 or more, no letter is issued yet and a reinspection is scheduled no sooner than 7 days later. The Department may order a restaurant to close to correct a public health hazard that cannot be corrected immediately, or when it is operating without a valid permit. A restaurant can contest the results at the OATH Health Tribunal. After a score of 28 or more, a compliance inspection may be conducted; that score does not change the letter grade for the cycle." },
+  { question: "How long does a health inspection take?", answer: "The Health Department does not publish a standard length of time for a sanitary inspection, so this page does not invent one. Inspections are unannounced and may take place any time the restaurant is receiving, preparing, storing, or serving food, or is open to the public. The visit covers food handling, temperatures, personal hygiene, facility and equipment maintenance, and vermin control." },
+  { question: "How do I report a restaurant to the health department in New York?", answer: "The Health Department's ABCEats FAQ says you can submit a complaint online through NYC 311 at https://portal.311.nyc.gov/article/?kanumber=KA-01111 (HTTP 200 on 2026-11-29). That form is for suspected food poisoning from a restaurant, a missing, fake, or incorrect letter grade, mice or rats observed in a restaurant, or inadequate food safety practices. Include a description of the problem and the restaurant's name and address. Inspection records are public on ABCEats and in NYC Open Data dataset 43nn-pn8j." },
 ]
 
 export default async function InspectionProcessGuide() {
@@ -62,7 +61,7 @@ export default async function InspectionProcessGuide() {
         stats={[
           { stat: stats.global.totalPublished.toLocaleString(), label: "Published listings" },
           { stat: "2 chances", label: "To earn a Grade A" },
-          { stat: "1-3 hours", label: "Per inspection" },
+          { stat: "7 days", label: "Soonest reinspection" },
           { stat: "28+ pts", label: "Triggers Grade C" },
         ]}
       />
@@ -127,14 +126,14 @@ export default async function InspectionProcessGuide() {
 
         <section id="inspection-frequency" className="mb-16 scroll-mt-24">
           <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>How often restaurants are inspected</h2>
-          <p className="mb-4 text-lg leading-relaxed text-gray-700">Every NYC restaurant is inspected at least once per inspection cycle, which runs approximately 12 months. However, the actual frequency depends on the restaurant&apos;s recent performance. Grade A restaurants are typically re-inspected once per year. Restaurants that scored 14 or more points — meaning they did not earn a Grade A — are scheduled for re-inspection within 30 to 45 days.</p>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">The Health Department inspects every restaurant in New York City at least once a year. An initial score of 0 to 13 points leads to the next initial inspection in about 11 to 13 months. If the initial score is 14 or more, a reinspection is scheduled no sooner than 7 days later. The next cycle then starts about 5 to 7 months later if the higher of the initial or reinspection scores is 14 to 27 points, or about 3 to 5 months later if that higher score is 28 or more.</p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">New restaurants receive their first inspection within their first year of operation. Complaints from the public can also trigger additional inspections outside the normal cycle. The DOHMH prioritizes inspections based on risk factors including cuisine type, previous violation history, and the nature of any complaints received.</p>
           <p className="text-lg leading-relaxed text-gray-700">You can see which restaurants in any NYC neighborhood currently hold a Grade A using our <Link href="/nyc/compare" className="font-semibold text-jade hover:text-forest">neighborhood health comparison tool</Link>.</p>
         </section>
 
         <section id="what-happens" className="mb-16 scroll-mt-24">
           <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>What happens during an inspection</h2>
-          <p className="mb-4 text-lg leading-relaxed text-gray-700">A typical restaurant inspection takes between one and three hours. The inspector arrives unannounced and begins a systematic evaluation of the entire food service operation. The inspection covers food storage, food preparation, cooking temperatures, holding temperatures, employee hygiene, facility cleanliness, pest control, and proper documentation.</p>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">The Health Department does not publish a standard length of time for a sanitary inspection, so this page does not invent one. The inspector arrives unannounced and begins a systematic evaluation of the entire food service operation. The inspection covers food storage, food preparation, cooking temperatures, holding temperatures, employee hygiene, facility cleanliness, pest control, and proper documentation.</p>
           <div className="my-8 space-y-4">
             {[
               { step: "1", title: "Identification and walkthrough", desc: "The inspector presents credentials and conducts an initial walkthrough of the kitchen, storage areas, and dining room to identify obvious issues." },
@@ -266,6 +265,18 @@ export default async function InspectionProcessGuide() {
               />
             ))}
           </div>
+        </section>
+
+        <section className="mb-16 scroll-mt-24" aria-labelledby="inspection-sources">
+          <h2 id="inspection-sources" className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>Sources</h2>
+          <ol className="list-decimal space-y-3 pl-5 text-base leading-relaxed text-gray-700">
+            <li><a href="https://www.nyc.gov/site/doh/business/food-operators/the-inspection-process.page" className="font-semibold text-jade hover:text-forest">NYC Health, The Inspection Process</a></li>
+            <li><a href="https://www.nyc.gov/assets/doh/downloads/pdf/rii/inspection-cycle-overview.pdf" className="font-semibold text-jade hover:text-forest">NYC Health, Food Service Establishments: Inspection Cycle and Letter Grading</a></li>
+            <li><a href="https://www.nyc.gov/assets/doh/downloads/pdf/about/healthcode/health-code-chapter23.pdf" className="font-semibold text-jade hover:text-forest">24 RCNY Chapter 23</a></li>
+            <li><a href="https://www.nyc.gov/assets/doh/downloads/pdf/rii/rii-grade-posting-faq.pdf" className="font-semibold text-jade hover:text-forest">NYC Health, Requirements for Posting Letter Grade Cards</a></li>
+            <li><a href="https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j" className="font-semibold text-jade hover:text-forest">NYC Open Data dataset 43nn-pn8j</a></li>
+            <li><a href="https://www.eatrealfoodnyc.com/about/our-data" className="font-semibold text-jade hover:text-forest">Eat Real Food NYC, Our Data</a></li>
+          </ol>
         </section>
 
         <GuideCTA
