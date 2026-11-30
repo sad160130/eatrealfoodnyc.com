@@ -630,6 +630,13 @@ export default async function HomePage() {
             <div className="max-w-xl">
               <p className="eyebrow">Knowledge base</p>
               <h2 className="h2-serif mt-2">From our guides</h2>
+              <p className="mt-3 text-sm leading-relaxed" style={{ color: "var(--color-text)" }}>
+                Weekday mornings are a separate list.{" "}
+                <Link href="/guides/healthy-breakfast-nyc" className="font-semibold underline underline-offset-2" style={{ color: "var(--color-jade)" }}>
+                  Healthy breakfast near me
+                </Link>{" "}
+                covers published Grade A restaurants open by 8 AM.
+              </p>
             </div>
             <Link
               href="/guides"

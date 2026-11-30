@@ -4,6 +4,7 @@ import { formatInspectionMonth } from "../lib/seo-titles"
 import {
   DESCRIPTION_MAX,
   GUIDE_DESCRIPTIONS,
+  TITLE_CAP,
   TITLE_MAX,
   boroughTitle,
   breakfastGuideDescription,
@@ -189,12 +190,16 @@ for (const gradeA of counts) {
   for (const earlyOpeners of counts) {
     const breakfastTitle = breakfastGuideTitle(gradeA)
     const breakfastDescription = breakfastGuideDescription({ earlyOpeners, gradeA })
+    assert.ok(breakfastTitle.startsWith("Healthy Breakfast Near Me (NYC)"), breakfastTitle)
+    assert.ok(breakfastTitle.length <= TITLE_CAP, `${breakfastTitle.length}: ${breakfastTitle}`)
     if (gradeA > 0 && earlyOpeners > 0) {
-      expectCtr("breakfast", breakfastTitle, breakfastDescription)
-      assert.ok(breakfastTitle.startsWith("Healthy Breakfast NYC"), breakfastTitle)
-      assert.match(breakfastTitle, /Grade A/, breakfastTitle)
+      assert.ok(breakfastDescription.length >= 140 && breakfastDescription.length <= 155, `${breakfastDescription.length}: ${breakfastDescription}`)
+      assert.match(breakfastDescription, /official NYC DOHMH/i)
+      assert.ok(!breakfastDescription.includes("…"), breakfastDescription)
+      assert.match(breakfastDescription, /^Healthy Breakfast Near Me \(NYC\)/)
+      assert.match(breakfastTitle, /Grade A/)
+      assert.match(breakfastTitle, /Open by 8 AM/)
     } else {
-      assert.ok(breakfastTitle.length <= TITLE_MAX, breakfastTitle)
       assert.ok(breakfastDescription.length <= 155, breakfastDescription)
     }
   }

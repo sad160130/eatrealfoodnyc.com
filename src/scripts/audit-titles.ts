@@ -2,6 +2,7 @@ import { prisma } from "../lib/db"
 import {
   TITLE_CAP,
   TITLE_MAX,
+  breakfastGuideTitle,
   dietBoroughHubTitle,
   dietHubTitle,
   homeTitle,
@@ -20,6 +21,7 @@ function check(page: string, title: string) {
 
 const snapshot = new Date("2026-11-15T00:00:00Z")
 check("home", homeTitle(1216, 2026))
+check("breakfast", breakfastGuideTitle(241))
 check("williamsburg", neighborhoodHubTitle("Williamsburg", "Brooklyn", 32, 2026))
 check("vegan", dietHubTitle("Vegan", 106, 73, 2026))
 check("vegan brooklyn", dietBoroughHubTitle("Vegan", "Brooklyn", 37, 28, 2026))
@@ -91,4 +93,4 @@ if (issues.length) {
   console.error(issues.join("\n"))
   process.exit(1)
 }
-console.log(`Checked ${6 + top.length} titles. None exceed ${TITLE_CAP} or use an ellipsis.`)
+console.log(`Checked ${7 + top.length} titles. None exceed ${TITLE_CAP} or use an ellipsis.`)

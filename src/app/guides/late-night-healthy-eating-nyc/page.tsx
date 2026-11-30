@@ -149,6 +149,13 @@ export default async function LateNightGuide() {
             New York City is supposed to be the city that never sleeps, but its healthy restaurant scene takes a pretty solid nap after 10 PM. The majority of health-focused restaurants — salad shops, grain bowl chains, juice bars, organic cafes — close between 8 and 9 PM. What stays open tends to skew toward pizza, diners, bars serving fried appetizers, and the ever-present halal carts. For the night owl, the shift worker, or the late diner who simply does not want to eat dinner at 7 PM, finding a nutritious meal after 10 can feel impossible.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
+            The morning side of the same directory is{" "}
+            <Link href="/guides/healthy-breakfast-nyc" className="font-semibold text-jade hover:text-forest">
+              healthy breakfast near me
+            </Link>
+            : published restaurants open by 8 AM on weekdays, with the NYC DOHMH grade stored on each listing.
+          </p>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">
             But it is not impossible. It just requires knowing where to look and, in some cases, adjusting what you order rather than where you eat. NYC has thousands of restaurants that remain open late and serve food that is perfectly healthy — you just need to navigate their menus with intention. A Korean restaurant open until midnight has bibimbap (rice, vegetables, protein) alongside the fried chicken. A late-night Thai spot has tom kha soup alongside the pad see ew. The options exist; they&apos;re just mixed in with less healthy choices.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">

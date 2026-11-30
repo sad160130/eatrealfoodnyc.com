@@ -9,6 +9,7 @@ export const GUIDE_KEYWORDS = {
   "ethiopian-restaurants-nyc": "Ethiopian restaurants NYC",
   "peruvian-restaurants-nyc": "peruvian restaurants nyc",
   "best-bagels-nyc": "best bagels nyc",
+  "healthy-breakfast-nyc": "healthy breakfast near me",
   "best-restaurants-flushing": "restaurants in flushing",
 } as const
 

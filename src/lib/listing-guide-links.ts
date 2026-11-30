@@ -60,7 +60,7 @@ export function listingGuideLinks(input: {
     if (tags.includes(tag)) add(TAG_GUIDES[tag])
   }
   if (weekdayOpening(input.workingHours)) {
-    add({ href: "/guides/healthy-breakfast-nyc", label: "healthy breakfast in NYC" })
+    add({ href: "/guides/healthy-breakfast-nyc", label: "healthy breakfast near me" })
   }
   const neighborhood = (input.neighborhood ?? "").trim().toLowerCase()
   const borough = (input.borough ?? "").trim().toLowerCase()
