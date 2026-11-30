@@ -153,6 +153,36 @@ assert.equal(
   false
 )
 
+const polish = listingGuideLinks({
+  type: "Polish restaurant",
+  name: "Retro Polish Restaurant and Wine Bar",
+  dietaryTags: null,
+  workingHours: null,
+})
+assert.deepEqual(
+  polish.map((link) => link.href),
+  ["/guides/polish-restaurants-nyc"]
+)
+assert.equal(polish[0].label, "polish restaurants nyc")
+assert.equal(
+  listingGuideLinks({
+    type: "Wine bar",
+    name: "Retro Polish Restaurant and Wine Bar",
+    dietaryTags: null,
+    workingHours: null,
+  }).some((link) => link.href === "/guides/polish-restaurants-nyc"),
+  true
+)
+assert.equal(
+  listingGuideLinks({
+    type: "Japanese restaurant",
+    name: "Nobu Downtown",
+    dietaryTags: null,
+    workingHours: null,
+  }).some((link) => link.href === "/guides/polish-restaurants-nyc"),
+  false
+)
+
 assert.equal(
   listingGuideLinks({ type: "Seafood restaurant", dietaryTags: null, workingHours: null })[0].href,
   "/guides/seafood-healthy-restaurants-nyc"

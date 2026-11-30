@@ -1,0 +1,35 @@
+[
+  {
+    "camis": "41283191",
+    "slug": "karczma",
+    "listingName": "Karczma",
+    "type": "Polish restaurant",
+    "neighborhood": "Greenpoint",
+    "borough": "Brooklyn",
+    "rating": 4.6,
+    "reviews": 2559,
+    "tags": []
+  },
+  {
+    "camis": "50101375",
+    "slug": "pierozek",
+    "listingName": "Pierozek",
+    "type": "Polish restaurant",
+    "neighborhood": "Greenpoint",
+    "borough": "Brooklyn",
+    "rating": 4.8,
+    "reviews": 1103,
+    "tags": []
+  },
+  {
+    "camis": "50137110",
+    "slug": "retro-polish-restaurant-and-wine-bar",
+    "listingName": "Retro Polish Restaurant and Wine Bar",
+    "type": "Polish restaurant",
+    "neighborhood": "Greenpoint",
+    "borough": "Brooklyn",
+    "rating": 4.8,
+    "reviews": 93,
+    "tags": []
+  }
+]
