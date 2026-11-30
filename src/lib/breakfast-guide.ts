@@ -3,7 +3,8 @@ import { prisma } from "@/lib/db"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import { buildBreakfastGuideData, type BreakfastGuideData } from "@/lib/breakfast-hours"
 
-export type { BreakfastBorough, BreakfastGuideData, BreakfastSpot } from "@/lib/breakfast-hours"
+export type { BreakfastBorough, BreakfastGuideData, BreakfastNeighborhood, BreakfastSpot } from "@/lib/breakfast-hours"
+export { BREAKFAST_NEIGHBORHOOD_TABLE_LIMIT } from "@/lib/breakfast-hours"
 
 /**
  * Published operational listings open by 8:00 AM on every weekday.

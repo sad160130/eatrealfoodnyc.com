@@ -558,6 +558,26 @@ export default async function BoroughPage({
         >
           This page lists every published healthy restaurant in {boroughName} from our directory of {totalCount.toLocaleString()} verified NYC establishments. Each listing shows the official NYC Department of Health inspection grade, dietary certifications, and community ratings.
         </p>
+        <p
+          className="mb-4"
+          style={{
+            fontFamily: "var(--font-body)",
+            fontSize: "1rem",
+            lineHeight: 1.6,
+            color: "var(--color-text)",
+            maxWidth: "62ch",
+          }}
+        >
+          For a weekday morning in {boroughName === "Bronx" ? "the Bronx" : boroughName},{" "}
+          <Link
+            href="/guides/healthy-breakfast-nyc"
+            className="font-medium underline underline-offset-2"
+            style={{ color: "var(--color-jade)" }}
+          >
+            healthy breakfast near me in {boroughName === "Bronx" ? "the Bronx" : boroughName}
+          </Link>{" "}
+          lists published Grade A restaurants open by 8 AM, with the NYC DOHMH grade on each listing.
+        </p>
         <ContextualLinks
           intro="Learn more about our data and methodology:"
           links={getBoroughContextualLinks(boroughName)}

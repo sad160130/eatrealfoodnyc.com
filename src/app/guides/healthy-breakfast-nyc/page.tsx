@@ -9,16 +9,19 @@ import GuideHero from "@/components/guide-hero"
 import GuideTOC from "@/components/guide-toc"
 import AboutThisData from "@/components/about-this-data"
 import GuideReportNote from "@/components/guide-report-note"
-import { getBreakfastGuideData, type BreakfastBorough, type BreakfastGuideData } from "@/lib/breakfast-guide"
+import { BREAKFAST_NEIGHBORHOOD_TABLE_LIMIT, getBreakfastGuideData, type BreakfastBorough, type BreakfastGuideData, type BreakfastNeighborhood } from "@/lib/breakfast-guide"
 import { pageMeta } from "@/lib/page-meta"
 import { breakfastGuideDescription, breakfastGuideTitle } from "@/lib/seo-titles"
 import { buildArticleSchema, buildHubItemList } from "@/lib/schema"
 import { presentGrade } from "@/lib/grade-display"
-import { boroughToSlug } from "@/lib/utils"
+import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
+import { getBuiltNeighborhoodHubs, hubKey } from "@/lib/neighborhood-hubs"
+import { formatLongDate } from "@/lib/inspection-dates"
 import { ClaimListingCta } from "@/components/product-ctas"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
 const guide = getGuideBySlug("healthy-breakfast-nyc")!
+const DOHMH_DATASET_URL = "https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j"
 
 export const revalidate = 86400
 
@@ -61,6 +64,32 @@ function mostBoroughAnswer(boroughs: BreakfastBorough[]): string {
   return `${joinNames(leaders.map((borough) => boroughSubject(borough.borough)))} are tied for the most, with ${countPhrase(max, "Grade A restaurant", "Grade A restaurants")} that open by 8 AM on weekdays.`
 }
 
+function neighborhoodPlace(row: BreakfastNeighborhood): string {
+  return `${row.neighborhood} in ${boroughIn(row.borough)}`
+}
+
+function topNeighborhoodAnswer(rows: BreakfastNeighborhood[]): string {
+  const graded = rows.filter((row) => row.gradeA > 0)
+  if (graded.length === 0) {
+    return "No neighborhood has a published Grade A restaurant that opens by 8 AM on weekdays."
+  }
+  const max = graded[0].gradeA
+  const leaders = graded.filter((row) => row.gradeA === max)
+  if (leaders.length === 1) {
+    const leader = leaders[0]
+    return `${neighborhoodPlace(leader)} has the most: ${countPhrase(leader.gradeA, "Grade A restaurant", "Grade A restaurants")} open by 8 AM on weekdays, out of ${countPhrase(leader.earlyOpeners, "early opener", "early openers")} there.`
+  }
+  const named = leaders.slice(0, 3).map(neighborhoodPlace)
+  const extra = leaders.length - named.length
+  const who = extra > 0 ? `${joinNames(named)}, and ${countPhrase(extra, "other neighborhood", "other neighborhoods")}` : joinNames(named)
+  return `${who} are tied for the most, with ${countPhrase(max, "Grade A restaurant", "Grade A restaurants")} that open by 8 AM on weekdays.`
+}
+
+function neighborhoodHubHref(borough: string, neighborhood: string, hubs: Set<string>): string | null {
+  if (!hubs.has(hubKey(borough, neighborhood))) return null
+  return `/nyc/${boroughToSlug(borough)}/${neighborhoodToSlug(neighborhood)}/healthy-restaurants`
+}
+
 function newestStat(date: Date | null): { stat: string; label: string } {
   if (!date) return { stat: "None", label: "Newest inspection" }
   return {
@@ -83,11 +112,29 @@ export async function generateMetadata(): Promise<Metadata> {
 const linkClass = "font-medium text-jade underline underline-offset-2 hover:text-forest"
 
 export default async function HealthyBreakfastGuide() {
-  const data = await getBreakfastGuideData()
+  const [data, hubs] = await Promise.all([getBreakfastGuideData(), getBuiltNeighborhoodHubs()])
   const description = breakfastGuideDescription({ earlyOpeners: data.earlyOpeners, gradeA: data.gradeA })
+  const gradedNeighborhoods = data.neighborhoods.filter((row) => row.gradeA > 0)
+  const neighborhoodRows = gradedNeighborhoods.slice(0, BREAKFAST_NEIGHBORHOOD_TABLE_LIMIT)
   const gradeExplanation = presentGrade("A").explanation
   const gradeHref = "/guides/nyc-health-grades-explained"
+  const nearMeAnswer = `${guide.title} means a published restaurant open by 8 AM on weekdays. ${countPhrase(data.gradeA, "published restaurant holds", "published restaurants hold")} a Grade A letter from NYC DOHMH Open Data, dataset 43nn-pn8j. ${mostBoroughAnswer(data.boroughs)} ${topNeighborhoodAnswer(data.neighborhoods)} Open by 8 AM is the hours stored on the listing, not a field in the inspection file.`
+  const bestAnswer = `This page does not rank taste. It lists ${countPhrase(data.gradeA, "published restaurant", "published restaurants")} open by 8 AM on weekdays that hold Grade A in NYC DOHMH dataset 43nn-pn8j. Each borough shows up to 10 of them. Whole-foods, vegan, vegetarian, gluten-free, and dairy-free tags come first, then rating. Hours are the hours stored on the listing.`
   const faqs: Array<{ question: string; answer: string; answerNode?: ReactNode }> = [
+    {
+      question: "Where can I find a healthy breakfast near me in NYC?",
+      answer: nearMeAnswer,
+      answerNode: (
+        <>
+          {guide.title} means a published restaurant open by 8 AM on weekdays. {countPhrase(data.gradeA, "published restaurant holds", "published restaurants hold")} a Grade A letter from{" "}
+          <a href={DOHMH_DATASET_URL} className={linkClass}>NYC DOHMH Open Data, dataset 43nn-pn8j</a>. {mostBoroughAnswer(data.boroughs)} {topNeighborhoodAnswer(data.neighborhoods)} Open by 8 AM is the hours stored on the listing, not a field in the inspection file.
+        </>
+      ),
+    },
+    {
+      question: "What are the best healthy breakfast restaurants in NYC?",
+      answer: bestAnswer,
+    },
     {
       question: "How many NYC restaurants open by 8 AM hold Grade A?",
       answer: `${countPhrase(data.gradeA, "published restaurant opens", "published restaurants open")} by 8 AM on weekdays and ${data.gradeA === 1 ? "holds" : "hold"} Grade A. ${countPhrase(data.earlyOpeners, "published listing opens", "published listings open")} that early in total.`,
@@ -95,6 +142,10 @@ export default async function HealthyBreakfastGuide() {
     {
       question: "Which borough has the most Grade A restaurants open by 8 AM?",
       answer: mostBoroughAnswer(data.boroughs),
+    },
+    {
+      question: "Which neighborhoods have the most Grade A restaurants open by 8 AM?",
+      answer: topNeighborhoodAnswer(data.neighborhoods),
     },
     {
       question: "What does Grade A mean?",
@@ -145,7 +196,9 @@ export default async function HealthyBreakfastGuide() {
 
       <GuideHero
         guide={guide}
+        heading={guide.title}
         subtitle={lede(data)}
+        note={guide.updatedDate ? `Updated ${formatLongDate(new Date(`${guide.updatedDate}T00:00:00Z`))}.` : null}
         stats={[
           { stat: data.earlyOpeners.toLocaleString("en-US"), label: "Open by 8 AM on weekdays" },
           { stat: data.gradeA.toLocaleString("en-US"), label: "Grade A among them" },
@@ -157,6 +210,7 @@ export default async function HealthyBreakfastGuide() {
       <div className="mx-auto max-w-4xl px-6 py-16">
         <GuideTOC
           items={[
+            { href: "#by-neighborhood", label: "Grade A places by neighborhood" },
             { href: "#by-borough", label: "Grade A breakfast spots by borough" },
             { href: "#what-to-look-for", label: "What to look for" },
             { href: "#faq", label: "Frequently asked questions" },
@@ -196,6 +250,61 @@ export default async function HealthyBreakfastGuide() {
             </table>
           </div>
         </section>
+        <section id="by-neighborhood" className="mb-16 scroll-mt-24">
+          <h2 className="h2-serif">Grade A places open by 8 AM, by neighborhood</h2>
+          <p className="mt-4 text-lg leading-relaxed" style={{ color: "var(--color-text)" }}>
+            {topNeighborhoodAnswer(data.neighborhoods)} The counts are the same published restaurants as the borough table: open by 8 AM on every weekday, with a Grade A letter from{" "}
+            <a href={DOHMH_DATASET_URL} className={linkClass}>NYC DOHMH Open Data dataset 43nn-pn8j</a>. Hours are the hours stored on the listing.
+          </p>
+          {neighborhoodRows.length === 0 ? (
+            <p className="mt-4 text-base" style={{ color: "var(--color-text)" }}>
+              No published Grade A restaurant with a neighborhood on file is open by 8 AM on weekdays.
+            </p>
+          ) : (
+            <>
+              <p className="mt-3 text-sm" style={{ color: "var(--color-muted)" }}>
+                {neighborhoodRows.length === gradedNeighborhoods.length
+                  ? `All ${countPhrase(neighborhoodRows.length, "neighborhood", "neighborhoods")} with at least one Grade A restaurant open by 8 AM on weekdays.`
+                  : `Showing ${neighborhoodRows.length} of ${gradedNeighborhoods.length.toLocaleString("en-US")} neighborhoods with at least one Grade A restaurant open by 8 AM on weekdays.`}
+              </p>
+              <div className="mt-6 overflow-x-auto border" style={{ borderColor: "var(--hairline)", backgroundColor: "#fff" }}>
+                <table className="w-full text-left text-sm">
+                  <caption className="sr-only">Top neighborhoods by Grade A restaurants open by 8 AM on weekdays</caption>
+                  <thead>
+                    <tr style={{ color: "var(--color-muted)" }}>
+                      <th className="px-4 py-3 font-medium">Neighborhood</th>
+                      <th className="px-4 py-3 font-medium">Borough</th>
+                      <th className="px-4 py-3 font-medium">Open by 8 AM</th>
+                      <th className="px-4 py-3 font-medium">Grade A</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {neighborhoodRows.map((row) => {
+                      const href = neighborhoodHubHref(row.borough, row.neighborhood, hubs)
+                      return (
+                        <tr key={`${row.borough}-${row.neighborhood}`} className="border-t" style={{ borderColor: "var(--hairline)" }}>
+                          <td className="px-4 py-3">
+                            {href ? <Link href={href} className={linkClass}>{row.neighborhood}</Link> : row.neighborhood}
+                          </td>
+                          <td className="px-4 py-3">
+                            <Link href={`/nyc/${boroughToSlug(row.borough)}/healthy-restaurants`} className={linkClass}>{row.borough}</Link>
+                          </td>
+                          <td className="px-4 py-3 tabular">{row.earlyOpeners.toLocaleString("en-US")}</td>
+                          <td className="px-4 py-3 tabular">{row.gradeA.toLocaleString("en-US")}</td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+          {data.gradeAWithoutNeighborhood > 0 ? (
+            <p className="mt-4 text-sm" style={{ color: "var(--color-muted)" }}>
+              {countPhrase(data.gradeAWithoutNeighborhood, "Grade A early opener has", "Grade A early openers have")} a borough and no neighborhood on file, so {data.gradeAWithoutNeighborhood === 1 ? "it is" : "they are"} in the borough table and not in a neighborhood row.
+            </p>
+          ) : null}
+        </section>
         <section id="what-counts" className="mb-16 scroll-mt-24">
           <h2 className="h2-serif">What time counts as open for breakfast?</h2>
           <p className="mt-4 text-lg leading-relaxed" style={{ color: "var(--color-text)" }}>
@@ -206,7 +315,8 @@ export default async function HealthyBreakfastGuide() {
           <h2 className="h2-serif">What does Grade A mean on a breakfast listing?</h2>
           <p className="mt-4 text-lg leading-relaxed" style={{ color: "var(--color-text)" }}>
             {gradeExplanation}{" "}
-            <Link href={gradeHref} className={linkClass}>NYC health grades explained</Link> covers how the city scores A, B, and C.
+            <Link href={gradeHref} className={linkClass}>NYC health grades explained</Link> covers how the city scores A, B, and C. The letter on each listing is the match to{" "}
+            <a href={DOHMH_DATASET_URL} className={linkClass}>NYC DOHMH Open Data dataset 43nn-pn8j</a>.
           </p>
         </section>
 

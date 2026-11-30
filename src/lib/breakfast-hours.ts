@@ -17,6 +17,8 @@ import { formatLongDate, latestInspectionDate } from "@/lib/inspection-dates"
 export const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] as const
 export const EARLY_OPEN_CUTOFF_MINUTES = 8 * 60
 export const BREAKFAST_LIST_LIMIT = 10
+/** How many Grade A neighborhoods the guide table shows. The full set stays on the data object. */
+export const BREAKFAST_NEIGHBORHOOD_TABLE_LIMIT = 12
 export const BREAKFAST_PREFERRED_TAGS = [
   "whole-foods",
   "vegan",
@@ -63,12 +65,23 @@ export interface BreakfastBorough {
   shown: BreakfastSpot[]
 }
 
+export interface BreakfastNeighborhood {
+  borough: string
+  neighborhood: string
+  earlyOpeners: number
+  gradeA: number
+}
+
 export interface BreakfastGuideData {
   earlyOpeners: number
   gradeA: number
   newestInspection: Date | null
   newestInspectionLabel: string | null
   boroughs: BreakfastBorough[]
+  /** Every named neighborhood in a known borough, Grade A first, then early openers, then name. */
+  neighborhoods: BreakfastNeighborhood[]
+  /** Grade A early openers with a known borough and no neighborhood on file. */
+  gradeAWithoutNeighborhood: number
   unassignedEarlyOpeners: number
   unassignedGradeA: number
   listed: BreakfastSpot[]
@@ -244,8 +257,10 @@ export function buildBreakfastGuideData(rows: BreakfastSourceRow[]): BreakfastGu
   const known = new Set<string>(BOROUGH_NAMES)
   const buckets = new Map<string, Array<{ row: BreakfastSourceRow; opening: WeekdayOpening }>>()
   for (const name of BOROUGH_NAMES) buckets.set(name, [])
+  const neighborhoodBuckets = new Map<string, BreakfastNeighborhood>()
   let unassignedEarlyOpeners = 0
   let unassignedGradeA = 0
+  let gradeAWithoutNeighborhood = 0
 
   for (const item of early) {
     const borough = item.row.borough && known.has(item.row.borough) ? item.row.borough : null
@@ -255,7 +270,25 @@ export function buildBreakfastGuideData(rows: BreakfastSourceRow[]): BreakfastGu
       continue
     }
     buckets.get(borough)!.push(item)
+    const neighborhood = item.row.neighborhood?.trim() || null
+    if (!neighborhood) {
+      if (isGradeA(item.row.inspection_grade)) gradeAWithoutNeighborhood += 1
+      continue
+    }
+    const key = `${borough}\0${neighborhood}`
+    const bucket = neighborhoodBuckets.get(key) ?? { borough, neighborhood, earlyOpeners: 0, gradeA: 0 }
+    bucket.earlyOpeners += 1
+    if (isGradeA(item.row.inspection_grade)) bucket.gradeA += 1
+    neighborhoodBuckets.set(key, bucket)
   }
+
+  const neighborhoods = [...neighborhoodBuckets.values()].sort((a, b) => {
+    if (b.gradeA !== a.gradeA) return b.gradeA - a.gradeA
+    if (b.earlyOpeners !== a.earlyOpeners) return b.earlyOpeners - a.earlyOpeners
+    const byName = a.neighborhood.localeCompare(b.neighborhood, "en")
+    if (byName !== 0) return byName
+    return a.borough.localeCompare(b.borough, "en")
+  })
 
   const boroughs: BreakfastBorough[] = BOROUGH_NAMES.map((borough) => {
     const items = buckets.get(borough) ?? []
@@ -277,6 +310,8 @@ export function buildBreakfastGuideData(rows: BreakfastSourceRow[]): BreakfastGu
     newestInspection: newest,
     newestInspectionLabel: newest ? formatLongDate(newest) : null,
     boroughs,
+    neighborhoods,
+    gradeAWithoutNeighborhood,
     unassignedEarlyOpeners,
     unassignedGradeA,
     listed: boroughs.flatMap((borough) => borough.shown),

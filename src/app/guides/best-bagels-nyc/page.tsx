@@ -121,7 +121,7 @@ export default function BestBagelsNyc() {
             </Link>
             . Early openings are a separate list on{" "}
             <Link href="/guides/healthy-breakfast-nyc" className="font-semibold text-jade hover:text-forest">
-              healthy breakfast in NYC
+              healthy breakfast near me
             </Link>
             .
           </p>
@@ -263,7 +263,7 @@ export default function BestBagelsNyc() {
           body="The tables are every matching establishment in the city inspection file. The directory publishes a subset, and a name is linked only when the listing matched."
           primaryLabel="Healthy restaurants in Manhattan"
           primaryHref="/nyc/manhattan/healthy-restaurants"
-          secondaryLabel="Healthy breakfast in NYC"
+          secondaryLabel="Healthy breakfast near me"
           secondaryHref="/guides/healthy-breakfast-nyc"
         />
       </div>

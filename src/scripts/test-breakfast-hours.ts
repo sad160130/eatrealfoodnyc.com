@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { getGuideBySlug } from "../config/guides"
+import { GUIDE_KEYWORDS } from "../config/keywords"
 import {
   BREAKFAST_LIST_LIMIT,
   buildBreakfastGuideData,
@@ -135,6 +136,15 @@ assert.equal(data.gradeA, 15)
 assert.equal(data.newestInspectionLabel, "October 1, 2026")
 assert.equal(data.unassignedEarlyOpeners, 1)
 assert.equal(data.unassignedGradeA, 1)
+assert.equal(data.gradeAWithoutNeighborhood, 0)
+assert.equal(data.neighborhoods[0]?.borough, "Bronx")
+assert.equal(data.neighborhoods[0]?.neighborhood, "West Village")
+assert.equal(data.neighborhoods[0]?.gradeA, 12)
+assert.equal(data.neighborhoods[0]?.earlyOpeners, 12)
+assert.equal(data.neighborhoods[1]?.borough, "Manhattan")
+assert.equal(data.neighborhoods[1]?.gradeA, 2)
+assert.equal(data.neighborhoods.find((row) => row.borough === "Queens")?.gradeA, 0)
+assert.equal(data.neighborhoods.length, 3)
 
 const manhattan = data.boroughs.find((borough) => borough.borough === "Manhattan")
 assert.ok(manhattan)
@@ -161,8 +171,12 @@ assert.equal(bronx?.shown.length, BREAKFAST_LIST_LIMIT)
 assert.equal(data.boroughs.map((borough) => borough.borough).join(","), "Manhattan,Brooklyn,Queens,Bronx,Staten Island")
 assert.equal(data.listed.length, manhattan.shown.length + BREAKFAST_LIST_LIMIT)
 
-assert.equal(getGuideBySlug("healthy-breakfast-nyc")?.title, "Healthy breakfast in NYC")
-assert.equal(breakfastGuideTitle(239), "Healthy Breakfast NYC: 239 Grade A Spots Open by 8 AM")
+assert.equal(getGuideBySlug("healthy-breakfast-nyc")?.title, "Healthy breakfast near me in NYC")
+assert.ok(getGuideBySlug("healthy-breakfast-nyc")?.title.toLowerCase().includes(GUIDE_KEYWORDS["healthy-breakfast-nyc"]))
+assert.deepEqual(getGuideBySlug("healthy-breakfast-nyc")?.keywords, ["healthy breakfast near me"])
+assert.equal(getGuideBySlug("healthy-breakfast-nyc")?.updatedDate, "2026-11-30")
+assert.equal(breakfastGuideTitle(239), "Healthy Breakfast Near Me (NYC): 239 Grade A Spots Open by 8 AM")
+assert.equal(breakfastGuideTitle(1), "Healthy Breakfast Near Me (NYC): 1 Grade A Spot Open by 8 AM")
 
 const page = readFileSync(new URL("../app/guides/healthy-breakfast-nyc/page.tsx", import.meta.url), "utf8")
 const grades = readFileSync(new URL("../app/guides/nyc-health-grades-explained/page.tsx", import.meta.url), "utf8")
@@ -171,8 +185,22 @@ assert.match(page, /ClaimListingCta source="breakfast_guide"/)
 assert.match(page, /Own a Grade A breakfast spot\? Claim your free listing/)
 assert.match(page, /buildHubItemList/)
 assert.match(page, /FAQSchema/)
-assert.doesNotMatch(page, /Why healthy breakfast matters|organic ingredients|near me/i)
+assert.match(page, /Where can I find a healthy breakfast near me in NYC\?/)
+assert.match(page, /What are the best healthy breakfast restaurants in NYC\?/)
+assert.match(page, /43nn-pn8j/)
+assert.match(page, /by-neighborhood/)
+assert.doesNotMatch(page, /Why healthy breakfast matters|organic ingredients/i)
 assert.match(grades, /href: "\/guides\/healthy-breakfast-nyc", label: "healthy breakfast in NYC"/)
+for (const file of [
+  "../app/page.tsx",
+  "../app/nyc/[borough]/healthy-restaurants/page.tsx",
+  "../app/guides/best-bagels-nyc/page.tsx",
+  "../app/guides/late-night-healthy-eating-nyc/page.tsx",
+]) {
+  const source = readFileSync(new URL(file, import.meta.url), "utf8")
+  assert.match(source, /href="\/guides\/healthy-breakfast-nyc"/, file)
+  assert.match(source, /healthy breakfast near me/i, file)
+}
 assert.match(readFileSync(new URL("../lib/llms-txt.ts", import.meta.url), "utf8"), /guides\/healthy-breakfast-nyc/)
 assert.match(readFileSync(new URL("../../src/app/sitemap.ts", import.meta.url), "utf8"), /guide\.updatedDate \?\? guide\.publishedDate/)
 

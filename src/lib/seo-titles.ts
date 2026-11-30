@@ -266,7 +266,7 @@ export const GUIDE_TITLE_PARTS: Record<string, { keyword: string; benefit: strin
   "kosher-dining-nyc-guide": { keyword: "Kosher Restaurants NYC", benefit: "By Borough" },
   "late-night-healthy-eating-nyc": { keyword: "Healthy Food Open Late in NYC", benefit: "After 10pm" },
   "seafood-healthy-restaurants-nyc": { keyword: "Healthy Seafood NYC", benefit: "A Diner's Guide" },
-  "healthy-breakfast-nyc": { keyword: "Healthy Breakfast NYC", benefit: "Morning Spots" },
+  "healthy-breakfast-nyc": { keyword: "Healthy Breakfast Near Me", benefit: "NYC" },
 }
 
 export function guideTitle(slug: string, fallback: string): string {
@@ -435,13 +435,15 @@ function formatCount(value: number): string {
 export function breakfastGuideTitle(gradeA: number): string {
   const count = formatCount(gradeA)
   const spots = gradeA === 1 ? "Spot" : "Spots"
+  // The query lead plus the live count is 60–65 characters. TITLE_CAP is the
+  // ceiling; a shorter rung is used only when a count would pass it.
   return fitTitle(
     [
-      gradeA > 0 ? `Healthy Breakfast NYC: ${count} Grade A ${spots} Open by 8 AM` : null,
-      gradeA > 0 ? `Healthy Breakfast NYC | ${count} Grade A` : null,
-      "Healthy Breakfast NYC",
+      gradeA > 0 ? `Healthy Breakfast Near Me (NYC): ${count} Grade A ${spots} Open by 8 AM` : null,
+      gradeA > 0 ? `Healthy Breakfast Near Me (NYC): ${count} Grade A` : null,
+      "Healthy Breakfast Near Me (NYC)",
     ],
-    { allowBrand: false },
+    { allowBrand: false, max: TITLE_CAP },
   )
 }
 
@@ -480,7 +482,7 @@ export function breakfastGuideDescription(input: { earlyOpeners: number; gradeA:
   const spot = input.gradeA === 1 ? "spot opens" : "spots open"
   const listing = input.earlyOpeners === 1 ? "listing opens" : "listings open"
   return fitCtrBand(
-    `Healthy Breakfast NYC: ${formatCount(input.gradeA)} Grade A ${spot} by 8 AM weekdays. ${formatCount(input.earlyOpeners)} published ${listing} that early. The letter is the official NYC DOHMH grade.`,
+    `Healthy Breakfast Near Me (NYC): ${formatCount(input.gradeA)} Grade A ${spot} by 8 AM. ${formatCount(input.earlyOpeners)} published ${listing} that early. The letter is the official NYC DOHMH grade.`,
   )
 }
 
@@ -757,5 +759,5 @@ export const GUIDE_DESCRIPTIONS: Record<string, string> = {
   "seafood-healthy-restaurants-nyc":
     "Seafood-focused listings in the NYC directory, with the matched NYC DOHMH grade shown when we have one.",
   "healthy-breakfast-nyc":
-    "Published NYC restaurants open by 8 AM on weekdays, and how many of them hold a Grade A from the NYC Health Department.",
+    "Healthy breakfast near me in NYC: published restaurants open by 8 AM on weekdays, and how many of them hold a Grade A from the NYC Health Department.",
 }
