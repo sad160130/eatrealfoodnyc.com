@@ -1,10 +1,11 @@
 "use client"
 
-import { useId, useState } from "react"
+import { useEffect, useId, useState } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { track } from "@vercel/analytics"
 import { subscribeNewsletter } from "@/app/actions/newsletter"
+import { normalizeNewsletterSource } from "@/lib/newsletter-trap"
 
 export default function NewsletterSignup({
   tone = "light",
@@ -14,10 +15,14 @@ export default function NewsletterSignup({
   sourcePath?: string
 }) {
   const pathname = usePathname()
-  const source = sourcePath ?? pathname ?? "/"
+  const source = normalizeNewsletterSource(sourcePath ?? pathname ?? "/") ?? "/"
   const headingId = useId()
   const [status, setStatus] = useState<"idle" | "submitting" | "confirm" | "already" | "error">("idle")
   const [error, setError] = useState("")
+  const [startedAt, setStartedAt] = useState("")
+  useEffect(() => {
+    setStartedAt(String(Date.now()))
+  }, [])
   const dark = tone === "dark"
   const text = dark ? "rgba(248, 246, 241, 0.82)" : "var(--color-text)"
   const muted = dark ? "rgba(248, 246, 241, 0.62)" : "var(--color-muted)"
@@ -60,8 +65,18 @@ export default function NewsletterSignup({
             : "Check your email for a confirmation link. It expires in 7 days."}
         </p>
       ) : (
-        <form action={onSubmit} className="mt-4">
+        <form action={onSubmit} className="relative mt-4">
           <input type="hidden" name="source_path" value={source} />
+          <input type="hidden" name="started_at" value={startedAt} />
+          <input
+            type="text"
+            name="company_website"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            defaultValue=""
+            className="absolute h-0 w-0 overflow-hidden"
+          />
           <label className="grid gap-1 text-sm" style={{ color: text }}>
             Email
             <input

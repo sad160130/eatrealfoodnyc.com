@@ -1,4 +1,5 @@
 import { createHmac } from "node:crypto"
+import { readFileSync } from "node:fs"
 import {
   NEWSLETTER_CONFIRM_TTL_SECONDS,
   NEWSLETTER_TOKEN_SKEW_SECONDS,
@@ -14,6 +15,12 @@ import {
   resetNewsletterQuotaForTests,
   takeNewsletterSendQuota,
 } from "../lib/newsletter-quota"
+import {
+  NEWSLETTER_MAX_SUBMIT_MS,
+  NEWSLETTER_MIN_SUBMIT_MS,
+  inspectNewsletterTrap,
+  normalizeNewsletterSource,
+} from "../lib/newsletter-trap"
 
 function assert(condition: boolean, message: string) {
   if (!condition) throw new Error(message)
@@ -133,3 +140,31 @@ resetNewsletterQuotaForTests()
 assert(takeNewsletterSendQuota(10, day) === 10, "a small send is reserved")
 noteNewsletterQuotaUsed(40, day)
 assert(takeNewsletterSendQuota(70, day) === 60, "Resend's reported usage counts toward the daily cap")
+
+const now = 1_700_000_000_000
+assert(normalizeNewsletterSource("/index") === "/", "the prerendered homepage path is stored as /")
+assert(normalizeNewsletterSource("/index/") === "/", "a slash after /index is stored as /")
+assert(normalizeNewsletterSource("/newsletter") === "/newsletter", "a real path is kept")
+assert(normalizeNewsletterSource("//evil.example") === null, "a protocol-relative path is rejected")
+assert(normalizeNewsletterSource("https://evil.example") === null, "an absolute URL is rejected")
+const honeypot = inspectNewsletterTrap({ companyWebsite: "https://spam.example", startedAt: String(now - 10_000), now })
+assert(!honeypot.ok && honeypot.reason === "honeypot", "a filled honeypot is rejected before the timer")
+const blankTrap = inspectNewsletterTrap({ companyWebsite: "   ", startedAt: String(now - 10_000), now })
+assert(blankTrap.ok, "a blank honeypot does not trip")
+const tooFast = inspectNewsletterTrap({ companyWebsite: "", startedAt: String(now - (NEWSLETTER_MIN_SUBMIT_MS - 1)), now })
+assert(!tooFast.ok && tooFast.reason === "too_fast", "a submit inside the time trap is rejected")
+const onTime = inspectNewsletterTrap({ companyWebsite: "", startedAt: String(now - NEWSLETTER_MIN_SUBMIT_MS), now })
+assert(onTime.ok, "a submit at the time-trap boundary is accepted")
+const stale = inspectNewsletterTrap({ companyWebsite: "", startedAt: String(now - NEWSLETTER_MAX_SUBMIT_MS - 1), now })
+assert(!stale.ok && stale.reason === "invalid", "a day-old timestamp is rejected")
+const future = inspectNewsletterTrap({ companyWebsite: "", startedAt: String(now + 120_000), now })
+assert(!future.ok && future.reason === "invalid", "a future timestamp is rejected")
+const missingClock = inspectNewsletterTrap({ companyWebsite: "", startedAt: "", now })
+assert(!missingClock.ok && missingClock.reason === "invalid", "a missing timestamp is rejected")
+const fraction = inspectNewsletterTrap({ companyWebsite: "", startedAt: "12.5", now })
+assert(!fraction.ok && fraction.reason === "invalid", "a fractional timestamp is rejected")
+
+const signup = readFileSync(new URL("../components/newsletter-signup.tsx", import.meta.url), "utf8")
+assert(signup.includes('name="company_website"'), "the signup form renders a honeypot")
+assert(signup.includes('name="started_at"'), "the signup form renders the time trap")
+assert(signup.includes("normalizeNewsletterSource"), "the signup form stores the public path")
