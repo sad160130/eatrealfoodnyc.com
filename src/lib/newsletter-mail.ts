@@ -21,7 +21,25 @@ const ISSUE_TIMEOUT_MS = 15_000
 
 export type ConfirmSendResult = "sent" | "skipped" | "failed"
 
-export type ResendPost = { status: number | null; dailyUsed: number | null; dailyExceeded: boolean }
+export type ResendPost = {
+  status: number | null
+  dailyUsed: number | null
+  dailyExceeded: boolean
+  errorName?: string | null
+  errorMessage?: string | null
+}
+
+/** Pull the Resend error name and message. Never returns the request or the API key. */
+export function readResendError(payload: unknown): { errorName: string | null; errorMessage: string | null } {
+  if (!payload || typeof payload !== "object") return { errorName: null, errorMessage: null }
+  const record = payload as { name?: unknown; message?: unknown }
+  const errorName = typeof record.name === "string" ? record.name.trim().slice(0, 80) : null
+  const message = typeof record.message === "string" ? record.message.replace(/\s+/g, " ").trim().slice(0, 300) : null
+  return {
+    errorName: errorName || null,
+    errorMessage: message || null,
+  }
+}
 
 export type NewsletterIssueResult = {
   sent: number
@@ -97,9 +115,17 @@ function applyResendQuota(result: ResendPost): void {
   else if (result.dailyUsed !== null) noteNewsletterQuotaUsed(result.dailyUsed)
 }
 
+async function readResponseJson(response: Response): Promise<unknown> {
+  try {
+    return await response.json()
+  } catch {
+    return null
+  }
+}
+
 async function postResend(path: "/emails" | "/emails/batch", body: unknown, timeoutMs: number): Promise<ResendPost> {
   const key = process.env.RESEND_API_KEY
-  if (!key) return { status: null, dailyUsed: null, dailyExceeded: false }
+  if (!key) return { status: null, dailyUsed: null, dailyExceeded: false, errorName: "missing_api_key", errorMessage: null }
   try {
     const response = await fetch(`https://api.resend.com${path}`, {
       method: "POST",
@@ -112,24 +138,23 @@ async function postResend(path: "/emails" | "/emails/batch", body: unknown, time
       signal: AbortSignal.timeout(timeoutMs),
     })
     const dailyHeader = Number(response.headers.get("x-resend-daily-quota"))
-    let dailyExceeded = false
-    if (response.status === 429) {
-      try {
-        const payload: unknown = await response.json()
-        dailyExceeded = Boolean(
-          payload && typeof payload === "object" && (payload as { name?: unknown }).name === "daily_quota_exceeded"
-        )
-      } catch {
-        dailyExceeded = false
-      }
-    }
+    const payload = response.ok ? null : await readResponseJson(response)
+    const error = response.ok ? { errorName: null, errorMessage: null } : readResendError(payload)
     return {
       status: response.status,
       dailyUsed: Number.isFinite(dailyHeader) ? dailyHeader : null,
-      dailyExceeded,
+      dailyExceeded: response.status === 429 && error.errorName === "daily_quota_exceeded",
+      errorName: error.errorName,
+      errorMessage: error.errorMessage,
     }
-  } catch {
-    return { status: null, dailyUsed: null, dailyExceeded: false }
+  } catch (error) {
+    return {
+      status: null,
+      dailyUsed: null,
+      dailyExceeded: false,
+      errorName: error instanceof Error ? error.name.slice(0, 80) : "Error",
+      errorMessage: null,
+    }
   }
 }
 
@@ -180,7 +205,12 @@ export async function sendNewsletterConfirmation(email: string): Promise<Confirm
   }
   releaseNewsletterSendQuota(1)
   applyResendQuota(posted)
-  console.error(posted.status === null ? "newsletter confirm email failed" : `newsletter confirm email failed: ${posted.status}`)
+  console.error(JSON.stringify({
+    event: "newsletter_confirm_email_failed",
+    status: posted.status,
+    errorName: posted.errorName ?? null,
+    errorMessage: posted.errorMessage ?? null,
+  }))
   return "failed"
 }
 
@@ -225,6 +255,8 @@ async function postIssueBatch(
       event: "newsletter_weekly_batch_failed",
       attempted: batch.length,
       status: posted.status,
+      errorName: posted.errorName ?? null,
+      errorMessage: posted.errorMessage ?? null,
     }))
     return { sent: 0, failed: batch.length }
   }

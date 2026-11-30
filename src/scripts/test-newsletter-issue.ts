@@ -30,7 +30,7 @@ import {
   thursdayOnOrBefore,
   type NewsletterSourceRow,
 } from "../lib/newsletter-issue"
-import { deliverNewsletterIssue } from "../lib/newsletter-mail"
+import { deliverNewsletterIssue, readResendError, sendNewsletterConfirmation } from "../lib/newsletter-mail"
 import { resetNewsletterQuotaForTests } from "../lib/newsletter-quota"
 import { runNewsletterWeekly } from "../lib/newsletter-weekly"
 import { GET as unsubscribeGet, POST as unsubscribePost } from "../app/api/newsletter/unsubscribe/route"
@@ -519,6 +519,42 @@ assert(archivePageSource.includes("archivePageDescription()"), "the archive page
 const newsletterPageSource = readFileSync(join(scriptDir, "../app/newsletter/page.tsx"), "utf8")
 assert(newsletterPageSource.includes("The email edition started in November 2026."), "the newsletter page dates the email edition")
 assert(!newsletterPageSource.includes("past edition"), "the newsletter page does not call the archive past editions")
+
+assert(readResendError({ name: "validation_error", message: "The domain is not verified." }).errorName === "validation_error", "a Resend error name is kept")
+assert(readResendError({ name: "validation_error", message: "The domain is not verified." }).errorMessage === "The domain is not verified.", "a Resend error message is kept")
+assert(readResendError(null).errorMessage === null, "a missing Resend body has no message")
+assert(readResendError({ message: "  line\nbreak  " }).errorMessage === "line break", "a Resend error message is one line")
+
+resetNewsletterQuotaForTests()
+const failureLogs: string[] = []
+const originalError = console.error
+const originalFetch = globalThis.fetch
+const previousResendKey = process.env.RESEND_API_KEY
+process.env.RESEND_API_KEY = "re_test_key"
+console.error = (message?: unknown) => {
+  failureLogs.push(String(message))
+}
+globalThis.fetch = async () => new Response(JSON.stringify({
+  name: "validation_error",
+  message: "The eatrealfoodnyc.com domain is not verified.",
+}), { status: 403, headers: { "content-type": "application/json" } })
+try {
+  const failedConfirm = await sendNewsletterConfirmation("ada@example.com")
+  assert(failedConfirm === "failed", "a rejected confirmation is failed")
+} finally {
+  console.error = originalError
+  globalThis.fetch = originalFetch
+  if (previousResendKey === undefined) delete process.env.RESEND_API_KEY
+  else process.env.RESEND_API_KEY = previousResendKey
+}
+assert(failureLogs.some((line) => {
+  const parsed = JSON.parse(line) as { event?: string; status?: number; errorName?: string; errorMessage?: string }
+  return parsed.event === "newsletter_confirm_email_failed"
+    && parsed.status === 403
+    && parsed.errorName === "validation_error"
+    && parsed.errorMessage === "The eatrealfoodnyc.com domain is not verified."
+}), "a Resend confirmation failure logs the status, name, and message")
+assert(failureLogs.every((line) => !line.includes("re_") && !line.includes(secret)), "confirmation failure logs omit the API key and signing secret")
 
 console.log("\nNewsletter issue tests passed")
 }
