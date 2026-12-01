@@ -42,6 +42,21 @@ export function WilliamsburgCityFile() {
         North Side-South Side is the 2010 name this site uses for much of everyday Williamsburg. The NTA whose 2010 name is Williamsburg is included too. East Williamsburg is not.
       </p>
 
+      <figure className="mx-auto mt-8 max-w-md">
+        <img
+          src="/images/infographics/williamsburg-grade-a-2026-11-30.webp"
+          alt="Williamsburg NYC Grade A restaurant inspection breakdown: 561 of 610 letter-graded restaurants (92.0%) hold Grade A vs 90.4% NYC citywide, with 4 steps to verify grades"
+          width={1200}
+          height={2150}
+          loading="lazy"
+          className="h-auto w-full rounded-lg border"
+          style={{ borderColor: "var(--hairline)" }}
+        />
+        <figcaption className="mt-3 text-sm" style={{ color: "var(--color-muted)" }}>
+          Williamsburg Grade A breakdown and 4-step verification guide. Source: NYC DOHMH dataset 43nn-pn8j, pulled Nov 30, 2026 (inspections through Nov 25, 2026).
+        </figcaption>
+      </figure>
+
       <h2 className="h2-serif mt-10">Grade A restaurants in the Williamsburg city file</h2>
       <p className="mt-3">
         {extract.gradeA.toLocaleString("en-US")} restaurants, sorted by name. Each name links to that CAMIS in dataset 43nn-pn8j.

@@ -14,5 +14,7 @@ assert.ok(extract.restaurants.every((row) => row.camis && row.address && row.ins
 const source = readFileSync(new URL("../components/williamsburg-city-file.tsx", import.meta.url), "utf8")
 assert.doesNotMatch(source, /\bbest\b/i)
 assert.match(source, /Sources/)
+assert.match(source, /williamsburg-grade-a-2026-11-30\.webp/)
+assert.match(source, /Williamsburg Grade A breakdown and 4-step verification guide/)
 
 console.log("williamsburg city file tests passed", { gradeA: extract.gradeA })
