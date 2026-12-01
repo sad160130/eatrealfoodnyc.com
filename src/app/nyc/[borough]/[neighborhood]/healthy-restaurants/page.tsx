@@ -30,7 +30,6 @@ import NeighborhoodSponsorSlot from "@/components/neighborhood-sponsor-slot"
 import { NeighborhoodGradeContext } from "@/components/inspection-context"
 import { HubRecord } from "@/components/hub-record"
 import { HostKitchenMention } from "@/components/host-kitchen-mention"
-import { hubStamp } from "@/lib/hub-record"
 
 export async function generateStaticParams() {
   const results = await prisma.restaurant.groupBy({
@@ -219,7 +218,8 @@ export default async function NeighborhoodPage({
             gradeA={restaurants.filter((row) => row.inspection_grade === "A").length}
             gradeB={restaurants.filter((row) => row.inspection_grade === "B").length}
             gradeC={restaurants.filter((row) => row.inspection_grade === "C").length}
-            updated={hubStamp(restaurants)}
+            updated={snapshot.latestInspectionAt}
+            asOf="directory"
             mode="all"
           />
 

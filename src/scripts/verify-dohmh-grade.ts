@@ -41,24 +41,28 @@ if (addressKeyFromListing("33-07 Ditmars Blvd, Queens, NY 11105") !== "33-07|dit
   process.exit(1)
 }
 
-const tap = matchLatestGrades(
-  [{
-    id: 9,
-    name: "TAP Brazilian Café – 100% Gluten-Free | Tapioca Sandwiches & Açaí | Astoria – NYC",
-    borough: "Queens",
-    address: "33-07 Ditmars Blvd, Queens, NY 11105",
-    inspection_grade: "A",
-  }],
-  [{
-    camis: "50142142",
-    name: "TAP NYC",
-    borough: "queens",
-    grade: "B",
-    score: 24,
-    inspectionDate: "2025-07-22",
-    addressKey: "33-07|ditmars blvd|11105",
-  }]
-)
+const tapTarget = {
+  id: 9,
+  name: "TAP Brazilian Café – 100% Gluten-Free | Tapioca Sandwiches & Açaí | Astoria – NYC",
+  borough: "Queens",
+  address: "33-07 Ditmars Blvd, Queens, NY 11105",
+  inspection_grade: "A",
+}
+const tapSnapshot = {
+  camis: "50142142",
+  name: "TAP NYC",
+  borough: "queens" as const,
+  grade: "B" as const,
+  score: 24,
+  inspectionDate: "2025-07-22",
+  addressKey: "33-07|ditmars blvd|11105",
+}
+const tapBlocked = matchLatestGrades([tapTarget], [tapSnapshot])
+if (tapBlocked.changes.length !== 0) {
+  console.error("a different DBA must not match from address alone", tapBlocked)
+  process.exit(1)
+}
+const tap = matchLatestGrades([tapTarget], [tapSnapshot], { loneAddress: true })
 if (tap.changes.length !== 1 || tap.changes[0].toGrade !== "B" || tap.changes[0].matchedBy !== "address") {
   console.error("expected TAP NYC to match by address and replace A with B", tap)
   process.exit(1)

@@ -37,7 +37,8 @@ model Restaurant {
   inspection_date  String?
   inspection_score Int?
   /// CAMIS on the NYC DOHMH permit this grade was copied from.
-  /// Set for a delivery brand that cooks in a host kitchen. Null on ordinary listings.
+  /// Ordinary listings store their own CAMIS. A host kitchen stores the
+  /// permit holder's CAMIS and sets inspection_attribution.
   inspection_camis String?
   /// DBA filed on that permit. For a host kitchen this is the permit holder, not the brand.
   inspection_permit_dba String?

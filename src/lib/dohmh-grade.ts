@@ -40,8 +40,12 @@ export interface RestaurantGradeTarget {
   name: string
   borough: string | null
   address: string | null
-  /** When set, this CAMIS is the write key. Address and name are not used. */
+  /**
+   * CAMIS the grade was copied from. When set, it is the only write key.
+   * A missing CAMIS in this pull does not fall through to another permit.
+   */
   inspection_camis?: string | null
+  inspection_attribution?: string | null
 }
 
 export interface GradeChange {
@@ -230,37 +234,75 @@ function indexGradeSnapshots(snapshots: GradeSnapshot[]): GradeIndexes {
   return { byAddress, byName, byCamis }
 }
 
-function chooseSnapshot(
+function namesMatch(listingName: string, dba: string): boolean {
+  const left = normalizePlaceName(listingName)
+  const right = normalizePlaceName(dba)
+  return left.length > 0 && left === right
+}
+
+function addressHitsFor(
   restaurant: RestaurantGradeTarget,
   indexes: GradeIndexes
-): { snapshot: GradeSnapshot; matchedBy: "address" | "name" | "camis" } | null {
-  const camis = restaurant.inspection_camis?.trim()
-  if (camis) {
-    const snapshot = indexes.byCamis.get(camis)
-    // A stored CAMIS is the only write key. A missing CAMIS in this pull
-    // must not fall through to a name match on the permit holder.
-    if (!snapshot) return null
-    return { snapshot, matchedBy: "camis" }
-  }
+): GradeSnapshot[] {
   const addressKey = addressKeyFromListing(restaurant.address)
   const borough = normalizeBorough(restaurant.borough)
-  const addressHits = (addressKey ? indexes.byAddress.get(addressKey) ?? [] : []).filter((snapshot) => {
+  return (addressKey ? indexes.byAddress.get(addressKey) ?? [] : []).filter((snapshot) => {
     if (!snapshot.borough || !borough) return true
     return snapshot.borough === borough
   })
+}
+
+/**
+ * The inspection a listing is allowed to show.
+ *
+ * A stored CAMIS is the only write key. That covers a host kitchen whose
+ * DBA is not the brand name. A missing CAMIS in this pull does not fall
+ * through to a different permit. A listing with no CAMIS uses a unique DBA
+ * match at its own address. A single address hit is not that CAMIS: the
+ * 14-day refresh often contains only one of the establishments there.
+ * `loneAddress` is only for a pull that already contains every graded CAMIS.
+ * The daily cron leaves it off. A name match at a different address stays
+ * `name` and is not written.
+ */
+function chooseSnapshot(
+  restaurant: RestaurantGradeTarget,
+  indexes: GradeIndexes,
+  options?: { loneAddress?: boolean }
+): { snapshot: GradeSnapshot; matchedBy: "address" | "name" | "camis" } | null {
+  const storedCamis = restaurant.inspection_camis?.trim() || ""
+  if (storedCamis) {
+    const snapshot = indexes.byCamis.get(storedCamis)
+    if (!snapshot) return null
+    return { snapshot, matchedBy: "camis" }
+  }
+
+  const addressHits = addressHitsFor(restaurant, indexes)
+  const namedAtAddress = addressHits.filter((snapshot) => namesMatch(restaurant.name, snapshot.name))
+  if (namedAtAddress.length === 1) return { snapshot: namedAtAddress[0], matchedBy: "camis" }
+
+  const borough = normalizeBorough(restaurant.borough)
   const nameHits = borough
     ? indexes.byName.get(`${normalizePlaceName(restaurant.name)}|${borough}`) ?? []
     : []
+  if (nameHits.length === 1) {
+    const hit = nameHits[0]
+    const addressKey = addressKeyFromListing(restaurant.address)
+    if (addressKey && hit.addressKey && addressKey === hit.addressKey) {
+      return { snapshot: hit, matchedBy: "camis" }
+    }
+    return { snapshot: hit, matchedBy: "name" }
+  }
 
-  if (addressHits.length === 1) return { snapshot: addressHits[0], matchedBy: "address" }
-  if (nameHits.length === 1) return { snapshot: nameHits[0], matchedBy: "name" }
-  if (addressHits.length > 1 && nameHits.length === 1) return { snapshot: nameHits[0], matchedBy: "name" }
+  if (options?.loneAddress && addressHits.length === 1) {
+    return { snapshot: addressHits[0], matchedBy: "address" }
+  }
   return null
 }
 
 export function matchLatestGrades(
   restaurants: Array<RestaurantGradeTarget & { inspection_grade: string | null }>,
-  snapshots: GradeSnapshot[]
+  snapshots: GradeSnapshot[],
+  options?: { loneAddress?: boolean }
 ): { changes: GradeChange[]; matched: number; unmatched: number } {
   const indexes = indexGradeSnapshots(snapshots)
   const changes: GradeChange[] = []
@@ -268,7 +310,7 @@ export function matchLatestGrades(
   let unmatched = 0
 
   for (const restaurant of restaurants) {
-    const chosen = chooseSnapshot(restaurant, indexes)
+    const chosen = chooseSnapshot(restaurant, indexes, options)
     if (!chosen) {
       unmatched += 1
       continue
@@ -300,18 +342,22 @@ function canonicalStoredDate(isoDate: string): string | null {
 /**
  * Rows to write onto existing restaurants.
  *
- * Address is the write key for ordinary rows. A listing that stores
- * `inspection_camis` is written from that CAMIS instead, including a host
- * kitchen whose street wording does not match the filed address.
- * Name-only matches are still skipped. A fetched inspection older than the stored
- * calendar day is skipped unless `replaceOlder` is set (the manual full
- * lookback trusts the fetched latest). Same values write nothing, so a second
- * run is a no-op. Dates are compared as calendar days, not as M/D/YYYY text.
+ * The write key is the listing's own CAMIS. That is a unique DBA match at
+ * the listing's address, or a CAMIS already stored on the row. A host kitchen
+ * keeps its stored permit. A name match at a different address is skipped.
+ * A lone address hit is used only when `loneAddress` is set, which the manual
+ * full lookback may do and the 14-day cron must not: a short window makes a
+ * shared address look like one establishment.
+ * A fetched inspection older than the stored calendar day is skipped unless
+ * `replaceOlder` is set (the manual full lookback trusts the fetched latest,
+ * including when a neighbor's newer inspection was stored by mistake).
+ * Same values write nothing, so a second run is a no-op. Dates are compared
+ * as calendar days, not as M/D/YYYY text.
  */
 export function planInspectionUpdates(
   restaurants: InspectionTarget[],
   snapshots: GradeSnapshot[],
-  options?: { replaceOlder?: boolean }
+  options?: { replaceOlder?: boolean; loneAddress?: boolean }
 ): InspectionPlan {
   const indexes = indexGradeSnapshots(snapshots)
   const replaceOlder = options?.replaceOlder === true
@@ -324,7 +370,7 @@ export function planInspectionUpdates(
   let unchanged = 0
 
   for (const restaurant of restaurants) {
-    const chosen = chooseSnapshot(restaurant, indexes)
+    const chosen = chooseSnapshot(restaurant, indexes, options)
     if (!chosen) {
       unmatched += 1
       continue
@@ -362,7 +408,8 @@ export function planInspectionUpdates(
     const fromScore = storedScore(restaurant.inspection_score)
     const fromGrade = restaurant.inspection_grade ?? null
     const fromDate = restaurant.inspection_date ?? null
-    if (fromGrade === toGrade && fromScore === toScore && fromDate === toDate) {
+    const fromCamis = restaurant.inspection_camis?.trim() || null
+    if (fromGrade === toGrade && fromScore === toScore && fromDate === toDate && fromCamis === chosen.snapshot.camis) {
       unchanged += 1
       continue
     }
@@ -381,4 +428,47 @@ export function planInspectionUpdates(
   }
 
   return { writes, matched, unmatched, skippedNameOnly, skippedOlder, unchanged, nameOnlySample }
+}
+
+export interface CamisMismatch {
+  slug: string
+  listingCamis: string
+  displayedCamis: string
+}
+
+function sameCalendarInspection(listing: InspectionTarget, snapshot: GradeSnapshot): boolean {
+  const incoming = parseInspectionDate(snapshot.inspectionDate)
+  const stored = parseInspectionDate(listing.inspection_date)
+  if (!incoming || !stored || incoming.getTime() !== stored.getTime()) return false
+  return (listing.inspection_grade ?? null) === toStoredGrade(snapshot.grade)
+    && storedScore(listing.inspection_score) === storedScore(snapshot.score)
+}
+
+/**
+ * Listings whose stored grade, score, and date are another establishment's
+ * latest inspection. The listing CAMIS is its own name match or stored CAMIS.
+ * A neighbor that only shares the address is not the listing's CAMIS.
+ */
+export function inspectionCamisMismatches(
+  listings: Array<InspectionTarget & { slug: string }>,
+  snapshots: GradeSnapshot[]
+): { count: number; examples: CamisMismatch[] } {
+  const indexes = indexGradeSnapshots(snapshots)
+  const found: CamisMismatch[] = []
+  for (const listing of listings) {
+    const chosen = chooseSnapshot(listing, indexes)
+    if (!chosen || chosen.matchedBy !== "camis") continue
+    if (sameCalendarInspection(listing, chosen.snapshot)) continue
+    const displayed = addressHitsFor(listing, indexes)
+      .filter((snapshot) => snapshot.camis !== chosen.snapshot.camis && sameCalendarInspection(listing, snapshot))
+      .sort((a, b) => a.camis.localeCompare(b.camis))
+    if (displayed.length === 0) continue
+    found.push({
+      slug: listing.slug,
+      listingCamis: chosen.snapshot.camis,
+      displayedCamis: displayed[0].camis,
+    })
+  }
+  found.sort((a, b) => a.slug.localeCompare(b.slug))
+  return { count: found.length, examples: found }
 }

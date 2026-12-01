@@ -137,7 +137,7 @@ assert(
 )
 
 const alreadyCurrent = planInspectionUpdates(
-  [listing({ id: 1, name: "Alpha", inspection_date: "11/18/2026", inspection_score: 8, inspection_grade: "A" })],
+  [listing({ id: 1, name: "Alpha", inspection_date: "11/18/2026", inspection_score: 8, inspection_grade: "A", inspection_camis: "100" })],
   [snapshot({ camis: "100", inspectionDate: "2026-11-18", score: 8 })]
 )
 assert(alreadyCurrent.writes.length === 0 && alreadyCurrent.unchanged === 1, "a second pass with the same grade, score, and date writes nothing")
@@ -228,6 +228,75 @@ const sharedCamis = planInspectionUpdates(
   [snapshot({ camis: "50156850", name: "WONDER", inspectionDate: "2026-12-02", grade: "A", score: 9, addressKey: wonderAddressKey })]
 )
 assert(sharedCamis.writes.length === 2 && sharedCamis.writes.every((write) => write.camis === "50156850"), "two listings can share one host CAMIS")
+
+const franklin = "159|franklin st|11222"
+assert(
+  addressKeyFromListing("159 Franklin St, Brooklyn, NY 11222") === franklin,
+  "159 Franklin St shares an address key with FRANKLIN STREET"
+)
+const vergeListing = listing({
+  id: 60,
+  name: "Verge",
+  borough: "Brooklyn",
+  address: "159 Franklin St, Brooklyn, NY 11222",
+  inspection_grade: "A",
+  inspection_score: 12,
+  inspection_date: "11/16/2026",
+})
+const vergeOwn = snapshot({
+  camis: "50132840",
+  name: "VERGE",
+  borough: "brooklyn",
+  grade: "A",
+  score: 11,
+  inspectionDate: "2025-08-13",
+  addressKey: franklin,
+})
+const dumplings = snapshot({
+  camis: "50132759",
+  name: "OH! DUMPLINGS",
+  borough: "brooklyn",
+  grade: "A",
+  score: 12,
+  inspectionDate: "2026-11-16",
+  addressKey: franklin,
+})
+const sharedWindow = planInspectionUpdates(
+  [vergeListing],
+  [dumplings]
+)
+assert(
+  sharedWindow.writes.length === 0 && sharedWindow.unmatched === 1,
+  "a 14-day window does not copy the only inspection at a shared address onto the other listing"
+)
+const sharedFull = planInspectionUpdates(
+  [vergeListing],
+  [dumplings, vergeOwn],
+  { replaceOlder: true, loneAddress: true }
+)
+assert(
+  sharedFull.writes.length === 1 &&
+    sharedFull.writes[0].camis === "50132840" &&
+    sharedFull.writes[0].matchedBy === "camis" &&
+    sharedFull.writes[0].toGrade === "A" &&
+    sharedFull.writes[0].toScore === 11 &&
+    sharedFull.writes[0].toDate === "8/13/2025",
+  "Verge keeps its own older CAMIS inspection when a neighbor at the same address is newer"
+)
+const loneDifferentName = planInspectionUpdates(
+  [listing({ id: 61, name: "TAP Brazilian Café", address: "33-07 Ditmars Blvd, Queens, NY 11105", borough: "Queens" })],
+  [snapshot({ camis: "50142142", name: "TAP NYC", borough: "queens", inspectionDate: "2025-07-22", grade: "B", score: 24, addressKey: "33-07|ditmars blvd|11105" })]
+)
+assert(loneDifferentName.writes.length === 0, "a different DBA is not copied from address when the pull may be a short window")
+const loneKnown = planInspectionUpdates(
+  [listing({ id: 61, name: "TAP Brazilian Café", address: "33-07 Ditmars Blvd, Queens, NY 11105", borough: "Queens", inspection_grade: "A", inspection_date: "1/1/2024" })],
+  [snapshot({ camis: "50142142", name: "TAP NYC", borough: "queens", inspectionDate: "2025-07-22", grade: "B", score: 24, addressKey: "33-07|ditmars blvd|11105" })],
+  { replaceOlder: true, loneAddress: true }
+)
+assert(
+  loneKnown.writes.length === 1 && loneKnown.writes[0].matchedBy === "address" && loneKnown.writes[0].camis === "50142142",
+  "a full lookback may use the only CAMIS at an address"
+)
 
 const snapshots = snapshotsFromInspections([
   {
@@ -412,7 +481,7 @@ const second = await runDohmhRefresh({
     },
   ],
   loadRestaurants: async () => [
-    listing({ id: 7, name: "Alpha", inspection_grade: "A", inspection_score: 4, inspection_date: "11/18/2026" }),
+    listing({ id: 7, name: "Alpha", inspection_grade: "A", inspection_score: 4, inspection_date: "11/18/2026", inspection_camis: "1" }),
   ],
   applyWrites: async () => {
     throw new Error("apply should not run when nothing changed")
