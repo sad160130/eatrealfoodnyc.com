@@ -114,12 +114,12 @@ export default async function DataProductPage({
             ,{" "}
             <a href="/data/not-yet-inspected-restaurants-nyc" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>restaurants not yet inspected</a>
             , the{" "}
-            <a href="/data/nyc-restaurant-closures-2026-11" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>closures file</a>
+            <a href="/data/nyc-restaurant-closures" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>NYC restaurant closures</a>
             , and the{" "}
             <a href="/data/best-rated-restaurants" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>best-rated ranking</a>
             . Each of those pages links back to this section.
           </p>
-          <ExplainerAudio page="data" transcript={[...dataIntro, "The dated extracts are the Fall 2026 inspection report, the score 13 cliff, restaurants not yet inspected, the closures file, and the best-rated ranking. Each of those pages links back to this section."].join("\n\n")} />
+          <ExplainerAudio page="data" transcript={[...dataIntro, "The dated extracts are the Fall 2026 inspection report, the score 13 cliff, restaurants not yet inspected, NYC restaurant closures, and the best-rated ranking. Each of those pages links back to this section."].join("\n\n")} />
           <p className="dek mt-4">
             A Grade Pending sign, a score at the Grade C line, a closure, or a restaurant that has not been inspected yet is the week a vendor can still help. By the time that restaurant is in a directory roundup, the week is gone.
           </p>

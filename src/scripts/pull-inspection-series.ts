@@ -7,12 +7,11 @@
 import { mkdirSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { formatLongDate, parseInspectionDate } from "../lib/inspection-dates"
+import { CLOSED_ACTION, RECLOSED_ACTION, aggregateClosureRows } from "../lib/restaurant-closures"
 
 const SODA = "https://data.cityofnewyork.us/resource/43nn-pn8j.json"
 const VIEW = "https://data.cityofnewyork.us/api/views/43nn-pn8j.json"
 const INITIAL = "Cycle Inspection / Initial Inspection"
-const CLOSED = "Establishment Closed by DOHMH. Violations were cited in the following area(s) and those requiring immediate action were addressed."
-const RECLOSED = "Establishment re-closed by DOHMH."
 const BOROUGHS = ["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"]
 
 async function soda(params: Record<string, string>): Promise<Record<string, string>[]> {
@@ -45,10 +44,6 @@ function label(iso: string): string {
   const date = parseInspectionDate(iso.slice(0, 10))
   if (!date) throw new Error(`bad date ${iso}`)
   return formatLongDate(date)
-}
-
-function monthKey(iso: string): string {
-  return iso.slice(0, 7)
 }
 
 async function main() {
@@ -117,36 +112,16 @@ async function main() {
   const closureRows = await sodaAll({
     $select: "camis,inspection_date,action,boro",
     $group: "camis,inspection_date,action,boro",
-    $where: `action='${CLOSED}' OR action='${RECLOSED}'`,
+    $where: `action='${CLOSED_ACTION}' OR action='${RECLOSED_ACTION}'`,
   })
-  type Bucket = { events: Set<string>; restaurants: Set<string>; byBorough: Map<string, { events: Set<string>; restaurants: Set<string> }> }
-  const months = new Map<string, Bucket>()
-  let before2025Events = 0
-  let before2025Restaurants = new Set<string>()
-  for (const row of closureRows) {
-    const month = monthKey(row.inspection_date)
-    const event = `${row.camis}|${row.inspection_date}|${row.action}`
-    const borough = BOROUGHS.includes(row.boro) ? row.boro : "Missing borough code"
-    if (month < "2025-01") {
-      before2025Events += 1
-      before2025Restaurants.add(row.camis)
-      continue
-    }
-    let bucket = months.get(month)
-    if (!bucket) {
-      bucket = { events: new Set(), restaurants: new Set(), byBorough: new Map() }
-      months.set(month, bucket)
-    }
-    bucket.events.add(event)
-    bucket.restaurants.add(row.camis)
-    let boro = bucket.byBorough.get(borough)
-    if (!boro) {
-      boro = { events: new Set(), restaurants: new Set() }
-      bucket.byBorough.set(borough, boro)
-    }
-    boro.events.add(event)
-    boro.restaurants.add(row.camis)
-  }
+  const aggregated = aggregateClosureRows(
+    closureRows.map((row) => ({
+      camis: row.camis,
+      inspectionDate: row.inspection_date,
+      action: row.action,
+      boro: row.boro,
+    }))
+  )
 
   const source = {
     datasetId: "43nn-pn8j",
@@ -177,28 +152,26 @@ async function main() {
       .map(([name, count]) => ({ name, count }))
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name)),
   }
-  const closureMonths = [...months.keys()].sort()
-  const latestMonth = closureMonths[closureMonths.length - 1]
+  const latestMonth = aggregated.latestMonth
+  if (!latestMonth) throw new Error("no closure months")
   const closures = {
     ...source,
-    seriesStart: "2025-01",
+    seriesStart: aggregated.seriesStart,
     latestMonth,
-    before2025Events,
-    before2025Restaurants: before2025Restaurants.size,
-    actions: [CLOSED, RECLOSED],
-    months: closureMonths.map((month) => {
-      const bucket = months.get(month)!
-      return {
-        month,
-        events: bucket.events.size,
-        restaurants: bucket.restaurants.size,
-        byBorough: BOROUGHS.map((name) => ({
-          name,
-          events: bucket.byBorough.get(name)?.events.size ?? 0,
-          restaurants: bucket.byBorough.get(name)?.restaurants.size ?? 0,
-        })),
-      }
-    }),
+    before2025Events: aggregated.before2025Events,
+    before2025Restaurants: aggregated.before2025Restaurants,
+    actions: [CLOSED_ACTION, RECLOSED_ACTION],
+    months: aggregated.months
+      .filter((month) => month.events > 0)
+      .map((month) => ({
+        month: month.month,
+        events: month.events,
+        restaurants: month.restaurants,
+        byBorough: BOROUGHS.map((name) => {
+          const row = month.byBorough.find((item) => item.name === name)
+          return { name, events: row?.events ?? 0, restaurants: row?.restaurants ?? 0 }
+        }),
+      })),
   }
 
   const dataDir = resolve(process.cwd(), "src/data")

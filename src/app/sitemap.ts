@@ -16,7 +16,7 @@ import {
   gradeAPageCount,
 } from "@/lib/grade-a"
 import { listNeighborhoodDietCombos, neighborhoodDietPath } from "@/lib/neighborhood-diet"
-import closuresReport from "@/data/restaurant-closures.json"
+import { CLOSURES_HUB_PATH, closureSitemapPaths, nycCalendarDay } from "@/lib/restaurant-closures"
 import { HOLIDAY_CATERING_PATH } from "@/lib/holiday-catering"
 import { listingStamp, latestStamp } from "@/lib/listing-stamp"
 import { OUR_DATA_PAGE_DATE, TEAM_PAGE_DATE } from "@/lib/visible-dates"
@@ -63,7 +63,7 @@ export function editorialPaths(): string[] {
     "/data/best-rated-restaurants",
     "/data/nyc-restaurant-score-13-cliff",
     "/data/not-yet-inspected-restaurants-nyc",
-    `/data/nyc-restaurant-closures-${closuresReport.latestMonth}`,
+    ...closureSitemapPaths(),
   ]
 }
 
@@ -259,12 +259,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ),
     entry(siteUrl, "/data/nyc-restaurant-score-13-cliff", 0.9, "monthly", asDate("2026-11-25")),
     entry(siteUrl, "/data/not-yet-inspected-restaurants-nyc", 0.9, "monthly", asDate("2026-11-25")),
-    entry(
-      siteUrl,
-      `/data/nyc-restaurant-closures-${closuresReport.latestMonth}`,
-      0.9,
-      "monthly",
-      asDate("2026-11-25")
+    ...closureSitemapPaths().map((path) =>
+      entry(
+        siteUrl,
+        path,
+        path === CLOSURES_HUB_PATH ? 0.9 : 0.7,
+        path === CLOSURES_HUB_PATH || path.endsWith(nycCalendarDay(new Date()).slice(0, 7)) ? "daily" : "monthly"
+      )
     ),
   ]
 

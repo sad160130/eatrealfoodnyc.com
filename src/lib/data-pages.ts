@@ -2,7 +2,7 @@ import { FALL_2026_REPORT as REPORT } from "@/data/fall-2026-inspection-report"
 import bestRated from "@/data/best-rated-restaurants"
 import scoreCliff from "@/data/score-13-cliff.json"
 import notYetInspected from "@/data/not-yet-inspected.json"
-import closures from "@/data/restaurant-closures.json"
+import { CLOSURES_HUB_PATH } from "@/lib/restaurant-closures"
 
 export interface DataPageEntry {
   href: string
@@ -39,9 +39,10 @@ export function dataPageIndex(): DataPageEntry[] {
       summary: uninspectedSummary(),
     },
     {
-      href: `/data/nyc-restaurant-closures-${closures.latestMonth}`,
-      title: `NYC restaurant closures, ${closures.latestMonth}`,
-      summary: closureSummary(),
+      href: CLOSURES_HUB_PATH,
+      title: "NYC restaurant closures",
+      summary:
+        "Closure events and reopenings from NYC Open Data dataset 43nn-pn8j. The page shows the record date and refreshes daily. Monthly pages use /data/nyc-restaurant-closures-YYYY-MM, including /data/nyc-restaurant-closures-2026-11.",
     },
   ]
 }
@@ -56,11 +57,6 @@ function scoreSummary(): string {
 
 function uninspectedSummary(): string {
   return `Record date ${notYetInspected.recordDateLabel} (${notYetInspected.recordDate}). ${notYetInspected.uninspected.toLocaleString("en-US")} of ${notYetInspected.establishments.toLocaleString("en-US")} establishments have only the January 1, 1900 placeholder inspection date.`
-}
-
-function closureSummary(): string {
-  const month = closures.months.find((row) => row.month === closures.latestMonth)
-  return `Record date ${closures.recordDateLabel} (${closures.recordDate}). Closure events and unique restaurants by month from ${closures.seriesStart} through ${closures.latestMonth}, counted on the active file. ${closures.latestMonth} has ${month?.events.toLocaleString("en-US")} events and ${month?.restaurants.toLocaleString("en-US")} restaurants. Inspections in the file run through ${closures.inspectionMaxLabel}.`
 }
 
 export function llmsResearchAddendum(): string {

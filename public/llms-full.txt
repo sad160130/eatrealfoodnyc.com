@@ -99,8 +99,12 @@ https://www.eatrealfoodnyc.com/data/nyc-restaurant-score-13-cliff
   Record date November 24, 2026. 14,731 unique 2026 cycle initial inspections with a score.
 https://www.eatrealfoodnyc.com/data/not-yet-inspected-restaurants-nyc
   Record date November 24, 2026. 4,084 of 31,581 establishments have only the January 1, 1900 placeholder inspection date.
+https://www.eatrealfoodnyc.com/data/nyc-restaurant-closures
+  Closure events and reopenings from NYC Open Data dataset 43nn-pn8j. The page shows the record date and refreshes daily. Free to cite, link to this page.
 https://www.eatrealfoodnyc.com/data/nyc-restaurant-closures-2026-11
-  Record date November 24, 2026. November 2026 has 19 closure events and 18 restaurants on the active file. Inspections in the file run through November 23, 2026.
+  November 2026 page. Counts are computed from the active file, not a frozen extract. The record date is on the page.
+https://www.eatrealfoodnyc.com/data/nyc-restaurant-closures-2026-12
+  December 2026 page. Shows the month so far, with the record date.
 
 ## Newsletter
 

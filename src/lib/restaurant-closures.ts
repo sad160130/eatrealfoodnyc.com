@@ -1,0 +1,580 @@
+/**
+ * Closure and reopening counts from DOHMH dataset 43nn-pn8j.
+ * An event is one CAMIS, one inspection date, and one action. The same
+ * definition is used by src/scripts/pull-inspection-series.ts.
+ * A same-day closure and re-closure is two events and one restaurant.
+ */
+import { addressKeyFromDohmh, addressKeyFromListing, normalizeBorough, normalizePlaceName } from "@/lib/dohmh-grade"
+import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
+
+export const DOHMH_DATASET_ID = "43nn-pn8j"
+export const DOHMH_DATASET_URL =
+  "https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j"
+export const DOHMH_SODA_URL = "https://data.cityofnewyork.us/resource/43nn-pn8j.json"
+
+export const CLOSED_ACTION =
+  "Establishment Closed by DOHMH. Violations were cited in the following area(s) and those requiring immediate action were addressed."
+export const RECLOSED_ACTION = "Establishment re-closed by DOHMH."
+export const REOPENED_ACTION = "Establishment re-opened by DOHMH."
+
+export const CLOSURE_ACTIONS = [CLOSED_ACTION, RECLOSED_ACTION] as const
+export const BOROUGHS = ["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"] as const
+export const SERIES_START = "2025-01"
+export const CLOSURES_HUB_PATH = "/data/nyc-restaurant-closures"
+export const CLOSURES_CSV_PATH = "/data/nyc-restaurant-closures.csv"
+export const CLOSURES_REVALIDATE_SECONDS = 86400
+export const CLOSURES_CACHE_TAG = "dohmh-closures"
+
+const MISSING_BOROUGH = "Missing borough code"
+
+export interface ClosureSourceRow {
+  camis: string
+  inspectionDate: string
+  action: string
+  boro?: string | null
+  dba?: string | null
+  building?: string | null
+  street?: string | null
+  zipcode?: string | null
+}
+
+export interface ClosureEvent {
+  camis: string
+  dba: string
+  borough: string
+  /** YYYY-MM-DD */
+  closureDate: string
+  action: string
+  building: string | null
+  street: string | null
+  zip: string | null
+  reopened: boolean
+  /** YYYY-MM-DD, when the file has a later reopening before the next closure. */
+  reopenedDate: string | null
+  listingName: string | null
+  listingPath: string | null
+}
+
+export interface BoroughClosureCount {
+  name: string
+  events: number
+  restaurants: number
+}
+
+export interface MonthClosures {
+  month: string
+  events: number
+  restaurants: number
+  reopenings: number
+  byBorough: BoroughClosureCount[]
+}
+
+export interface ClosuresReport {
+  datasetId: typeof DOHMH_DATASET_ID
+  datasetUrl: string
+  recordDate: string
+  recordDateLabel: string
+  recordDay: string
+  inspectionMax: string
+  inspectionMaxLabel: string
+  inspectionMaxDay: string
+  seriesStart: typeof SERIES_START
+  before2025Events: number
+  before2025Restaurants: number
+  /** Last month in the series with at least one closure event. */
+  latestMonth: string | null
+  months: MonthClosures[]
+  events: ClosureEvent[]
+}
+
+export interface ListingRef {
+  slug: string
+  name: string
+  borough: string | null
+  address: string | null
+  inspectionCamis: string | null
+}
+
+export function nycCalendarDay(now: Date): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now)
+}
+
+export function addCalendarDays(isoDay: string, days: number): string {
+  const [year, month, day] = isoDay.split("-").map(Number)
+  const date = new Date(Date.UTC(year, month - 1, day))
+  date.setUTCDate(date.getUTCDate() + days)
+  return date.toISOString().slice(0, 10)
+}
+
+export function lastDayOfMonth(month: string): string {
+  const [year, monthNumber] = month.split("-").map(Number)
+  const date = new Date(Date.UTC(year, monthNumber, 0))
+  return date.toISOString().slice(0, 10)
+}
+
+export function monthLabel(month: string): string {
+  const [year, monthNumber] = month.split("-").map(Number)
+  return new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, monthNumber - 1, 1)))
+}
+
+export function dayLabel(isoDay: string): string {
+  const date = parseInspectionDate(isoDay)
+  if (!date) throw new Error(`bad closure date ${isoDay}`)
+  return formatLongDate(date)
+}
+
+export function wordCount(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length
+}
+
+export function closureMonthPath(month: string): string {
+  return `/data/nyc-restaurant-closures-${month}`
+}
+
+export function parseClosureMonthSlug(slug: string): string | null {
+  const match = /^nyc-restaurant-closures-(\d{4})-(\d{2})$/.exec(slug)
+  if (!match) return null
+  const month = Number(match[2])
+  if (month < 1 || month > 12) return null
+  return `${match[1]}-${match[2]}`
+}
+
+/** January 2025 through the current month in America/New_York. */
+export function closureMonthIsServed(month: string, now = new Date()): boolean {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return false
+  const current = nycCalendarDay(now).slice(0, 7)
+  return month >= SERIES_START && month <= current
+}
+
+export function closureMonthsThrough(now = new Date()): string[] {
+  const end = nycCalendarDay(now).slice(0, 7)
+  const months: string[] = []
+  let year = 2025
+  let month = 1
+  for (;;) {
+    const key = `${year}-${String(month).padStart(2, "0")}`
+    if (key > end) break
+    months.push(key)
+    month += 1
+    if (month === 13) {
+      month = 1
+      year += 1
+    }
+    if (year > 2100) break
+  }
+  return months
+}
+
+export function closurePagePaths(dryRun: boolean): readonly string[] {
+  if (dryRun) return []
+  return [CLOSURES_HUB_PATH, "/data/[slug]"]
+}
+
+export function actionLabel(action: string): "Closed" | "Re-closed" {
+  return action === RECLOSED_ACTION ? "Re-closed" : "Closed"
+}
+
+function blankToNull(value: string | null | undefined): string | null {
+  const trimmed = value?.trim()
+  return trimmed ? trimmed : null
+}
+
+function calendarDay(iso: string): string {
+  return iso.slice(0, 10)
+}
+
+function eventKey(camis: string, inspectionDate: string, action: string): string {
+  return `${camis}|${inspectionDate}|${action}`
+}
+
+function boroughName(value: string | null | undefined): string {
+  const trimmed = value?.trim()
+  if (trimmed && (BOROUGHS as readonly string[]).includes(trimmed)) return trimmed
+  return MISSING_BOROUGH
+}
+
+function dateLabelFromIso(iso: string): string {
+  return dayLabel(calendarDay(iso))
+}
+
+interface Draft {
+  camis: string
+  dba: string
+  borough: string
+  closureDate: string
+  action: string
+  building: string | null
+  street: string | null
+  zip: string | null
+}
+
+function preferDraft(current: Draft, row: ClosureSourceRow): Draft {
+  const dba = blankToNull(row.dba)
+  const building = blankToNull(row.building)
+  const street = blankToNull(row.street)
+  const zip = blankToNull(row.zipcode)
+  const next: Draft = {
+    ...current,
+    dba: current.dba || dba || "",
+    building: current.building ?? building,
+    street: current.street ?? street,
+    zip: current.zip ?? zip,
+  }
+  if (current.borough === MISSING_BOROUGH) next.borough = boroughName(row.boro)
+  if (dba && (!current.dba || dba.localeCompare(current.dba) < 0)) next.dba = dba
+  return next
+}
+
+export function aggregateClosureRows(rows: ClosureSourceRow[]): Pick<
+  ClosuresReport,
+  "before2025Events" | "before2025Restaurants" | "latestMonth" | "months" | "events"
+> & { seriesStart: typeof SERIES_START } {
+  const beforeRestaurants = new Set<string>()
+  const beforeEvents = new Set<string>()
+  const monthEvents = new Map<string, Set<string>>()
+  const monthRestaurants = new Map<string, Set<string>>()
+  const monthReopenings = new Map<string, Set<string>>()
+  const boroughEvents = new Map<string, Map<string, Set<string>>>()
+  const boroughRestaurants = new Map<string, Map<string, Set<string>>>()
+  const drafts = new Map<string, Draft>()
+  const reopensByCamis = new Map<string, Set<string>>()
+
+  for (const row of rows) {
+    if (!row.camis || !row.inspectionDate || !row.action) continue
+    const day = calendarDay(row.inspectionDate)
+    const month = day.slice(0, 7)
+    const key = eventKey(row.camis, row.inspectionDate, row.action)
+    const borough = boroughName(row.boro)
+    if (row.action === REOPENED_ACTION) {
+      if (month >= SERIES_START) {
+        const set = monthReopenings.get(month) ?? new Set<string>()
+        set.add(key)
+        monthReopenings.set(month, set)
+        const days = reopensByCamis.get(row.camis) ?? new Set<string>()
+        days.add(day)
+        reopensByCamis.set(row.camis, days)
+      }
+      continue
+    }
+    if (!CLOSURE_ACTIONS.includes(row.action as (typeof CLOSURE_ACTIONS)[number])) continue
+    if (month < SERIES_START) {
+      beforeEvents.add(key)
+      beforeRestaurants.add(row.camis)
+      continue
+    }
+    const events = monthEvents.get(month) ?? new Set<string>()
+    events.add(key)
+    monthEvents.set(month, events)
+    const restaurants = monthRestaurants.get(month) ?? new Set<string>()
+    restaurants.add(row.camis)
+    monthRestaurants.set(month, restaurants)
+    const byBoroughEvents = boroughEvents.get(month) ?? new Map<string, Set<string>>()
+    const boroughEventSet = byBoroughEvents.get(borough) ?? new Set<string>()
+    boroughEventSet.add(key)
+    byBoroughEvents.set(borough, boroughEventSet)
+    boroughEvents.set(month, byBoroughEvents)
+    const byBoroughRestaurants = boroughRestaurants.get(month) ?? new Map<string, Set<string>>()
+    const boroughRestaurantSet = byBoroughRestaurants.get(borough) ?? new Set<string>()
+    boroughRestaurantSet.add(row.camis)
+    byBoroughRestaurants.set(borough, boroughRestaurantSet)
+    boroughRestaurants.set(month, byBoroughRestaurants)
+    const draft = drafts.get(key)
+    const next: Draft = {
+      camis: row.camis,
+      dba: blankToNull(row.dba) ?? "",
+      borough,
+      closureDate: day,
+      action: row.action,
+      building: blankToNull(row.building),
+      street: blankToNull(row.street),
+      zip: blankToNull(row.zipcode),
+    }
+    drafts.set(key, draft ? preferDraft(draft, row) : next)
+  }
+
+  const closuresByCamis = new Map<string, Draft[]>()
+  for (const draft of drafts.values()) {
+    const list = closuresByCamis.get(draft.camis) ?? []
+    list.push(draft)
+    closuresByCamis.set(draft.camis, list)
+  }
+  for (const list of closuresByCamis.values()) {
+    list.sort((a, b) => a.closureDate.localeCompare(b.closureDate) || a.action.localeCompare(b.action))
+  }
+
+  const events: ClosureEvent[] = [...drafts.values()]
+    .map((draft) => {
+      const sequence = closuresByCamis.get(draft.camis) ?? []
+      const index = sequence.findIndex((item) => item.closureDate === draft.closureDate && item.action === draft.action)
+      const nextClosure = sequence.slice(index + 1).find((item) => item.closureDate > draft.closureDate)
+      const reopenDays = [...(reopensByCamis.get(draft.camis) ?? [])].sort()
+      const reopenedDate =
+        reopenDays.find((day) => day > draft.closureDate && (!nextClosure || day < nextClosure.closureDate)) ?? null
+      return {
+        camis: draft.camis,
+        dba: draft.dba,
+        borough: draft.borough,
+        closureDate: draft.closureDate,
+        action: draft.action,
+        building: draft.building,
+        street: draft.street,
+        zip: draft.zip,
+        reopened: reopenedDate !== null,
+        reopenedDate,
+        listingName: null,
+        listingPath: null,
+      }
+    })
+    .sort((a, b) => a.closureDate.localeCompare(b.closureDate) || a.dba.localeCompare(b.dba) || a.camis.localeCompare(b.camis))
+
+  const monthKeys = [...new Set([...monthEvents.keys(), ...monthReopenings.keys()])].sort()
+  const months: MonthClosures[] = monthKeys.map((month) => {
+    const names = new Set<string>(BOROUGHS)
+    for (const name of boroughEvents.get(month)?.keys() ?? []) names.add(name)
+    const ordered = [...BOROUGHS, ...[...names].filter((name) => !(BOROUGHS as readonly string[]).includes(name)).sort()]
+    return {
+      month,
+      events: monthEvents.get(month)?.size ?? 0,
+      restaurants: monthRestaurants.get(month)?.size ?? 0,
+      reopenings: monthReopenings.get(month)?.size ?? 0,
+      byBorough: ordered.map((name) => ({
+        name,
+        events: boroughEvents.get(month)?.get(name)?.size ?? 0,
+        restaurants: boroughRestaurants.get(month)?.get(name)?.size ?? 0,
+      })),
+    }
+  })
+  const latestMonth = [...months].reverse().find((month) => month.events > 0)?.month ?? null
+  return {
+    seriesStart: SERIES_START,
+    before2025Events: beforeEvents.size,
+    before2025Restaurants: beforeRestaurants.size,
+    latestMonth,
+    months,
+    events,
+  }
+}
+
+export function buildClosuresReport(
+  rows: ClosureSourceRow[],
+  meta: { recordDate: string; inspectionMax: string }
+): ClosuresReport {
+  const recordDay = calendarDay(meta.recordDate)
+  const inspectionMaxDay = calendarDay(meta.inspectionMax)
+  if (!parseInspectionDate(recordDay) || !parseInspectionDate(inspectionMaxDay)) {
+    throw new Error("DOHMH closure file is missing a record date or inspection date")
+  }
+  return {
+    datasetId: DOHMH_DATASET_ID,
+    datasetUrl: DOHMH_DATASET_URL,
+    recordDate: meta.recordDate,
+    recordDateLabel: dateLabelFromIso(meta.recordDate),
+    recordDay,
+    inspectionMax: meta.inspectionMax,
+    inspectionMaxLabel: dateLabelFromIso(meta.inspectionMax),
+    inspectionMaxDay,
+    ...aggregateClosureRows(rows),
+  }
+}
+
+export function monthSummary(report: Pick<ClosuresReport, "months">, month: string): MonthClosures {
+  return (
+    report.months.find((row) => row.month === month) ?? {
+      month,
+      events: 0,
+      restaurants: 0,
+      reopenings: 0,
+      byBorough: BOROUGHS.map((name) => ({ name, events: 0, restaurants: 0 })),
+    }
+  )
+}
+
+export function monthNeedsSoFar(month: string, inspectionMaxDay: string, now = new Date()): boolean {
+  if (month === nycCalendarDay(now).slice(0, 7)) return true
+  return inspectionMaxDay < lastDayOfMonth(month)
+}
+
+export function leadMonth(report: Pick<ClosuresReport, "months" | "inspectionMaxDay">, now = new Date()): string {
+  const current = nycCalendarDay(now).slice(0, 7)
+  const currentRow = report.months.find((row) => row.month === current)
+  if ((currentRow && currentRow.events > 0) || report.inspectionMaxDay.slice(0, 7) === current) return current
+  return [...report.months].reverse().find((row) => row.events > 0)?.month ?? current
+}
+
+export function closuresAnswer(input: {
+  month: string
+  events: number
+  soFar: boolean
+  recordDateLabel: string
+}): string {
+  const soFar = input.soFar ? " so far" : ""
+  const text = `${monthLabel(input.month)} has ${input.events.toLocaleString("en-US")} closure events${soFar} on the active file, NYC Open Data dataset ${DOHMH_DATASET_ID}, record date ${input.recordDateLabel}.`
+  if (wordCount(text) > 40) throw new Error(`closures answer is ${wordCount(text)} words`)
+  return text
+}
+
+export function monthAnswer(report: ClosuresReport, month: string, now = new Date()): string {
+  const summary = monthSummary(report, month)
+  return closuresAnswer({
+    month,
+    events: summary.events,
+    soFar: monthNeedsSoFar(month, report.inspectionMaxDay, now),
+    recordDateLabel: report.recordDateLabel,
+  })
+}
+
+export function coverageSentence(report: ClosuresReport, month: string, now = new Date()): string {
+  const current = nycCalendarDay(now).slice(0, 7)
+  if (month === current) {
+    return `${monthLabel(month)} is the current month, counted so far. Newest inspection_date in the file: ${report.inspectionMaxLabel}. Record date ${report.recordDateLabel}.`
+  }
+  if (report.inspectionMaxDay < lastDayOfMonth(month)) {
+    return `Newest inspection_date in the file: ${report.inspectionMaxLabel}. That date is before the last day of ${monthLabel(month)}. Record date ${report.recordDateLabel}.`
+  }
+  return `Newest inspection_date in the file: ${report.inspectionMaxLabel}. Record date ${report.recordDateLabel}.`
+}
+
+export function recentClosureWindow(recordDay: string): { start: string; end: string } {
+  return { start: addCalendarDays(recordDay, -6), end: recordDay }
+}
+
+export function eventsInWindow(events: ClosureEvent[], start: string, end: string): ClosureEvent[] {
+  return events
+    .filter((event) => event.closureDate >= start && event.closureDate <= end)
+    .sort((a, b) => b.closureDate.localeCompare(a.closureDate) || a.dba.localeCompare(b.dba) || a.camis.localeCompare(b.camis))
+}
+
+export function eventsInMonth(events: ClosureEvent[], month: string): ClosureEvent[] {
+  return events.filter((event) => event.closureDate.startsWith(`${month}-`))
+}
+
+export interface ClosureFaq {
+  question: string
+  answer: string
+}
+
+export function closureFaqs(report: ClosuresReport, now = new Date()): ClosureFaq[] {
+  const month = leadMonth(report, now)
+  const summary = monthSummary(report, month)
+  return [
+    {
+      question: `How many closure events does ${monthLabel(month)} have?`,
+      answer: `${monthAnswer(report, month, now)} That is ${summary.restaurants.toLocaleString("en-US")} restaurants and ${summary.reopenings.toLocaleString("en-US")} reopening events. Inspections in the file run through ${report.inspectionMaxLabel}.`,
+    },
+    {
+      question: "What counts as a closure event?",
+      answer: `An event is one CAMIS, one inspection date, and one closure action on NYC Open Data dataset ${DOHMH_DATASET_ID}. The actions are “Establishment Closed by DOHMH…” and “Establishment re-closed by DOHMH.” A same-day closure and re-closure is two events and one restaurant. A reopening is a separate action and is not a closure event.`,
+    },
+    {
+      question: "Does reopened mean the restaurant is open now?",
+      answer:
+        "Reopened means the active file has an “Establishment re-opened by DOHMH” action for that CAMIS after the closure date and before the next closure. The date is the file's reopening date.",
+    },
+    {
+      question: "Can I cite this page?",
+      answer: `Yes. Free to cite, link to this page. The aggregation is CC BY 4.0. Name Eat Real Food NYC and NYC Open Data dataset ${DOHMH_DATASET_ID}. The city file has its own terms.`,
+    },
+  ]
+}
+
+function listingPath(slug: string): string {
+  return `/restaurants/${slug}`
+}
+
+function uniqueListing(listings: ListingRef[]): ListingRef | null {
+  if (listings.length !== 1) return null
+  return listings[0]
+}
+
+/** Link a closure to one published listing. Ambiguous matches stay unlinked. */
+export function matchPublishedListing(event: Pick<ClosureEvent, "camis" | "dba" | "borough" | "building" | "street" | "zip">, listings: ListingRef[]): ListingRef | null {
+  const byCamis = listings.filter((listing) => listing.inspectionCamis && listing.inspectionCamis === event.camis)
+  if (byCamis.length === 1) return byCamis[0]
+  if (byCamis.length === 0) {
+    const addressKey = addressKeyFromDohmh({ building: event.building, street: event.street, zip: event.zip })
+    if (addressKey) {
+      const byAddress = listings.filter((listing) => addressKeyFromListing(listing.address) === addressKey)
+      if (byAddress.length === 1) return byAddress[0]
+      if (byAddress.length > 1) return null
+    }
+  }
+  const borough = normalizeBorough(event.borough)
+  const name = normalizePlaceName(event.dba)
+  if (!borough || !name) return null
+  const pool = byCamis.length > 1 ? byCamis : listings
+  const byName = pool.filter((listing) => {
+    const listingBorough = normalizeBorough(listing.borough)
+    return listingBorough === borough && normalizePlaceName(listing.name) === name
+  })
+  return uniqueListing(byName)
+}
+
+export function applyListingLinks(report: ClosuresReport, listings: ListingRef[]): ClosuresReport {
+  return {
+    ...report,
+    events: report.events.map((event) => {
+      const listing = matchPublishedListing(event, listings)
+      if (!listing) return event
+      return { ...event, listingName: listing.name, listingPath: listingPath(listing.slug) }
+    }),
+  }
+}
+
+export function displayName(event: Pick<ClosureEvent, "camis" | "dba" | "listingName">): string {
+  return event.listingName || event.dba || `CAMIS ${event.camis}`
+}
+
+export function csvCell(value: string): string {
+  const safe = /^[=+\-@]/.test(value) ? `'${value}` : value
+  return /[",\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
+}
+
+export function closuresCsv(report: ClosuresReport): string {
+  const header = [
+    "record_date",
+    "inspection_max",
+    "camis",
+    "dba",
+    "borough",
+    "closure_date",
+    "action",
+    "reopened",
+    "reopened_date",
+    "listing_name",
+    "listing_path",
+  ]
+  const lines = [header.join(",")]
+  for (const event of report.events) {
+    lines.push(
+      [
+        report.recordDay,
+        report.inspectionMaxDay,
+        event.camis,
+        event.dba,
+        event.borough,
+        event.closureDate,
+        actionLabel(event.action),
+        event.reopened ? "yes" : "no",
+        event.reopenedDate ?? "",
+        event.listingName ?? "",
+        event.listingPath ?? "",
+      ]
+        .map(csvCell)
+        .join(",")
+    )
+  }
+  return `${lines.join("\n")}\n`
+}
+
+export function closureSitemapPaths(now = new Date()): string[] {
+  return [CLOSURES_HUB_PATH, ...closureMonthsThrough(now).map(closureMonthPath)]
+}

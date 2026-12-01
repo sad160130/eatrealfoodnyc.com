@@ -55,12 +55,14 @@ export function OriginalResearch({
   crumb,
   title,
   jsonLd,
+  lead,
   children,
 }: {
   path: string
   crumb: string
   title: string
   jsonLd: unknown
+  lead?: ReactNode
   children: ReactNode
 }) {
   const others = dataPageIndex().filter((page) => page.href !== path)
@@ -72,6 +74,7 @@ export function OriginalResearch({
         <div className="mx-auto max-w-3xl px-6 pb-10 pt-10">
           <p className="eyebrow">Original research · dated extract</p>
           <h1 className="display-2 mt-3">{title}</h1>
+          {lead}
         </div>
       </header>
       <div className="mx-auto max-w-3xl px-6 py-10">

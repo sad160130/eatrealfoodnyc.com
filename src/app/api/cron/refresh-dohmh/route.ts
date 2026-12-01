@@ -1,8 +1,9 @@
-import { revalidatePath } from "next/cache"
+import { revalidatePath, revalidateTag } from "next/cache"
 import { cronAuthorized } from "@/lib/compliance-weekly"
 import { prisma } from "@/lib/db"
 import { applyInspectionWrites } from "@/lib/dohmh-refresh-db"
 import { inspectionRefreshPaths } from "@/lib/inspection-revalidate"
+import { CLOSURES_CACHE_TAG, CLOSURES_CSV_PATH, closurePagePaths } from "@/lib/restaurant-closures"
 import {
   DOHMH_CRON_MAX_ROWS,
   DOHMH_CRON_PAGE_SIZE,
@@ -50,6 +51,13 @@ async function defaultRun(options: { dry: boolean }): Promise<DohmhRefreshResult
 function revalidateInspectionPages(result: DohmhRefreshResult) {
   for (const path of inspectionRefreshPaths(result)) {
     revalidatePath(path, "page")
+  }
+  for (const path of closurePagePaths(result.dryRun)) {
+    revalidatePath(path, "page")
+  }
+  if (!result.dryRun) {
+    revalidatePath(CLOSURES_CSV_PATH)
+    revalidateTag(CLOSURES_CACHE_TAG, "max")
   }
 }
 
