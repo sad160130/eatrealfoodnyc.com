@@ -76,6 +76,19 @@ export default function ScoreCliffPage() {
       <p className="mt-3 text-base leading-relaxed" style={{ maxWidth: "65ch" }}>
         Source file: DOHMH New York City Restaurant Inspection Results, Socrata id {score.datasetId}. An inspection is one unique (CAMIS, inspection_date, inspection_type) with inspection_type equal to {score.inspectionType}, inspection_date in 2026, and a non-null score. Violation rows that share those three fields are one inspection. No inspection in this pull had two different scores. Scores above 30 are counted in the sentence above and in the CSV, and they are outside the 0–30 table.
       </p>
+      <p className="mt-4 text-base leading-relaxed" style={{ maxWidth: "65ch" }}>
+        Related analysis:{" "}
+        <a
+          href="https://islam-abed.pages.dev/projects/nyc-restaurant-inspections-excel.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline underline-offset-4"
+          style={{ color: "var(--color-jade)" }}
+        >
+          Islam Sayed&apos;s NYC Restaurant Inspections Excel project
+        </a>{" "}
+        takes a similar one-row-per-inspection approach to collapsing the DOHMH violation file before analyzing inspection scores.
+      </p>
       <ResearchDownload csvPath={CSV} datasetId={score.datasetId} cite={cite} />
     </OriginalResearch>
   )
