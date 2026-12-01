@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "beyti-turkish-kebab",
+    "name": "Beyti Turkish Kebab",
+    "type": "Turkish restaurant",
+    "neighborhood": "Brighton Beach",
+    "borough": "Brooklyn"
+  },
+  {
+    "slug": "glloglu-cafebakery",
+    "name": "G\u00fcll\u00fcoglu Cafe&Bakery",
+    "type": "Turkish restaurant",
+    "neighborhood": "Brighton Beach",
+    "borough": "Brooklyn"
+  },
+  {
+    "slug": "istanbul-bay-bensonhurst",
+    "name": "Istanbul Bay",
+    "type": "Turkish restaurant",
+    "neighborhood": "Bensonhurst",
+    "borough": "Brooklyn"
+  },
+  {
+    "slug": "istanbul-bay-authentic-mediterranean-restaurant",
+    "name": "Istanbul Bay Authentic Mediterranean Restaurant",
+    "type": "Turkish restaurant",
+    "neighborhood": "Stapleton",
+    "borough": "Staten Island"
+  },
+  {
+    "slug": "leyla",
+    "name": "Leyla",
+    "type": "Turkish restaurant",
+    "neighborhood": "Lincoln Square",
+    "borough": "Manhattan"
+  },
+  {
+    "slug": "tacis-beyti",
+    "name": "Taci's Beyti",
+    "type": "Turkish restaurant",
+    "neighborhood": "Sheepshead Bay",
+    "borough": "Brooklyn"
+  }
+]

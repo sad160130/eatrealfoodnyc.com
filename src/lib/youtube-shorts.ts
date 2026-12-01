@@ -182,7 +182,27 @@ const RETRO_POLISH_SHORT: YoutubeShort = {
   fallbackThumbnailUrl: "https://i.ytimg.com/vi/TnUO2QBQVcg/hqdefault.jpg",
 }
 
-const EXTRA_SHORTS = [BLOOM_CAFE_SHORT, RETRO_POLISH_SHORT]
+/**
+ * Riva's Short is not in the checked-in map. Title is the YouTube oEmbed
+ * title. uploadDate is the watch-page uploadDate 2026-11-30. lengthSeconds
+ * on that page was 35. oardefault.jpg 404s, so the poster is hqdefault.
+ */
+const RIVA_TURKISH_SHORT: YoutubeShort = {
+  videoId: "a6n0zpO07Fs",
+  title: "Grade A Isn't Zero: Riva Mediterranean & Turkish Cuisine Got 10",
+  uploadDate: "2026-11-30",
+  durationSec: 35,
+  duration: "PT35S",
+  slug: "riva-mediterranean-turkish-cuisine",
+  series: "listing",
+  embedPriority: 0,
+  shortUrl: "https://www.youtube.com/shorts/a6n0zpO07Fs",
+  embedUrl: "https://www.youtube-nocookie.com/embed/a6n0zpO07Fs",
+  thumbnailUrl: "https://i.ytimg.com/vi/a6n0zpO07Fs/hqdefault.jpg",
+  fallbackThumbnailUrl: "https://i.ytimg.com/vi/a6n0zpO07Fs/hqdefault.jpg",
+}
+
+const EXTRA_SHORTS = [BLOOM_CAFE_SHORT, RETRO_POLISH_SHORT, RIVA_TURKISH_SHORT]
 const extraBySlug = new Map(EXTRA_SHORTS.map((short) => [short.slug, short]))
 
 export function getYoutubeShort(slug: string): YoutubeShort | null {

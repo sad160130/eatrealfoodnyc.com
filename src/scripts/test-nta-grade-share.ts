@@ -183,6 +183,36 @@ assert.equal(
   false
 )
 
+const turkish = listingGuideLinks({
+  type: "Turkish restaurant",
+  name: "Riva Mediterranean & Turkish Cuisine",
+  dietaryTags: null,
+  workingHours: null,
+})
+assert.deepEqual(
+  turkish.map((link) => link.href),
+  ["/guides/turkish-restaurants-nyc"]
+)
+assert.equal(turkish[0].label, "turkish restaurants nyc")
+assert.equal(
+  listingGuideLinks({
+    type: "Mediterranean restaurant",
+    name: "Riva Mediterranean & Turkish Cuisine",
+    dietaryTags: null,
+    workingHours: null,
+  }).some((link) => link.href === "/guides/turkish-restaurants-nyc"),
+  true
+)
+assert.equal(
+  listingGuideLinks({
+    type: "Japanese restaurant",
+    name: "Nobu Downtown",
+    dietaryTags: null,
+    workingHours: null,
+  }).some((link) => link.href === "/guides/turkish-restaurants-nyc"),
+  false
+)
+
 assert.equal(
   listingGuideLinks({ type: "Seafood restaurant", dietaryTags: null, workingHours: null })[0].href,
   "/guides/seafood-healthy-restaurants-nyc"
