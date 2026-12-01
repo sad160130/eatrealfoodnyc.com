@@ -5,6 +5,7 @@ import {
   breakfastGuideTitle,
   dietBoroughHubTitle,
   dietHubTitle,
+  lowCalorieNearMeTitle,
   homeTitle,
   neighborhoodHubTitle,
   restaurantListingTitle,
@@ -24,6 +25,9 @@ check("home", homeTitle(1216, 2026))
 check("breakfast", breakfastGuideTitle(241))
 check("williamsburg", neighborhoodHubTitle("Williamsburg", "Brooklyn", 32, 2026))
 check("vegan", dietHubTitle("Vegan", 106, 73, 2026))
+for (const gradeA of [0, 1, 147, 202, 8835]) {
+  check("low-calorie", lowCalorieNearMeTitle(gradeA, 202))
+}
 check("vegan brooklyn", dietBoroughHubTitle("Vegan", "Brooklyn", 37, 28, 2026))
 check(
   "fatboys",

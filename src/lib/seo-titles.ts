@@ -582,6 +582,45 @@ export function healthGradesGuideDescription(): string {
   return HEALTH_GRADES_GUIDE_DESCRIPTION
 }
 
+/**
+ * Citywide /healthy-restaurants/low-calorie only.
+ * Borough combo pages stay on dietBoroughHubTitle.
+ * The lead is the query. The benefit is a count the page already computed.
+ */
+export const LOW_CALORIE_NEAR_ME_LEAD = "Low Calorie Food Near Me (NYC)"
+
+export function lowCalorieNearMeTitle(gradeA: number, count: number): string {
+  const benefit = gradeA > 0
+    ? `${formatCount(gradeA)} Grade A`
+    : count > 0
+      ? `${formatCount(count)} Listed`
+      : null
+  return fitTitle(
+    [
+      benefit ? `${LOW_CALORIE_NEAR_ME_LEAD} | ${benefit}` : null,
+      LOW_CALORIE_NEAR_ME_LEAD,
+    ],
+    { allowBrand: false },
+  )
+}
+
+export function lowCalorieNearMeDescription(input: { gradeA: number; latestDate: string | null }): string {
+  const grade = input.gradeA > 0
+    ? `${formatCount(input.gradeA)} ${input.gradeA === 1 ? "holds" : "hold"} a NYC DOHMH Grade A.`
+    : "None of these listings holds a NYC DOHMH Grade A."
+  const dated = input.latestDate ? `Latest inspection ${input.latestDate}.` : ""
+  const text = ["Find low calorie food near you in NYC: pick a borough or neighborhood.", grade, dated]
+    .filter(Boolean)
+    .join(" ")
+  if (text.length <= CTR_DESCRIPTION_MAX) return text
+  const compactDate = input.latestDate ? `Inspected ${input.latestDate}.` : ""
+  const compact = ["Find low calorie food near you in NYC: pick a borough or neighborhood.", grade, compactDate]
+    .filter(Boolean)
+    .join(" ")
+  if (compact.length <= CTR_DESCRIPTION_MAX) return compact
+  return fitCtrBand(compact)
+}
+
 export function dietCtrDescription(label: string, count: number, gradeA: number): string {
   const name = label.toLowerCase()
   const noun = count === 1 ? "restaurant" : "restaurants"

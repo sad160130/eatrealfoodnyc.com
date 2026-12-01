@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { GUIDES } from "../config/guides"
+import { calorieMenuParts, lowCalorieNearMeFaqs, NYC_CALORIE_MENU_ANSWER } from "../lib/hub-copy"
 import { formatInspectionMonth } from "../lib/seo-titles"
 import {
   DESCRIPTION_MAX,
@@ -29,6 +30,10 @@ import {
   restaurantMetaDescription,
   clipListingTitle,
   dietHubTitle,
+  dietBoroughHubTitle,
+  LOW_CALORIE_NEAR_ME_LEAD,
+  lowCalorieNearMeDescription,
+  lowCalorieNearMeTitle,
   gradeAPageDescription,
   gradeAPagedTitle,
   boroughHubTitle,
@@ -286,6 +291,33 @@ const listedDiet = dietHubTitle("Vegan", 80, 40, 2026)
 assert.ok(listedDiet.includes("80 Listed"), listedDiet)
 assert.ok(listedDiet.includes("40 Grade A"), listedDiet)
 
+const lowCalorieLead = lowCalorieNearMeTitle(147, 202)
+assert.equal(lowCalorieLead, `${LOW_CALORIE_NEAR_ME_LEAD} | 147 Grade A`)
+assert.ok(lowCalorieLead.length <= TITLE_MAX, `${lowCalorieLead.length}: ${lowCalorieLead}`)
+assert.ok(lowCalorieLead.startsWith(LOW_CALORIE_NEAR_ME_LEAD), lowCalorieLead)
+for (const gradeA of counts) {
+  for (const count of counts) {
+    const title = lowCalorieNearMeTitle(gradeA, count)
+    assert.ok(title.startsWith(LOW_CALORIE_NEAR_ME_LEAD), title)
+    assert.ok(title.length <= TITLE_MAX, `${title.length}: ${title}`)
+    assert.ok(!title.includes("…"), title)
+    assert.doesNotMatch(title, /near me near me/i)
+    if (gradeA > 0) assert.ok(title.includes(`${gradeA.toLocaleString("en-US")} Grade A`), title)
+    else assert.doesNotMatch(title, /0 Grade A/)
+    const longDate = "September 30, 2026"
+    const description = lowCalorieNearMeDescription({ gradeA, latestDate: gradeA === 0 && count === 0 ? null : longDate })
+    assert.ok(description.length <= 155, `${description.length}: ${description}`)
+    assert.match(description, /pick a borough or neighborhood/i)
+    assert.ok(!description.includes("…"), description)
+    if (gradeA > 0) assert.ok(description.includes(gradeA.toLocaleString("en-US")), description)
+    else assert.match(description, /None of these listings holds a NYC DOHMH Grade A/)
+    if (!(gradeA === 0 && count === 0)) assert.ok(description.includes(longDate), description)
+  }
+}
+const manhattanLowCalorie = dietBoroughHubTitle("Low Calorie", "Manhattan", 103, 70, 2026)
+assert.doesNotMatch(manhattanLowCalorie, /near me/i)
+assert.match(manhattanLowCalorie, /Manhattan/)
+
 const manhattanPage = gradeAPagedTitle("Manhattan", 2)
 assert.match(manhattanPage, /Page 2/)
 assert.ok(manhattanPage.length <= TITLE_MAX, `${manhattanPage.length}: ${manhattanPage}`)
@@ -509,6 +541,45 @@ for (const count of [0, 1, 12, 400, 1929, 8835]) {
       assert.ok(description.includes("official NYC DOHMH grade is shown"), description)
     }
   }
+}
+
+const calorieParts = calorieMenuParts()
+assert.equal(`${calorieParts.beforeLink}${calorieParts.linkText}${calorieParts.afterLink}`, NYC_CALORIE_MENU_ANSWER)
+assert.equal(calorieParts.linkText, "calorie labeling guide")
+assert.match(NYC_CALORIE_MENU_ANSWER, /15 or more locations nationally/)
+assert.doesNotMatch(NYC_CALORIE_MENU_ANSWER, /\$/)
+
+const lowCalorieFaqs = lowCalorieNearMeFaqs({
+  count: 202,
+  gradeA: 147,
+  gradeB: 6,
+  gradeC: 2,
+  graded: 155,
+  boroughs: [
+    { name: "Manhattan", count: 103 },
+    { name: "Brooklyn", count: 41 },
+  ],
+  neighborhoods: [
+    { name: "Upper West Side", borough: "Manhattan", count: 12 },
+    { name: "East Village", borough: "Manhattan", count: 12 },
+  ],
+  latestDate: "November 29, 2026",
+})
+assert.ok(lowCalorieFaqs.length >= 3 && lowCalorieFaqs.length <= 5, String(lowCalorieFaqs.length))
+assert.equal(lowCalorieFaqs[3].answer, NYC_CALORIE_MENU_ANSWER)
+assert.match(lowCalorieFaqs[0].question, /low calorie food near me/i)
+assert.match(lowCalorieFaqs[0].answer, /Manhattan has 103/)
+assert.match(lowCalorieFaqs[0].answer, /East Village in Manhattan and Upper West Side in Manhattan are tied/)
+assert.match(lowCalorieFaqs[0].answer, /November 29, 2026/)
+assert.match(lowCalorieFaqs[1].answer, /does not split the list by meal/)
+assert.doesNotMatch(lowCalorieFaqs[1].answer, /lunch set is \d/)
+assert.match(lowCalorieFaqs[2].answer, /147 of 155/)
+assert.match(lowCalorieFaqs[4].answer, /does not rank taste/)
+for (const faq of lowCalorieFaqs) {
+  assert.equal(faq.question.trim(), faq.question)
+  assert.equal(faq.answer.trim(), faq.answer)
+  assert.doesNotMatch(faq.answer, /\$/)
+  assert.doesNotMatch(faq.answer, /\d+ calories/)
 }
 
 console.log("seo title tests passed")
