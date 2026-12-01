@@ -19,6 +19,7 @@ const GUIDE_LINKS = [
   { label: "Ethiopian Restaurants NYC", href: "/guides/ethiopian-restaurants-nyc" },
   { label: "Grade A by Borough", href: "/guides/grade-a-restaurants-by-borough-nyc" },
   { label: "NYC Health Grades Explained", href: "/guides/nyc-health-grades-explained" },
+  { label: "How a Dietitian Reads Grades", href: "/guides/how-a-dietitian-reads-nyc-restaurant-grades" },
   { label: "NYC Inspection Process", href: "/guides/nyc-restaurant-inspection-process" },
   { label: "Vegan NYC Guide", href: "/guides/vegan-nyc-borough-guide" },
   { label: "Halal Food Guide", href: "/guides/halal-food-guide-nyc" },

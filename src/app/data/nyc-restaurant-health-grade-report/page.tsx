@@ -173,6 +173,8 @@ export default function InspectionReportPage() {
           <p>
             <Link href="/guides/nyc-health-grades-explained" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>NYC health grades explained</Link>
             {" · "}
+            <Link href="/guides/how-a-dietitian-reads-nyc-restaurant-grades" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>how a dietitian reads NYC restaurant grades</Link>
+            {" · "}
             <Link href="/guides/grade-a-restaurants-by-borough-nyc" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>Grade A restaurants by borough</Link>
             {" · "}
             <Link href="/guides/nyc-restaurant-inspection-process" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>NYC restaurant inspection process</Link>

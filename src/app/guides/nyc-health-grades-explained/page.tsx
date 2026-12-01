@@ -367,6 +367,18 @@ export default async function NYCHealthGradesGuide() {
             rules designed to protect diners from foodborne illness.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
+            The letter records kitchen conditions on inspection day. It is not a nutrition rating.
+            Lisa Moskovitz, RD, CDN, CEO and Founder of The NY Nutrition Group, reads the grade
+            and the menu tags together in{" "}
+            <Link
+              href="/guides/how-a-dietitian-reads-nyc-restaurant-grades"
+              className="font-semibold text-jade hover:text-forest"
+            >
+              how a dietitian reads NYC restaurant grades and menu tags
+            </Link>
+            .
+          </p>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Every restaurant, food cart, and food service establishment that is open to the public
             in New York City is required to be inspected and to post its grade card in a window
             visible from the street. This has been the law since 2010. The visit itself, from the

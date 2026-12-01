@@ -179,7 +179,11 @@ export default async function GlutenFreeGuide() {
             For an added layer of assurance, check the restaurant&apos;s{" "}
             <Link href="/guides/nyc-health-grades-explained" className="font-semibold text-jade hover:text-forest">
               NYC health inspection grade
-            </Link>. While health grades don&apos;t specifically assess gluten-free protocols, a restaurant that scores well on general food safety is more likely to have strong kitchen discipline overall.
+            </Link>. While health grades don&apos;t specifically assess gluten-free protocols, a restaurant that scores well on general food safety is more likely to have strong kitchen discipline overall. A grade still does not describe the meal.{" "}
+            <Link href="/guides/how-a-dietitian-reads-nyc-restaurant-grades" className="font-semibold text-jade hover:text-forest">
+              How a dietitian reads NYC restaurant grades and menu tags
+            </Link>{" "}
+            walks through both signals, with Lisa Moskovitz, RD, CDN.
           </p>
         </section>
 

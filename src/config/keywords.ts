@@ -6,6 +6,7 @@ export const YEAR = "2026"
 export const GUIDE_KEYWORDS = {
   "grade-a-restaurants-by-borough-nyc": "grade a restaurants by borough nyc",
   "nyc-health-grades-explained": "nyc restaurant grades",
+  "how-a-dietitian-reads-nyc-restaurant-grades": "nyc restaurant grades and menu tags",
   "ethiopian-restaurants-nyc": "Ethiopian restaurants NYC",
   "peruvian-restaurants-nyc": "peruvian restaurants nyc",
   "polish-restaurants-nyc": "polish restaurants nyc",
