@@ -6,8 +6,9 @@ import type { InspectionWrite } from "@/lib/dohmh-grade"
 const WRITE_BATCH_SIZE = 50
 
 /**
- * Updates grade, score, and inspection date only. Leaves `updated_at` alone:
- * that column is the publish clock on the homepage, not the inspection date.
+ * Updates grade, score, inspection date, and the CAMIS those values came from.
+ * Leaves `updated_at` alone: that column is the publish clock, not the inspection date.
+ * Does not set host-kitchen attribution.
  */
 export async function applyInspectionWrites(writes: InspectionWrite[]): Promise<number> {
   let written = 0
@@ -16,7 +17,7 @@ export async function applyInspectionWrites(writes: InspectionWrite[]): Promise<
     const values = Prisma.join(
       batch.map(
         (write) =>
-          Prisma.sql`(${write.id}::int, ${write.toGrade}::text, ${write.toScore}::int, ${write.toDate}::text)`
+          Prisma.sql`(${write.id}::int, ${write.toGrade}::text, ${write.toScore}::int, ${write.toDate}::text, ${write.camis}::text)`
       )
     )
     written += await prisma.$executeRaw`
@@ -24,13 +25,15 @@ export async function applyInspectionWrites(writes: InspectionWrite[]): Promise<
       SET
         inspection_grade = v.grade,
         inspection_score = v.score,
-        inspection_date = v.inspection_date
-      FROM (VALUES ${values}) AS v(id, grade, score, inspection_date)
+        inspection_date = v.inspection_date,
+        inspection_camis = v.camis
+      FROM (VALUES ${values}) AS v(id, grade, score, inspection_date, camis)
       WHERE r.id = v.id
         AND (
           r.inspection_grade IS DISTINCT FROM v.grade
           OR r.inspection_score IS DISTINCT FROM v.score
           OR r.inspection_date IS DISTINCT FROM v.inspection_date
+          OR r.inspection_camis IS DISTINCT FROM v.camis
         )
     `
   }

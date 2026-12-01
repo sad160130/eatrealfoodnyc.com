@@ -18,7 +18,7 @@ import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { latestStamp, listingStamp } from "@/lib/listing-stamp"
 import { gradeStatsFor } from "@/lib/hub-grade-stats"
 import { dietCtrDescription, dietCtrTitle, dietHubTitle, fitDescription, kosherHealthGradesDescription, kosherHealthGradesTitle, LOW_CALORIE_NEAR_ME_LEAD, lowCalorieNearMeDescription, lowCalorieNearMeTitle, shortMonth } from "@/lib/seo-titles"
-import { calorieMenuParts, dietFaqs, dietIntro, lowCalorieNearMeFaqs, NYC_CALORIE_LABELING_URL } from "@/lib/hub-copy"
+import { calorieMenuParts, dietFaqs, dietIntro, lowCalorieNearMeFaqs, NYC_CALORIE_LABELING_URL, pluralVerb } from "@/lib/hub-copy"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { dietCapsule } from "@/lib/answer-capsule"
 import { selectTopPicks, TOP_PICKS_EXPLAINER } from "@/lib/top-picks"
@@ -376,7 +376,7 @@ export default async function DietTypePage({
           <p className="mt-3 text-base leading-relaxed" style={{ maxWidth: "62ch" }}>
             {gradeSplit.graded === 0
               ? `None of the ${totalCount.toLocaleString("en-US")} published ${config.label.toLowerCase()} restaurants has a matched NYC DOHMH letter grade.`
-              : `${gradeSplit.gradeA.toLocaleString("en-US")} of ${gradeSplit.graded.toLocaleString("en-US")} graded ${config.label.toLowerCase()} restaurants hold Grade A. ${gradeSplit.gradeB.toLocaleString("en-US")} hold Grade B and ${gradeSplit.gradeC.toLocaleString("en-US")} hold Grade C.`}
+              : `${gradeSplit.gradeA.toLocaleString("en-US")} of ${gradeSplit.graded.toLocaleString("en-US")} graded ${config.label.toLowerCase()} restaurants ${pluralVerb(gradeSplit.gradeA, "holds", "hold")} Grade A. ${gradeSplit.gradeB.toLocaleString("en-US")} ${pluralVerb(gradeSplit.gradeB, "holds", "hold")} Grade B and ${gradeSplit.gradeC.toLocaleString("en-US")} ${pluralVerb(gradeSplit.gradeC, "holds", "hold")} Grade C.`}
           </p>
 
           {/* What it is — quiet editorial pull, no green box */}

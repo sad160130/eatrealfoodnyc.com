@@ -162,6 +162,8 @@ export interface DohmhRefreshResult {
  * same city rows and the same stored grades writes nothing.
  * `replaceOlder` stays false: a 14-day window must not overwrite a newer
  * stored inspection with an older row from that window.
+ * Lone-address matching stays off for the same reason: the window often
+ * contains only one of the permits at a shared address.
  */
 export async function runDohmhRefresh(options: {
   dry: boolean

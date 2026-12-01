@@ -28,6 +28,7 @@ const RESTAURANT_SELECT = {
   inspection_score: true,
   inspection_date: true,
   inspection_camis: true,
+  inspection_attribution: true,
 } as const
 
 async function defaultRun(options: { dry: boolean }): Promise<DohmhRefreshResult> {

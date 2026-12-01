@@ -17,6 +17,11 @@ export interface HubRecordInput {
   updated: Date | null
   mode: HubMode
   dietLabel?: string
+  /**
+   * `directory` means `updated` is the directory's newest inspection date.
+   * `listings` means it may also be a record edit among the rows on the page.
+   */
+  asOf?: "listings" | "directory"
 }
 
 export function wordCount(text: string): number {
@@ -43,7 +48,9 @@ function noun(value: number, singular: string, plural: string): string {
 
 export function hubOpening(input: HubRecordInput): string {
   const dateSentence = input.updated
-    ? `The newest inspection date or record edit among these listings is ${formatLongDate(input.updated)}.`
+    ? input.asOf === "directory"
+      ? `The newest inspection date on file is ${formatLongDate(input.updated)}.`
+      : `The newest inspection date or record edit among these listings is ${formatLongDate(input.updated)}.`
     : "None of these listings has a parsed inspection date or an edit date on file."
   if (input.mode === "grade-a") {
     return `${input.place} has ${noun(input.total, "published restaurant", "published restaurants")} whose matched NYC Department of Health and Mental Hygiene grade is A. ${dateSentence} Every restaurant on this page is in that Grade A set. Grade A means under 14 points on the initial inspection or the reinspection. Listings with no letter, a B, a C, or a pending grade are not included. The letter is the city's, not a score this directory assigns.`

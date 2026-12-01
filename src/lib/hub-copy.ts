@@ -4,6 +4,11 @@ function n(value: number) {
   return value.toLocaleString("en-US")
 }
 
+/** Present-tense verb for a count. One holds; any other count holds the plural. */
+export function pluralVerb(count: number, singular: string, plural: string): string {
+  return count === 1 ? singular : plural
+}
+
 function share(part: number, whole: number) {
   if (whole <= 0) return null
   return `${Math.round((part / whole) * 100)}%`
@@ -31,7 +36,7 @@ export function placeIntro(input: {
   }
   if (graded > 0) {
     const aShare = share(input.gradeA, graded)
-    first.push(`${n(input.gradeA)} of ${n(graded)} with an A, B, or C hold Grade A${aShare ? ` (${aShare})` : ""}. ${n(input.gradeB)} hold Grade B and ${n(input.gradeC)} hold Grade C.`)
+    first.push(`${n(input.gradeA)} of ${n(graded)} with an A, B, or C ${pluralVerb(input.gradeA, "holds", "hold")} Grade A${aShare ? ` (${aShare})` : ""}. ${n(input.gradeB)} ${pluralVerb(input.gradeB, "holds", "hold")} Grade B and ${n(input.gradeC)} ${pluralVerb(input.gradeC, "holds", "hold")} Grade C.`)
   } else {
     first.push("None of these published listings has a matched A, B, or C.")
   }
@@ -68,7 +73,7 @@ export function placeFaqs(input: {
     const aShare = share(input.gradeA, input.graded)
     faqs.push({
       question: `How many restaurants in ${input.place} hold Grade A?`,
-      answer: `${n(input.gradeA)} of ${n(input.graded)} listings with an A, B, or C hold Grade A${aShare ? ` (${aShare} of graded listings)` : ""}. Listings without a letter are not counted as Grade A.`,
+      answer: `${n(input.gradeA)} of ${n(input.graded)} listings with an A, B, or C ${pluralVerb(input.gradeA, "holds", "hold")} Grade A${aShare ? ` (${aShare} of graded listings)` : ""}. Listings without a letter are not counted as Grade A.`,
     })
   }
   if (input.topNeighborhood && input.topNeighborhood.count > 0) {
@@ -98,7 +103,7 @@ export function dietIntro(input: {
     ? `This directory lists ${n(input.count)} ${name} ${input.count === 1 ? "restaurant" : "restaurants"} in ${input.place}. That is a small published set, and the page stays indexed because the count is computed from those rows.`
     : `This directory lists ${n(input.count)} ${name} restaurants in ${input.place}.`
   const grades = input.graded > 0
-    ? ` ${n(input.gradeA)} of ${n(input.graded)} with an A, B, or C hold Grade A.`
+    ? ` ${n(input.gradeA)} of ${n(input.graded)} with an A, B, or C ${pluralVerb(input.gradeA, "holds", "hold")} Grade A.`
     : " None of them has a matched A, B, or C."
   return `${size}${grades} A missing grade is not counted as Grade A.`
 }
@@ -141,7 +146,7 @@ function lowCalorieGradeSentence(input: { count: number; gradeA: number; gradeB:
   if (input.graded <= 0) {
     return `None of the ${n(input.count)} published low-calorie restaurants has a matched NYC DOHMH letter grade. A missing letter is not Grade A.`
   }
-  return `${n(input.gradeA)} of ${n(input.graded)} graded low-calorie restaurants hold a NYC DOHMH Grade A. ${n(input.gradeB)} hold Grade B and ${n(input.gradeC)} hold Grade C. A listing with no letter is not Grade A.`
+  return `${n(input.gradeA)} of ${n(input.graded)} graded low-calorie restaurants ${pluralVerb(input.gradeA, "holds", "hold")} a NYC DOHMH Grade A. ${n(input.gradeB)} ${pluralVerb(input.gradeB, "holds", "hold")} Grade B and ${n(input.gradeC)} ${pluralVerb(input.gradeC, "holds", "hold")} Grade C. A listing with no letter is not Grade A.`
 }
 
 export function lowCalorieNearMeFaqs(input: {
@@ -202,7 +207,7 @@ export function lowCalorieNearMeFaqs(input: {
     {
       question: "What are the best low calorie restaurants in NYC?",
       answer: input.graded > 0
-        ? `This page does not rank taste. It lists ${listed}. ${n(input.gradeA)} of ${n(input.graded)} with a letter grade ${input.gradeA === 1 ? "holds" : "hold"} a NYC DOHMH Grade A.`
+        ? `This page does not rank taste. It lists ${listed}. ${n(input.gradeA)} of ${n(input.graded)} with a letter grade ${pluralVerb(input.gradeA, "holds", "hold")} a NYC DOHMH Grade A.`
         : `This page does not rank taste. It lists ${listed}. None has a matched NYC DOHMH letter grade.`,
     },
   ]
@@ -222,7 +227,7 @@ export function dietFaqs(input: {
   const faqs: HubFaq[] = [
     {
       question: `How many ${name} restaurants are listed in ${input.place}?`,
-      answer: `${n(input.count)} ${name} restaurants are published in ${input.place}. ${input.graded > 0 ? `${n(input.gradeA)} of ${n(input.graded)} with a letter grade hold Grade A.` : "None has a matched A, B, or C."}`,
+      answer: `${n(input.count)} ${name} restaurants are published in ${input.place}. ${input.graded > 0 ? `${n(input.gradeA)} of ${n(input.graded)} with a letter grade ${pluralVerb(input.gradeA, "holds", "hold")} Grade A.` : "None has a matched A, B, or C."}`,
     },
   ]
   if (input.topBorough && input.topBorough.count > 0) {
