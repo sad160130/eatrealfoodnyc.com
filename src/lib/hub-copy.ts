@@ -103,6 +103,111 @@ export function dietIntro(input: {
   return `${size}${grades} A missing grade is not counted as Grade A.`
 }
 
+/** NYC Health Department calorie labeling guide (verified April 2018 FAQ). */
+export const NYC_CALORIE_LABELING_URL =
+  "https://www.nyc.gov/assets/doh/downloads/pdf/permit/cal-label-faq.pdf"
+
+/**
+ * Health Code §81.50: a covered establishment includes a food service
+ * establishment in a chain with 15 or more locations nationally, doing
+ * business under the same name and offering substantially the same menu
+ * items. Menus and menu boards must show the calories in each standard item.
+ * The Health Department FAQ states the same 15-location threshold.
+ */
+export const NYC_CALORIE_POSTING_FACT =
+  "NYC Health Code Article 81.50 requires a food service establishment in a chain of 15 or more locations nationally, under the same name and with substantially the same menu items, to post the number of calories for each standard menu item on menus and menu boards."
+
+export const NYC_CALORIE_MENU_ANSWER =
+  `${NYC_CALORIE_POSTING_FACT} The NYC Health Department states the same 15-location threshold in its calorie labeling guide. This page does not list calorie numbers for any restaurant.`
+
+export function calorieMenuParts(): { beforeLink: string; linkText: string; afterLink: string } {
+  const linkText = "calorie labeling guide"
+  const marker = `its ${linkText}`
+  const at = NYC_CALORIE_MENU_ANSWER.indexOf(marker)
+  return {
+    beforeLink: NYC_CALORIE_MENU_ANSWER.slice(0, at + "its ".length),
+    linkText,
+    afterLink: NYC_CALORIE_MENU_ANSWER.slice(at + marker.length),
+  }
+}
+
+function joinNames(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? ""
+  if (names.length === 2) return `${names[0]} and ${names[1]}`
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`
+}
+
+function lowCalorieGradeSentence(input: { count: number; gradeA: number; gradeB: number; gradeC: number; graded: number }): string {
+  if (input.graded <= 0) {
+    return `None of the ${n(input.count)} published low-calorie restaurants has a matched NYC DOHMH letter grade. A missing letter is not Grade A.`
+  }
+  return `${n(input.gradeA)} of ${n(input.graded)} graded low-calorie restaurants hold a NYC DOHMH Grade A. ${n(input.gradeB)} hold Grade B and ${n(input.gradeC)} hold Grade C. A listing with no letter is not Grade A.`
+}
+
+export function lowCalorieNearMeFaqs(input: {
+  count: number
+  gradeA: number
+  gradeB: number
+  gradeC: number
+  graded: number
+  boroughs: Array<{ name: string; count: number }>
+  neighborhoods: Array<{ name: string; borough: string; count: number }>
+  latestDate: string | null
+}): HubFaq[] {
+  const noun = input.count === 1 ? "restaurant" : "restaurants"
+  const listed = `${n(input.count)} published low-calorie ${noun} in NYC`
+  const boroughs = [...input.boroughs].filter((row) => row.count > 0).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+  const neighborhoods = [...input.neighborhoods].filter((row) => row.count > 0).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name) || a.borough.localeCompare(b.borough))
+  const placeBits: string[] = []
+  if (boroughs.length > 0) {
+    const top = boroughs[0].count
+    const leaders = boroughs.filter((row) => row.count === top).map((row) => row.name)
+    placeBits.push(
+      leaders.length === 1
+        ? `${leaders[0]} has ${n(top)}, the most of any borough in this set.`
+        : `${joinNames(leaders)} are tied for the most of any borough, with ${n(top)} each.`
+    )
+  }
+  if (neighborhoods.length > 0) {
+    const top = neighborhoods[0].count
+    const leaders = neighborhoods.filter((row) => row.count === top)
+    placeBits.push(
+      leaders.length === 1
+        ? `${leaders[0].name} in ${leaders[0].borough} has ${n(top)} published low-calorie listings, the most of any neighborhood in this set.`
+        : `${joinNames(leaders.map((row) => `${row.name} in ${row.borough}`))} are tied for the most of any neighborhood, with ${n(top)} published low-calorie listings each.`
+    )
+  }
+  if (input.latestDate) {
+    placeBits.push(`The newest matched NYC DOHMH inspection date in this set is ${input.latestDate}.`)
+  }
+  const places = placeBits.join(" ")
+  const grades = lowCalorieGradeSentence(input)
+  return [
+    {
+      question: "Where can I find low calorie food near me in NYC?",
+      answer: `Pick a borough or neighborhood on this page. It lists ${listed}. ${places}`.replace(/\s+/g, " ").trim(),
+    },
+    {
+      question: "Where can I find a low calorie lunch near me in NYC?",
+      answer: `This page does not split the list by meal, so it does not count a separate lunch set. It lists ${listed}. ${places}`.replace(/\s+/g, " ").trim(),
+    },
+    {
+      question: "Are low calorie restaurants in NYC Grade A?",
+      answer: grades,
+    },
+    {
+      question: "Which NYC restaurants post calories on the menu?",
+      answer: NYC_CALORIE_MENU_ANSWER,
+    },
+    {
+      question: "What are the best low calorie restaurants in NYC?",
+      answer: input.graded > 0
+        ? `This page does not rank taste. It lists ${listed}. ${n(input.gradeA)} of ${n(input.graded)} with a letter grade ${input.gradeA === 1 ? "holds" : "hold"} a NYC DOHMH Grade A.`
+        : `This page does not rank taste. It lists ${listed}. None has a matched NYC DOHMH letter grade.`,
+    },
+  ]
+}
+
 export function dietFaqs(input: {
   label: string
   place: string

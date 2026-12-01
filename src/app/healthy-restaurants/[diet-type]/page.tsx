@@ -14,11 +14,11 @@ import AboutThisData from "@/components/about-this-data"
 import { withPartnerStatus } from "@/lib/partner-status-db"
 import { formatAverageRating, roundAverage } from "@/lib/ratings"
 import DirectoryAsOf from "@/components/directory-as-of"
-import { formatLongDate } from "@/lib/inspection-dates"
+import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { latestStamp, listingStamp } from "@/lib/listing-stamp"
 import { gradeStatsFor } from "@/lib/hub-grade-stats"
-import { dietCtrDescription, dietCtrTitle, dietHubTitle, fitDescription, kosherHealthGradesDescription, kosherHealthGradesTitle, shortMonth } from "@/lib/seo-titles"
-import { dietFaqs, dietIntro } from "@/lib/hub-copy"
+import { dietCtrDescription, dietCtrTitle, dietHubTitle, fitDescription, kosherHealthGradesDescription, kosherHealthGradesTitle, LOW_CALORIE_NEAR_ME_LEAD, lowCalorieNearMeDescription, lowCalorieNearMeTitle, shortMonth } from "@/lib/seo-titles"
+import { calorieMenuParts, dietFaqs, dietIntro, lowCalorieNearMeFaqs, NYC_CALORIE_LABELING_URL } from "@/lib/hub-copy"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { dietCapsule } from "@/lib/answer-capsule"
 import { selectTopPicks, TOP_PICKS_EXPLAINER } from "@/lib/top-picks"
@@ -32,6 +32,12 @@ const THIN_DIET_DATA_DATE = new Set(["keto", "paleo", "raw-food"])
  * sitemap lastmod is the directory data date. Use that same day in JSON-LD.
  * Do not fall through to the build clock.
  */
+function inspectionDayLabel(iso: string | null): string | null {
+  if (!iso) return null
+  const date = parseInspectionDate(iso)
+  return date ? formatLongDate(date) : null
+}
+
 function schemaDateModified(tag: string, hubStamp: Date | undefined, directoryDate: Date | null): string | undefined {
   const date = THIN_DIET_DATA_DATE.has(tag) ? directoryDate ?? hubStamp : hubStamp
   return date ? date.toISOString().slice(0, 10) : undefined
@@ -71,16 +77,20 @@ export async function generateMetadata({
   const ctrDiet = tag === "gluten-free" || tag === "vegetarian"
   const title = tag === "kosher"
     ? kosherHealthGradesTitle(stats.gradeA, stats.graded)
-    : ctrDiet
-      ? dietCtrTitle(config.label, stats.gradeA, stats.count)
-      : dietHubTitle(config.label, stats.count, stats.gradeA, year)
+    : tag === "low-calorie"
+      ? lowCalorieNearMeTitle(stats.gradeA, stats.count)
+      : ctrDiet
+        ? dietCtrTitle(config.label, stats.gradeA, stats.count)
+        : dietHubTitle(config.label, stats.count, stats.gradeA, year)
   const dataMonth = shortMonth(snapshot.latestInspectionAt)
   const split = boroughs
     .filter((row) => row.borough && row._count.id > 0)
     .sort((a, b) => b._count.id - a._count.id)
     .map((row) => `${row.borough} ${row._count.id.toLocaleString("en-US")}`)
     .join(", ")
-  const description = tag === "kosher"
+  const description = tag === "low-calorie"
+    ? lowCalorieNearMeDescription({ gradeA: stats.gradeA, latestDate: inspectionDayLabel(stats.latestIso) })
+    : tag === "kosher"
     ? kosherHealthGradesDescription({ count: stats.count, gradeA: stats.gradeA, graded: stats.graded })
     : ctrDiet
     ? dietCtrDescription(config.label, stats.count, stats.gradeA)
@@ -102,7 +112,7 @@ export async function generateMetadata({
       description,
       url: canonicalUrl,
       type: "website",
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: tag === "kosher" ? title : `${config.label} Restaurants in NYC` }],
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: tag === "kosher" || tag === "low-calorie" ? title : `${config.label} Restaurants in NYC` }],
     },
     twitter: {
       card: "summary_large_image",
@@ -159,7 +169,7 @@ export default async function DietTypePage({
       where: { ...listedWhere, neighborhood: { not: null }, borough: { not: null } },
       _count: { id: true },
       orderBy: { _count: { id: "desc" } },
-      take: 1,
+      take: tag === "low-calorie" ? 20 : 1,
     }),
     gradeStatsFor({ dietary_tags: { contains: tag } }),
     getDirectorySnapshot(),
@@ -178,12 +188,25 @@ export default async function DietTypePage({
     gradeC: gradeSplit.gradeC,
     latestMonth: snapshot.latestInspectionMonth,
   })
+  const lowCalorieDate = tag === "low-calorie" ? inspectionDayLabel(gradeSplit.latestIso) : null
+  const nearBoroughs = boroughBreakdown
+    .filter((row) => row.borough && row._count.id > 0)
+    .map((row) => ({ name: row.borough as string, count: row._count.id }))
+  const nearNeighborhoods = neighborhoodBreakdown
+    .filter((row) => row.neighborhood && row.borough && row._count.id > 0)
+    .map((row) => ({ name: row.neighborhood as string, borough: row.borough as string, count: row._count.id }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name) || a.borough.localeCompare(b.borough))
+  const calorieCopy = calorieMenuParts()
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
 
   const roundedAvg = roundAverage(ratingAgg._avg.rating)
 
-  const hubName = tag === "kosher" ? "Kosher Restaurant Health Grades NYC" : `${config.label} Restaurants in NYC`
+  const hubName = tag === "kosher"
+    ? "Kosher Restaurant Health Grades NYC"
+    : tag === "low-calorie"
+      ? LOW_CALORIE_NEAR_ME_LEAD
+      : `${config.label} Restaurants in NYC`
   const itemListJsonLd = buildHubItemList({
     name: hubName,
     description: tag === "kosher"
@@ -226,12 +249,19 @@ export default async function DietTypePage({
           "NYC health inspection grades",
           "healthy restaurants NYC",
         ]
-      : [
-          `${config.label.toLowerCase()} restaurants`,
-          `${config.label.toLowerCase()} NYC`,
-          "NYC health inspection grades",
-          "healthy restaurants NYC",
-        ],
+      : tag === "low-calorie"
+        ? [
+            "low calorie food near me",
+            "low calorie restaurants NYC",
+            "NYC health inspection grades",
+            "healthy restaurants NYC",
+          ]
+        : [
+            `${config.label.toLowerCase()} restaurants`,
+            `${config.label.toLowerCase()} NYC`,
+            "NYC health inspection grades",
+            "healthy restaurants NYC",
+          ],
     ...(schemaModified ? { dateModified: schemaModified } : {}),
   }
 
@@ -261,11 +291,74 @@ export default async function DietTypePage({
           </p>
 
           <h1 className="display-1 mt-3">
-            {tag === "kosher" ? kosherHealthGradesTitle(gradeSplit.gradeA, gradeSplit.graded) : `${config.label} restaurants in NYC`}
+            {tag === "kosher"
+              ? kosherHealthGradesTitle(gradeSplit.gradeA, gradeSplit.graded)
+              : tag === "low-calorie"
+                ? LOW_CALORIE_NEAR_ME_LEAD
+                : `${config.label} restaurants in NYC`}
           </h1>
           <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
-            {capsule}
+            {tag === "low-calorie"
+              ? lowCalorieNearMeDescription({ gradeA: gradeSplit.gradeA, latestDate: lowCalorieDate })
+              : capsule}
           </p>
+          {tag === "low-calorie" ? (
+            <section className="mt-8" aria-labelledby="low-calorie-near">
+              <h2 id="low-calorie-near" className="h2-serif">Find low calorie food near you</h2>
+              <p className="mt-2 text-base leading-relaxed" style={{ maxWidth: "62ch", color: "var(--color-text)" }}>
+                Each link opens the low-calorie page for that borough. The number is the published count.
+              </p>
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                {nearBoroughs.map((borough) => {
+                  const href = borough.count >= COMBO_MIN_RESTAURANTS
+                    ? `/nyc/${boroughToSlug(borough.name)}/low-calorie-restaurants`
+                    : null
+                  const card = (
+                    <>
+                      <p style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "1rem", lineHeight: 1.2, color: "var(--color-forest)" }}>
+                        {borough.name}
+                      </p>
+                      <p className="tabular mt-1.5 text-xs" style={{ color: "var(--color-muted)" }}>
+                        {borough.count.toLocaleString("en-US")} {borough.count === 1 ? "listing" : "listings"}
+                      </p>
+                    </>
+                  )
+                  const box = {
+                    backgroundColor: "#FFFFFF",
+                    borderColor: "var(--hairline)",
+                    borderRadius: "4px",
+                  }
+                  return href ? (
+                    <Link key={borough.name} href={href} className="block border p-4" style={box}>
+                      {card}
+                    </Link>
+                  ) : (
+                    <div key={borough.name} className="border p-4" style={box}>
+                      {card}
+                    </div>
+                  )
+                })}
+              </div>
+              {nearNeighborhoods.length > 0 ? (
+                <>
+                  <p className="eyebrow mt-6">Neighborhoods</p>
+                  <ul className="mt-3 flex flex-wrap gap-2">
+                    {nearNeighborhoods.slice(0, 6).map((hood) => (
+                      <li
+                        key={`${hood.borough}-${hood.name}`}
+                        className="border px-3 py-2 text-sm"
+                        style={{ backgroundColor: "#FFFFFF", borderColor: "var(--hairline)", borderRadius: "4px", color: "var(--color-text)" }}
+                      >
+                        <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, color: "var(--color-forest)" }}>{hood.name}</span>
+                        <span style={{ color: "var(--color-muted)" }}> · {hood.borough}</span>
+                        <span className="tabular"> · {hood.count.toLocaleString("en-US")} {hood.count === 1 ? "listing" : "listings"}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : null}
+            </section>
+          ) : null}
           {tag === "kosher" ? (
             <p className="mt-4 text-lg leading-relaxed" style={{ maxWidth: "62ch", color: "var(--color-text)" }}>
               The dining guide lists{" "}
@@ -310,22 +403,40 @@ export default async function DietTypePage({
             >
               {tag === "kosher"
                 ? "Kosher restaurants prepare food in accordance with Jewish dietary law, which includes separation of meat and dairy, prohibition of pork and shellfish, and requirements for how meat is slaughtered and prepared. A kosher tag here means the restaurant identifies as kosher or has substantial kosher menu coverage. It is not a certification this directory issues."
-                : config.whatIs}
+                : tag === "low-calorie"
+                  ? "Restaurants tagged low-calorie in this directory explicitly market calorie-counted menu options, display calorie information, or specialize in lighter, portion-controlled dishes. A tag is not a calorie count for a dish."
+                  : config.whatIs}
             </p>
           </aside>
 
-          {/* Intro */}
-          <p className="dek mt-6" style={{ maxWidth: "62ch" }}>
-            {dietIntro({
-              label: config.label,
-              place: "NYC",
-              count: totalCount,
-              gradeA: gradeSplit.gradeA,
-              graded: gradeSplit.graded,
-            })}
-          </p>
+          {tag === "low-calorie" ? (
+            <section className="mt-8" aria-labelledby="calories-on-menus" style={{ maxWidth: "62ch" }}>
+              <h2 id="calories-on-menus" className="h2-serif">Calories on NYC menus</h2>
+              <p className="mt-3 text-base leading-relaxed" style={{ color: "var(--color-text)" }}>
+                {calorieCopy.beforeLink}
+                <a
+                  href={NYC_CALORIE_LABELING_URL}
+                  className="underline underline-offset-2"
+                  style={{ color: "var(--color-jade)" }}
+                >
+                  {calorieCopy.linkText}
+                </a>
+                {calorieCopy.afterLink}
+              </p>
+            </section>
+          ) : (
+            <p className="dek mt-6" style={{ maxWidth: "62ch" }}>
+              {dietIntro({
+                label: config.label,
+                place: "NYC",
+                count: totalCount,
+                gradeA: gradeSplit.gradeA,
+                graded: gradeSplit.graded,
+              })}
+            </p>
+          )}
 
-          {/* Editorial aside */}
+          {tag === "low-calorie" ? null : (
           <aside
             className="mt-6 border-l pl-5 py-1"
             style={{
@@ -350,6 +461,7 @@ export default async function DietTypePage({
                   : `${totalCount} dedicated options — a smaller pool, which makes finding standouts easier. Each tagged with a health grade so you can compare apples to apples.`}
             </p>
           </aside>
+          )}
 
           {/* Inline stats */}
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
@@ -535,19 +647,30 @@ export default async function DietTypePage({
 
       {/* ─── FAQ ─── */}
       <FAQSection
-        faqs={dietFaqs({
-          label: config.label,
-          place: "NYC",
-          count: totalCount,
-          gradeA: gradeSplit.gradeA,
-          graded: gradeSplit.graded,
-          topBorough: boroughBreakdown[0]?.borough
-            ? { name: boroughBreakdown[0].borough, count: boroughBreakdown[0]._count.id }
-            : null,
-          topNeighborhood: topNeighborhood,
-          policy: `We tag a restaurant ${config.label.toLowerCase()} only when it identifies that way or has substantial ${config.label.toLowerCase()} menu coverage. A single dish is not enough, and a missing grade is not a dietary claim.`,
-        })}
-        heading={tag === "kosher" ? "Kosher restaurant health grades in NYC" : `${config.label} restaurants in NYC`}
+        faqs={tag === "low-calorie"
+          ? lowCalorieNearMeFaqs({
+              count: totalCount,
+              gradeA: gradeSplit.gradeA,
+              gradeB: gradeSplit.gradeB,
+              gradeC: gradeSplit.gradeC,
+              graded: gradeSplit.graded,
+              boroughs: nearBoroughs,
+              neighborhoods: nearNeighborhoods,
+              latestDate: lowCalorieDate,
+            })
+          : dietFaqs({
+              label: config.label,
+              place: "NYC",
+              count: totalCount,
+              gradeA: gradeSplit.gradeA,
+              graded: gradeSplit.graded,
+              topBorough: boroughBreakdown[0]?.borough
+                ? { name: boroughBreakdown[0].borough, count: boroughBreakdown[0]._count.id }
+                : null,
+              topNeighborhood: topNeighborhood,
+              policy: `We tag a restaurant ${config.label.toLowerCase()} only when it identifies that way or has substantial ${config.label.toLowerCase()} menu coverage. A single dish is not enough, and a missing grade is not a dietary claim.`,
+            })}
+        heading={tag === "kosher" ? "Kosher restaurant health grades in NYC" : tag === "low-calorie" ? "Low calorie food near me in NYC" : `${config.label} restaurants in NYC`}
         subheading="Counts from the published listings."
       />
       <div className="border-t px-6 py-16" style={{ borderTopColor: "var(--hairline)", backgroundColor: "var(--color-cream)" }}>

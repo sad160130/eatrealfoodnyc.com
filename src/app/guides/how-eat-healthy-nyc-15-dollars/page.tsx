@@ -244,6 +244,13 @@ export default async function BudgetHealthyGuide() {
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             For keto and low-carb dieters, the budget challenge is that protein-heavy dishes tend to cost more than carb-heavy ones. The solution: seek out rotisserie chicken shops in the Bronx and Queens, where a half chicken with salad costs $8 to $10. Shawarma plates (meat only, skip the pita) are another strong option. Greek diners throughout the city serve omelets and grilled meat platters at reasonable prices. The key is building meals around affordable proteins — chicken, eggs, and legumes — rather than expensive cuts of meat.
           </p>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">
+            If you want a lighter plate near where you are, start with{" "}
+            <Link href="/healthy-restaurants/low-calorie" className="font-semibold text-jade hover:text-forest">
+              low calorie food near me
+            </Link>
+            . That page lists published NYC restaurants tagged low-calorie and shows the NYC DOHMH grade on each listing.
+          </p>
         </section>
 
         <section id="meal-timing" className="mb-16 scroll-mt-24">

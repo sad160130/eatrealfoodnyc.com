@@ -29,6 +29,20 @@ Object.entries(BOROUGH_KEYWORDS).forEach(([slug, c]) => {
 })
 
 Object.entries(DIET_KEYWORDS).forEach(([slug, c]) => {
+  if (slug === "low-calorie") {
+    const page = `/healthy-restaurants/${slug}`
+    const phrase = "low calorie food near me"
+    if (!c.metaTitle.toLowerCase().includes(phrase) || !c.h1.toLowerCase().includes(phrase)) {
+      issues.push({ page, issue: `Target phrase missing: "${c.metaTitle}" / "${c.h1}"` })
+    }
+    if (!c.metaTitle.toLowerCase().includes("nyc") || !c.h1.toLowerCase().includes("nyc")) {
+      issues.push({ page, issue: `Title or H1 missing NYC: "${c.metaTitle}" / "${c.h1}"` })
+    }
+    if (c.metaTitle.length > 60) {
+      issues.push({ page, issue: `Title too long (${c.metaTitle.length}): "${c.metaTitle}"` })
+    }
+    return
+  }
   check(`/healthy-restaurants/${slug}`, c.metaTitle, c.h1)
 })
 
