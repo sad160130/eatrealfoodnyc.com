@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useId, useState } from "react"
+import { useEffect, useId, useState, type ReactNode } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { track } from "@vercel/analytics"
@@ -10,9 +10,17 @@ import { normalizeNewsletterSource } from "@/lib/newsletter-trap"
 export default function NewsletterSignup({
   tone = "light",
   sourcePath,
+  headline = "Grade A Eats This Week",
+  subhead,
+  buttonLabel = "Sign up",
+  trustLine,
 }: {
   tone?: "light" | "dark"
   sourcePath?: string
+  headline?: string
+  subhead?: ReactNode
+  buttonLabel?: string
+  trustLine?: string
 }) {
   const pathname = usePathname()
   const source = normalizeNewsletterSource(sourcePath ?? pathname ?? "/") ?? "/"
@@ -50,14 +58,23 @@ export default function NewsletterSignup({
         className="mt-2 text-2xl font-bold"
         style={{ fontFamily: "var(--font-display)", color: dark ? "var(--color-cream)" : "var(--color-forest)" }}
       >
-        Grade A Eats This Week
+        {headline}
       </h2>
       <p className="mt-2 text-sm leading-relaxed" style={{ color: muted }}>
-        New Grade A listings and the neighborhood with the most of them. One email a week, after you confirm. Unsubscribe anytime.{" "}
-        <Link href="/newsletter" className="underline underline-offset-4" style={{ color: dark ? "var(--color-sage)" : "var(--color-jade)" }}>
-          What you get
-        </Link>
+        {subhead ?? (
+          <>
+            New Grade A listings and the neighborhood with the most of them. One email a week, after you confirm. Unsubscribe anytime.{" "}
+            <Link href="/newsletter" className="underline underline-offset-4" style={{ color: dark ? "var(--color-sage)" : "var(--color-jade)" }}>
+              What you get
+            </Link>
+          </>
+        )}
       </p>
+      {trustLine ? (
+        <p className="mt-2 text-sm leading-relaxed" style={{ color: muted }}>
+          {trustLine}
+        </p>
+      ) : null}
       {status === "confirm" || status === "already" ? (
         <p role="status" className="mt-4 text-sm font-medium" style={{ color: dark ? "var(--color-sage)" : "var(--color-jade)" }}>
           {status === "already"
@@ -113,7 +130,7 @@ export default function NewsletterSignup({
               color: dark ? "var(--color-forest)" : "var(--color-cream)",
             }}
           >
-            {status === "submitting" ? "Signing up…" : "Sign up"}
+            {status === "submitting" ? "Signing up…" : buttonLabel}
           </button>
         </form>
       )}
