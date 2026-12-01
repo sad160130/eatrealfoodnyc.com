@@ -1,22 +1,20 @@
 /**
  * Re-sync inspection_grade from NYC Open Data 43nn-pn8j.
  *
- * Root cause: restaurants.inspection_grade is a single column copied at
- * ingest. The city dataset keeps every inspection. A later ungraded visit
- * (blank grade) must not hide the newest row that actually has a grade code,
- * and a Google Maps marketing name often does not equal the DOHMH DBA, so
- * address is the first match key.
+ * restaurants.inspection_grade is one column. The city file keeps every
+ * inspection, and several permits can share a street address. The grade,
+ * score, and date written here come from the listing's own CAMIS.
  *
- * Dry-run by default. --apply writes only address matches (building, street,
- * zip, and borough when both sides have one). Name-only matches are skipped.
- * Ordinary rows still match on address. A row that stores inspection_camis
- * is updated from that CAMIS. Name-only matches stay skipped.
- * A grade that stays the same still updates when the inspection date or
- * score changed. This full lookback trusts the fetched latest even when
- * that calendar day is older than the stored text. The daily cron does not:
- * it only reads the last 14 days and will not replace a newer stored date.
- * Before any write, the previous grade fields are saved to
- * data/grade-backup-2026-11-15.json.
+ * Dry-run by default. --apply writes a listing only from its own CAMIS:
+ * a unique DBA match at the same address, a CAMIS already stored on the row,
+ * or the single CAMIS at that address in this full lookback. Name-only
+ * matches stay skipped. The daily cron does not use the single-address
+ * fallback, because a 14-day window makes a shared address look unique.
+ * A grade that stays the same still updates when the inspection date, score,
+ * or CAMIS changed. This full lookback trusts the fetched latest even when
+ * that calendar day is older than the stored text. The daily cron does not.
+ * Before any write, the previous grade fields are saved under data/.
+ * That backup is local and is not the 2026-11-15 file.
  *
  *   npx tsx src/scripts/refresh-dohmh-inspections.ts
  *   npx tsx src/scripts/refresh-dohmh-inspections.ts --since=2024-01-01
@@ -38,6 +36,9 @@ dotenv.config({ path: path.join(process.cwd(), ".env") })
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { prisma } = require("../lib/db") as { prisma: import("@prisma/client").PrismaClient }
+const { applyInspectionWrites } = require("../lib/dohmh-refresh-db") as {
+  applyInspectionWrites: typeof import("../lib/dohmh-refresh-db").applyInspectionWrites
+}
 
 function sinceDate(): string {
   const arg = process.argv.find((value) => value.startsWith("--since="))
@@ -65,6 +66,7 @@ async function main() {
         inspection_score: true,
         inspection_date: true,
         inspection_camis: true,
+        inspection_attribution: true,
       },
     }),
     fetchDohmhInspections({
@@ -78,7 +80,7 @@ async function main() {
     }),
   ])
   const snapshots = snapshotsFromInspections(inspections)
-  const plan = planInspectionUpdates(restaurants, snapshots, { replaceOlder: true })
+  const plan = planInspectionUpdates(restaurants, snapshots, { replaceOlder: true, loneAddress: true })
 
   console.log(`Graded inspection rows: ${inspections.length}`)
   console.log(`Establishments with a grade code: ${snapshots.length}`)
@@ -86,18 +88,18 @@ async function main() {
   console.log(`Matched: ${plan.matched}`)
   console.log(`Unmatched: ${plan.unmatched}`)
   const gradeChanges = plan.writes.filter((write) => write.fromGrade !== write.toGrade)
-  console.log(`Address rows to write: ${plan.writes.length}`)
+  console.log(`Rows to write: ${plan.writes.length}`)
   console.log(`Grade letter would change: ${gradeChanges.length}`)
   console.log(`Name-only matches skipped: ${plan.skippedNameOnly}`)
   console.log(`CAMIS rows to write: ${plan.writes.filter((write) => write.matchedBy === "camis").length}`)
   const byId = new Map(restaurants.map((row) => [row.id, row]))
   const interesting = plan.writes.filter((write) =>
-    /chamoun|ras plant|coletta|loaded|tap brazilian/i.test(byId.get(write.id)?.name ?? "")
+    /chamoun|ras plant|coletta|loaded|tap brazilian|verge|dumplings/i.test(byId.get(write.id)?.name ?? "")
   )
   console.log("\nNamed examples:")
   for (const write of interesting) {
     const name = byId.get(write.id)?.name
-    console.log(`  ${name}: ${write.fromGrade ?? "—"} -> ${write.toGrade ?? "—"} (${write.toDate}, via address)`)
+    console.log(`  ${name}: ${write.fromGrade ?? "—"} -> ${write.toGrade ?? "—"} (${write.toDate}, CAMIS ${write.camis}, via ${write.matchedBy})`)
   }
   console.log("\nSample of other writes:")
   for (const write of plan.writes.filter((row) => !interesting.includes(row)).slice(0, 12)) {
@@ -108,7 +110,7 @@ async function main() {
   }
 
   if (!apply) {
-    console.log("\nDry run only. Re-run with --apply to write address and CAMIS matches. Name-only matches stay unchanged.")
+    console.log("\nDry run only. Re-run with --apply to write each listing from its own CAMIS. Name-only matches stay unchanged.")
     await prisma.$disconnect()
     return
   }
@@ -141,24 +143,13 @@ async function main() {
     }),
     skippedNameOnlySample: plan.nameOnlySample,
   }
-  const backupPath = path.join(process.cwd(), "data", "grade-backup-2026-11-15.json")
+  const backupPath = path.join(process.cwd(), "data", "grade-backup-camis.json")
   fs.mkdirSync(path.dirname(backupPath), { recursive: true })
   fs.writeFileSync(backupPath, JSON.stringify(backup, null, 2))
   console.log(`Wrote backup ${backupPath} (${backup.rows.length} rows) before any update.`)
 
-  let written = 0
-  for (const write of plan.writes) {
-    await prisma.restaurant.update({
-      where: { id: write.id },
-      data: {
-        inspection_grade: write.toGrade,
-        inspection_score: write.toScore,
-        inspection_date: write.toDate,
-      },
-    })
-    written += 1
-  }
-  console.log(`\nUpdated ${written} address-matched restaurants. Skipped ${plan.skippedNameOnly} name-only matches.`)
+  const written = await applyInspectionWrites(plan.writes)
+  console.log(`\nUpdated ${written} restaurants from their own CAMIS. Skipped ${plan.skippedNameOnly} name-only matches.`)
   await prisma.$disconnect()
 }
 
