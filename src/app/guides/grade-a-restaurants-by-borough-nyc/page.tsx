@@ -206,6 +206,10 @@ export default function GradeARestaurantsByBoroughNyc() {
             <Link href="/guides/nyc-health-grades-explained" className="font-semibold text-jade hover:text-forest">
               NYC restaurant grades
             </Link>
+            . The same bands, read next to menu tags, are in{" "}
+            <Link href="/guides/how-a-dietitian-reads-nyc-restaurant-grades" className="font-semibold text-jade hover:text-forest">
+              how a dietitian reads NYC restaurant grades and menu tags
+            </Link>
             . The same match rule, applied to a ranked Italian list, is on{" "}
             <Link href="/guides/best-italian-restaurants-nyc" className="font-semibold text-jade hover:text-forest">
               best Italian restaurants in NYC

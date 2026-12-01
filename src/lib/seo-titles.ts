@@ -481,6 +481,12 @@ export function healthGradesGuideTitle(): string {
   return fitTitle([HEALTH_GRADES_GUIDE_TITLE, "NYC Restaurant Grades"], { allowBrand: false })
 }
 
+export const DIETITIAN_GRADES_GUIDE_TITLE = "How a Dietitian Reads NYC Restaurant Grades"
+
+export function dietitianGradesGuideTitle(): string {
+  return fitTitle([DIETITIAN_GRADES_GUIDE_TITLE], { allowBrand: false })
+}
+
 export function dietCtrTitle(label: string, gradeA: number, count: number): string {
   const graded = gradeA > 0 ? `${formatCount(gradeA)} Grade A` : null
   const listed = count > 0 ? `${formatCount(count)} Listed` : null
@@ -577,6 +583,9 @@ export function kosherHealthGradesDescription(input: { count: number; gradeA: nu
 
 export const HEALTH_GRADES_GUIDE_DESCRIPTION =
   "What does a C rating mean for NYC restaurant grades? A is 0\u201313 points, B is 14\u201327 on a reinspection, and C is 28 or more on the official NYC DOHMH score."
+
+export const DIETITIAN_GRADES_GUIDE_DESCRIPTION =
+  "How a dietitian reads NYC restaurant grades and menu tags, with Lisa Moskovitz, RD, CDN, and six Grade A stops near The NY Nutrition Group."
 
 export function healthGradesGuideDescription(): string {
   return HEALTH_GRADES_GUIDE_DESCRIPTION
@@ -793,6 +802,7 @@ export function dietBoroughHubTitle(label: string, borough: string, count: numbe
 
 export const GUIDE_DESCRIPTIONS: Record<string, string> = {
   "nyc-health-grades-explained": HEALTH_GRADES_GUIDE_DESCRIPTION,
+  "how-a-dietitian-reads-nyc-restaurant-grades": DIETITIAN_GRADES_GUIDE_DESCRIPTION,
   "nyc-restaurant-inspection-process":
     "NYC inspects restaurants at least once a year. Under 14 points is a Grade A. A first-visit score of 14 or more is ungraded until reinspection.",
   "vegan-nyc-borough-guide":

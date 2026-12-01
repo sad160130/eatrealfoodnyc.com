@@ -33,7 +33,7 @@ import {
   TURKISH_SHORT_TITLE,
   TURKISH_TITLE,
 } from "@/data/turkish-restaurants-nyc"
-import { GUIDE_DESCRIPTIONS, HEALTH_GRADES_GUIDE_TITLE, guideTitle, lateNightGuideTitle } from "@/lib/seo-titles"
+import { DIETITIAN_GRADES_GUIDE_TITLE, GUIDE_DESCRIPTIONS, HEALTH_GRADES_GUIDE_TITLE, guideTitle, lateNightGuideTitle } from "@/lib/seo-titles"
 
 export interface GuideArticle {
   slug: string
@@ -74,9 +74,10 @@ export const GUIDES: GuideArticle[] = [
     readTime: "8 min read",
     featured: true,
     publishedDate: "2026-03-27",
-    updatedDate: "2026-11-25",
+    updatedDate: "2026-12-01",
     keywords: ["nyc restaurant grades", "nyc restaurant health grade", "restaurant grade nyc"],
     relatedGuides: [
+      "how-a-dietitian-reads-nyc-restaurant-grades",
       "nyc-restaurant-inspection-process",
       "ethiopian-restaurants-nyc",
       "hidden-gem-restaurants-nyc",
@@ -86,6 +87,30 @@ export const GUIDES: GuideArticle[] = [
       { label: "Browse Grade A restaurants", href: "/healthy-restaurants/grade-a" },
       { label: "View health grade map", href: "/map" },
       { label: "Manhattan Grade A restaurants", href: "/nyc/manhattan/healthy-restaurants" },
+    ],
+  },
+  {
+    slug: "how-a-dietitian-reads-nyc-restaurant-grades",
+    title: "How a dietitian reads NYC restaurant grades and menu tags",
+    metaTitle: DIETITIAN_GRADES_GUIDE_TITLE,
+    shortTitle: "How a Dietitian Reads Grades",
+    description: GUIDE_DESCRIPTIONS["how-a-dietitian-reads-nyc-restaurant-grades"],
+    category: "Health & Safety",
+    emoji: "A",
+    readTime: "6 min read",
+    featured: false,
+    publishedDate: "2026-12-01",
+    updatedDate: "2026-12-01",
+    keywords: ["nyc restaurant grades", "nyc menu tags", "how a dietitian reads restaurant grades"],
+    relatedGuides: [
+      "nyc-health-grades-explained",
+      "nyc-restaurant-inspection-process",
+      "gluten-free-dining-nyc",
+    ],
+    relatedHubPages: [
+      { label: "Vegan restaurants in NYC", href: "/healthy-restaurants/vegan" },
+      { label: "Gluten-free restaurants in NYC", href: "/healthy-restaurants/gluten-free" },
+      { label: "Healthy restaurants in Manhattan", href: "/nyc/manhattan/healthy-restaurants" },
     ],
   },
   {
@@ -99,8 +124,13 @@ export const GUIDES: GuideArticle[] = [
     readTime: "7 min read",
     featured: false,
     publishedDate: "2026-03-27",
+    updatedDate: "2026-12-01",
     keywords: ["nyc restaurant inspection", "how restaurant inspections work nyc", "nyc dohmh inspection"],
-    relatedGuides: ["nyc-health-grades-explained", "hidden-gem-restaurants-nyc"],
+    relatedGuides: [
+      "nyc-health-grades-explained",
+      "how-a-dietitian-reads-nyc-restaurant-grades",
+      "hidden-gem-restaurants-nyc",
+    ],
     relatedHubPages: [
       { label: "Search Grade A restaurants", href: "/healthy-restaurants/grade-a" },
       { label: "Neighborhood health comparison", href: "/nyc/compare" },
@@ -155,8 +185,14 @@ export const GUIDES: GuideArticle[] = [
     readTime: "8 min read",
     featured: false,
     publishedDate: "2026-03-27",
+    updatedDate: "2026-12-01",
     keywords: ["gluten free restaurants nyc", "gluten free dining new york", "celiac restaurants nyc"],
-    relatedGuides: ["vegan-nyc-borough-guide", "nyc-health-grades-explained", "how-eat-healthy-nyc-15-dollars"],
+    relatedGuides: [
+      "vegan-nyc-borough-guide",
+      "nyc-health-grades-explained",
+      "how-a-dietitian-reads-nyc-restaurant-grades",
+      "how-eat-healthy-nyc-15-dollars",
+    ],
     relatedHubPages: [
       { label: "Browse gluten-free restaurants", href: "/healthy-restaurants/gluten-free" },
       { label: "Gluten-free in Manhattan", href: "/nyc/manhattan/healthy-restaurants" },
@@ -390,9 +426,11 @@ export const GUIDES: GuideArticle[] = [
     readTime: "9 min read",
     featured: false,
     publishedDate: "2026-11-24",
+    updatedDate: "2026-12-01",
     keywords: ["grade a restaurants by borough nyc"],
     relatedGuides: [
       "nyc-health-grades-explained",
+      "how-a-dietitian-reads-nyc-restaurant-grades",
       "nyc-restaurant-inspection-process",
       "best-italian-restaurants-nyc",
       "best-pizza-restaurants-nyc",

@@ -50,7 +50,7 @@ const STATIC_LASTMOD: Record<string, string> = {
   "/terms": "2026-11-15",
   "/map": "2026-11-26",
   "/nyc/compare": "2026-11-25",
-  "/guides": "2026-11-15",
+  "/guides": "2026-12-01",
   "/newsletter": "2026-11-19",
   "/newsletter/issues": "2026-11-19",
   "/about/our-data": OUR_DATA_PAGE_DATE,
