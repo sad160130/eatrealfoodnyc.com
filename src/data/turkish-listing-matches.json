@@ -1,0 +1,260 @@
+[
+  {
+    "camis": "41204031",
+    "slug": "a-la-turka",
+    "listingName": "A la Turka",
+    "type": "Mediterranean restaurant",
+    "neighborhood": "Upper East Side",
+    "borough": "Manhattan",
+    "rating": 4.3,
+    "reviews": 1152,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "41548686",
+    "slug": "aba-turkish-restaurant",
+    "listingName": "ABA Turkish Restaurant",
+    "type": "Turkish restaurant",
+    "neighborhood": "Lincoln Square",
+    "borough": "Manhattan",
+    "rating": 4.3,
+    "reviews": 1769,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "41375578",
+    "slug": "deniz",
+    "listingName": "Deniz",
+    "type": "Turkish restaurant",
+    "neighborhood": "Fort Greene",
+    "borough": "Brooklyn",
+    "rating": 4.5,
+    "reviews": 924,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "50097547",
+    "slug": "grand-sahara-mediterranean-grill",
+    "listingName": "Grand Sahara Mediterranean Grill",
+    "type": "Mediterranean restaurant",
+    "neighborhood": "Todt Hill",
+    "borough": "Staten Island",
+    "rating": 4.4,
+    "reviews": 620,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "50149888",
+    "slug": "little-istanbul-restaurant",
+    "listingName": "Little Istanbul Restaurant",
+    "type": "Turkish restaurant",
+    "neighborhood": "Sheepshead Bay",
+    "borough": "Brooklyn",
+    "rating": 4.4,
+    "reviews": 533,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "40762828",
+    "slug": "memo-shish-kebab",
+    "listingName": "Memo Shish Kebab",
+    "type": "Turkish restaurant",
+    "neighborhood": "Sheepshead Bay",
+    "borough": "Brooklyn",
+    "rating": 4.2,
+    "reviews": 3386,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "50138031",
+    "slug": "ny-bakery-and-desserts-times-square",
+    "listingName": "NY Bakery and Desserts Times Square",
+    "type": "Bakery",
+    "neighborhood": "Midtown",
+    "borough": "Manhattan",
+    "rating": 4.6,
+    "reviews": 1784,
+    "tags": []
+  },
+  {
+    "camis": "50117882",
+    "slug": "nargis-cafe",
+    "listingName": "Nargis Cafe",
+    "type": "Uzbeki restaurant",
+    "neighborhood": "Sheepshead Bay",
+    "borough": "Brooklyn",
+    "rating": 4.2,
+    "reviews": 3012,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "50079582",
+    "slug": "oba-grill-forest-qn",
+    "listingName": "OBA Grill",
+    "type": "Mediterranean restaurant",
+    "neighborhood": "Forest Hills",
+    "borough": "Queens",
+    "rating": 4.1,
+    "reviews": 1494,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "41658283",
+    "slug": "opera-cafe-lounge-sheepshead",
+    "listingName": "Opera Cafe Lounge",
+    "type": "Turkish restaurant",
+    "neighborhood": "Sheepshead Bay",
+    "borough": "Brooklyn",
+    "rating": 4.4,
+    "reviews": 4601,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "41626713",
+    "slug": "pera-soho",
+    "listingName": "Pera Soho",
+    "type": "Mediterranean restaurant",
+    "neighborhood": "SoHo",
+    "borough": "Manhattan",
+    "rating": 4,
+    "reviews": 1054,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "50141566",
+    "slug": "riva-mediterranean-turkish-cuisine",
+    "listingName": "Riva Mediterranean & Turkish Cuisine",
+    "type": "Turkish restaurant",
+    "neighborhood": "Great Kills",
+    "borough": "Staten Island",
+    "rating": 4.8,
+    "reviews": 505,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "50117856",
+    "slug": "safir-mediterranean",
+    "listingName": "Safir Mediterranean",
+    "type": "Turkish restaurant",
+    "neighborhood": "Long Island City",
+    "borough": "Queens",
+    "rating": 4.6,
+    "reviews": 696,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "50150140",
+    "slug": "saharas-turkish-cuisine",
+    "listingName": "Sahara's Turkish Cuisine",
+    "type": "Turkish restaurant",
+    "neighborhood": "Kips Bay",
+    "borough": "Manhattan",
+    "rating": 4.6,
+    "reviews": 1084,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "50118243",
+    "slug": "shawarma-mia",
+    "listingName": "Shawarma Mia",
+    "type": "Turkish restaurant",
+    "neighborhood": "Prospect Heights",
+    "borough": "Brooklyn",
+    "rating": 4.6,
+    "reviews": 589,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "50158183",
+    "slug": "sultan-mediterranean-cuisine",
+    "listingName": "Sultan Mediterranean Cuisine",
+    "type": "Mediterranean restaurant",
+    "neighborhood": "Midtown East",
+    "borough": "Manhattan",
+    "rating": 4.7,
+    "reviews": 692,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "50017442",
+    "slug": "truva-cafe-grill",
+    "listingName": "TRUVA Cafe & Grill",
+    "type": "Mediterranean restaurant",
+    "neighborhood": "Astoria",
+    "borough": "Queens",
+    "rating": 4.3,
+    "reviews": 1501,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "50017218",
+    "slug": "tsob-tsobe-cafe-bar-lounge",
+    "listingName": "Tsob -Tsobe! Cafe Bar Lounge",
+    "type": "Mediterranean restaurant",
+    "neighborhood": "Brighton Beach",
+    "borough": "Brooklyn",
+    "rating": 4.1,
+    "reviews": 916,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "40668464",
+    "slug": "turkish-cuisine",
+    "listingName": "Turkish Cuisine",
+    "type": "Turkish restaurant",
+    "neighborhood": "Hell's Kitchen",
+    "borough": "Manhattan",
+    "rating": 4.4,
+    "reviews": 636,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "50070120",
+    "slug": "zara-cafe-grill",
+    "listingName": "Zara Cafe Grill",
+    "type": "Turkish restaurant",
+    "neighborhood": "Todt Hill",
+    "borough": "Staten Island",
+    "rating": 4.3,
+    "reviews": 1548,
+    "tags": [
+      "halal"
+    ]
+  }
+]

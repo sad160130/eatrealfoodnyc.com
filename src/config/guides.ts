@@ -25,6 +25,14 @@ import {
   POLISH_SHORT_TITLE,
   POLISH_TITLE,
 } from "@/data/polish-restaurants-nyc"
+import {
+  BROOKLYN_HUB as TURKISH_BROOKLYN_HUB,
+  GREAT_KILLS_HUB,
+  STATEN_ISLAND_HUB,
+  TURKISH_DESCRIPTION,
+  TURKISH_SHORT_TITLE,
+  TURKISH_TITLE,
+} from "@/data/turkish-restaurants-nyc"
 import { GUIDE_DESCRIPTIONS, HEALTH_GRADES_GUIDE_TITLE, guideTitle, lateNightGuideTitle } from "@/lib/seo-titles"
 
 export interface GuideArticle {
@@ -472,6 +480,33 @@ export const GUIDES: GuideArticle[] = [
       { label: "Retro Polish Restaurant and Wine Bar", href: "/restaurants/retro-polish-restaurant-and-wine-bar" },
       { label: "Healthy restaurants in Greenpoint", href: GREENPOINT_HUB },
       { label: "Healthy restaurants in Brooklyn", href: BROOKLYN_HUB },
+      { label: "The score 13 cliff", href: "/data/nyc-restaurant-score-13-cliff" },
+    ],
+  },
+  {
+    slug: "turkish-restaurants-nyc",
+    title: TURKISH_TITLE,
+    metaTitle: TURKISH_TITLE,
+    shortTitle: TURKISH_SHORT_TITLE,
+    description: TURKISH_DESCRIPTION,
+    category: "Health & Safety",
+    emoji: "A",
+    readTime: "8 min read",
+    featured: false,
+    publishedDate: "2026-12-01",
+    updatedDate: "2026-12-01",
+    keywords: ["turkish restaurants nyc"],
+    relatedGuides: [
+      "nyc-health-grades-explained",
+      "polish-restaurants-nyc",
+      "peruvian-restaurants-nyc",
+      "ethiopian-restaurants-nyc",
+    ],
+    relatedHubPages: [
+      { label: "Riva Mediterranean & Turkish Cuisine", href: "/restaurants/riva-mediterranean-turkish-cuisine" },
+      { label: "Healthy restaurants in Great Kills", href: GREAT_KILLS_HUB },
+      { label: "Healthy restaurants in Staten Island", href: STATEN_ISLAND_HUB },
+      { label: "Healthy restaurants in Brooklyn", href: TURKISH_BROOKLYN_HUB },
       { label: "The score 13 cliff", href: "/data/nyc-restaurant-score-13-cliff" },
     ],
   },
