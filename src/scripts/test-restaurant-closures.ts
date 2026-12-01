@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { fitTitle, DESCRIPTION_MAX, TITLE_MAX } from "../lib/seo-titles"
 import {
   CLOSED_ACTION,
@@ -133,5 +134,14 @@ assert.match(csv, /2026-11-30,2026-11-28,4,EMPIRE WOK/)
 assert.match(csv, /"ACME, ""EAST"""/)
 assert.match(csv, /\/restaurants\/empire-wok/)
 assert.doesNotMatch(csv, /OLD PLACE/)
+
+for (const file of [
+  "src/app/data/nyc-restaurant-closures/page.tsx",
+  "src/app/data/[slug]/page.tsx",
+  "src/app/data/nyc-restaurant-closures.csv/route.ts",
+]) {
+  const source = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8")
+  assert.match(source, /export const revalidate = 86400/, `${file} revalidate must be a literal`)
+}
 
 console.log("restaurant closures tests passed")

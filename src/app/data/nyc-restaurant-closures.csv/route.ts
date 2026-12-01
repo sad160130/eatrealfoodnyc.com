@@ -1,7 +1,8 @@
 import { getClosuresReport } from "@/lib/restaurant-closures-load"
-import { CLOSURES_REVALIDATE_SECONDS, closuresCsv } from "@/lib/restaurant-closures"
+import { closuresCsv } from "@/lib/restaurant-closures"
 
-export const revalidate = CLOSURES_REVALIDATE_SECONDS
+// A literal, so Next can read the segment config. Same interval as CLOSURES_REVALIDATE_SECONDS.
+export const revalidate = 86400
 
 export async function GET() {
   const report = await getClosuresReport()

@@ -9,7 +9,6 @@ import { getClosuresReport } from "@/lib/restaurant-closures-load"
 import {
   CLOSURES_CSV_PATH,
   CLOSURES_HUB_PATH,
-  CLOSURES_REVALIDATE_SECONDS,
   DOHMH_DATASET_ID,
   closureMonthIsServed,
   closureMonthPath,
@@ -22,7 +21,8 @@ import {
   parseClosureMonthSlug,
 } from "@/lib/restaurant-closures"
 
-export const revalidate = CLOSURES_REVALIDATE_SECONDS
+// A literal, so Next can read the segment config. Same interval as CLOSURES_REVALIDATE_SECONDS.
+export const revalidate = 86400
 export const dynamicParams = true
 
 export function generateStaticParams() {
