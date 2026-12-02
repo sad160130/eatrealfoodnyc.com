@@ -1,0 +1,67 @@
+[
+  {
+    "camis": "50127671",
+    "slug": "al-mehran-restaurant-hms-certified",
+    "listingName": "AL MEHRAN RESTAURANT (HMS CERTIFIED)",
+    "type": "Pakistani restaurant",
+    "neighborhood": "Jamaica",
+    "borough": "Queens",
+    "rating": 4.2,
+    "reviews": 408,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "41698701",
+    "slug": "curry-king-restaurant",
+    "listingName": "Curry King Restaurant",
+    "type": "Pakistani restaurant",
+    "neighborhood": "Morningside Heights",
+    "borough": "Manhattan",
+    "rating": 3.7,
+    "reviews": 463,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "41376444",
+    "slug": "dera-restaurant-jackson",
+    "listingName": "Dera Restaurant",
+    "type": "Pakistani restaurant",
+    "neighborhood": "Jackson Heights",
+    "borough": "Queens",
+    "rating": 3.7,
+    "reviews": 3593,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "50172180",
+    "slug": "heat-flames-usa-inc",
+    "listingName": "Heat Flames usa inc",
+    "type": "Pakistani restaurant",
+    "neighborhood": "Mariners Harbor",
+    "borough": "Staten Island",
+    "rating": 4.9,
+    "reviews": 260,
+    "tags": [
+      "halal"
+    ]
+  },
+  {
+    "camis": "50158708",
+    "slug": "karahi-king-restaurant-catering",
+    "listingName": "Karahi King Restaurant & Catering",
+    "type": "Halal restaurant",
+    "neighborhood": "Williamsbridge",
+    "borough": "Bronx",
+    "rating": 4.8,
+    "reviews": 1612,
+    "tags": [
+      "halal"
+    ]
+  }
+]

@@ -33,6 +33,15 @@ import {
   TURKISH_SHORT_TITLE,
   TURKISH_TITLE,
 } from "@/data/turkish-restaurants-nyc"
+import {
+  BROOKLYN_HUB as PAKISTANI_BROOKLYN_HUB,
+  FLATBUSH_HUB,
+  JACKSON_HEIGHTS_HUB,
+  PAKISTANI_DESCRIPTION,
+  PAKISTANI_SHORT_TITLE,
+  PAKISTANI_TITLE,
+  QUEENS_HUB,
+} from "@/data/pakistani-restaurants-nyc"
 import { CLEAN_EATING_MANHATTAN_GUIDE_TITLE, DIETITIAN_GRADES_GUIDE_TITLE, GUIDE_DESCRIPTIONS, HEALTH_GRADES_GUIDE_TITLE, guideTitle, lateNightGuideTitle } from "@/lib/seo-titles"
 
 export interface GuideArticle {
@@ -576,6 +585,35 @@ export const GUIDES: GuideArticle[] = [
       { label: "Healthy restaurants in Great Kills", href: GREAT_KILLS_HUB },
       { label: "Healthy restaurants in Staten Island", href: STATEN_ISLAND_HUB },
       { label: "Healthy restaurants in Brooklyn", href: TURKISH_BROOKLYN_HUB },
+      { label: "The score 13 cliff", href: "/data/nyc-restaurant-score-13-cliff" },
+    ],
+  },
+  {
+    slug: "pakistani-restaurants-nyc",
+    title: PAKISTANI_TITLE,
+    metaTitle: PAKISTANI_TITLE,
+    shortTitle: PAKISTANI_SHORT_TITLE,
+    description: PAKISTANI_DESCRIPTION,
+    category: "Health & Safety",
+    emoji: "A",
+    readTime: "8 min read",
+    featured: false,
+    publishedDate: "2026-12-02",
+    updatedDate: "2026-12-02",
+    keywords: ["pakistani restaurants nyc"],
+    relatedGuides: [
+      "nyc-health-grades-explained",
+      "turkish-restaurants-nyc",
+      "polish-restaurants-nyc",
+      "peruvian-restaurants-nyc",
+      "ethiopian-restaurants-nyc",
+    ],
+    relatedHubPages: [
+      { label: "Dera Restaurant", href: "/restaurants/dera-restaurant-jackson" },
+      { label: "Healthy restaurants in Jackson Heights", href: JACKSON_HEIGHTS_HUB },
+      { label: "Healthy restaurants in Queens", href: QUEENS_HUB },
+      { label: "Healthy restaurants in Flatbush", href: FLATBUSH_HUB },
+      { label: "Healthy restaurants in Brooklyn", href: PAKISTANI_BROOKLYN_HUB },
       { label: "The score 13 cliff", href: "/data/nyc-restaurant-score-13-cliff" },
     ],
   },

@@ -72,6 +72,8 @@ https://www.eatrealfoodnyc.com/guides/polish-restaurants-nyc
   19 establishments with cuisine description Polish. 12 hold a Grade A. 8 are in Greenpoint. Dataset 43nn-pn8j, record_date 2026-11-27T06:00:25.000, newest inspection_date 2026-11-25. Inspected count excludes the 1900-01-01 placeholder.
 https://www.eatrealfoodnyc.com/guides/turkish-restaurants-nyc
   77 establishments with cuisine description Turkish. 44 hold a Grade A. 37 are in Brooklyn. Dataset 43nn-pn8j, record_date 2026-11-30T06:00:15.000, newest inspection_date 2026-11-28. Inspected count excludes the 1900-01-01 placeholder.
+https://www.eatrealfoodnyc.com/guides/pakistani-restaurants-nyc
+  37 establishments with cuisine description Pakistani. 17 hold a Grade A. 15 are in Brooklyn. 8 are on Coney Island Avenue. Dataset 43nn-pn8j, record_date 2026-12-01T06:00:20.000, newest inspection_date 2026-11-30. Inspected count excludes the 1900-01-01 placeholder.
 https://www.eatrealfoodnyc.com/guides/best-bagels-nyc
   402 establishments with cuisine Bagels/Pretzels or bagel in the name. 266 hold a Grade A. Dataset 43nn-pn8j, record_date 2026-11-25T06:00:23.000.
 https://www.eatrealfoodnyc.com/guides/best-restaurants-flushing

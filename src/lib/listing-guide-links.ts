@@ -16,8 +16,8 @@ const TAG_GUIDES: Record<string, GuideLink> = {
 
 /**
  * Cuisine and hours links for a listing. Italian, pizza, Ethiopian, Peruvian,
- * Polish, Turkish, and bagels come from the cuisine type or, for Peruvian,
- * Polish, and Turkish, the listing name.
+ * Polish, Turkish, Pakistani, and bagels come from the cuisine type or, for Peruvian,
+ * Polish, Turkish, and Pakistani, the listing name.
  * Seafood, halal, kosher, vegan, and
  * gluten-free come from tags, with seafood also matched on the cuisine type.
  * Breakfast is a listing open by 8:00 AM on every weekday. Flushing is the
@@ -57,6 +57,9 @@ export function listingGuideLinks(input: {
   }
   if (/\bturkish\b/i.test(type) || /\bturkish\b/i.test(name)) {
     add({ href: "/guides/turkish-restaurants-nyc", label: "turkish restaurants nyc" })
+  }
+  if (/\bpakistani\b/i.test(type) || /\bpakistani\b/i.test(name)) {
+    add({ href: "/guides/pakistani-restaurants-nyc", label: "pakistani restaurants nyc" })
   }
   if (/\bbagels?\b|\bpretzels?\b|bagels\/pretzels/i.test(type)) {
     add({ href: "/guides/best-bagels-nyc", label: "best bagels in NYC" })

@@ -101,6 +101,12 @@ export function BoroughGradeContext({ borough }: { borough: string }) {
             </Link>
             {" lists every establishment whose city cuisine description contains Peruvian, including Jora in Long Island City."}
           </p>
+          <p>
+            <Link href="/guides/pakistani-restaurants-nyc" className={linkClass} style={linkStyle}>
+              pakistani restaurants nyc
+            </Link>
+            {" lists every establishment whose city cuisine description is Pakistani, including Dera Restaurant in Jackson Heights."}
+          </p>
         </>
       ) : null}
       {borough === "Staten Island" ? (
@@ -128,6 +134,7 @@ export function NeighborhoodGradeContext({
   const longIslandCity = neighborhood.trim().toLowerCase() === "long island city" && borough.trim().toLowerCase() === "queens"
   const greenpoint = neighborhood.trim().toLowerCase() === "greenpoint" && borough.trim().toLowerCase() === "brooklyn"
   const greatKills = neighborhood.trim().toLowerCase() === "great kills" && borough.trim().toLowerCase() === "staten island"
+  const jacksonHeights = neighborhood.trim().toLowerCase() === "jackson heights" && borough.trim().toLowerCase() === "queens"
   return (
     <div className="mt-3 space-y-2 text-sm" style={{ color: "var(--color-text)", maxWidth: "62ch", lineHeight: 1.55 }}>
       <ShareSentence share={share} />
@@ -161,6 +168,14 @@ export function NeighborhoodGradeContext({
             turkish restaurants nyc
           </Link>
           {" includes Riva Mediterranean & Turkish Cuisine and the other Turkish establishments in the city inspection file."}
+        </p>
+      ) : null}
+      {jacksonHeights ? (
+        <p>
+          <Link href="/guides/pakistani-restaurants-nyc" className={linkClass} style={linkStyle}>
+            pakistani restaurants nyc
+          </Link>
+          {" includes Dera Restaurant and the other Pakistani establishments in the city inspection file."}
         </p>
       ) : null}
     </div>

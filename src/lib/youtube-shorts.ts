@@ -202,7 +202,27 @@ const RIVA_TURKISH_SHORT: YoutubeShort = {
   fallbackThumbnailUrl: "https://i.ytimg.com/vi/a6n0zpO07Fs/hqdefault.jpg",
 }
 
-const EXTRA_SHORTS = [BLOOM_CAFE_SHORT, RETRO_POLISH_SHORT, RIVA_TURKISH_SHORT]
+/**
+ * Dera's Short is not in the checked-in map. Title is the YouTube oEmbed
+ * title. uploadDate is the watch-page uploadDate 2026-12-01. lengthSeconds
+ * on that page was 31. oardefault.jpg 404s, so the poster is hqdefault.
+ */
+const DERA_PAKISTANI_SHORT: YoutubeShort = {
+  videoId: "Yx-dcjJIjrQ",
+  title: "Headed to Dera Restaurant in Jackson Heights? Grade A, Score 12",
+  uploadDate: "2026-12-01",
+  durationSec: 31,
+  duration: "PT31S",
+  slug: "dera-restaurant-jackson",
+  series: "listing",
+  embedPriority: 0,
+  shortUrl: "https://www.youtube.com/shorts/Yx-dcjJIjrQ",
+  embedUrl: "https://www.youtube-nocookie.com/embed/Yx-dcjJIjrQ",
+  thumbnailUrl: "https://i.ytimg.com/vi/Yx-dcjJIjrQ/hqdefault.jpg",
+  fallbackThumbnailUrl: "https://i.ytimg.com/vi/Yx-dcjJIjrQ/hqdefault.jpg",
+}
+
+const EXTRA_SHORTS = [BLOOM_CAFE_SHORT, RETRO_POLISH_SHORT, RIVA_TURKISH_SHORT, DERA_PAKISTANI_SHORT]
 const extraBySlug = new Map(EXTRA_SHORTS.map((short) => [short.slug, short]))
 
 export function getYoutubeShort(slug: string): YoutubeShort | null {

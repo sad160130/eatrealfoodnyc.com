@@ -213,6 +213,36 @@ assert.equal(
   false
 )
 
+const pakistani = listingGuideLinks({
+  type: "Pakistani restaurant",
+  name: "Dera Restaurant",
+  dietaryTags: null,
+  workingHours: null,
+})
+assert.deepEqual(
+  pakistani.map((link) => link.href),
+  ["/guides/pakistani-restaurants-nyc"]
+)
+assert.equal(pakistani[0].label, "pakistani restaurants nyc")
+assert.equal(
+  listingGuideLinks({
+    type: "Halal restaurant",
+    name: "Dera Restaurant",
+    dietaryTags: "halal",
+    workingHours: null,
+  }).some((link) => link.href === "/guides/pakistani-restaurants-nyc"),
+  false
+)
+assert.equal(
+  listingGuideLinks({
+    type: "Japanese restaurant",
+    name: "Nobu Downtown",
+    dietaryTags: null,
+    workingHours: null,
+  }).some((link) => link.href === "/guides/pakistani-restaurants-nyc"),
+  false
+)
+
 assert.equal(
   listingGuideLinks({ type: "Seafood restaurant", dietaryTags: null, workingHours: null })[0].href,
   "/guides/seafood-healthy-restaurants-nyc"

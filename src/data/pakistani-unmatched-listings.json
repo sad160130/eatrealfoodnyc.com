@@ -1,0 +1,37 @@
+[
+  {
+    "slug": "haandi",
+    "name": "Haandi",
+    "type": "Pakistani restaurant",
+    "neighborhood": "Kips Bay",
+    "borough": "Manhattan"
+  },
+  {
+    "slug": "lahori-chilli",
+    "name": "Lahori Chilli",
+    "type": "Pakistani restaurant",
+    "neighborhood": "Kensington",
+    "borough": "Brooklyn"
+  },
+  {
+    "slug": "pakiza",
+    "name": "Pakiza",
+    "type": "Pakistani restaurant",
+    "neighborhood": "Kensington",
+    "borough": "Brooklyn"
+  },
+  {
+    "slug": "skyway-restaurant-and-kebab-house",
+    "name": "Skyway Restaurant and Kebab House",
+    "type": "Pakistani restaurant",
+    "neighborhood": "Bensonhurst",
+    "borough": "Brooklyn"
+  },
+  {
+    "slug": "sweetness-usa",
+    "name": "Sweetness USA",
+    "type": "Pakistani restaurant",
+    "neighborhood": "Kensington",
+    "borough": "Brooklyn"
+  }
+]

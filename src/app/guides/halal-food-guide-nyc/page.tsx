@@ -182,7 +182,11 @@ export default async function HalalFoodGuide() {
             <Link href="/nyc/queens/healthy-restaurants" className="font-semibold text-jade hover:text-forest">
               Queens
             </Link>{" "}
-            is the undisputed capital of halal dining in NYC. Jackson Heights alone offers a staggering concentration of Bangladeshi, Pakistani, and Indian halal restaurants along a few-block stretch of 73rd Street and Roosevelt Avenue. Astoria adds Greek-halal and Egyptian options, while Jamaica and Richmond Hill bring Caribbean-Muslim and Indo-Guyanese halal cuisine to the mix.
+            is the undisputed capital of halal dining in NYC. Jackson Heights alone offers a staggering concentration of Bangladeshi, Pakistani, and Indian halal restaurants along a few-block stretch of 73rd Street and Roosevelt Avenue. The city inspection file for{" "}
+            <Link href="/guides/pakistani-restaurants-nyc" className="font-semibold text-jade hover:text-forest">
+              Pakistani restaurants NYC
+            </Link>{" "}
+            counts the Pakistani establishments by borough, neighborhood tabulation area, and street. Astoria adds Greek-halal and Egyptian options, while Jamaica and Richmond Hill bring Caribbean-Muslim and Indo-Guyanese halal cuisine to the mix.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Brooklyn&apos;s Bay Ridge neighborhood is home to a thriving Arab-American community, and its halal restaurant scene reflects deep roots in Levantine and Egyptian cooking. Fifth Avenue between 65th and 85th Streets is sometimes called &quot;Little Palestine,&quot; and the halal options here range from casual shawarma shops to upscale Lebanese restaurants. Midwood and Flatbush add Uzbek and West African halal options respectively.
