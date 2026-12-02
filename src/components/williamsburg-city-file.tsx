@@ -1,5 +1,3 @@
-import Link from "next/link"
-import FAQSchema from "@/components/faq-schema"
 import extract from "@/data/williamsburg-grade-a-city-file.json"
 import { dohmhSourceUrl } from "@/lib/dohmh-source-url"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
@@ -7,7 +5,7 @@ import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 const DATASET = "https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j"
 const ABCEATS = "https://a816-health.nyc.gov/ABCEatsRestaurants"
 
-const faqs = [
+export const williamsburgCityFileFaqs = [
   {
     question: "Which NYC restaurants have an A grade in Williamsburg?",
     answer: `In the NYC DOHMH inspection file updated ${extract.recordDateLabel}, ${extract.gradeA.toLocaleString("en-US")} restaurants in 2010 NTAs BK72 and BK73 have a latest grade of A. The city-file table on this page lists them. The restaurant cards are published listings in this directory, not that city file.`,
@@ -25,7 +23,6 @@ const faqs = [
 export function WilliamsburgCityFile() {
   return (
     <div className="mt-6 max-w-3xl text-base leading-relaxed" style={{ color: "var(--color-text)" }}>
-      <FAQSchema faqs={faqs} />
       <p>
         In the NYC Department of Health and Mental Hygiene inspection file, dataset 43nn-pn8j, updated {extract.recordDateLabel}, {extract.gradeA.toLocaleString("en-US")} restaurants in the 2010 Williamsburg areas have a latest grade of A.
         That is {extract.ntaCounts[0].gradeA.toLocaleString("en-US")} in {extract.ntaCounts[0].name} ({extract.ntaCounts[0].code}) and {extract.ntaCounts[1].gradeA.toLocaleString("en-US")} in the NTA named {extract.ntaCounts[1].name} ({extract.ntaCounts[1].code}).
@@ -125,15 +122,6 @@ export function WilliamsburgCityFile() {
         <li><a href="https://www.eatrealfoodnyc.com/about/our-data" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>Eat Real Food NYC, Our Data</a></li>
       </ol>
 
-      <h2 className="h2-serif mt-10">Questions</h2>
-      <div className="mt-4 space-y-5">
-        {faqs.map((faq) => (
-          <section key={faq.question}>
-            <h3 className="text-lg font-semibold" style={{ fontFamily: "Georgia, serif" }}>{faq.question}</h3>
-            <p className="mt-2">{faq.answer}</p>
-          </section>
-        ))}
-      </div>
     </div>
   )
 }

@@ -6,6 +6,7 @@ import { DataSectionLink } from "@/components/data-section-link"
 import { FALL_2026_REPORT as R } from "@/data/fall-2026-inspection-report"
 import { InspectionLeadsCta } from "@/components/product-ctas"
 import { dohmhInspectionDataset } from "@/lib/schema"
+import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
 
 const PATH = "/data/nyc-restaurant-health-grade-report"
 const URL = `https://www.eatrealfoodnyc.com${PATH}`
@@ -43,7 +44,7 @@ const article = {
 const faqs = [
   {
     q: "How do I look up NYC restaurant grades?",
-    a: "Use the city's ABCEats restaurant inspection search at https://a816-health.nyc.gov/ABCEatsRestaurants, and search by name or address. The same records are in NYC Open Data dataset 43nn-pn8j. A is 0 to 13 points, B is 14 to 27, and C is 28 or more. N means not yet graded. Z means Grade Pending. This Fall 2026 report is a dated extract of those records, not a live ticker. Last updated November 15, 2026, America/New_York, from the November 13, 2026 extract (inspections through November 10, 2026).",
+    a: "Use the city's ABCEats restaurant inspection search at https://a816-health.nyc.gov/ABCEatsRestaurants, and search by name or address. The same records are in NYC Open Data dataset 43nn-pn8j. A is 0 to 13 points, B is 14 to 27, and C is 28 or more. N means not yet graded. Z means Grade Pending. This Fall 2026 report is a dated extract of those records, not a live ticker. Last updated November 15, 2026, America/New_York, from the 2026-11-13 extract (inspections through November 10, 2026).",
   },
   {
     q: "What do NYC restaurant grades mean?",
@@ -51,11 +52,11 @@ const faqs = [
   },
   {
     q: "Can you find restaurant health inspection reports online?",
-    a: "Yes. Official results for New York City restaurants are on ABCEats and in NYC Open Data dataset 43nn-pn8j, published by the Department of Health and Mental Hygiene. This page adds dated citywide aggregates from the November 13, 2026 extract of that file. How Eat Real Food NYC joins those records to listings is explained at /about/our-data.",
+    a: "Yes. Official results for New York City restaurants are on ABCEats and in NYC Open Data dataset 43nn-pn8j, published by the Department of Health and Mental Hygiene. This page adds dated citywide aggregates from the 2026-11-13 extract of that file. How Eat Real Food NYC joins those records to listings is explained at /about/our-data.",
   },
   {
     q: "How many restaurants are closed in NYC?",
-    a: "This page does not publish a live, citywide total of every closed restaurant. In the November 13, 2026 extract of dataset 43nn-pn8j, from September 1 through November 10, 2026, the Health Department ordered 118 still-active restaurants closed, in 158 closure or re-closure events. The same dates in 2025 still show 99 restaurants and 128 events in the current active file, which omits restaurants that later left active status, so the 2025 figure is not a complete historical census. Those figures count DOHMH closure actions in a dated window, not every restaurant that has gone out of business.",
+    a: "This page does not publish a live, citywide total of every closed restaurant. In the 2026-11-13 extract of dataset 43nn-pn8j, from September 1 through November 10, 2026, the Health Department ordered 118 still-active restaurants closed, in 158 closure or re-closure events. The same dates in 2025 still show 99 restaurants and 128 events in the current active file, which omits restaurants that later left active status, so the 2025 figure is not a complete historical census. Those figures count DOHMH closure actions in a dated window, not every restaurant that has gone out of business.",
   },
 ]
 
@@ -76,7 +77,8 @@ const dataset = {
   },
 }
 
-export default function InspectionReportPage() {
+export default async function InspectionReportPage() {
+  const stats = await getSiteStats()
   const lowest = R.neighborhoods[0]
   const highest = R.neighborhoods[R.neighborhoods.length - 1]
   return (
@@ -88,19 +90,19 @@ export default function InspectionReportPage() {
           <p className="eyebrow">Original research · dated extract</p>
           <h1 className="display-2 mt-3">{TITLE}</h1>
           <p className="mt-3 text-sm" style={{ color: "var(--color-muted)" }}>
-            Last updated November 15, 2026, America/New_York. This is a dated extract, not a live ticker. Figures are from NYC Open Data dataset {R.datasetId}, extract {R.extractLabel}, inspections through {R.inspectionCutoff}.
+            Last updated November 15, 2026, America/New_York. This is a dated extract, not a live ticker. Figures are from NYC Open Data dataset {R.datasetId}, recorded {R.extractRecordedAt.slice(0, 10)}, inspections through {R.inspectionCutoff}. {dataAsOfSentence(stats.dataAsOfLabel)} The directory date is the newest inspection on a published listing.
           </p>
           <DataSectionLink />
         </div>
       </header>
       <div className="mx-auto max-w-3xl px-6 py-10">
-        <h2 className="h2-serif">What the November 13, 2026 file shows</h2>
+        <h2 className="h2-serif">What the 2026-11-13 file shows</h2>
         <div className="mt-4 space-y-4 text-base leading-relaxed" style={{ maxWidth: "65ch" }}>
           <p>
             From September 1 through {R.inspectionCutoff}, the Health Department ordered {R.closures.restaurants} still-active restaurants closed ({R.closures.events} closure or re-closure events). Brooklyn had the most ({R.closures.byBorough[0].restaurants}), then Queens ({R.closures.byBorough[1].restaurants}), Manhattan ({R.closures.byBorough[2].restaurants}), and the Bronx ({R.closures.byBorough[3].restaurants}). Staten Island had none in this window. In the same dates in 2025, the current active file still shows {R.closures.priorRestaurants} restaurants and {R.closures.priorEvents} events.
           </p>
           <p>
-            Of {R.establishments.toLocaleString("en-US")} active establishments in the November 13, 2026 extract, {R.uninspected.toLocaleString("en-US")} ({R.uninspectedShare}) still have the placeholder inspection date of January 1, 1900, which the city defines as not yet inspected. Manhattan accounts for {R.boroughs[0].uninspected.toLocaleString("en-US")} of them.
+            Of {R.establishments.toLocaleString("en-US")} active establishments in the 2026-11-13 extract, {R.uninspected.toLocaleString("en-US")} ({R.uninspectedShare}) still have the placeholder inspection date of January 1, 1900, which the city defines as not yet inspected. Manhattan accounts for {R.boroughs[0].uninspected.toLocaleString("en-US")} of them.
           </p>
           <p>
             Among {R.letterGraded.toLocaleString("en-US")} restaurants whose latest grade is A, B, or C, {R.gradeA.toLocaleString("en-US")} ({R.gradeAShare}) currently hold an A, {R.gradeB.toLocaleString("en-US")} a B, and {R.gradeC.toLocaleString("en-US")} a C. Queens is the lowest borough, at {R.boroughs[2].share} ({R.boroughs[2].a.toLocaleString("en-US")} of {R.boroughs[2].letterGraded.toLocaleString("en-US")}). Among {R.neighborhoods.length} Neighborhood Tabulation Areas with at least 80 letter-graded restaurants, {lowest.name} ({lowest.code}) is the lowest, at {lowest.share} ({lowest.a} of {lowest.letterGraded}), and {highest.name} ({highest.code}) is the highest, at {highest.share} ({highest.a} of {highest.letterGraded}).
@@ -224,7 +226,7 @@ export default function InspectionReportPage() {
         <h2 className="h2-serif mt-12">Method</h2>
         <div className="mt-4 space-y-3 text-base leading-relaxed">
           <p>
-            Source file: DOHMH New York City Restaurant Inspection Results, Socrata id {R.datasetId}. The extract’s record_date is {R.extractLabel} (stored as {R.extractRecordedAt}). The latest inspection date in the file is {R.inspectionCutoff}. The file had {fmt(R.rows)} rows and {fmt(R.establishments)} distinct CAMIS values. These aggregates were computed on {R.computedOn}.
+            Source file: DOHMH New York City Restaurant Inspection Results, Socrata id {R.datasetId}. The extract’s record_date is stored as {R.extractRecordedAt}. The latest inspection date in the file is {R.inspectionCutoff}. The file had {fmt(R.rows)} rows and {fmt(R.establishments)} distinct CAMIS values. These aggregates were computed on {R.computedOn}. {dataAsOfSentence(stats.dataAsOfLabel)}
           </p>
           <p>
             Current grade is one latest grade per CAMIS. When a grade date exists, the most recent grade_date is used; otherwise the most recent inspection_date that has a grade is used. Neighborhood names use 2010 Neighborhood Tabulation Areas.
@@ -236,7 +238,7 @@ export default function InspectionReportPage() {
           <a href="/data/nyc-inspection-fall-2026.csv" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>Download the aggregate CSV</a>. It is licensed <a href="https://creativecommons.org/licenses/by/4.0/" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>CC BY 4.0</a>. Attribute the NYC Department of Health and Mental Hygiene via NYC Open Data dataset {R.datasetId}, and Eat Real Food NYC for this aggregation. The city file has its own terms.
         </p>
         <p className="mt-3 text-base leading-relaxed">
-          How to cite: Eat Real Food NYC. “NYC Restaurant Inspection Report, Fall 2026.” November 15, 2026. Based on NYC Open Data dataset {R.datasetId}, extract November 13, 2026, inspections through November 10, 2026. {URL}
+          How to cite: Eat Real Food NYC. “NYC Restaurant Inspection Report, Fall 2026.” November 15, 2026. Based on NYC Open Data dataset {R.datasetId}, extract 2026-11-13, inspections through November 10, 2026. {URL}
         </p>
       </div>
     </article>

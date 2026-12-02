@@ -9,14 +9,15 @@ import {
   CLOSURES_CSV_PATH,
   CLOSURES_HUB_PATH,
   DOHMH_DATASET_ID,
+  CLOSURES_HUB_TITLE,
   closureFaqs,
   closureMonthPath,
   closureMonthsThrough,
+  closuresHubDescription,
+  closuresWeekParagraph,
   coverageSentence,
   dayLabel,
   eventsInWindow,
-  leadMonth,
-  monthAnswer,
   monthLabel,
   monthSummary,
   nycCalendarDay,
@@ -26,25 +27,23 @@ import {
 // A literal, so Next can read the segment config. Same interval as CLOSURES_REVALIDATE_SECONDS.
 export const revalidate = 86400
 
-const TITLE = "NYC restaurant closures"
+const TITLE = CLOSURES_HUB_TITLE
 
 export async function generateMetadata(): Promise<Metadata> {
   const report = await getClosuresReport()
-  const description = monthAnswer(report, leadMonth(report))
   return pageMeta({
     path: CLOSURES_HUB_PATH,
     title: TITLE,
-    description,
+    description: closuresHubDescription(report),
     type: "article",
+    brand: false,
   })
 }
 
 export default async function ClosuresHubPage() {
   const now = new Date()
   const report = await getClosuresReport()
-  const month = leadMonth(report, now)
-  const answer = monthAnswer(report, month, now)
-  const leadSummary = monthSummary(report, month)
+  const weekAnswer = closuresWeekParagraph(report)
   const currentMonth = nycCalendarDay(now).slice(0, 7)
   const currentSummary = monthSummary(report, currentMonth)
   const window = recentClosureWindow(report.recordDay)
@@ -56,12 +55,12 @@ export default async function ClosuresHubPage() {
       path={CLOSURES_HUB_PATH}
       crumb="Closures"
       title={TITLE}
-      lead={<p className="dek mt-4">{answer}</p>}
+      lead={<p className="dek mt-4">{weekAnswer}</p>}
       jsonLd={[
         ...researchJsonLd({
           path: CLOSURES_HUB_PATH,
           title: TITLE,
-          description: answer,
+          description: weekAnswer,
           datePublished: report.recordDay,
           dateModified: report.recordDay,
           csvPath: CLOSURES_CSV_PATH,
@@ -80,8 +79,7 @@ export default async function ClosuresHubPage() {
       ]}
     >
       <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-        {leadSummary.restaurants.toLocaleString("en-US")} restaurants and {leadSummary.reopenings.toLocaleString("en-US")} reopening events.
-        {month === currentMonth ? "" : ` ${coverageSentence(report, month, now)}`} Source: NYC Open Data dataset {DOHMH_DATASET_ID}. This page refreshes daily.
+        Source: NYC Open Data dataset {DOHMH_DATASET_ID}. Record date {report.recordDateLabel}. This page refreshes daily.
       </p>
       <h2 id="last-7-days" className="h2-serif mt-8 scroll-mt-24">
         Closed in the last 7 days

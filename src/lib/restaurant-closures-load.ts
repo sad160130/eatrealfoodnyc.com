@@ -1,4 +1,5 @@
 import { cache } from "react"
+import snapshot from "@/data/restaurant-closures.json"
 import { prisma } from "@/lib/db"
 import {
   CLOSED_ACTION,
@@ -97,6 +98,19 @@ async function loadPublishedListings(): Promise<ListingRef[]> {
     address: row.address,
     inspectionCamis: row.inspection_camis,
   }))
+}
+
+/** Calendar day of the city file's record_date. The snapshot is only the fallback. */
+export async function getClosuresRecordDay(): Promise<string> {
+  try {
+    const meta = await soda({ $select: "max(record_date) as record_date" })
+    const raw = meta[0]?.record_date ?? ""
+    if (/^\d{4}-\d{2}-\d{2}/.test(raw)) return raw.slice(0, 10)
+  } catch (error) {
+    const name = error instanceof Error ? error.name : "Error"
+    console.error(`Closures record date unavailable (${name})`)
+  }
+  return snapshot.recordDate.slice(0, 10)
 }
 
 /** One Socrata read per render, shared by the page and its metadata. */

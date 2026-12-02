@@ -21,6 +21,7 @@ export const CLOSURE_ACTIONS = [CLOSED_ACTION, RECLOSED_ACTION] as const
 export const BOROUGHS = ["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"] as const
 export const SERIES_START = "2025-01"
 export const CLOSURES_HUB_PATH = "/data/nyc-restaurant-closures"
+export const CLOSURES_HUB_TITLE = "NYC Restaurants Closed by the Health Department This Week"
 export const CLOSURES_CSV_PATH = "/data/nyc-restaurant-closures.csv"
 export const CLOSURES_REVALIDATE_SECONDS = 86400
 export const CLOSURES_CACHE_TAG = "dohmh-closures"
@@ -130,6 +131,17 @@ export function dayLabel(isoDay: string): string {
   const date = parseInspectionDate(isoDay)
   if (!date) throw new Error(`bad closure date ${isoDay}`)
   return formatLongDate(date)
+}
+
+/** "Nov 25". Used in the hub description so the last 7 days lead the snippet. */
+export function shortDayLabel(isoDay: string): string {
+  const date = parseInspectionDate(isoDay)
+  if (!date) throw new Error(`bad closure date ${isoDay}`)
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  }).format(date)
 }
 
 export function wordCount(text: string): number {
@@ -462,10 +474,57 @@ export interface ClosureFaq {
   answer: string
 }
 
+export function latestClosure(events: ClosureEvent[]): ClosureEvent | null {
+  return [...events].sort((a, b) => b.closureDate.localeCompare(a.closureDate) || a.dba.localeCompare(b.dba) || a.camis.localeCompare(b.camis))[0] ?? null
+}
+
+/** Count-first line for the hub description. "0 closures Nov 25–Dec 1; latest Nov 24". */
+export function closuresWeekLead(report: ClosuresReport): string {
+  const window = recentClosureWindow(report.recordDay)
+  const recent = eventsInWindow(report.events, window.start, window.end)
+  const count = recent.length
+  const noun = count === 1 ? "closure" : "closures"
+  const range = `${shortDayLabel(window.start)}–${shortDayLabel(window.end)}`
+  const latest = latestClosure(report.events)
+  const latestBit = count === 0 && latest ? `; latest ${shortDayLabel(latest.closureDate)}` : ""
+  return `${count.toLocaleString("en-US")} ${noun} ${range}${latestBit}`
+}
+
+export function closuresHubDescription(report: ClosuresReport): string {
+  const lead = closuresWeekLead(report)
+  const full = `${lead}. NYC Health Department closures on dataset ${DOHMH_DATASET_ID}, record date ${report.recordDateLabel}.`
+  if (full.length <= 160) return full
+  return lead.length <= 159 ? `${lead}.` : lead
+}
+
+/** First paragraph on the hub. The last 7 days, before any month total. */
+export function closuresWeekParagraph(report: ClosuresReport): string {
+  const window = recentClosureWindow(report.recordDay)
+  const recent = eventsInWindow(report.events, window.start, window.end)
+  const start = dayLabel(window.start)
+  const end = dayLabel(window.end)
+  if (recent.length === 0) {
+    const latest = latestClosure(report.events)
+    const latestSentence = latest
+      ? ` The latest closure in this file is ${dayLabel(latest.closureDate)} (${displayName(latest)}).`
+      : ""
+    return `No NYC restaurant was closed by the Health Department in the last 7 days, ${start} through ${end}.${latestSentence}`
+  }
+  const shown = recent.slice(0, 8).map((event) => displayName(event))
+  const extra = recent.length - shown.length
+  const list = extra > 0 ? `${shown.join(", ")}, and ${extra.toLocaleString("en-US")} more` : shown.join(", ")
+  const noun = recent.length === 1 ? "closure" : "closures"
+  return `In the last 7 days, ${start} through ${end}, the Health Department recorded ${recent.length.toLocaleString("en-US")} ${noun}: ${list}.`
+}
+
 export function closureFaqs(report: ClosuresReport, now = new Date()): ClosureFaq[] {
   const month = leadMonth(report, now)
   const summary = monthSummary(report, month)
   return [
+    {
+      question: "Which NYC restaurants were closed by the health department this week?",
+      answer: closuresWeekParagraph(report),
+    },
     {
       question: `How many closure events does ${monthLabel(month)} have?`,
       answer: `${monthAnswer(report, month, now)} That is ${summary.restaurants.toLocaleString("en-US")} restaurants and ${summary.reopenings.toLocaleString("en-US")} reopening events. Inspections in the file run through ${report.inspectionMaxLabel}.`,

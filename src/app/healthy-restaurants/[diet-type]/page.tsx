@@ -3,6 +3,8 @@ import Link from "next/link"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/db"
 import { boroughToSlug } from "@/lib/utils"
+import { displayListingName } from "@/lib/listing-display-name"
+import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
 import { getCanonicalUrl } from "@/config/seo"
 import { DIET_CONFIG, COMBO_MIN_RESTAURANTS } from "@/config/dietary-tags"
 import RestaurantCard from "@/components/restaurant-card"
@@ -175,7 +177,11 @@ export default async function DietTypePage({
     gradeStatsFor({ dietary_tags: { contains: tag } }),
     getDirectorySnapshot(),
   ])
-  const restaurants = selectTopPicks(await withPartnerStatus(restaurantRows), 24)
+  const [partnerRows, nameCounts] = await Promise.all([
+    withPartnerStatus(restaurantRows),
+    getSharedDisplayNameCounts(),
+  ])
+  const restaurants = selectTopPicks(partnerRows, 24)
   const hubStamp = latestStamp(restaurantRows.map((row) => listingStamp(row)))
   const topHood = neighborhoodBreakdown[0]
   const topNeighborhood = topHood?.neighborhood && topHood.borough
@@ -505,7 +511,7 @@ export default async function DietTypePage({
           </p>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {restaurants.map((r, i) => (
-              <RestaurantCard key={r.id} restaurant={r} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" />
+              <RestaurantCard key={r.id} restaurant={r} displayName={displayListingName(r.name, r.address, nameCounts)} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" />
             ))}
           </div>
         </div>

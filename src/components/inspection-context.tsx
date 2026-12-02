@@ -13,7 +13,7 @@ const linkClass = "underline underline-offset-4"
 const linkStyle = { color: "var(--color-jade)" }
 
 function ShareSentence({ share, recordDate }: { share: GradeShareLink; recordDate?: string | null }) {
-  const date = recordDate || share.recordDate
+  const date = recordDate === undefined ? share.recordDate : recordDate?.trim() || "not on file"
   return (
     <p>
       <Link href={share.href} className={linkClass} style={linkStyle}>
@@ -71,13 +71,14 @@ export async function InspectionContext({
   )
 }
 
-export function BoroughGradeContext({ borough }: { borough: string }) {
+export async function BoroughGradeContext({ borough }: { borough: string }) {
   const share = boroughGradeShare(borough)
   if (!share) return null
+  const stats = await getSiteStats()
   const top = boroughTopGuide(borough)
   return (
     <div className="mt-4 space-y-2 text-sm" style={{ color: "var(--color-text)", maxWidth: "62ch", lineHeight: 1.55 }}>
-      <ShareSentence share={share} />
+      <ShareSentence share={share} recordDate={stats.dataAsOfLabel} />
       <p>
         <Link href="/guides/grade-a-restaurants-by-borough-nyc" className={linkClass} style={linkStyle}>
           Grade A restaurants by borough
@@ -121,7 +122,7 @@ export function BoroughGradeContext({ borough }: { borough: string }) {
   )
 }
 
-export function NeighborhoodGradeContext({
+export async function NeighborhoodGradeContext({
   neighborhood,
   borough,
 }: {
@@ -130,6 +131,7 @@ export function NeighborhoodGradeContext({
 }) {
   const share = placeGradeShare(neighborhood, borough)
   if (!share) return null
+  const stats = await getSiteStats()
   const flushing = neighborhood.trim().toLowerCase() === "flushing" && borough.trim().toLowerCase() === "queens"
   const longIslandCity = neighborhood.trim().toLowerCase() === "long island city" && borough.trim().toLowerCase() === "queens"
   const greenpoint = neighborhood.trim().toLowerCase() === "greenpoint" && borough.trim().toLowerCase() === "brooklyn"
@@ -137,7 +139,7 @@ export function NeighborhoodGradeContext({
   const jacksonHeights = neighborhood.trim().toLowerCase() === "jackson heights" && borough.trim().toLowerCase() === "queens"
   return (
     <div className="mt-3 space-y-2 text-sm" style={{ color: "var(--color-text)", maxWidth: "62ch", lineHeight: 1.55 }}>
-      <ShareSentence share={share} />
+      <ShareSentence share={share} recordDate={stats.dataAsOfLabel} />
       {flushing ? (
         <p>
           <Link href="/guides/best-restaurants-flushing" className={linkClass} style={linkStyle}>

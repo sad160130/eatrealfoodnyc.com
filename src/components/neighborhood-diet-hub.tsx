@@ -6,7 +6,9 @@ import { COMBO_MIN_RESTAURANTS, DIET_CONFIG } from "@/config/dietary-tags"
 import { pageMeta } from "@/lib/page-meta"
 import { buildPipeTitle, kosherNeighborhoodTitle } from "@/lib/seo-titles"
 import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
-import { parseDietaryTags, boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
+import { parseDietaryTags, boroughToSlug, neighborhoodToSlug, spokenBorough } from "@/lib/utils"
+import { displayListingName } from "@/lib/listing-display-name"
+import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
 import { formatAverageRating, roundAverage } from "@/lib/ratings"
 import { withPartnerStatus } from "@/lib/partner-status-db"
 import RestaurantCard from "@/components/restaurant-card"
@@ -73,7 +75,7 @@ export async function NeighborhoodDietHub(input: {
 }) {
   const listed = await loadListed(input)
   if (listed.length < COMBO_MIN_RESTAURANTS) notFound()
-  const [restaurants, boroughDietCount] = await Promise.all([
+  const [restaurants, boroughDietCount, nameCounts] = await Promise.all([
     withPartnerStatus(listed),
     prisma.restaurant.count({
       where: {
@@ -82,6 +84,7 @@ export async function NeighborhoodDietHub(input: {
         dietary_tags: { contains: input.tag },
       },
     }),
+    getSharedDisplayNameCounts(),
   ])
   const label = dietLabel(input.tag)
   const config = DIET_CONFIG[input.tag]
@@ -161,7 +164,7 @@ export async function NeighborhoodDietHub(input: {
             dietLabel={label}
           />
           <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
-            {restaurants.length.toLocaleString("en-US")} published {label.toLowerCase()} restaurants in {input.neighborhoodName}, {input.boroughName}.{" "}
+            {restaurants.length.toLocaleString("en-US")} published {label.toLowerCase()} restaurants in {input.neighborhoodName}, {spokenBorough(input.boroughName)}.{" "}
             {gradeA.toLocaleString("en-US")} hold a NYC DOHMH Grade A
             {latestMonth ? `, and the newest matched inspection month is ${latestMonth}` : ""}.{" "}
             {avg != null
@@ -174,7 +177,7 @@ export async function NeighborhoodDietHub(input: {
       <section className="mx-auto max-w-7xl px-6 py-12">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {restaurants.slice(0, CARD_CAP).map((restaurant) => (
-            <RestaurantCard key={restaurant.slug} restaurant={restaurant} gradeLinkLabel="NYC DOHMH grade" />
+            <RestaurantCard key={restaurant.slug} restaurant={restaurant} displayName={displayListingName(restaurant.name, restaurant.address, nameCounts)} gradeLinkLabel="NYC DOHMH grade" />
           ))}
         </div>
         {restaurants.length > CARD_CAP && (

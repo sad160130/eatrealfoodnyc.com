@@ -21,7 +21,7 @@ export function dataPageIndex(): DataPageEntry[] {
     {
       href: "/data/nyc-restaurant-health-grade-report",
       title: "NYC Restaurant Inspection Report, Fall 2026",
-      summary: `On the ${REPORT.extractLabel} extract of NYC Open Data ${REPORT.datasetId} (record date November 13, 2026), ${REPORT.gradeAShare} of ${REPORT.letterGraded.toLocaleString("en-US")} letter-graded restaurants hold an A. ${REPORT.uninspected.toLocaleString("en-US")} of ${REPORT.establishments.toLocaleString("en-US")} establishments still show January 1, 1900. Grade A is a food-safety grade, not a health claim.`,
+      summary: `Fall 2026 extract of NYC Open Data ${REPORT.datasetId}, recorded ${REPORT.extractRecordedAt.slice(0, 10)}, inspections through ${REPORT.inspectionCutoff}. ${REPORT.gradeAShare} of ${REPORT.letterGraded.toLocaleString("en-US")} letter-graded restaurants hold an A. ${REPORT.uninspected.toLocaleString("en-US")} of ${REPORT.establishments.toLocaleString("en-US")} establishments still show January 1, 1900. Grade A is a food-safety grade, not a health claim.`,
     },
     {
       href: "/data/best-rated-restaurants",

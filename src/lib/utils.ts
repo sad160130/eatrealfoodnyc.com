@@ -17,6 +17,22 @@ export function formatDietaryTag(tag: string): string {
     .join(" ")
 }
 
+/** "the Bronx" in titles and headings. Other borough names stay as stored. */
+export function spokenBorough(borough: string): string {
+  const trimmed = borough.trim()
+  if (trimmed === "Bronx" || trimmed === "the Bronx") return "the Bronx"
+  return trimmed
+}
+
+/** Query string built with encodeURIComponent, including borough names that contain a space. */
+export function hrefWithQuery(path: string, params: Record<string, string>): string {
+  const query = Object.entries(params)
+    .filter(([, value]) => value !== "")
+    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+    .join("&")
+  return query ? `${path}?${query}` : path
+}
+
 export function boroughToSlug(borough: string): string {
   return borough
     .toLowerCase()

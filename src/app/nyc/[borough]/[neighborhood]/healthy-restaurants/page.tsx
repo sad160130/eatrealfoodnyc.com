@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 import Link from "next/link"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/db"
-import { boroughToSlug, neighborhoodToSlug, formatDietaryTag, parseDietaryTags } from "@/lib/utils"
+import { boroughToSlug, hrefWithQuery, neighborhoodToSlug, formatDietaryTag, parseDietaryTags, spokenBorough } from "@/lib/utils"
 import { getCanonicalUrl } from "@/config/seo"
 import { BOROUGH_MAP } from "@/config/boroughs"
 import RestaurantCard from "@/components/restaurant-card"
@@ -30,6 +30,8 @@ import NeighborhoodSponsorSlot from "@/components/neighborhood-sponsor-slot"
 import { NeighborhoodGradeContext } from "@/components/inspection-context"
 import { HubRecord } from "@/components/hub-record"
 import { HostKitchenMention } from "@/components/host-kitchen-mention"
+import { displayListingName } from "@/lib/listing-display-name"
+import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
 
 export async function generateStaticParams() {
   const results = await prisma.restaurant.groupBy({
@@ -94,7 +96,7 @@ export async function generateMetadata({
   const dataMonth = shortMonth(snapshot.latestInspectionAt)
   const description = fitDescription(
     [
-      `${stats.count.toLocaleString("en-US")} healthy restaurants in ${resolved.neighborhoodName}, ${resolved.boroughName}: ${stats.gradeA.toLocaleString("en-US")} hold a NYC DOHMH Grade A.`,
+      `${stats.count.toLocaleString("en-US")} healthy restaurants in ${resolved.neighborhoodName}, ${spokenBorough(resolved.boroughName)}: ${stats.gradeA.toLocaleString("en-US")} hold a NYC DOHMH Grade A.`,
     ],
     [
       dataMonth ? `Compare grades, ratings and hours. Data as of ${dataMonth}.` : "Compare grades, ratings and hours.",
@@ -127,7 +129,7 @@ export default async function NeighborhoodPage({
     business_status: "OPERATIONAL" as const,
     is_published: true,
   }
-  const [restaurantRows, stats, ratingAgg, gradeACount, snapshot] = await Promise.all([
+  const [restaurantRows, stats, ratingAgg, gradeACount, snapshot, nameCounts] = await Promise.all([
     prisma.restaurant.findMany({
       where: listedWhere,
       orderBy: [{ priorityRank: "desc" }, { rating: "desc" }, { reviews: "desc" }],
@@ -144,6 +146,7 @@ export default async function NeighborhoodPage({
       where: { ...listedWhere, inspection_grade: "A" },
     }),
     getDirectorySnapshot(),
+    getSharedDisplayNameCounts(),
   ])
   const restaurants = await withPartnerStatus(restaurantRows)
   const avgRating = roundAverage(ratingAgg._avg.rating)
@@ -209,7 +212,7 @@ export default async function NeighborhoodPage({
           </p>
 
           <h1 className="display-1 mt-3">
-            Healthy restaurants in {neighborhoodName}, {boroughName}
+            Healthy restaurants in {neighborhoodName}, {spokenBorough(boroughName)}
           </h1>
           <HubRecord
             place={`${neighborhoodName}, ${boroughName}`}
@@ -287,7 +290,7 @@ export default async function NeighborhoodPage({
           {/* Quick filters — homepage callout pattern */}
           <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-2">
             <Link
-              href={`/search?borough=${boroughName}&neighborhood=${neighborhoodName}&open=true`}
+              href={hrefWithQuery("/search", { borough: boroughName, neighborhood: neighborhoodName, open: "true" })}
               className="callout"
             >
               <span className="callout-initial">O<span style={{ color: "var(--color-muted)" }}>.</span></span>
@@ -319,7 +322,7 @@ export default async function NeighborhoodPage({
           </p>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {picks.map((r, i) => (
-              <RestaurantCard key={r.id} restaurant={r} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" />
+              <RestaurantCard key={r.id} restaurant={r} displayName={displayListingName(r.name, r.address, nameCounts)} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" />
             ))}
           </div>
         </div>

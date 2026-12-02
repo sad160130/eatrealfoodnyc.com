@@ -16,6 +16,9 @@ import {
   getRestaurantImageAlt,
 } from "@/lib/utils"
 import { restaurantListingDescription, restaurantListingTitle } from "@/lib/seo-titles"
+import { displayListingName } from "@/lib/listing-display-name"
+import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
+import { GRADE_A_MIN, countGradeA, gradeANeighborhoodPath } from "@/lib/grade-a"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { inspectionFact, restaurantCapsule } from "@/lib/answer-capsule"
 import { officialGradeFacts, sourceRecordLabel } from "@/lib/official-grade"
@@ -123,8 +126,9 @@ export async function generateMetadata({
 
   const snapshot = await listingSnapshot()
   const hostPermit = isHostKitchenPermit(restaurant.inspection_attribution)
+  const shownName = displayListingName(restaurant.name, restaurant.address, await getSharedDisplayNameCounts())
   const title = restaurantListingTitle({
-    name: restaurant.name,
+    name: shownName,
     neighborhood: restaurant.neighborhood,
     borough: restaurant.borough,
     grade: restaurant.inspection_grade,
@@ -136,7 +140,7 @@ export async function generateMetadata({
     hostPermit,
   })
   const description = restaurantListingDescription({
-    name: restaurant.name,
+    name: shownName,
     type: restaurant.type,
     address: restaurant.address,
     neighborhood: restaurant.neighborhood,
@@ -240,6 +244,14 @@ export default async function RestaurantPage({
     ? formatMonthYear(parsedInspection)
     : snapshot.lastPublishLabel ?? "the latest directory update"
 
+  const shownName = displayListingName(restaurant.name, restaurant.address, await getSharedDisplayNameCounts())
+  const gradeANeighborhoodTotal = restaurant.borough && restaurant.neighborhood
+    ? await countGradeA({ borough: restaurant.borough, neighborhood: restaurant.neighborhood })
+    : 0
+  const gradeANeighborhoodHref = restaurant.borough && restaurant.neighborhood && gradeANeighborhoodTotal >= GRADE_A_MIN
+    ? gradeANeighborhoodPath(restaurant.borough, restaurant.neighborhood)
+    : null
+
   const breadcrumbItems = [
     { label: "Healthy Restaurants", href: "/healthy-restaurants" },
     ...(restaurant.borough && boroughSlug ? [{ label: restaurant.borough, href: `/nyc/${boroughSlug}/healthy-restaurants` }] : []),
@@ -294,7 +306,7 @@ export default async function RestaurantPage({
         <div className="mt-4 flex items-start justify-between gap-6">
           <div className="min-w-0 flex-1">
             <h1 className="display-1">
-              {restaurant.name}
+              {shownName}
               {restaurant.isVerified && (
                 <span className="ml-3 inline-flex align-middle" style={{ verticalAlign: "0.15em" }}>
                   <VerifiedBadge />
@@ -894,6 +906,13 @@ export default async function RestaurantPage({
                 eyebrow="Borough"
                 title={restaurant.borough}
                 href={`/nyc/${boroughSlug}/healthy-restaurants`}
+              />
+            )}
+            {gradeANeighborhoodHref && restaurant.neighborhood && (
+              <ExploreCard
+                eyebrow="Grade A"
+                title={`Grade A in ${restaurant.neighborhood}`}
+                href={gradeANeighborhoodHref}
               />
             )}
             {tags.slice(0, 2).map((tag) => (
