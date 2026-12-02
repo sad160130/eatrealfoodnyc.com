@@ -12,6 +12,7 @@ import TopicalBreadcrumb from "@/components/topical-breadcrumb"
 import ContextualLinks from "@/components/contextual-links"
 import { getNeighborhoodContextualLinks } from "@/lib/internal-links"
 import { NEIGHBORHOOD_HUB_MIN_RESTAURANTS, getBuiltNeighborhoodHubs } from "@/lib/neighborhood-hubs"
+import { CURRENT_GRADE_A_WHERE, isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { COMBO_MIN_RESTAURANTS } from "@/config/dietary-tags"
 import { NEIGHBORHOOD_DIET_TAGS, neighborhoodDietPath } from "@/lib/neighborhood-diet"
 import AboutThisData from "@/components/about-this-data"
@@ -143,7 +144,7 @@ export default async function NeighborhoodPage({
       _avg: { rating: true },
     }),
     prisma.restaurant.count({
-      where: { ...listedWhere, inspection_grade: "A" },
+      where: { ...listedWhere, ...CURRENT_GRADE_A_WHERE },
     }),
     getDirectorySnapshot(),
     getSharedDisplayNameCounts(),
@@ -159,7 +160,7 @@ export default async function NeighborhoodPage({
     neighborhood: neighborhoodName,
     count: restaurants.length,
     graded: gradedCount,
-    gradeA: restaurants.filter((row) => row.inspection_grade === "A").length,
+    gradeA: restaurants.filter((row) => isCurrentGradeA(row)).length,
     latestMonth: snapshot.latestInspectionMonth,
     tagged: taggedCount,
   })
@@ -218,7 +219,7 @@ export default async function NeighborhoodPage({
             place={`${neighborhoodName}, ${boroughName}`}
             urlPath={`/nyc/${boroughSlug}/${neighborhoodSlug}/healthy-restaurants`}
             total={restaurants.length}
-            gradeA={restaurants.filter((row) => row.inspection_grade === "A").length}
+            gradeA={restaurants.filter((row) => isCurrentGradeA(row)).length}
             gradeB={restaurants.filter((row) => row.inspection_grade === "B").length}
             gradeC={restaurants.filter((row) => row.inspection_grade === "C").length}
             updated={snapshot.latestInspectionAt}
@@ -234,7 +235,7 @@ export default async function NeighborhoodPage({
           <p className="mt-3 text-base leading-relaxed" style={{ maxWidth: "62ch" }}>
             {gradedCount === 0
               ? `None of the ${restaurants.length.toLocaleString("en-US")} published restaurants in ${neighborhoodName} has a matched NYC DOHMH letter grade.`
-              : `${restaurants.filter((row) => row.inspection_grade === "A").length.toLocaleString("en-US")} of ${gradedCount.toLocaleString("en-US")} graded restaurants in ${neighborhoodName} hold Grade A. The share is among graded listings, not every published row.`}
+              : `${restaurants.filter((row) => isCurrentGradeA(row)).length.toLocaleString("en-US")} of ${gradedCount.toLocaleString("en-US")} graded restaurants in ${neighborhoodName} hold Grade A. The share is among graded listings, not every published row.`}
           </p>
           <p className="mt-3 text-base leading-relaxed" style={{ maxWidth: "62ch" }}>
             The citywide list is{" "}
@@ -530,9 +531,9 @@ export default async function NeighborhoodPage({
 
 function lowerEastSideNote(
   neighborhoodName: string,
-  restaurants: Array<{ name: string; inspection_grade: string | null }>
+  restaurants: Array<{ name: string; inspection_grade: string | null; latest_inspection_date?: string | null }>
 ): string {
-  const gradeA = restaurants.filter((row) => row.inspection_grade === "A")
+  const gradeA = restaurants.filter((row) => isCurrentGradeA(row))
   const named = gradeA.slice(0, 3).map((row) => row.name)
   const names = named.length <= 1
     ? named[0] ?? ""

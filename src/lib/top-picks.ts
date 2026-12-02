@@ -1,4 +1,5 @@
 import { isExcludedFromRankedLists } from "@/config/listing-overrides"
+import { hasPendingReinspection } from "@/lib/latest-city-inspection"
 
 /**
  * Curated Top-N modules on diet, borough, neighborhood, and diet+borough hubs.
@@ -22,6 +23,7 @@ import { isExcludedFromRankedLists } from "@/config/listing-overrides"
 export interface TopPickListing {
   slug?: string | null
   inspection_grade?: string | null
+  latest_inspection_date?: string | null
   rating?: number | null
   reviews?: number | null
 }
@@ -55,6 +57,7 @@ export function selectTopPicks<T extends TopPickListing>(
   const fallback: T[] = []
   for (const listing of listings) {
     if (isExcludedFromRankedLists(listing.slug)) continue
+    if (hasPendingReinspection(listing.latest_inspection_date)) continue
     if (letterGrade(listing.inspection_grade) === "C") continue
     if (isPreferred(listing)) preferred.push(listing)
     else fallback.push(listing)

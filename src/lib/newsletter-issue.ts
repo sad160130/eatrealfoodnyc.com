@@ -1,4 +1,5 @@
 import { getCanonicalUrl } from "@/config/seo"
+import { hasPendingReinspection } from "@/lib/latest-city-inspection"
 import { ANCHOR_TEXT } from "@/lib/internal-links"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
@@ -25,6 +26,7 @@ export type NewsletterSourceRow = {
   neighborhood: string | null
   inspection_grade: string | null
   inspection_date: string | null
+  latest_inspection_date?: string | null
   inspection_score?: number | null
   /** Omitted rows are treated as published. Explicit false is excluded. */
   is_published?: boolean
@@ -241,8 +243,8 @@ function escapeHtml(value: string): string {
     .replace(/"/g, "&quot;")
 }
 
-function isGradeA(value: string | null): boolean {
-  return (value ?? "").trim().toUpperCase() === "A"
+function isGradeA(row: { inspection_grade: string | null; latest_inspection_date?: string | null }): boolean {
+  return (row.inspection_grade ?? "").trim().toUpperCase() === "A" && !hasPendingReinspection(row.latest_inspection_date)
 }
 
 function listingCount(count: number): string {
@@ -337,7 +339,7 @@ export function buildNewsletterIssue(rows: NewsletterSourceRow[], issueDate: str
   for (const row of rows) {
     if (row.is_published === false) continue
     if (!row.name.trim() || !row.slug.trim()) continue
-    if (!isGradeA(row.inspection_grade)) continue
+    if (!isGradeA(row)) continue
     const inspectionDate = parseInspectionDay(row.inspection_date)
     if (!inspectionDate) continue
     if (inspectionDate < window.start || inspectionDate > window.end) continue

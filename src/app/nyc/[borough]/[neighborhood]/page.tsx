@@ -9,6 +9,7 @@ import { getCanonicalUrl } from "@/config/seo"
 import { BOROUGH_MAP } from "@/config/boroughs"
 import { DIET_CONFIG, COMBO_MIN_RESTAURANTS } from "@/config/dietary-tags"
 import { gradeStatsFor } from "@/lib/hub-grade-stats"
+import { CURRENT_GRADE_A_WHERE } from "@/lib/latest-city-inspection"
 import { dietBoroughHubTitle, fitDescription, shortMonth } from "@/lib/seo-titles"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
@@ -128,7 +129,7 @@ export default async function DietBoroughPage({
       orderBy: [{ priorityRank: "desc" }, { rating: "desc" }, { reviews: "desc" }],
     }),
     prisma.restaurant.count({ where: baseWhere }),
-    prisma.restaurant.count({ where: { ...baseWhere, inspection_grade: "A" } }),
+    prisma.restaurant.count({ where: { ...baseWhere, ...CURRENT_GRADE_A_WHERE } }),
     prisma.restaurant.aggregate({
       where: { ...baseWhere, rating: { gt: 0 } },
       _avg: { rating: true },

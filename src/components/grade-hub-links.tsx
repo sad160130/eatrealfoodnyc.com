@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db"
 import { DIET_CONFIG, COMBO_MIN_RESTAURANTS } from "@/config/dietary-tags"
 import { boroughToSlug, formatDietaryTag, neighborhoodToSlug } from "@/lib/utils"
 import { getBuiltNeighborhoodHubs, hasBuiltHub } from "@/lib/neighborhood-hubs"
+import { CURRENT_GRADE_A_WHERE } from "@/lib/latest-city-inspection"
 
 const BOROUGH_HUBS = [
   { label: "Healthy restaurants in Manhattan", href: "/nyc/manhattan/healthy-restaurants" },
@@ -24,7 +25,7 @@ export default async function GradeHubLinks() {
       where: {
         is_published: true,
         business_status: "OPERATIONAL",
-        inspection_grade: "A",
+        ...CURRENT_GRADE_A_WHERE,
         borough: { not: null },
         neighborhood: { not: null },
       },

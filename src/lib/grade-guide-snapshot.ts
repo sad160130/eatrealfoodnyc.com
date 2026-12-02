@@ -1,4 +1,5 @@
 import { formatLongDate, latestInspectionDate } from "@/lib/inspection-dates"
+import { hasPendingReinspection } from "@/lib/latest-city-inspection"
 
 /**
  * Counts for the health-grades guide. Every input row is already a published
@@ -14,6 +15,8 @@ export interface PublishedGradeSnapshot {
   pending: number
   /** Published listings with no A, B, C, Z, or P on file. */
   ungraded: number
+  /** Stored letter is older than a newer ungraded city inspection. */
+  pendingReinspection: number
   /** Grade A divided by published listings, rounded to the nearest percent. */
   gradeAShareOfPublished: number
   latestInspectionIso: string | null
@@ -21,18 +24,20 @@ export interface PublishedGradeSnapshot {
 }
 
 export function summarizePublishedGrades(
-  rows: Array<{ inspection_grade: string | null; inspection_date?: string | null }>,
+  rows: Array<{ inspection_grade: string | null; inspection_date?: string | null; latest_inspection_date?: string | null }>,
 ): PublishedGradeSnapshot {
   let A = 0
   let B = 0
   let C = 0
   let pendingZ = 0
   let pendingP = 0
+  let pendingReinspection = 0
   const dates: Array<string | null | undefined> = []
 
   for (const row of rows) {
     const code = (row.inspection_grade ?? "").trim().toUpperCase()
-    if (code === "A") A += 1
+    if (code === "A" && hasPendingReinspection(row.latest_inspection_date)) pendingReinspection += 1
+    else if (code === "A") A += 1
     else if (code === "B") B += 1
     else if (code === "C") C += 1
     else if (code === "Z") pendingZ += 1
@@ -52,7 +57,8 @@ export function summarizePublishedGrades(
     pendingZ,
     pendingP,
     pending,
-    ungraded: published - A - B - C - pending,
+    pendingReinspection,
+    ungraded: published - A - B - C - pending - pendingReinspection,
     gradeAShareOfPublished: published > 0 ? Math.round((A / published) * 100) : 0,
     latestInspectionIso: latest ? latest.toISOString().slice(0, 10) : null,
     latestInspectionLabel: latest ? formatLongDate(latest) : null,

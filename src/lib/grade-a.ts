@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
+import { CURRENT_GRADE_A_WHERE } from "@/lib/latest-city-inspection"
 import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
 import { BOROUGH_MAP } from "@/config/boroughs"
 import { latestInspectionDate, formatMonthYear } from "@/lib/inspection-dates"
@@ -9,7 +10,7 @@ export const GRADE_A_MIN = 5
 
 export const GRADE_A_WHERE = {
   ...PUBLISHED_LISTING_WHERE,
-  inspection_grade: "A",
+  ...CURRENT_GRADE_A_WHERE,
 } as const
 
 export function gradeACityPath(page = 1) {

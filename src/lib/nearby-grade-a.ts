@@ -1,6 +1,7 @@
 import { cache } from "react"
 import { prisma } from "@/lib/db"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
+import { CURRENT_GRADE_A_WHERE } from "@/lib/latest-city-inspection"
 import { parseDietaryTags } from "@/lib/utils"
 
 const KM_PER_DEG_LAT = 111
@@ -41,7 +42,7 @@ export const nearbyGradeA = cache(async function nearbyGradeA(input: {
     const rows = await prisma.restaurant.findMany({
       where: {
         ...PUBLISHED_LISTING_WHERE,
-        inspection_grade: "A",
+        ...CURRENT_GRADE_A_WHERE,
         id: { not: input.id },
         latitude: { gte: input.latitude! - lat, lte: input.latitude! + lat },
         longitude: { gte: input.longitude! - lng, lte: input.longitude! + lng },
@@ -89,7 +90,7 @@ async function fallback(input: {
   const rows = await prisma.restaurant.findMany({
     where: {
       ...PUBLISHED_LISTING_WHERE,
-      inspection_grade: "A",
+      ...CURRENT_GRADE_A_WHERE,
       id: { not: input.id },
       neighborhood: input.neighborhood,
       borough: input.borough,

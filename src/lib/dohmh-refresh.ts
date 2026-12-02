@@ -8,6 +8,7 @@ import {
   type InspectionTarget,
   type InspectionWrite,
 } from "./dohmh-grade"
+import { planLatestInspectionWrites, type LatestInspectionWrite } from "./latest-city-inspection"
 
 /** NYC Open Data: DOHMH New York City Restaurant Inspection Results. */
 export const DOHMH_SODA_URL = "https://data.cityofnewyork.us/resource/43nn-pn8j.json"
@@ -27,6 +28,7 @@ export const DOHMH_SCRIPT_PAGE_SIZE = 50_000
 export const DOHMH_SCRIPT_MAX_ROWS = 2_000_000
 
 const GRADE_FILTER = "grade in('A','B','C','Z','P','N')"
+const GRADE_OR_SCORE_FILTER = `(${GRADE_FILTER} OR score is not null)`
 
 export function dohmhWindowStart(now = new Date(), days = DOHMH_REFRESH_WINDOW_DAYS): string {
   if (!Number.isInteger(days) || days < 1 || days > 3650) throw new Error("invalid window")
@@ -42,17 +44,18 @@ export function dohmhWindowStart(now = new Date(), days = DOHMH_REFRESH_WINDOW_D
  * `record_date` on historical inspections, so an unbounded record_date
  * predicate downloads the graded file rather than an incremental window.
  */
-export function dohmhInspectionWhere(since: string, recordDate = false): string {
+export function dohmhInspectionWhere(since: string, recordDate = false, includeUngraded = false): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(since)) throw new Error("invalid since date")
   const stamp = `${since}T00:00:00.000`
-  if (!recordDate) return `inspection_date >= '${stamp}' AND ${GRADE_FILTER}`
-  return `(inspection_date >= '${stamp}' OR record_date >= '${stamp}') AND inspection_date >= '${stamp}' AND ${GRADE_FILTER}`
+  const grade = includeUngraded ? GRADE_OR_SCORE_FILTER : GRADE_FILTER
+  if (!recordDate) return `inspection_date >= '${stamp}' AND ${grade}`
+  return `(inspection_date >= '${stamp}' OR record_date >= '${stamp}') AND inspection_date >= '${stamp}' AND ${grade}`
 }
 
-export function dohmhInspectionsUrl(since: string, offset: number, limit: number, recordDate = false): string {
+export function dohmhInspectionsUrl(since: string, offset: number, limit: number, recordDate = false, includeUngraded = false): string {
   const url = new URL(DOHMH_SODA_URL)
-  url.searchParams.set("$select", "camis,dba,boro,grade,score,inspection_date,building,street,zipcode")
-  url.searchParams.set("$where", dohmhInspectionWhere(since, recordDate))
+  url.searchParams.set("$select", "camis,dba,boro,grade,score,inspection_date,inspection_type,building,street,zipcode")
+  url.searchParams.set("$where", dohmhInspectionWhere(since, recordDate, includeUngraded))
   url.searchParams.set("$order", "inspection_date DESC")
   url.searchParams.set("$limit", String(limit))
   url.searchParams.set("$offset", String(offset))
@@ -80,6 +83,7 @@ export function parseDohmhRow(row: unknown): DohmhInspection | null {
     grade: field(row, "grade"),
     score: score != null && Number.isFinite(score) ? score : null,
     inspectionDate: field(row, "inspection_date"),
+    inspectionType: field(row, "inspection_type"),
     building: field(row, "building"),
     street: field(row, "street"),
     zip: field(row, "zipcode"),
@@ -117,6 +121,8 @@ export async function fetchDohmhInspections(options: {
   maxRows?: number
   /** Cron pulls. The manual script leaves this off and filters on inspection_date only. */
   recordDate?: boolean
+  /** Cron pulls. Keeps a scored row whose grade is blank. The manual script leaves this off. */
+  includeUngraded?: boolean
   onPage?: (info: { offset: number; pageRows: number }) => void
 }): Promise<DohmhInspection[]> {
   const pageSize = options.pageSize ?? DOHMH_CRON_PAGE_SIZE
@@ -129,7 +135,10 @@ export async function fetchDohmhInspections(options: {
   const rows: DohmhInspection[] = []
 
   for (let offset = 0; offset < maxRows; offset += pageSize) {
-    const response = await fetchImpl(dohmhInspectionsUrl(options.since, offset, pageSize, options.recordDate === true), { headers })
+    const response = await fetchImpl(
+      dohmhInspectionsUrl(options.since, offset, pageSize, options.recordDate === true, options.includeUngraded === true),
+      { headers }
+    )
     if (!response.ok) throw new Error(`DOHMH request failed (${response.status}) at offset ${offset}`)
     const page: unknown = await response.json()
     if (!Array.isArray(page)) throw new Error(`DOHMH response was not a list at offset ${offset}`)
@@ -155,6 +164,8 @@ export interface DohmhRefreshResult {
   skippedNameOnly: number
   skippedOlder: number
   unchanged: number
+  latestInspectionsPlanned: number
+  latestInspectionsUpdated: number
 }
 
 /**
@@ -164,6 +175,8 @@ export interface DohmhRefreshResult {
  * stored inspection with an older row from that window.
  * Lone-address matching stays off for the same reason: the window often
  * contains only one of the permits at a shared address.
+ * A newer ungraded inspection on a matched CAMIS is stored beside the letter.
+ * It does not change inspection_grade. Name-only listings stay skipped.
  */
 export async function runDohmhRefresh(options: {
   dry: boolean
@@ -172,6 +185,7 @@ export async function runDohmhRefresh(options: {
   fetchInspections: (since: string) => Promise<DohmhInspection[]>
   loadRestaurants: () => Promise<InspectionTarget[]>
   applyWrites: (writes: InspectionWrite[]) => Promise<number>
+  applyLatestWrites?: (writes: LatestInspectionWrite[]) => Promise<number>
 }): Promise<DohmhRefreshResult> {
   const since = dohmhWindowStart(options.now, options.windowDays ?? DOHMH_REFRESH_WINDOW_DAYS)
   const [restaurants, inspections] = await Promise.all([
@@ -179,17 +193,25 @@ export async function runDohmhRefresh(options: {
     options.fetchInspections(since),
   ])
   const plan = planInspectionUpdates(restaurants, snapshotsFromInspections(inspections), { replaceOlder: false })
+  const latest = planLatestInspectionWrites(restaurants, inspections)
   const restaurantsUpdated = options.dry || plan.writes.length === 0 ? 0 : await options.applyWrites(plan.writes)
+  let latestInspectionsUpdated = 0
+  if (!options.dry && latest.writes.length > 0) {
+    if (!options.applyLatestWrites) throw new Error("applyLatestWrites required")
+    latestInspectionsUpdated = await options.applyLatestWrites(latest.writes)
+  }
   return {
     dryRun: options.dry,
     since,
     rowsFetched: inspections.length,
-    restaurantsUpdated,
+    restaurantsUpdated: restaurantsUpdated + latestInspectionsUpdated,
     plannedUpdates: plan.writes.length,
     newestInspectionDate: newestInspectionIso(inspections),
     matched: plan.matched,
     skippedNameOnly: plan.skippedNameOnly,
     skippedOlder: plan.skippedOlder,
     unchanged: plan.unchanged,
+    latestInspectionsPlanned: latest.writes.length,
+    latestInspectionsUpdated,
   }
 }

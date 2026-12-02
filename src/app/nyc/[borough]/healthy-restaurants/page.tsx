@@ -8,6 +8,7 @@ import { selectTopPicks } from "@/lib/top-picks"
 import { getCanonicalUrl } from "@/config/seo"
 import { BOROUGH_MAP } from "@/config/boroughs"
 import { gradeStatsFor } from "@/lib/hub-grade-stats"
+import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { boroughHubTitle, fitDescription, manhattanHubDescription, manhattanHubTitle, shortMonth } from "@/lib/seo-titles"
 import { placeFaqs, placeIntro } from "@/lib/hub-copy"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
@@ -352,7 +353,7 @@ export default async function BoroughPage({
       <div className="mx-auto max-w-7xl px-4 py-12 md:px-6">
         {neighborhoodsSorted.map(([neighborhood, neighborhoodRestaurants], neighborhoodIndex) => {
           const hoodSlug = neighborhoodToSlug(neighborhood)
-          const gradeAInHood = neighborhoodRestaurants.filter((r) => r.inspection_grade === "A").length
+          const gradeAInHood = neighborhoodRestaurants.filter((r) => isCurrentGradeA(r)).length
           const hoodAverage = averageRating(neighborhoodRestaurants.map((r) => r.rating))
 
           return (

@@ -20,6 +20,7 @@ export interface DohmhInspection {
   grade: string | null
   score: number | null
   inspectionDate: string | null
+  inspectionType?: string | null
   building: string | null
   street: string | null
   zip: string | null
@@ -62,6 +63,9 @@ export interface InspectionTarget extends RestaurantGradeTarget {
   inspection_grade: string | null
   inspection_score: number | null
   inspection_date: string | null
+  latest_inspection_date?: string | null
+  latest_inspection_score?: number | null
+  latest_inspection_type?: string | null
 }
 
 /** Address-matched write. Name-only matches are never included. */

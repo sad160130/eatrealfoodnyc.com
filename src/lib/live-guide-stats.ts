@@ -5,6 +5,7 @@ import {
   getPublishedDirectoryCounts,
   PUBLISHED_LISTING_WHERE,
 } from "@/lib/directory-stats"
+import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 import {
   summarizePublishedGrades,
   type PublishedGradeSnapshot,
@@ -107,6 +108,7 @@ export const getLiveGuideStats = cache(async (): Promise<LiveGuideStats> => {
         neighborhood: true,
         inspection_grade: true,
         inspection_date: true,
+        latest_inspection_date: true,
         is_hidden_gem: true,
         dietary_tags: true,
       },
@@ -140,7 +142,7 @@ export const getLiveGuideStats = cache(async (): Promise<LiveGuideStats> => {
     else {
       const bucket = boroughs[borough]
       bucket.total += 1
-      if (grade === "A") bucket.gradeA += 1
+      if (isCurrentGradeA(row)) bucket.gradeA += 1
       if (grade === "B") bucket.gradeB += 1
       if (grade === "C") bucket.gradeC += 1
       if (isLetter) bucket.letterGrades += 1
@@ -157,14 +159,14 @@ export const getLiveGuideStats = cache(async (): Promise<LiveGuideStats> => {
         gems: 0,
       }
       hood.total += 1
-      if (grade === "A") hood.gradeA += 1
+      if (isCurrentGradeA(row)) hood.gradeA += 1
       if (row.is_hidden_gem) hood.gems += 1
       hoods.set(key, hood)
     }
 
     if (row.is_hidden_gem) {
       if (borough) gemsByBorough[borough] = (gemsByBorough[borough] ?? 0) + 1
-      if (grade === "A") hiddenGemGradeA += 1
+      if (isCurrentGradeA(row)) hiddenGemGradeA += 1
     }
 
     const tags = (row.dietary_tags ?? "").split("|").map((tag) => tag.trim()).filter((tag) => tag in dietCounts)

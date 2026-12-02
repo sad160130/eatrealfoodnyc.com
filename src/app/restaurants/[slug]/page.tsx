@@ -22,6 +22,7 @@ import { GRADE_A_MIN, countGradeA, gradeANeighborhoodPath } from "@/lib/grade-a"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { inspectionFact, restaurantCapsule } from "@/lib/answer-capsule"
 import { officialGradeFacts, sourceRecordLabel } from "@/lib/official-grade"
+import { gradeFactLinkLabel, isCurrentGradeA, pendingReinspection } from "@/lib/latest-city-inspection"
 import MapWrapper from "@/components/map-wrapper"
 import RestaurantPhotoGallery from "@/components/restaurant-photo-gallery"
 import HealthScoreCard from "@/components/health-score-card"
@@ -127,11 +128,16 @@ export async function generateMetadata({
   const snapshot = await listingSnapshot()
   const hostPermit = isHostKitchenPermit(restaurant.inspection_attribution)
   const shownName = displayListingName(restaurant.name, restaurant.address, await getSharedDisplayNameCounts())
+  const pending = pendingReinspection({
+    gradeDate: restaurant.inspection_date,
+    latestDate: restaurant.latest_inspection_date,
+    latestScore: restaurant.latest_inspection_score,
+  })
   const title = restaurantListingTitle({
     name: shownName,
     neighborhood: restaurant.neighborhood,
     borough: restaurant.borough,
-    grade: restaurant.inspection_grade,
+    grade: pending ? null : restaurant.inspection_grade,
     inspectionDate: restaurant.inspection_date,
     type: restaurant.type,
     snapshot: snapshot.lastPublishAt ?? new Date(),
@@ -145,10 +151,11 @@ export async function generateMetadata({
     address: restaurant.address,
     neighborhood: restaurant.neighborhood,
     borough: restaurant.borough,
-    grade: restaurant.inspection_grade,
+    grade: pending ? null : restaurant.inspection_grade,
     score: restaurant.inspection_score,
     inspectionDate: restaurant.inspection_date,
     snapshot: snapshot.lastPublishAt ?? new Date(),
+    pendingReinspection: pending?.line ?? null,
     rating: restaurant.rating,
     reviews: restaurant.reviews,
     tags: parseDietaryTags(restaurant.dietary_tags),
@@ -228,14 +235,22 @@ export default async function RestaurantPage({
 
   const todayName = DAYS_ORDER[new Date().getDay()]
   const gradeView = presentGrade(restaurant.inspection_grade)
+  const pending = pendingReinspection({
+    gradeDate: restaurant.inspection_date,
+    latestDate: restaurant.latest_inspection_date,
+    latestScore: restaurant.latest_inspection_score,
+  })
   const official = officialGradeFacts({
     grade: restaurant.inspection_grade,
     camis: restaurant.inspection_camis,
     attribution: restaurant.inspection_attribution,
     score: restaurant.inspection_score,
     inspectionDate: restaurant.inspection_date,
+    latestInspectionDate: restaurant.latest_inspection_date,
+    latestInspectionScore: restaurant.latest_inspection_score,
   })
   const gradeSourceLabel = official ? sourceRecordLabel(official.camis) : "NYC DOHMH grade"
+  const gradeFactLabel = gradeFactLinkLabel(restaurant.inspection_camis, Boolean(pending))
   const hostKitchen = isHostKitchenPermit(restaurant.inspection_attribution)
   const hostNote = hostKitchen ? hostKitchenNote(restaurant.slug) : null
   const parsedInspection = parseInspectionDate(restaurant.inspection_date)
@@ -343,6 +358,8 @@ export default async function RestaurantPage({
                 inspectionAttribution: restaurant.inspection_attribution,
                 inspectionCamis: restaurant.inspection_camis,
                 inspectionPermitDba: restaurant.inspection_permit_dba,
+                latestInspectionDate: restaurant.latest_inspection_date,
+                latestInspectionScore: restaurant.latest_inspection_score,
               })}
             </p>
             <p className="mt-2 text-sm" style={{ color: "var(--color-muted)" }}>
@@ -360,9 +377,10 @@ export default async function RestaurantPage({
                   {gradeView.dataGrade && (
                     <>
                       {" "}
-                      <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} />
+                      <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} label={gradeFactLabel} />
                     </>
                   )}
+                  {pending ? <span className="mt-1 block">{pending.line}</span> : null}
                   {hostKitchen && (
                     <span className="mt-1 block" style={{ color: "var(--color-muted)" }}>
                       inspected under host kitchen permit
@@ -557,7 +575,7 @@ export default async function RestaurantPage({
           </Link>
         </p>
         <BadgeReferral />
-        <ClaimListing restaurantSlug={restaurant.slug} restaurantName={restaurant.name} showBadge={gradeView.dataGrade === "A"} />
+        <ClaimListing restaurantSlug={restaurant.slug} restaurantName={restaurant.name} showBadge={isCurrentGradeA(restaurant)} />
       </header>
 
       {/* ─── PHOTO GALLERY — comes after the hero, editorial-style ─── */}
@@ -632,6 +650,7 @@ export default async function RestaurantPage({
                 <h2 className="h2-serif mt-2" {...(official ? { id: "official-grade" } : {})}>
                   {official ? `Official NYC DOHMH Grade ${official.grade}` : gradeView.title}
                 </h2>
+                {pending ? <p className="mt-2 text-sm">{pending.line}</p> : null}
                 {gradeView.dataGrade && (
                   <p className="mt-2 text-sm">
                     <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} label={gradeSourceLabel} />
@@ -681,7 +700,7 @@ export default async function RestaurantPage({
                         <span aria-hidden="true">→</span>
                       </Link>
                     </p>
-                    {gradeView.dataGrade === "A" ? (
+                    {isCurrentGradeA(restaurant) ? (
                       <p className="text-sm leading-relaxed" style={{ maxWidth: "52ch" }}>
                         This listing is in the citywide{" "}
                         <a href="/healthy-restaurants/grade-a" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
@@ -1067,6 +1086,8 @@ async function RestaurantFaq({
     inspection_attribution?: string | null
     inspection_camis?: string | null
     inspection_permit_dba?: string | null
+    latest_inspection_date?: string | null
+    latest_inspection_score?: number | null
     website?: string | null
     company_instagram?: string | null
     id: number
@@ -1100,6 +1121,8 @@ async function RestaurantFaq({
     inspectionAttribution: restaurant.inspection_attribution,
     inspectionCamis: restaurant.inspection_camis,
     inspectionPermitDba: restaurant.inspection_permit_dba,
+    latestInspectionDate: restaurant.latest_inspection_date,
+    latestInspectionScore: restaurant.latest_inspection_score,
     menuUrl: restaurant.website,
     instagramUrl: restaurant.company_instagram,
   })
