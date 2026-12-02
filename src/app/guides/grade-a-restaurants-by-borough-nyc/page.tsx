@@ -210,6 +210,10 @@ export default function GradeARestaurantsByBoroughNyc() {
             <Link href="/guides/how-a-dietitian-reads-nyc-restaurant-grades" className="font-semibold text-jade hover:text-forest">
               how a dietitian reads NYC restaurant grades and menu tags
             </Link>
+            . Eight Manhattan Grade A kitchens, checked the same way, are in{" "}
+            <Link href="/guides/how-to-choose-clean-eating-restaurants-manhattan" className="font-semibold text-jade hover:text-forest">
+              how to choose a clean-eating restaurant in Manhattan
+            </Link>
             . The same match rule, applied to a ranked Italian list, is on{" "}
             <Link href="/guides/best-italian-restaurants-nyc" className="font-semibold text-jade hover:text-forest">
               best Italian restaurants in NYC

@@ -5,9 +5,11 @@ export { dohmhSourceUrl }
 export default function OfficialGradeLink({
   name,
   camis,
+  label = "Official NYC DOHMH inspection grade",
 }: {
   name: string
   camis?: string | null
+  label?: string
 }) {
   return (
     <a
@@ -17,7 +19,7 @@ export default function OfficialGradeLink({
       className="underline underline-offset-2"
       style={{ color: "var(--color-jade)" }}
     >
-      Official NYC DOHMH inspection grade
+      {label}
     </a>
   )
 }

@@ -52,8 +52,10 @@ export function WilliamsburgCityFile() {
           className="h-auto w-full rounded-lg border"
           style={{ borderColor: "var(--hairline)" }}
         />
-        <figcaption className="mt-3 text-sm" style={{ color: "var(--color-muted)" }}>
-          Williamsburg Grade A breakdown and 4-step verification guide. Source: NYC DOHMH dataset 43nn-pn8j, pulled Nov 30, 2026 (inspections through Nov 25, 2026).
+        <figcaption className="mt-3 space-y-2 text-sm" style={{ color: "var(--color-muted)" }}>
+          <p>561 of 610 letter-graded restaurants hold Grade A — 92.0% vs. 90.4% citywide in the Nov 30 NYC DOHMH file.</p>
+          <p>The directory table below shows the published Eat Real Food NYC subset, not every restaurant in that city file.</p>
+          <p>Williamsburg Grade A breakdown and 4-step verification guide. Source: NYC DOHMH dataset 43nn-pn8j, pulled Nov 30, 2026 (inspections through Nov 25, 2026).</p>
         </figcaption>
       </figure>
 

@@ -1,5 +1,6 @@
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { hostKitchenFaqs, isHostKitchenPermit } from "@/lib/host-kitchen"
+import { officialFaqGradeAnswer, officialGradeFacts } from "@/lib/official-grade"
 import { letterGrade } from "@/lib/seo-titles"
 import { parseDietaryTags, parseWorkingHours } from "@/lib/utils"
 import type { NearbyGradeA } from "@/lib/nearby-grade-a"
@@ -41,11 +42,20 @@ export function restaurantFaqs(input: {
   const grade = letterGrade(input.grade)
   const parsed = parseInspectionDate(input.inspectionDate)
   const when = parsed ? formatLongDate(parsed) : null
+  const official = officialGradeFacts({
+    grade: input.grade,
+    camis: input.inspectionCamis,
+    attribution: input.inspectionAttribution,
+    score: input.score,
+    inspectionDate: input.inspectionDate,
+  })
   faqs.push({
     question: `What is ${input.name}'s NYC health inspection grade?`,
-    answer: grade
-      ? `Grade ${grade}${when ? `, from its ${when} NYC DOHMH inspection` : ""}${input.score != null ? ` (score ${input.score})` : ""}.`
-      : `No letter grade is matched to this listing as of ${input.dataMonth}.`,
+    answer: official
+      ? officialFaqGradeAnswer(official)
+      : grade
+        ? `Grade ${grade}${when ? `, from its ${when} NYC DOHMH inspection` : ""}${input.score != null ? ` (score ${input.score})` : ""}.`
+        : `No letter grade is matched to this listing as of ${input.dataMonth}.`,
   })
   if (when) {
     faqs.push({

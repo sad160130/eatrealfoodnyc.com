@@ -18,6 +18,7 @@ import {
 import { restaurantListingDescription, restaurantListingTitle } from "@/lib/seo-titles"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { inspectionFact, restaurantCapsule } from "@/lib/answer-capsule"
+import { officialGradeFacts, sourceRecordLabel } from "@/lib/official-grade"
 import MapWrapper from "@/components/map-wrapper"
 import RestaurantPhotoGallery from "@/components/restaurant-photo-gallery"
 import HealthScoreCard from "@/components/health-score-card"
@@ -221,6 +222,14 @@ export default async function RestaurantPage({
 
   const todayName = DAYS_ORDER[new Date().getDay()]
   const gradeView = presentGrade(restaurant.inspection_grade)
+  const official = officialGradeFacts({
+    grade: restaurant.inspection_grade,
+    camis: restaurant.inspection_camis,
+    attribution: restaurant.inspection_attribution,
+    score: restaurant.inspection_score,
+    inspectionDate: restaurant.inspection_date,
+  })
+  const gradeSourceLabel = official ? sourceRecordLabel(official.camis) : "NYC DOHMH grade"
   const hostKitchen = isHostKitchenPermit(restaurant.inspection_attribution)
   const hostNote = hostKitchen ? hostKitchenNote(restaurant.slug) : null
   const parsedInspection = parseInspectionDate(restaurant.inspection_date)
@@ -395,7 +404,7 @@ export default async function RestaurantPage({
             <span className="eyebrow" style={{ color: "var(--color-muted)" }}>
               {gradeView.title}
             </span>
-            {gradeView.dataGrade && <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} />}
+            {gradeView.dataGrade && <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} label={gradeSourceLabel} />}
           </div>
         </div>
 
@@ -604,10 +613,12 @@ export default async function RestaurantPage({
             {/* NYC Health Inspection — the placard, the explanation. No bespoke colors. */}
             <section>
                 <p className="eyebrow">Health inspection</p>
-                <h2 className="h2-serif mt-2">{gradeView.title}</h2>
+                <h2 className="h2-serif mt-2" {...(official ? { id: "official-grade" } : {})}>
+                  {official ? `Official NYC DOHMH Grade ${official.grade}` : gradeView.title}
+                </h2>
                 {gradeView.dataGrade && (
                   <p className="mt-2 text-sm">
-                    <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} />
+                    <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} label={gradeSourceLabel} />
                     {hostKitchen ? " · inspected under host kitchen permit" : ""}
                   </p>
                 )}

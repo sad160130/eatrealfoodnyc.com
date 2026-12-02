@@ -5,19 +5,25 @@ import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 interface GuideLayoutProps {
   guide: GuideArticle
   children: React.ReactNode
+  /** Visible breadcrumb name when it should differ from the card title. */
+  breadcrumbName?: string
+  /** Set false when the page already emits a BreadcrumbList in its own graph. */
+  emitBreadcrumb?: boolean
 }
 
-export default function GuideLayout({ guide, children }: GuideLayoutProps) {
+export default function GuideLayout({ guide, children, breadcrumbName, emitBreadcrumb = true }: GuideLayoutProps) {
   const relatedGuides = getRelatedGuides(guide.slug)
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: "var(--color-cream)" }}>
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Guides", path: "/guides" },
-          { name: guide.shortTitle, path: `/guides/${guide.slug}` },
-        ]}
-      />
+      {emitBreadcrumb ? (
+        <BreadcrumbJsonLd
+          items={[
+            { name: "Guides", path: "/guides" },
+            { name: breadcrumbName ?? guide.shortTitle, path: `/guides/${guide.slug}` },
+          ]}
+        />
+      ) : null}
       {children}
 
       <div className="mx-auto max-w-4xl px-6 pb-12">

@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { listingGuideLinks } from "@/lib/listing-guide-links"
+import { getSiteStats } from "@/lib/site-stats"
 import {
   FOOD_SAFETY_SENTENCE,
   boroughGradeShare,
@@ -11,18 +12,19 @@ import {
 const linkClass = "underline underline-offset-4"
 const linkStyle = { color: "var(--color-jade)" }
 
-function ShareSentence({ share }: { share: GradeShareLink }) {
+function ShareSentence({ share, recordDate }: { share: GradeShareLink; recordDate?: string | null }) {
+  const date = recordDate || share.recordDate
   return (
     <p>
       <Link href={share.href} className={linkClass} style={linkStyle}>
         {share.place}
       </Link>
-      {`: ${share.share} of letter-graded restaurants hold an A (citywide ${share.citywide}). ${FOOD_SAFETY_SENTENCE} NYC Open Data 43nn-pn8j, record date ${share.recordDate}.`}
+      {`: ${share.share} of letter-graded restaurants hold an A (citywide ${share.citywide}). ${FOOD_SAFETY_SENTENCE} NYC Open Data 43nn-pn8j, record date ${date}.`}
     </p>
   )
 }
 
-export function InspectionContext({
+export async function InspectionContext({
   neighborhood,
   borough,
   type,
@@ -38,10 +40,11 @@ export function InspectionContext({
   workingHours: string | null
 }) {
   const share = placeGradeShare(neighborhood, borough)
+  const stats = await getSiteStats()
   const guides = listingGuideLinks({ type, name, dietaryTags, workingHours, neighborhood, borough })
   return (
     <div className="mt-3 space-y-2 text-sm" style={{ color: "var(--color-text)", maxWidth: "62ch", lineHeight: 1.55 }}>
-      {share ? <ShareSentence share={share} /> : null}
+      {share ? <ShareSentence share={share} recordDate={stats.dataAsOfLabel} /> : null}
       <p>
         Read{" "}
         <Link href="/guides/nyc-health-grades-explained" className={linkClass} style={linkStyle}>

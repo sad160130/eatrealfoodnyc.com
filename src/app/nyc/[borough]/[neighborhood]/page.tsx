@@ -305,7 +305,7 @@ export default async function DietBoroughPage({
           </p>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {restaurants.map((r, i) => (
-              <RestaurantCard key={r.id} restaurant={r} priority={i === 0} />
+              <RestaurantCard key={r.id} restaurant={r} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" />
             ))}
           </div>
         </div>

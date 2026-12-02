@@ -379,6 +379,16 @@ export default async function NYCHealthGradesGuide() {
             .
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
+            For a Manhattan walkthrough that checks eight Grade A kitchens against the city file, read{" "}
+            <Link
+              href="/guides/how-to-choose-clean-eating-restaurants-manhattan"
+              className="font-semibold text-jade hover:text-forest"
+            >
+              how to choose a clean-eating restaurant in Manhattan
+            </Link>
+            .
+          </p>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Every restaurant, food cart, and food service establishment that is open to the public
             in New York City is required to be inspected and to post its grade card in a window
             visible from the street. This has been the law since 2010. The visit itself, from the

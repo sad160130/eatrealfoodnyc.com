@@ -242,7 +242,7 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
         </div>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {restaurants.map((restaurant) => (
-            <RestaurantCard key={restaurant.slug} restaurant={restaurant} />
+            <RestaurantCard key={restaurant.slug} restaurant={restaurant} gradeLinkLabel="NYC DOHMH grade" />
           ))}
         </div>
         {pages > 1 && (
