@@ -51,6 +51,26 @@ export function DirectionsLink(props: AnchorHTMLAttributes<HTMLAnchorElement>) {
   )
 }
 
+export function CallLink({
+  slug,
+  placement,
+  onClick,
+  ...props
+}: AnchorHTMLAttributes<HTMLAnchorElement> & {
+  slug: string
+  placement: "hero" | "contact"
+}) {
+  return (
+    <a
+      {...props}
+      onClick={(event) => {
+        onClick?.(event)
+        track("call_click", { slug, placement })
+      }}
+    />
+  )
+}
+
 export function PartnerCta({
   tier,
   href,

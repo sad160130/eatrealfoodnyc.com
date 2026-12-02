@@ -57,7 +57,8 @@ import { HEAVY_PLATE, heavyPlateAbout, hostKitchenNote, isHostKitchenPermit } fr
 import { HEAVY_PLATE_PHOTOS } from "@/lib/heavy-plate-photos"
 import { HeavyPlatePhotos } from "@/components/heavy-plate-photos"
 import { formatMonthYear, parseInspectionDate } from "@/lib/inspection-dates"
-import { DirectionsLink, OutboundWebsiteLink } from "@/components/tracked-external-link"
+import { CallLink, DirectionsLink, OutboundWebsiteLink } from "@/components/tracked-external-link"
+import { formatRestaurantPhone } from "@/lib/phone"
 import { isClosedSlug, pausedNotice } from "@/config/listing-overrides"
 
 export const revalidate = 86400
@@ -215,6 +216,7 @@ export default async function RestaurantPage({
             : null
   const tags = parseDietaryTags(restaurant.dietary_tags)
   const hours = parseWorkingHours(restaurant.working_hours)
+  const phone = restaurant.phone ? formatRestaurantPhone(restaurant.phone) : null
   const boroughSlug = restaurant.borough ? boroughToSlug(restaurant.borough) : null
   const neighborhoodSlug = restaurant.neighborhood
     ? neighborhoodToSlug(restaurant.neighborhood)
@@ -468,17 +470,19 @@ export default async function RestaurantPage({
               <span aria-hidden="true" style={{ color: "var(--color-jade)" }}>↗</span>
             </a>
           )}
-          {restaurant.phone && (
-            <a
-              href={`tel:${restaurant.phone}`}
+          {phone && (
+            <CallLink
+              href={phone.telHref}
+              slug={restaurant.slug}
+              placement="hero"
               className="eyebrow inline-flex items-center gap-1.5 transition-colors"
               style={{ color: "var(--color-forest)" }}
             >
               Call
               <span className="tabular" style={{ textTransform: "none", letterSpacing: 0, fontFamily: "var(--font-body)", fontWeight: 500, color: "var(--color-muted)" }}>
-                {restaurant.phone}
+                {phone.display}
               </span>
-            </a>
+            </CallLink>
           )}
           {restaurant.latitude != null && restaurant.longitude != null && (
             <DirectionsLink
@@ -799,11 +803,11 @@ export default async function RestaurantPage({
                     <span>{restaurant.address}</span>
                   </ContactRow>
                 )}
-                {restaurant.phone && (
+                {phone && (
                   <ContactRow label="Phone">
-                    <a href={`tel:${restaurant.phone}`} className="tabular transition-colors hover:underline" style={{ color: "var(--color-forest)", textUnderlineOffset: "2px" }}>
-                      {restaurant.phone}
-                    </a>
+                    <CallLink href={phone.telHref} slug={restaurant.slug} placement="contact" className="tabular transition-colors hover:underline" style={{ color: "var(--color-forest)", textUnderlineOffset: "2px" }}>
+                      {phone.display}
+                    </CallLink>
                   </ContactRow>
                 )}
                 {restaurant.company_instagram && (

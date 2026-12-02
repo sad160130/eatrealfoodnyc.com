@@ -37,6 +37,7 @@ const restaurant = buildRestaurantSchema({
   updated_at: "2026-03-02T00:00:00.000Z",
 })
 assert.equal(restaurant["@type"], "Restaurant")
+assert.equal(restaurant.telephone, "+12125550100")
 assert.equal(restaurant.address.streetAddress, "7 Carmine St")
 assert.equal(restaurant.address.addressRegion, "NY")
 assert.equal(restaurant.image, "https://example.com/photo.jpg")
@@ -91,6 +92,7 @@ const unrated = buildRestaurantSchema({
   updated_at: "2026-01-01T00:00:00.000Z",
 })
 assert.equal("aggregateRating" in unrated, false)
+assert.equal("telephone" in unrated, false)
 assert.equal("servesCuisine" in JSON.parse(JSON.stringify(unrated)), false)
 
 const list = buildHubItemList({
