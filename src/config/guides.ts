@@ -74,7 +74,7 @@ export const GUIDES: GuideArticle[] = [
     readTime: "8 min read",
     featured: true,
     publishedDate: "2026-03-27",
-    updatedDate: "2026-12-01",
+    updatedDate: "2026-12-02",
     keywords: ["nyc restaurant grades", "nyc restaurant health grade", "restaurant grade nyc"],
     relatedGuides: [
       "how-to-choose-clean-eating-restaurants-manhattan",

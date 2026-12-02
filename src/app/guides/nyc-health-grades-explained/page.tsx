@@ -11,8 +11,10 @@ import GuideCTA from "@/components/guide-cta"
 import AboutThisData from "@/components/about-this-data"
 import DataCallout from "@/components/data-callout"
 import GuideLinkIndex from "@/components/guide-link-index"
+import GradeExplainerVideo from "@/components/grade-explainer-video"
 import { getLiveGuideStats } from "@/lib/live-guide-stats"
 import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
+import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import GradeHubLinks from "@/components/grade-hub-links"
 import { pageMeta } from "@/lib/page-meta"
 import { healthGradesGuideDescription, healthGradesGuideTitle } from "@/lib/seo-titles"
@@ -58,6 +60,8 @@ export default async function NYCHealthGradesGuide() {
     (sum, name) => sum + (stats.global.boroughs[name]?.total ?? 0),
     0
   )
+  const revised = parseInspectionDate(guide.updatedDate ?? guide.publishedDate)
+  const revisedLabel = revised ? formatLongDate(revised) : null
   return (
     <GuideLayout guide={guide}>
       {/* JSON-LD schemas */}
@@ -73,7 +77,7 @@ export default async function NYCHealthGradesGuide() {
             author: guideAuthors(),
             publisher: { "@type": "Organization", name: "Eat Real Food NYC", url: siteUrl },
             datePublished: guide.publishedDate,
-            dateModified: citywide.pulledOn,
+            dateModified: guide.updatedDate ?? guide.publishedDate,
             mainEntityOfPage: {
               "@type": "WebPage",
               "@id": `${siteUrl}/guides/nyc-health-grades-explained`,
@@ -85,7 +89,7 @@ export default async function NYCHealthGradesGuide() {
       <GuideHero
         guide={guide}
         subtitle={HEALTH_GRADES_LEDE}
-        note={`${dataAsOfSentence(siteStats.dataAsOfLabel)} Directory figures on this page are published listings. The citywide section is a separate DOHMH file pull dated ${citywide.pulledOnLabel}.`}
+        note={`${revisedLabel ? `Updated ${revisedLabel}. ` : ""}${dataAsOfSentence(siteStats.dataAsOfLabel)} Directory figures on this page are published listings. The citywide section is a separate DOHMH file pull dated ${citywide.pulledOnLabel}.`}
         stats={[
           { stat: count(siteStats.publishedListings), label: "Published listings" },
           { stat: count(siteStats.gradeAListings), label: "Grade A among published listings" },
@@ -99,6 +103,7 @@ export default async function NYCHealthGradesGuide() {
         <GuideTOC
           items={[
             { href: "#grades-at-a-glance", label: "NYC restaurant grades at a glance" },
+            { href: "#grade-explainer-video", label: "Grade explainer video" },
             { href: "#what-grade-a-means", label: "What a Grade A means" },
             { href: "#what-a-b-rating-means", label: "What a B rating means" },
             { href: "#what-a-c-rating-means", label: "What a C rating means" },
@@ -178,6 +183,8 @@ export default async function NYCHealthGradesGuide() {
             </div>
           </div>
         </section>
+
+        <GradeExplainerVideo />
 
         <section id="how-scoring-works" className="mb-16 scroll-mt-24">
           <h2 className="mb-4 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>

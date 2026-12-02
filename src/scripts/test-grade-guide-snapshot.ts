@@ -82,7 +82,7 @@ const guide = getGuideBySlug("nyc-health-grades-explained")
 assert.ok(guide)
 assert.ok(guide.title.startsWith("NYC Restaurant Grades"), guide.title)
 assert.equal(guide.metaTitle, HEALTH_GRADES_GUIDE_TITLE)
-assert.equal(guide.updatedDate, "2026-11-25")
+assert.equal(guide.updatedDate, "2026-12-02")
 const page = readFileSync(new URL("../app/guides/nyc-health-grades-explained/page.tsx", import.meta.url), "utf8")
 for (const href of [
   "/guides/grade-a-restaurants-by-borough-nyc",
@@ -92,7 +92,7 @@ for (const href of [
 ]) {
   assert.ok(page.includes(href), href)
 }
-assert.match(page, /dateModified: citywide\.pulledOn/)
+assert.match(page, /dateModified: guide\.updatedDate \?\? guide\.publishedDate/)
 assert.match(page, /NYC Restaurant Compliance Weekly/)
 for (const faq of HEALTH_GRADE_FAQS) {
   assert.ok(faq.answer.length > 40, faq.question)

@@ -23,6 +23,7 @@ import {
 } from "@/lib/grade-a"
 import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
 import { HubRecord } from "@/components/hub-record"
+import { neighborhoodGradeAPageUpdated } from "@/lib/grade-a-freshness"
 import { hubStamp } from "@/lib/hub-record"
 import { gradeAListAnswer, gradeAListQuestion } from "@/lib/grade-a-faq"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
@@ -107,6 +108,11 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
     getSiteStats(),
   ])
   const restaurants = await withPartnerStatus(rows)
+  const listingUpdated = hubStamp(dated)
+  const pageUpdated =
+    scope.boroughName && scope.neighborhoodName
+      ? neighborhoodGradeAPageUpdated(dated, scope.boroughName, scope.neighborhoodName)
+      : null
   const place = placeLabel(scope)
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
   const itemList = buildHubItemList({
@@ -178,7 +184,8 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
             urlPath={pathFor({ ...scope, page: scope.page })}
             total={total}
             gradeA={total}
-            updated={hubStamp(dated)}
+            updated={listingUpdated}
+            pageUpdated={pageUpdated}
             mode="grade-a"
           />
           <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
