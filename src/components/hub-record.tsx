@@ -13,15 +13,22 @@ import { DOHMH_INSPECTION_DATASET_URL } from "@/lib/schema"
 export function HubRecord({
   urlPath,
   listings,
+  pageUpdated,
   ...input
 }: HubRecordInput & {
   urlPath: string
   listings?: HubListingLine[]
+  /**
+   * Last day this page's rendered listings or curated copy changed.
+   * The opening sentence still uses `updated`, the listing stamp.
+   */
+  pageUpdated?: Date | null
 }) {
   const opening = hubOpening(input)
   const note = hubGradeNote(input)
-  const label = input.updated ? formatLongDate(input.updated) : null
-  const iso = input.updated ? isoDay(input.updated) : null
+  const stamp = pageUpdated ?? input.updated
+  const label = stamp ? formatLongDate(stamp) : null
+  const iso = stamp ? isoDay(stamp) : null
   return (
     <div className="mt-4" style={{ maxWidth: "68ch" }}>
       <p className="text-base leading-relaxed" style={{ color: "var(--color-text)" }}>{opening}</p>

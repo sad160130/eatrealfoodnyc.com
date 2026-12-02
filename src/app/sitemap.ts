@@ -18,6 +18,7 @@ import {
 import { listNeighborhoodDietCombos, neighborhoodDietPath } from "@/lib/neighborhood-diet"
 import { CLOSURES_HUB_PATH, closureSitemapPaths, nycCalendarDay } from "@/lib/restaurant-closures"
 import { HOLIDAY_CATERING_PATH } from "@/lib/holiday-catering"
+import { neighborhoodGradeALastMod } from "@/lib/grade-a-freshness"
 import { listingStamp, latestStamp } from "@/lib/listing-stamp"
 import { OUR_DATA_PAGE_DATE, TEAM_PAGE_DATE } from "@/lib/visible-dates"
 import { omitFromSitemap } from "@/lib/sitemap-policy"
@@ -298,17 +299,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         entry(siteUrl, gradeABoroughPath(row.borough, index + 1), index === 0 ? 0.9 : 0.5, "weekly", latest(gradeAByBorough.get(boroughToSlug(row.borough)) ?? []))
       )
     ),
-    ...gradeANeighborhoods.flatMap((row) =>
-      Array.from({ length: gradeAPageCount(row.count) }, (_, index) =>
+    ...gradeANeighborhoods.flatMap((row) => {
+      const listingDates = gradeAByHood.get(`${boroughToSlug(row.borough)}::${neighborhoodToSlug(row.neighborhood)}`) ?? []
+      const lastModified = neighborhoodGradeALastMod(row.borough, row.neighborhood, listingDates)
+      return Array.from({ length: gradeAPageCount(row.count) }, (_, index) =>
         entry(
           siteUrl,
           gradeANeighborhoodPath(row.borough, row.neighborhood, index + 1),
           index === 0 ? 0.85 : 0.5,
           "weekly",
-          latest(gradeAByHood.get(`${boroughToSlug(row.borough)}::${neighborhoodToSlug(row.neighborhood)}`) ?? [])
+          lastModified
         )
       )
-    ),
+    }),
   ]
 
   const gradeARows = await prisma.restaurant.findMany({

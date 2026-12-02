@@ -101,6 +101,25 @@ export function buildYoutubeLongform(source: YoutubeLongformSource): YoutubeLong
 
 export const bestItalianLongformVideo = buildYoutubeLongform(BEST_ITALIAN_LONGFORM_SOURCE)
 
+export const GRADE_EXPLAINER_VIDEO_TITLE = "What NYC Restaurant Grades A, B and C Mean"
+export const GRADE_EXPLAINER_VIDEO_DESCRIPTION =
+  "Plain-English explainer of NYC DOHMH restaurant letter grades A, B, and C using official NYC Open Data (43nn-pn8j) snapshots from November 26 and November 30, 2026, including the Williamsburg neighborhood breakdown."
+
+/** 10 minutes 28 seconds. */
+export const GRADE_EXPLAINER_DURATION_SEC = 10 * 60 + 28
+
+export const GRADE_EXPLAINER_LONGFORM_SOURCE: YoutubeLongformSource = {
+  videoId: "ceuusMAHfCY",
+  title: GRADE_EXPLAINER_VIDEO_TITLE,
+  description: GRADE_EXPLAINER_VIDEO_DESCRIPTION,
+  uploadDate: "2026-12-02",
+  durationSec: GRADE_EXPLAINER_DURATION_SEC,
+  watchUrl: "https://www.youtube.com/watch?v=ceuusMAHfCY",
+  embedUrl: "https://www.youtube-nocookie.com/embed/ceuusMAHfCY",
+}
+
+export const gradeExplainerVideo = buildYoutubeLongform(GRADE_EXPLAINER_LONGFORM_SOURCE)
+
 /**
  * VideoObject for the one long-form video on a guide.
  * Fields are the verified name, description, posters, upload date, duration,
