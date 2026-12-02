@@ -427,6 +427,7 @@ export default async function BoroughPage({
                               key={restaurant.id}
                               restaurant={restaurant}
                               priority={neighborhoodIndex === 0 && index < 4}
+                              gradeLinkLabel="NYC DOHMH grade"
                             />
                           ))}
                         </div>

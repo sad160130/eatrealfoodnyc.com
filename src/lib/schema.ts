@@ -1,6 +1,7 @@
 import type { RestaurantReview, ReviewsSummary } from "./reviews"
 import { presentGrade } from "@/lib/grade-display"
 import { hostKitchenGradeValue, isHostKitchenPermit } from "@/lib/host-kitchen"
+import { officialGradeFacts } from "@/lib/official-grade"
 import { HEAVY_PLATE_PHOTO_CREDIT, HEAVY_PLATE_PHOTOS } from "@/lib/heavy-plate-photos"
 import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
 import { founderPersons, guideAuthors } from "@/lib/founders"
@@ -177,6 +178,13 @@ export function buildRestaurantSchema(restaurant: {
 }) {
   const gradeView = presentGrade(restaurant.inspection_grade)
   const hostPermit = isHostKitchenPermit(restaurant.inspection_attribution)
+  const official = officialGradeFacts({
+    grade: restaurant.inspection_grade,
+    camis: restaurant.inspection_camis,
+    attribution: restaurant.inspection_attribution,
+    score: restaurant.inspection_score,
+    inspectionDate: restaurant.inspection_date,
+  })
   const hours = openingHoursSpecification(restaurant.working_hours)
   const street = restaurant.street?.trim()
   const zip = street ? postalCode(restaurant.address) : undefined
@@ -186,11 +194,17 @@ export function buildRestaurantSchema(restaurant: {
   const additionalProperty = [
     {
       "@type": "PropertyValue" as const,
-      name: "NYC Health Inspection Grade",
+      name: official ? "Official NYC DOHMH inspection grade" : "NYC Health Inspection Grade",
       value: hostPermit ? hostKitchenGradeValue(gradeView.title) : gradeView.title,
     },
     ...(restaurant.inspection_score != null
       ? [{ "@type": "PropertyValue" as const, name: "NYC Health Inspection Score", value: restaurant.inspection_score }]
+      : []),
+    ...(official
+      ? [
+          { "@type": "PropertyValue" as const, name: "NYC DOHMH inspection score", value: String(official.score) },
+          { "@type": "PropertyValue" as const, name: "NYC DOHMH inspection date", value: official.dateIso },
+        ]
       : []),
     ...(hostPermit && restaurant.inspection_camis
       ? [{ "@type": "PropertyValue" as const, name: "Host kitchen permit CAMIS", value: restaurant.inspection_camis }]

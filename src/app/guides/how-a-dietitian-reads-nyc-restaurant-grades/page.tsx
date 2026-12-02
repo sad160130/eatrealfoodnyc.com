@@ -307,6 +307,7 @@ export default function DietitianGradesGuide() {
             ["vegan restaurants in NYC", "/healthy-restaurants/vegan"],
             ["gluten-free restaurants in NYC", "/healthy-restaurants/gluten-free"],
             ["healthy restaurants in Manhattan", "/nyc/manhattan/healthy-restaurants"],
+            ["how to choose a clean-eating restaurant in Manhattan", "/guides/how-to-choose-clean-eating-restaurants-manhattan"],
           ]}
         />
 

@@ -5,6 +5,7 @@ import { buildPipeTitle } from "@/lib/seo-titles"
 import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 import BadgeSnippet from "@/components/badge-snippet"
 import { badgeKind, badgeSnippet, inspectionLabel } from "@/lib/badge"
+import { officialBadgeLead, officialGradeFacts } from "@/lib/official-grade"
 
 export const revalidate = 86400
 
@@ -30,10 +31,25 @@ export default async function BadgePage({ params }: { params: Promise<{ slug: st
   const { slug } = await params
   const restaurant = await prisma.restaurant.findFirst({
     where: { slug, is_published: true },
-    select: { slug: true, name: true, inspection_grade: true, inspection_date: true },
+    select: {
+      slug: true,
+      name: true,
+      inspection_grade: true,
+      inspection_date: true,
+      inspection_score: true,
+      inspection_camis: true,
+      inspection_attribution: true,
+    },
   })
   if (!restaurant) notFound()
   const kind = badgeKind(restaurant.inspection_grade)
+  const official = officialGradeFacts({
+    grade: restaurant.inspection_grade,
+    camis: restaurant.inspection_camis,
+    attribution: restaurant.inspection_attribution,
+    score: restaurant.inspection_score,
+    inspectionDate: restaurant.inspection_date,
+  })
   const inspected = kind === "grade-a" ? inspectionLabel(restaurant.inspection_date) : null
   const snippet = badgeSnippet(restaurant.slug, kind)
 
@@ -45,9 +61,11 @@ export default async function BadgePage({ params }: { params: Promise<{ slug: st
           <p className="eyebrow">Free badge</p>
           <h1 className="display-2 mt-3">{kind === "grade-a" ? `Grade A badge for ${restaurant.name}` : `Listing badge for ${restaurant.name}`}</h1>
           <p className="dek mt-4">
-            {kind === "grade-a"
-              ? "This restaurant currently holds a Grade A. The badge is free. It reflects the official NYC grade and updates when the grade does."
-              : "This restaurant is listed here, and it does not currently hold a Grade A. The badge below does not claim a grade."}
+            {official
+              ? officialBadgeLead(restaurant.name, official)
+              : kind === "grade-a"
+                ? "This restaurant currently holds a Grade A. The badge is free. It reflects the official NYC grade and updates when the grade does."
+                : "This restaurant is listed here, and it does not currently hold a Grade A. The badge below does not claim a grade."}
           </p>
         </div>
       </header>

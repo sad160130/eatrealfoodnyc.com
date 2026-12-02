@@ -183,7 +183,11 @@ export default async function GlutenFreeGuide() {
             <Link href="/guides/how-a-dietitian-reads-nyc-restaurant-grades" className="font-semibold text-jade hover:text-forest">
               How a dietitian reads NYC restaurant grades and menu tags
             </Link>{" "}
-            walks through both signals, with Lisa Moskovitz, RD, CDN.
+            walks through both signals, with Lisa Moskovitz, RD, CDN. A dedicated gluten-free kitchen in Hell&apos;s Kitchen is one of the eight Grade A checks in{" "}
+            <Link href="/guides/how-to-choose-clean-eating-restaurants-manhattan" className="font-semibold text-jade hover:text-forest">
+              how to choose a clean-eating restaurant in Manhattan
+            </Link>
+            .
           </p>
         </section>
 

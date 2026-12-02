@@ -25,6 +25,8 @@ import { skipImageOptimizer } from "@/lib/photo-src"
 interface RestaurantCardProps {
   restaurant: Restaurant
   priority?: boolean
+  /** Hub grids pass a shorter label so a page of cards does not repeat "Official". */
+  gradeLinkLabel?: string
 }
 
 /**
@@ -45,7 +47,7 @@ interface RestaurantCardProps {
  *     (amber's only role on the site)
  *   - Top-rated badge removed: the rating numerals already say it
  */
-export default function RestaurantCard({ restaurant, priority = false }: RestaurantCardProps) {
+export default function RestaurantCard({ restaurant, priority = false, gradeLinkLabel }: RestaurantCardProps) {
   const [imageError, setImageError] = useState(false)
   const price = formatPriceRange(restaurant.price_range)
   const tags = parseDietaryTags(restaurant.dietary_tags).slice(0, 3)
@@ -198,7 +200,7 @@ export default function RestaurantCard({ restaurant, priority = false }: Restaur
         </div>
         {gradeView.dataGrade && (
           <p className="mt-1 text-xs">
-            <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} />
+            <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} label={gradeLinkLabel} />
             {isHostKitchenPermit(restaurant.inspection_attribution) && (
               <span className="mt-1 block" style={{ color: "var(--color-muted)" }}>
                 {HOST_KITCHEN_CARD_NOTE}

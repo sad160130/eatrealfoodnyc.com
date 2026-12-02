@@ -33,7 +33,7 @@ import {
   TURKISH_SHORT_TITLE,
   TURKISH_TITLE,
 } from "@/data/turkish-restaurants-nyc"
-import { DIETITIAN_GRADES_GUIDE_TITLE, GUIDE_DESCRIPTIONS, HEALTH_GRADES_GUIDE_TITLE, guideTitle, lateNightGuideTitle } from "@/lib/seo-titles"
+import { CLEAN_EATING_MANHATTAN_GUIDE_TITLE, DIETITIAN_GRADES_GUIDE_TITLE, GUIDE_DESCRIPTIONS, HEALTH_GRADES_GUIDE_TITLE, guideTitle, lateNightGuideTitle } from "@/lib/seo-titles"
 
 export interface GuideArticle {
   slug: string
@@ -77,6 +77,7 @@ export const GUIDES: GuideArticle[] = [
     updatedDate: "2026-12-01",
     keywords: ["nyc restaurant grades", "nyc restaurant health grade", "restaurant grade nyc"],
     relatedGuides: [
+      "how-to-choose-clean-eating-restaurants-manhattan",
       "how-a-dietitian-reads-nyc-restaurant-grades",
       "nyc-restaurant-inspection-process",
       "ethiopian-restaurants-nyc",
@@ -103,6 +104,7 @@ export const GUIDES: GuideArticle[] = [
     updatedDate: "2026-12-01",
     keywords: ["nyc restaurant grades", "nyc menu tags", "how a dietitian reads restaurant grades"],
     relatedGuides: [
+      "how-to-choose-clean-eating-restaurants-manhattan",
       "nyc-health-grades-explained",
       "nyc-restaurant-inspection-process",
       "gluten-free-dining-nyc",
@@ -111,6 +113,32 @@ export const GUIDES: GuideArticle[] = [
       { label: "Vegan restaurants in NYC", href: "/healthy-restaurants/vegan" },
       { label: "Gluten-free restaurants in NYC", href: "/healthy-restaurants/gluten-free" },
       { label: "Healthy restaurants in Manhattan", href: "/nyc/manhattan/healthy-restaurants" },
+    ],
+  },
+  {
+    slug: "how-to-choose-clean-eating-restaurants-manhattan",
+    title: "How to Choose a Clean-Eating Restaurant in Manhattan: Guide + Verified Grade A Reviews (2026)",
+    metaTitle: CLEAN_EATING_MANHATTAN_GUIDE_TITLE,
+    shortTitle: "Clean-Eating in Manhattan",
+    description: GUIDE_DESCRIPTIONS["how-to-choose-clean-eating-restaurants-manhattan"],
+    category: "Health & Safety",
+    emoji: "A",
+    readTime: "14 min read",
+    featured: false,
+    publishedDate: "2026-12-02",
+    updatedDate: "2026-12-02",
+    keywords: ["clean eating restaurants manhattan", "grade a restaurants manhattan"],
+    relatedGuides: [
+      "how-a-dietitian-reads-nyc-restaurant-grades",
+      "nyc-health-grades-explained",
+      "nyc-restaurant-inspection-process",
+      "gluten-free-dining-nyc",
+    ],
+    relatedHubPages: [
+      { label: "Grade A restaurants in Manhattan", href: "/nyc/manhattan/grade-a-restaurants" },
+      { label: "Healthy restaurants in Manhattan", href: "/nyc/manhattan/healthy-restaurants" },
+      { label: "Vegan restaurants in NYC", href: "/healthy-restaurants/vegan" },
+      { label: "Gluten-free restaurants in NYC", href: "/healthy-restaurants/gluten-free" },
     ],
   },
   {
@@ -127,6 +155,7 @@ export const GUIDES: GuideArticle[] = [
     updatedDate: "2026-12-01",
     keywords: ["nyc restaurant inspection", "how restaurant inspections work nyc", "nyc dohmh inspection"],
     relatedGuides: [
+      "how-to-choose-clean-eating-restaurants-manhattan",
       "nyc-health-grades-explained",
       "how-a-dietitian-reads-nyc-restaurant-grades",
       "hidden-gem-restaurants-nyc",
@@ -188,6 +217,7 @@ export const GUIDES: GuideArticle[] = [
     updatedDate: "2026-12-01",
     keywords: ["gluten free restaurants nyc", "gluten free dining new york", "celiac restaurants nyc"],
     relatedGuides: [
+      "how-to-choose-clean-eating-restaurants-manhattan",
       "vegan-nyc-borough-guide",
       "nyc-health-grades-explained",
       "how-a-dietitian-reads-nyc-restaurant-grades",
@@ -429,6 +459,7 @@ export const GUIDES: GuideArticle[] = [
     updatedDate: "2026-12-01",
     keywords: ["grade a restaurants by borough nyc"],
     relatedGuides: [
+      "how-to-choose-clean-eating-restaurants-manhattan",
       "nyc-health-grades-explained",
       "how-a-dietitian-reads-nyc-restaurant-grades",
       "nyc-restaurant-inspection-process",

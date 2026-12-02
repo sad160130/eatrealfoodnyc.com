@@ -587,6 +587,11 @@ export const HEALTH_GRADES_GUIDE_DESCRIPTION =
 export const DIETITIAN_GRADES_GUIDE_DESCRIPTION =
   "How a dietitian reads NYC restaurant grades and menu tags, with Lisa Moskovitz, RD, CDN, and six Grade A stops near The NY Nutrition Group."
 
+export const CLEAN_EATING_MANHATTAN_GUIDE_TITLE = "How to Choose a Clean-Eating Restaurant in Manhattan (2026)"
+
+export const CLEAN_EATING_MANHATTAN_GUIDE_DESCRIPTION =
+  "How to judge a Manhattan clean-eating restaurant by its NYC DOHMH grade, score, inspection date, and menu, plus eight Grade A picks verified against NYC Open Data."
+
 export function healthGradesGuideDescription(): string {
   return HEALTH_GRADES_GUIDE_DESCRIPTION
 }
@@ -803,6 +808,7 @@ export function dietBoroughHubTitle(label: string, borough: string, count: numbe
 export const GUIDE_DESCRIPTIONS: Record<string, string> = {
   "nyc-health-grades-explained": HEALTH_GRADES_GUIDE_DESCRIPTION,
   "how-a-dietitian-reads-nyc-restaurant-grades": DIETITIAN_GRADES_GUIDE_DESCRIPTION,
+  "how-to-choose-clean-eating-restaurants-manhattan": CLEAN_EATING_MANHATTAN_GUIDE_DESCRIPTION,
   "nyc-restaurant-inspection-process":
     "NYC inspects restaurants at least once a year. Under 14 points is a Grade A. A first-visit score of 14 or more is ungraded until reinspection.",
   "vegan-nyc-borough-guide":

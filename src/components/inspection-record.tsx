@@ -3,6 +3,7 @@ import { softRead } from "@/lib/db-fallback"
 import { presentGrade } from "@/lib/grade-display"
 import { hostKitchenNote, isHostKitchenPermit } from "@/lib/host-kitchen"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
+import { officialGradeFacts, officialRecordSentence } from "@/lib/official-grade"
 
 const MIN_PEERS = 5
 
@@ -123,13 +124,22 @@ export default async function InspectionRecord({ restaurant }: { restaurant: Ins
   const scoreBit = score != null ? `score ${score}` : null
   const recordBits = [gradeBit, scoreBit].filter(Boolean).join(", ")
 
-  const openings = [
-    `${restaurant.name}'s latest NYC DOHMH inspection on file${when} shows ${recordBits}. Lower scores are better.`,
-    `The NYC DOHMH record we have for ${restaurant.name}${when} is ${recordBits}.`,
-    parsed
-      ? `Inspected ${formatLongDate(parsed)}, ${restaurant.name} has ${recordBits} on the NYC DOHMH record we store.`
-      : `The NYC DOHMH record we store for ${restaurant.name} is ${recordBits}. No inspection date is attached.`,
-  ]
+  const official = officialGradeFacts({
+    grade: restaurant.inspection_grade,
+    camis: restaurant.inspection_camis,
+    attribution: restaurant.inspection_attribution,
+    score,
+    inspectionDate: restaurant.inspection_date,
+  })
+  const openings = official
+    ? [officialRecordSentence(restaurant.name, official)]
+    : [
+        `${restaurant.name}'s latest NYC DOHMH inspection on file${when} shows ${recordBits}. Lower scores are better.`,
+        `The NYC DOHMH record we have for ${restaurant.name}${when} is ${recordBits}.`,
+        parsed
+          ? `Inspected ${formatLongDate(parsed)}, ${restaurant.name} has ${recordBits} on the NYC DOHMH record we store.`
+          : `The NYC DOHMH record we store for ${restaurant.name} is ${recordBits}. No inspection date is attached.`,
+      ]
 
   const comparisons: string[] = []
   if (score != null && neighborhoodPeers && restaurant.neighborhood) {
@@ -162,7 +172,7 @@ export default async function InspectionRecord({ restaurant }: { restaurant: Ins
       <p className="eyebrow">NYC DOHMH</p>
       <h2 className="h2-serif mt-2">Inspection record</h2>
       <div className="mt-4 space-y-3 text-base leading-relaxed" style={{ color: "var(--color-text)", maxWidth: "65ch" }}>
-        <p>{openings[variant]} This is the most recent inspection we hold. We do not store earlier visits, so we cannot show a trend.</p>
+        <p>{official ? openings[0] : openings[variant]} This is the most recent inspection we hold. We do not store earlier visits, so we cannot show a trend.</p>
         {comparisons.map((sentence) => (
           <p key={sentence}>{sentence}</p>
         ))}

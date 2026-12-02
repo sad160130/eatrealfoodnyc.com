@@ -286,7 +286,7 @@ export default async function DietTypePage({
             Dietary tag
             <span aria-hidden="true" className="mx-2" style={{ color: "var(--color-muted)" }}>·</span>
             <span style={{ color: "var(--color-muted)" }}>
-              {hubStamp ? <span>Data as of {formatLongDate(hubStamp)}</span> : <DirectoryAsOf />}
+              {tag === "vegan" || !hubStamp ? <DirectoryAsOf /> : <span>Data as of {formatLongDate(hubStamp)}</span>}
             </span>
           </p>
 
@@ -493,7 +493,7 @@ export default async function DietTypePage({
           </p>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {restaurants.map((r, i) => (
-              <RestaurantCard key={r.id} restaurant={r} priority={i === 0} />
+              <RestaurantCard key={r.id} restaurant={r} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" />
             ))}
           </div>
         </div>
