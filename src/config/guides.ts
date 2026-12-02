@@ -297,7 +297,7 @@ export const GUIDES: GuideArticle[] = [
     readTime: "8 min read",
     featured: false,
     publishedDate: "2026-03-27",
-    keywords: ["kosher restaurants nyc", "kosher dining new york city", "best kosher nyc"],
+    keywords: ["kosher restaurants nyc", "kosher restaurants manhattan", "how many kosher restaurants in nyc"],
     relatedGuides: ["halal-food-guide-nyc", "nyc-health-grades-explained", "best-healthy-neighborhoods-nyc"],
     relatedHubPages: [
       { label: "kosher restaurant health grades", href: "/healthy-restaurants/kosher" },

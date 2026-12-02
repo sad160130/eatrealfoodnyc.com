@@ -105,6 +105,14 @@ const DIET_ANCHORS: Array<(d: string) => string> = [
   (d) => `${d}-friendly restaurants in NYC`,
 ]
 
+/** Citywide kosher dining anchors. They belong on the guide, not the grades hub. */
+const KOSHER_GUIDE_ANCHORS = [
+  "kosher restaurants in NYC",
+  "kosher restaurants",
+  "kosher dining",
+  "kosher dining in NYC",
+]
+
 // Stable, dependency-free hash so the anchor choice is fixed per page but varies
 // across pages (anchor-text diversity without random, SSG-safe output).
 function pickAnchor<T>(pool: T[], seed: string, salt: number): T {
@@ -157,6 +165,10 @@ export function getListingHubLinks(restaurant: {
   parseDietaryTags(restaurant.dietary_tags)
     .slice(0, 3)
     .forEach((tag, i) => {
+      if (tag === "kosher") {
+        add(pickAnchor(KOSHER_GUIDE_ANCHORS, slug, 3 + i), "/guides/kosher-dining-nyc-guide")
+        return
+      }
       add(
         pickAnchor(DIET_ANCHORS, slug, 3 + i)(formatDietaryTag(tag).toLowerCase()),
         `/healthy-restaurants/${tag}`
@@ -198,6 +210,6 @@ export const DIET_HUB_CROSSLINKS: Record<string, Array<[string, string]>> = {
     [ANCHOR_TEXT.boroughHub("Queens"), "/nyc/queens/healthy-restaurants"],
   ],
   "whole-foods": [
-    [ANCHOR_TEXT.dietHub("Kosher"), "/healthy-restaurants/kosher"],
+    ["kosher restaurants in NYC", "/guides/kosher-dining-nyc-guide"],
   ],
 }

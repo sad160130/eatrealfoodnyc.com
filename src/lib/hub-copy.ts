@@ -1,3 +1,5 @@
+import { FOOD_SAFETY_SENTENCE } from "./nta-grade-share"
+
 export type HubFaq = { question: string; answer: string }
 
 function n(value: number) {
@@ -247,4 +249,27 @@ export function dietFaqs(input: {
     answer: input.policy,
   })
   return faqs
+}
+
+/** Kosher diet hub only. Questions stay on grades so the guide owns the citywide count. */
+export function kosherGradeFaqs(input: {
+  count: number
+  gradeA: number
+  gradeB: number
+  gradeC: number
+  graded: number
+}): HubFaq[] {
+  const split = input.graded > 0
+    ? `${n(input.gradeA)} of ${n(input.graded)} graded published listings hold a NYC DOHMH Grade A. ${n(input.gradeB)} hold Grade B and ${n(input.gradeC)} hold Grade C.`
+    : `None of the ${n(input.count)} published listings has a matched NYC DOHMH letter grade.`
+  return [
+    {
+      question: "How are kosher restaurant health grades split in NYC?",
+      answer: `${split} ${FOOD_SAFETY_SENTENCE}`,
+    },
+    {
+      question: "What does the kosher tag mean on the health grades page?",
+      answer: "A kosher tag means the restaurant identifies as kosher or has substantial kosher menu coverage. It is not a certification this directory issues. This page is the NYC DOHMH grade breakdown for that published set.",
+    },
+  ]
 }

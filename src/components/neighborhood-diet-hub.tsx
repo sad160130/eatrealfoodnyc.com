@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import { COMBO_MIN_RESTAURANTS, DIET_CONFIG } from "@/config/dietary-tags"
 import { pageMeta } from "@/lib/page-meta"
-import { buildPipeTitle } from "@/lib/seo-titles"
+import { buildPipeTitle, kosherNeighborhoodTitle } from "@/lib/seo-titles"
 import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
 import { parseDietaryTags, boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
 import { formatAverageRating, roundAverage } from "@/lib/ratings"
@@ -33,11 +33,15 @@ export async function neighborhoodDietMetadata(input: {
   if (listed.length < COMBO_MIN_RESTAURANTS) return { title: "Not Found" }
   const gradeA = listed.filter((row) => row.inspection_grade === "A").length
   const label = dietLabel(input.tag)
-  const title = buildPipeTitle(
-    `${label} restaurants in ${input.neighborhoodName}`,
-    gradeA > 0 ? `${gradeA.toLocaleString("en-US")} Grade A` : null
-  )
-  const description = `${listed.length.toLocaleString("en-US")} published ${label.toLowerCase()} restaurants in ${input.neighborhoodName}, ${input.boroughName}. ${gradeA.toLocaleString("en-US")} hold a NYC DOHMH Grade A.`
+  const title = input.tag === "kosher"
+    ? kosherNeighborhoodTitle(input.neighborhoodName, gradeA)
+    : buildPipeTitle(
+        `${label} restaurants in ${input.neighborhoodName}`,
+        gradeA > 0 ? `${gradeA.toLocaleString("en-US")} Grade A` : null
+      )
+  const description = input.tag === "kosher"
+    ? `${input.neighborhoodName} kosher restaurants: ${listed.length.toLocaleString("en-US")} published in ${input.neighborhoodName}, ${input.boroughName}. ${gradeA.toLocaleString("en-US")} hold a NYC DOHMH Grade A.`
+    : `${listed.length.toLocaleString("en-US")} published ${label.toLowerCase()} restaurants in ${input.neighborhoodName}, ${input.boroughName}. ${gradeA.toLocaleString("en-US")} hold a NYC DOHMH Grade A.`
   return pageMeta({
     path: neighborhoodDietPath(input.boroughName, input.neighborhoodName, input.tag),
     title,
@@ -90,8 +94,11 @@ export async function NeighborhoodDietHub(input: {
   const latestMonth = latest ? formatMonthYear(latest) : null
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
   const path = neighborhoodDietPath(input.boroughName, input.neighborhoodName, input.tag)
+  const pageName = input.tag === "kosher"
+    ? `${input.neighborhoodName} kosher restaurants`
+    : `${label} restaurants in ${input.neighborhoodName}`
   const itemList = buildHubItemList({
-    name: `${label} restaurants in ${input.neighborhoodName}`,
+    name: pageName,
     description: `${restaurants.length} published ${label.toLowerCase()} restaurants in ${input.neighborhoodName}, ${input.boroughName}.`,
     siteUrl,
     restaurants: restaurants.slice(0, 10),
@@ -99,7 +106,9 @@ export async function NeighborhoodDietHub(input: {
   const dataset = {
     "@context": "https://schema.org",
     "@type": "Dataset",
-    name: `${label} restaurants in ${input.neighborhoodName}, ${input.boroughName}`,
+    name: input.tag === "kosher"
+      ? `${input.neighborhoodName} kosher restaurants, ${input.boroughName}`
+      : `${label} restaurants in ${input.neighborhoodName}, ${input.boroughName}`,
     description: `Published restaurants in ${input.neighborhoodName} tagged ${label.toLowerCase()}, with matched NYC DOHMH grades.`,
     url: `${siteUrl}${path}`,
     creator: { "@type": "Organization", name: "Eat Real Food NYC", url: siteUrl },
@@ -141,7 +150,7 @@ export async function NeighborhoodDietHub(input: {
             ]}
           />
           <p className="eyebrow mt-6">{label} in {input.neighborhoodName}</p>
-          <h1 className="display-1 mt-3">{label} restaurants in {input.neighborhoodName}</h1>
+          <h1 className="display-1 mt-3">{pageName}</h1>
           <HubRecord
             place={`${input.neighborhoodName}, ${input.boroughName}`}
             urlPath={path}
@@ -192,12 +201,24 @@ export async function NeighborhoodDietHub(input: {
               <span className="mx-2" style={{ color: "var(--color-muted)" }}>·</span>
             </>
           )}
-          <Link href={`/healthy-restaurants/${input.tag}`} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
-            {label} restaurants in NYC
-          </Link>
+          {input.tag === "kosher" ? (
+            <>
+              <Link href="/guides/kosher-dining-nyc-guide" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+                all kosher restaurants in NYC
+              </Link>
+              <span className="mx-2" style={{ color: "var(--color-muted)" }}>·</span>
+              <Link href="/healthy-restaurants/kosher" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+                kosher restaurant health grades
+              </Link>
+            </>
+          ) : (
+            <Link href={`/healthy-restaurants/${input.tag}`} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+              {label} restaurants in NYC
+            </Link>
+          )}
         </p>
       </section>
-      <FAQSection faqs={faqs} heading={`${label} restaurants in ${input.neighborhoodName}`} />
+      <FAQSection faqs={faqs} heading={pageName} />
       <div className="mx-auto max-w-3xl px-6 pb-16">
         <AboutThisData variant="hub" restaurantCount={restaurants.length} gradeACount={gradeA} dietaryTag={label} dietaryCount={restaurants.length} borough={input.boroughName} />
       </div>

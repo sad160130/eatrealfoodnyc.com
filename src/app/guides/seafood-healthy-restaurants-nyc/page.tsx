@@ -411,7 +411,7 @@ export default async function SeafoodGuide() {
               {
                 label: "Kosher Seafood",
                 desc: "Kosher seafood is restricted to fish with fins and scales — no shellfish. NYC's Upper West Side and Brooklyn kosher restaurant scenes have strong fin-fish options. Kosher certification from a recognised authority is clearly displayed in our listings.",
-                href: "/healthy-restaurants/kosher",
+                href: "/guides/kosher-dining-nyc-guide",
               },
               {
                 label: "Gluten-Free Seafood",

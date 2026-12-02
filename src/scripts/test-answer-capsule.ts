@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { dietCapsule, neighborhoodCapsule, restaurantCapsule, wordCount } from "../lib/answer-capsule"
+import { DIET_HUB_CROSSLINKS, getListingHubLinks } from "../lib/internal-links"
 
 function expectRange(label: string, text: string) {
   const words = wordCount(text)
@@ -112,10 +113,45 @@ assert.ok(kosher.includes("0 C"))
 assert.equal(kosher.includes("dining guide"), false)
 
 const dietPage = readFileSync(new URL("../app/healthy-restaurants/[diet-type]/page.tsx", import.meta.url), "utf8")
-const openingAt = dietPage.indexOf("{capsule}")
 const guideLinkAt = dietPage.indexOf('href="/guides/kosher-dining-nyc-guide"')
-assert.ok(openingAt > 0 && guideLinkAt > openingAt, "the kosher guide link must follow the count-led opening")
+const anchorAt = dietPage.indexOf("kosher restaurants in NYC")
+assert.ok(guideLinkAt > 0 && anchorAt > guideLinkAt, "the grades page links to the guide with the citywide anchor")
+assert.match(dietPage, /kosherHealthGradesDescription/)
+assert.match(dietPage, /Published kosher listings/)
+assert.doesNotMatch(dietPage, /best kosher restaurants/i)
+assert.doesNotMatch(dietPage, /top kosher restaurants/i)
 assert.match(dietPage, /THIN_DIET_DATA_DATE = new Set\(\["keto", "paleo", "raw-food"\]\)/)
 assert.doesNotMatch(dietPage, /dateModified: new Date\(/)
+
+const guidePage = readFileSync(new URL("../app/guides/kosher-dining-nyc-guide/page.tsx", import.meta.url), "utf8")
+assert.match(guidePage, /publishedIn\(count, "NYC"\)/)
+assert.match(guidePage, /id="kosher-restaurants-manhattan"/)
+assert.match(guidePage, /id="kosher-restaurants-brooklyn"/)
+assert.match(guidePage, /Kosher restaurants in Manhattan/)
+assert.match(guidePage, /getSiteStats\(\)/)
+assert.match(guidePage, /recordDate=\{siteStats\.dataAsOfLabel\}/)
+assert.doesNotMatch(guidePage, /new Date\(\)/)
+assert.doesNotMatch(guidePage, /November 13, 2026/)
+
+const neighborhoodHub = readFileSync(new URL("../components/neighborhood-diet-hub.tsx", import.meta.url), "utf8")
+assert.match(neighborhoodHub, /kosherNeighborhoodTitle/)
+assert.match(neighborhoodHub, /all kosher restaurants in NYC/)
+assert.match(neighborhoodHub, /\/guides\/kosher-dining-nyc-guide/)
+
+const kosherLinks = getListingHubLinks(
+  { slug: "cafe-kosher", borough: "Manhattan", neighborhood: "Midtown", dietary_tags: "kosher" },
+  new Set(),
+)
+const kosherGuide = kosherLinks.find(([, href]) => href === "/guides/kosher-dining-nyc-guide")
+assert.ok(kosherGuide, kosherLinks.map(([anchor]) => anchor).join(" | "))
+assert.match(kosherGuide[0], /^(kosher restaurants in NYC|kosher restaurants|kosher dining|kosher dining in NYC)$/)
+assert.equal(kosherLinks.some(([, href]) => href === "/healthy-restaurants/kosher"), false)
+const veganLinks = getListingHubLinks(
+  { slug: "cafe-vegan", borough: "Manhattan", neighborhood: "Midtown", dietary_tags: "vegan" },
+  new Set(),
+)
+assert.equal(veganLinks.some(([, href]) => href === "/healthy-restaurants/vegan"), true)
+const wholeFoodsKosher = DIET_HUB_CROSSLINKS["whole-foods"].find(([, href]) => href.includes("kosher"))
+assert.deepEqual(wholeFoodsKosher, ["kosher restaurants in NYC", "/guides/kosher-dining-nyc-guide"])
 
 console.log("answer capsule tests passed")

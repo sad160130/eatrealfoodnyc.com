@@ -14,19 +14,29 @@ import DataCallout from "@/components/data-callout"
 import { getLiveGuideStats } from "@/lib/live-guide-stats"
 import { pageMeta } from "@/lib/page-meta"
 import { kosherGuideDescription, kosherGuideTitle } from "@/lib/seo-titles"
+import { getSiteStats } from "@/lib/site-stats"
+import { COMBO_MIN_RESTAURANTS } from "@/config/dietary-tags"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
 const guide = getGuideBySlug("kosher-dining-nyc-guide")!
 
-function listingYear(iso: string | null): number {
+/** Year from the live directory record date. Missing data stays null. */
+function dataYear(iso: string | null): number | null {
   const year = iso ? Number(iso.slice(0, 4)) : NaN
-  return Number.isInteger(year) && year >= 2000 && year <= 2100 ? year : new Date().getUTCFullYear()
+  return Number.isInteger(year) && year >= 2000 && year <= 2100 ? year : null
+}
+
+function publishedIn(count: number, place: string): string {
+  const listed = count.toLocaleString("en-US")
+  return count === 1
+    ? `1 kosher restaurant is published in ${place}.`
+    : `${listed} kosher restaurants are published in ${place}.`
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const stats = await getLiveGuideStats()
+  const [stats, siteStats] = await Promise.all([getLiveGuideStats(), getSiteStats()])
   const count = stats.dietary.counts.kosher ?? 0
-  const title = kosherGuideTitle(count, listingYear(stats.grades.latestInspectionIso))
+  const title = kosherGuideTitle(count, dataYear(siteStats.dataAsOf))
   const description = kosherGuideDescription(count)
   return pageMeta({
     path: `/guides/${guide.slug}`,
@@ -65,14 +75,27 @@ const GUIDE_FAQS = [
 ]
 
 export default async function KosherGuide() {
-  const stats = await getLiveGuideStats()
+  const [stats, siteStats] = await Promise.all([getLiveGuideStats(), getSiteStats()])
   const count = stats.dietary.counts.kosher ?? 0
-  const title = kosherGuideTitle(count, listingYear(stats.grades.latestInspectionIso))
+  const manhattan = stats.dietary.byBorough["Manhattan"]?.kosher ?? 0
+  const brooklyn = stats.dietary.byBorough["Brooklyn"]?.kosher ?? 0
+  const title = kosherGuideTitle(count, dataYear(siteStats.dataAsOf))
   const description = kosherGuideDescription(count)
   const listed = count === 1 ? "listing is" : "listings are"
+  const faqs = [
+    {
+      question: "How many kosher restaurants are in NYC?",
+      answer: `${publishedIn(count, "NYC")} The count is the published listings tagged kosher. The tag is not a certification this directory issues.`,
+    },
+    {
+      question: "How many kosher restaurants are in Manhattan?",
+      answer: `${publishedIn(manhattan, "Manhattan")} ${publishedIn(brooklyn, "Brooklyn")}`,
+    },
+    ...GUIDE_FAQS,
+  ]
   return (
     <GuideLayout guide={guide}>
-      <FAQSchema faqs={GUIDE_FAQS} />
+      <FAQSchema faqs={faqs} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -84,7 +107,7 @@ export default async function KosherGuide() {
             author: guideAuthors(),
             publisher: { "@type": "Organization", name: "Eat Real Food NYC", url: siteUrl },
             datePublished: guide.publishedDate,
-            dateModified: guide.publishedDate,
+            dateModified: siteStats.dataAsOf ?? guide.publishedDate,
             mainEntityOfPage: { "@type": "WebPage", "@id": `${siteUrl}/guides/${guide.slug}` },
           }),
         }}
@@ -96,13 +119,33 @@ export default async function KosherGuide() {
         subtitle={`Kosher Restaurants NYC: ${count.toLocaleString("en-US")} published ${listed} tagged kosher and listed by borough. The tag means the restaurant identifies as kosher or has substantial kosher menu coverage. It is not a certification this directory issues.`}
         stats={[
           { label: "Kosher restaurants", stat: count.toLocaleString("en-US") },
-          { label: "Manhattan", stat: (stats.dietary.byBorough["Manhattan"]?.kosher ?? 0).toLocaleString("en-US") },
-          { label: "Brooklyn", stat: (stats.dietary.byBorough["Brooklyn"]?.kosher ?? 0).toLocaleString("en-US") },
+          { label: "Manhattan", stat: manhattan.toLocaleString("en-US") },
+          { label: "Brooklyn", stat: brooklyn.toLocaleString("en-US") },
           { label: "Boroughs in the directory", stat: "5" },
         ]}
       />
 
       <div className="mx-auto max-w-4xl px-6 py-16">
+        <p className="mb-6 text-lg leading-relaxed" style={{ color: "var(--color-text)" }}>
+          {publishedIn(count, "NYC")}
+        </p>
+        <nav aria-label="Kosher restaurants by borough" className="mb-10 border-y py-4" style={{ borderColor: "var(--hairline)" }}>
+          <p className="eyebrow mb-3">By borough</p>
+          <ul className="flex flex-col gap-2 text-lg sm:flex-row sm:gap-8">
+            <li>
+              <a href="#kosher-restaurants-manhattan" className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
+                Kosher restaurants in Manhattan
+              </a>
+              <span className="tabular"> ({manhattan.toLocaleString("en-US")})</span>
+            </li>
+            <li>
+              <a href="#kosher-restaurants-brooklyn" className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
+                Kosher restaurants in Brooklyn
+              </a>
+              <span className="tabular"> ({brooklyn.toLocaleString("en-US")})</span>
+            </li>
+          </ul>
+        </nav>
         <p className="mb-10 text-lg leading-relaxed" style={{ color: "var(--color-text)" }}>
           NYC DOHMH letter grades for these listings are on the{" "}
           <Link href="/healthy-restaurants/kosher" className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
@@ -112,6 +155,8 @@ export default async function KosherGuide() {
         </p>
         <GuideTOC
           items={[
+            { href: "#kosher-restaurants-manhattan", label: "Kosher restaurants in Manhattan" },
+            { href: "#kosher-restaurants-brooklyn", label: "Kosher restaurants in Brooklyn" },
             { href: "#what-is-kosher", label: "What is kosher?" },
             { href: "#nyc-kosher-scene", label: "NYC's kosher scene" },
             { href: "#best-neighborhoods", label: "Best neighborhoods" },
@@ -135,22 +180,58 @@ export default async function KosherGuide() {
             {
               stat: (stats.dietary.byBorough["Manhattan"]?.["kosher"] ?? 0).toLocaleString(),
               label: "Kosher restaurants in Manhattan",
-              source: "Upper West Side leads the borough",
+              source: "Published listings tagged kosher in Manhattan",
             },
             {
-              stat: (stats.dietary.byBorough["Brooklyn"]?.["kosher"] ?? 0).toLocaleString(),
+              stat: brooklyn.toLocaleString(),
               label: "Kosher restaurants in Brooklyn",
-              source: "Borough Park and Crown Heights",
+              source: "Published listings tagged kosher in Brooklyn",
             },
             {
               stat: stats.dietary.topNeighborhoodsByTag["kosher"]?.[0]?.neighborhood ?? "",
-              label: "Top kosher neighborhood",
+              label: "Neighborhood with the most listings",
               source: `${stats.dietary.topNeighborhoodsByTag["kosher"]?.[0]?.count ?? 0} kosher restaurants`,
             },
           ]}
           sourceNote="A kosher tag is applied when a restaurant identifies as kosher or has substantial kosher menu coverage. It is not a certification this directory issues."
           variant="green"
         />
+
+        <section id="kosher-restaurants-manhattan" className="mb-16 scroll-mt-24">
+          <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+            Kosher restaurants in Manhattan
+          </h2>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">
+            {publishedIn(manhattan, "Manhattan")}
+            {manhattan >= COMBO_MIN_RESTAURANTS ? (
+              <>
+                {" "}
+                <Link href="/nyc/manhattan/kosher-restaurants" className="font-semibold text-jade hover:text-forest">
+                  Kosher listings in Manhattan
+                </Link>{" "}
+                open the borough page.
+              </>
+            ) : null}
+          </p>
+        </section>
+
+        <section id="kosher-restaurants-brooklyn" className="mb-16 scroll-mt-24">
+          <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+            Kosher restaurants in Brooklyn
+          </h2>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">
+            {publishedIn(brooklyn, "Brooklyn")}
+            {brooklyn >= COMBO_MIN_RESTAURANTS ? (
+              <>
+                {" "}
+                <Link href="/nyc/brooklyn/kosher-restaurants" className="font-semibold text-jade hover:text-forest">
+                  Kosher listings in Brooklyn
+                </Link>{" "}
+                open the borough page.
+              </>
+            ) : null}
+          </p>
+        </section>
 
         <section id="what-is-kosher" className="mb-16 scroll-mt-24">
           <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
@@ -286,18 +367,18 @@ export default async function KosherGuide() {
             Frequently asked questions
           </h2>
           <div className="space-y-0 overflow-hidden rounded-2xl border border-gray-100 bg-white">
-            {GUIDE_FAQS.map((faq, i) => (
+            {faqs.map((faq, i) => (
               <FAQItem
-                key={i}
+                key={faq.question}
                 question={faq.question}
                 answer={faq.answer}
-                isLast={i === GUIDE_FAQS.length - 1}
+                isLast={i === faqs.length - 1}
               />
             ))}
           </div>
         </section>
 
-        <GuideReportNote>
+        <GuideReportNote recordDate={siteStats.dataAsOfLabel}>
           Kosher certification and the inspection letter come from different authorities. Letter-grade counts by borough and neighborhood are in the
         </GuideReportNote>
         <GuideCTA

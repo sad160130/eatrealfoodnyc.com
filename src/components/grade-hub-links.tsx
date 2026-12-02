@@ -95,7 +95,7 @@ export default async function GradeHubLinks() {
             <span key={diet.tag}>
               {index > 0 && (index === taggedDiets.length - 1 ? ", and " : ", ")}
               <Link
-                href={`/healthy-restaurants/${diet.tag}`}
+                href={diet.tag === "kosher" ? "/guides/kosher-dining-nyc-guide" : `/healthy-restaurants/${diet.tag}`}
                 className="font-medium text-jade underline underline-offset-2 hover:text-forest"
               >
                 {formatDietaryTag(diet.tag).toLowerCase()} restaurants in NYC

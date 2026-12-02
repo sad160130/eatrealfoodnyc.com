@@ -46,6 +46,29 @@ export default async function HealthyRestaurantsIndexPage() {
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {tags.map(([tag, config]) => {
             const count = countByTag.get(tag) ?? 0
+            const countLine = (
+              <p className="mt-2 text-sm tabular" style={{ color: "var(--color-muted)" }}>
+                {count.toLocaleString("en-US")} published {count === 1 ? "listing" : "listings"}
+              </p>
+            )
+            if (tag === "kosher") {
+              return (
+                <li key={tag} className="border p-5" style={{ borderColor: "var(--hairline)", backgroundColor: "#fff" }}>
+                  <p className="eyebrow" style={{ color: "var(--color-jade)" }}>{config.label}</p>
+                  <p className="mt-2 text-lg font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--color-forest)" }}>
+                    <Link href="/guides/kosher-dining-nyc-guide" className="underline underline-offset-2 hover:text-jade">
+                      Kosher restaurants in NYC
+                    </Link>
+                  </p>
+                  <p className="mt-2 text-sm" style={{ color: "var(--color-text)" }}>
+                    <Link href="/healthy-restaurants/kosher" className="underline underline-offset-2" style={{ color: "var(--color-jade)" }}>
+                      Kosher restaurant health grades
+                    </Link>
+                  </p>
+                  {countLine}
+                </li>
+              )
+            }
             return (
               <li key={tag}>
                 <Link
@@ -57,9 +80,7 @@ export default async function HealthyRestaurantsIndexPage() {
                   <p className="mt-2 text-lg font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--color-forest)" }}>
                     {config.label} restaurants in NYC
                   </p>
-                  <p className="mt-2 text-sm tabular" style={{ color: "var(--color-muted)" }}>
-                    {count.toLocaleString("en-US")} published {count === 1 ? "listing" : "listings"}
-                  </p>
+                  {countLine}
                 </Link>
               </li>
             )
