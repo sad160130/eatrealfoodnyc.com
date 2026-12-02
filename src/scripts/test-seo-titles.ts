@@ -23,6 +23,7 @@ import {
   kosherGuideTitle,
   kosherHealthGradesDescription,
   kosherHealthGradesTitle,
+  kosherNeighborhoodTitle,
   lateNightGuideDescription,
   lateNightGuideTitle,
   neighborhoodTitle,
@@ -262,6 +263,23 @@ for (const count of counts) {
     assert.doesNotMatch(title, /0 Listed/)
   }
   assert.doesNotMatch(title, /Health Grades/)
+}
+const undatedKosher = kosherGuideTitle(82, null)
+assert.match(undatedKosher, /^Kosher Restaurants NYC/)
+assert.doesNotMatch(undatedKosher, /\(20\d{2}\)/)
+assert.ok(undatedKosher.length <= TITLE_MAX, undatedKosher)
+const manhattanKosher = dietBoroughHubTitle("Kosher", "Manhattan", 40, 30, 2026)
+assert.match(manhattanKosher, /Manhattan/)
+assert.doesNotMatch(manhattanKosher, /^Kosher Restaurants NYC\b/)
+for (const neighborhood of ["Midtown", "Prospect Lefferts Gardens", "Washington Heights"]) {
+  for (const gradeA of [0, 4, 18]) {
+    const title = kosherNeighborhoodTitle(neighborhood, gradeA)
+    assert.ok(title.startsWith(neighborhood), title)
+    assert.doesNotMatch(title, /^Kosher Restaurants NYC/)
+    assert.ok(title.length <= TITLE_MAX, `${title.length}: ${title}`)
+    if (gradeA > 0) assert.match(title, /Grade A/)
+    else assert.doesNotMatch(title, /0 Grade A/)
+  }
 }
 
 for (const gradeA of counts) {

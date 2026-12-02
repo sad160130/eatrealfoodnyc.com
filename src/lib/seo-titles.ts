@@ -524,10 +524,12 @@ export function lateNightGuideDescription(input: { restaurants: number; neighbor
 
 /**
  * Guide keeps the "kosher restaurants nyc" query. The count is the published
- * kosher tag total the guide already renders. Year is the caller's data year.
+ * kosher tag total the guide already renders. Year comes from the live
+ * directory record date. A missing year drops the parenthetical. It is never
+ * filled from the build clock.
  */
-export function kosherGuideTitle(count: number, year: number): string {
-  const listed = count > 0 ? `${formatCount(count)} Listed by Borough (${year})` : null
+export function kosherGuideTitle(count: number, year: number | null): string {
+  const listed = count > 0 && year != null ? `${formatCount(count)} Listed by Borough (${year})` : null
   const short = count > 0 ? `${formatCount(count)} Listed` : null
   return fitTitle(
     [
@@ -535,6 +537,20 @@ export function kosherGuideTitle(count: number, year: number): string {
       short ? `Kosher Restaurants NYC | ${short}` : null,
       "Kosher Restaurants NYC",
     ],
+    { allowBrand: false },
+  )
+}
+
+/**
+ * Neighborhood kosher pages. The neighborhood leads, so the title is not the
+ * citywide "Kosher Restaurants NYC" query the guide owns.
+ */
+export function kosherNeighborhoodTitle(neighborhood: string, gradeA: number): string {
+  const place = neighborhood.replace(/\s+/g, " ").trim()
+  const benefit = gradeA > 0 ? `${formatCount(gradeA)} Grade A` : null
+  const lead = `${place} Kosher Restaurants`
+  return fitTitle(
+    [benefit ? `${lead} | ${benefit}` : null, lead, place || "Kosher"],
     { allowBrand: false },
   )
 }

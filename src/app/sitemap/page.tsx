@@ -114,10 +114,14 @@ export default async function HtmlSitemapHub() {
           links={[
             { href: "/healthy-restaurants", label: "Healthy restaurants in NYC" },
             { href: "/healthy-restaurants/grade-a", label: "Grade A restaurants in NYC" },
-            ...Object.entries(DIET_CONFIG).map(([tag, config]) => ({
-              href: `/healthy-restaurants/${tag}`,
-              label: `${config.label} restaurants in NYC`,
-            })),
+            ...Object.entries(DIET_CONFIG).flatMap(([tag, config]) =>
+              tag === "kosher"
+                ? [
+                    { href: "/guides/kosher-dining-nyc-guide", label: "Kosher restaurants in NYC" },
+                    { href: "/healthy-restaurants/kosher", label: "Kosher restaurant health grades" },
+                  ]
+                : [{ href: `/healthy-restaurants/${tag}`, label: `${config.label} restaurants in NYC` }]
+            ),
           ]}
         />
       </section>

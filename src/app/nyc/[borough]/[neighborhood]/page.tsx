@@ -287,9 +287,9 @@ export default async function DietBoroughPage({
               <span className="callout-initial" style={{ color: "var(--color-amber)" }}>✦</span>
               <span className="callout-label">Hidden gems</span>
             </Link>
-            <Link href={`/healthy-restaurants/${tag}`} className="callout">
+            <Link href={tag === "kosher" ? "/guides/kosher-dining-nyc-guide" : `/healthy-restaurants/${tag}`} className="callout">
               <span className="callout-initial">All<span style={{ color: "var(--color-muted)" }}>.</span></span>
-              <span className="callout-label">{config.label} citywide</span>
+              <span className="callout-label">{tag === "kosher" ? "All kosher restaurants" : `${config.label} citywide`}</span>
             </Link>
           </div>
         </div>
@@ -336,7 +336,12 @@ export default async function DietBoroughPage({
           intro="Related pages:"
           links={[
             [ANCHOR_TEXT.boroughHub(boroughName), `/nyc/${boroughSlug}/healthy-restaurants`],
-            [ANCHOR_TEXT.dietHub(config.label), `/healthy-restaurants/${tag}`],
+            ...(tag === "kosher"
+              ? ([
+                  ["kosher restaurants in NYC", "/guides/kosher-dining-nyc-guide"],
+                  ["kosher restaurant health grades", "/healthy-restaurants/kosher"],
+                ] as Array<[string, string]>)
+              : ([[ANCHOR_TEXT.dietHub(config.label), `/healthy-restaurants/${tag}`]] as Array<[string, string]>)),
             [ANCHOR_TEXT.healthGrades, "/guides/nyc-health-grades-explained"],
           ]}
         />

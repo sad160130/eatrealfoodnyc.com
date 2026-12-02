@@ -18,7 +18,8 @@ import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { latestStamp, listingStamp } from "@/lib/listing-stamp"
 import { gradeStatsFor } from "@/lib/hub-grade-stats"
 import { dietCtrDescription, dietCtrTitle, dietHubTitle, fitDescription, kosherHealthGradesDescription, kosherHealthGradesTitle, LOW_CALORIE_NEAR_ME_LEAD, lowCalorieNearMeDescription, lowCalorieNearMeTitle, shortMonth } from "@/lib/seo-titles"
-import { calorieMenuParts, dietFaqs, dietIntro, lowCalorieNearMeFaqs, NYC_CALORIE_LABELING_URL, pluralVerb } from "@/lib/hub-copy"
+import { calorieMenuParts, dietFaqs, dietIntro, kosherGradeFaqs, lowCalorieNearMeFaqs, NYC_CALORIE_LABELING_URL, pluralVerb } from "@/lib/hub-copy"
+import { FOOD_SAFETY_SENTENCE } from "@/lib/nta-grade-share"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { dietCapsule } from "@/lib/answer-capsule"
 import { selectTopPicks, TOP_PICKS_EXPLAINER } from "@/lib/top-picks"
@@ -300,7 +301,9 @@ export default async function DietTypePage({
           <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
             {tag === "low-calorie"
               ? lowCalorieNearMeDescription({ gradeA: gradeSplit.gradeA, latestDate: lowCalorieDate })
-              : capsule}
+              : tag === "kosher"
+                ? kosherHealthGradesDescription({ count: totalCount, gradeA: gradeSplit.gradeA, graded: gradeSplit.graded })
+                : capsule}
           </p>
           {tag === "low-calorie" ? (
             <section className="mt-8" aria-labelledby="low-calorie-near">
@@ -372,11 +375,16 @@ export default async function DietTypePage({
               {" "}by borough. This page is the NYC DOHMH grade breakdown for that set.
             </p>
           ) : null}
-          <h2 className="h2-serif mt-8">How many {config.label.toLowerCase()} restaurants hold a Grade A?</h2>
+          <h2 className="h2-serif mt-8">
+            {tag === "kosher"
+              ? "How are the NYC DOHMH grades split?"
+              : `How many ${config.label.toLowerCase()} restaurants hold a Grade A?`}
+          </h2>
           <p className="mt-3 text-base leading-relaxed" style={{ maxWidth: "62ch" }}>
             {gradeSplit.graded === 0
               ? `None of the ${totalCount.toLocaleString("en-US")} published ${config.label.toLowerCase()} restaurants has a matched NYC DOHMH letter grade.`
               : `${gradeSplit.gradeA.toLocaleString("en-US")} of ${gradeSplit.graded.toLocaleString("en-US")} graded ${config.label.toLowerCase()} restaurants ${pluralVerb(gradeSplit.gradeA, "holds", "hold")} Grade A. ${gradeSplit.gradeB.toLocaleString("en-US")} ${pluralVerb(gradeSplit.gradeB, "holds", "hold")} Grade B and ${gradeSplit.gradeC.toLocaleString("en-US")} ${pluralVerb(gradeSplit.gradeC, "holds", "hold")} Grade C.`}
+            {tag === "kosher" ? ` ${FOOD_SAFETY_SENTENCE}` : ""}
           </p>
 
           {/* What it is — quiet editorial pull, no green box */}
@@ -424,7 +432,7 @@ export default async function DietTypePage({
                 {calorieCopy.afterLink}
               </p>
             </section>
-          ) : (
+          ) : tag === "kosher" ? null : (
             <p className="dek mt-6" style={{ maxWidth: "62ch" }}>
               {dietIntro({
                 label: config.label,
@@ -436,7 +444,7 @@ export default async function DietTypePage({
             </p>
           )}
 
-          {tag === "low-calorie" ? null : (
+          {tag === "low-calorie" || tag === "kosher" ? null : (
           <aside
             className="mt-6 border-l pl-5 py-1"
             style={{
@@ -487,7 +495,11 @@ export default async function DietTypePage({
         {/* ─── Restaurant grid ─── */}
         <div className="mb-12">
           <p className="eyebrow">Listings</p>
-          <h2 className="h2-serif mt-2">Top {Math.min(restaurants.length, 24)} {config.label.toLowerCase()} restaurants</h2>
+          <h2 className="h2-serif mt-2">
+            {tag === "kosher"
+              ? "Published kosher listings"
+              : `Top ${Math.min(restaurants.length, 24)} ${config.label.toLowerCase()} restaurants`}
+          </h2>
           <p className="dek mt-2" style={{ fontSize: "0.95rem" }}>
             {TOP_PICKS_EXPLAINER}
           </p>
@@ -657,6 +669,14 @@ export default async function DietTypePage({
               boroughs: nearBoroughs,
               neighborhoods: nearNeighborhoods,
               latestDate: lowCalorieDate,
+            })
+          : tag === "kosher"
+          ? kosherGradeFaqs({
+              count: totalCount,
+              gradeA: gradeSplit.gradeA,
+              gradeB: gradeSplit.gradeB,
+              gradeC: gradeSplit.gradeC,
+              graded: gradeSplit.graded,
             })
           : dietFaqs({
               label: config.label,
