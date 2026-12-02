@@ -1,4 +1,7 @@
 import assert from "node:assert/strict"
+import { readdirSync, readFileSync, statSync } from "node:fs"
+import { join } from "node:path"
+import { fileURLToPath } from "node:url"
 import {
   buildBreadcrumbList,
   buildHubItemList,
@@ -49,6 +52,33 @@ assert.ok(restaurant.additionalProperty.some((property) => property.value === "N
 assert.ok(restaurant.additionalProperty.some((property) => property.value === 9))
 assert.equal(siteGraph()["@graph"][0].name, "Eat Real Food NYC")
 assert.deepEqual(siteGraph()["@graph"][0].sameAs, ["https://www.youtube.com/@EatRealFoodNYC"])
+const organization = siteGraph()["@graph"][0]
+assert.deepEqual(
+  Object.keys(organization).sort(),
+  ["@id", "@type", "contactPoint", "founder", "logo", "name", "sameAs", "url"],
+)
+assert.equal(organization.logo["@type"], "ImageObject")
+assert.equal(organization.contactPoint["@type"], "ContactPoint")
+assert.equal(JSON.parse(JSON.stringify(siteGraph()))["@graph"][0]["@type"], "Organization")
+const brandFields = ["area" + "Served", "knows" + "About"]
+function sourceFiles(dir: string): string[] {
+  const found: string[] = []
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name)
+    if (statSync(path).isDirectory()) found.push(...sourceFiles(path))
+    else if (name.endsWith(".ts") || name.endsWith(".tsx")) found.push(path)
+  }
+  return found
+}
+const srcRoot = fileURLToPath(new URL("..", import.meta.url))
+for (const folder of ["app", "components", "lib", "data", "config"]) {
+  for (const file of sourceFiles(join(srcRoot, folder))) {
+    const text = readFileSync(file, "utf8")
+    for (const field of brandFields) {
+      assert.equal(text.includes(field), false, `${file} includes ${field}`)
+    }
+  }
+}
 const basedOn = dohmhInspectionDataset("43nn-pn8j")
 assert.equal(basedOn.description.length > 0, true)
 assert.equal(basedOn.url, "https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j")

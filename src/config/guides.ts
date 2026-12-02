@@ -325,6 +325,7 @@ export const GUIDES: GuideArticle[] = [
     readTime: "7 min read",
     featured: false,
     publishedDate: "2026-03-01",
+    updatedDate: "2026-12-02",
     keywords: ["healthy food open late", "healthy restaurants open late", "healthy food places open late", "healthy food open late in nyc"],
     relatedGuides: ["best-healthy-neighborhoods-nyc", "how-eat-healthy-nyc-15-dollars", "hidden-gem-restaurants-nyc"],
     relatedHubPages: [
