@@ -128,7 +128,7 @@ function clockMinutes(clock: string, meridiem: "AM" | "PM"): number | null {
   return minutes
 }
 
-function parsePiece(piece: string): { open: number | "24h"; close: number } | null {
+export function parsePiece(piece: string): { open: number | "24h"; close: number } | null {
   const text = piece.trim()
   if (!text || /^closed$/i.test(text)) return null
   if (/24\s*hours/i.test(text) || /^open\s*24/i.test(text)) return { open: "24h", close: 24 * 60 }

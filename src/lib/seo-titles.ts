@@ -508,10 +508,12 @@ export function breakfastGuideDescription(input: { earlyOpeners: number; gradeA:
   )
 }
 
-export function lateNightGuideLede(input: { restaurants: number; neighborhoods: number }): string {
-  const rest = input.restaurants === 1 ? "restaurant listing" : "restaurant listings"
-  const hood = input.neighborhoods === 1 ? "neighborhood" : "neighborhoods"
-  return `Healthy food open late in NYC means a meal after 10pm. This directory publishes ${input.restaurants.toLocaleString("en-US")} ${rest} across ${input.neighborhoods.toLocaleString("en-US")} ${hood}. Working hours on those listings are what show whether a place is open after 10pm, and a matched NYC DOHMH grade is shown when one is on file. Grade A is a score under 14 points. This guide does not add a restaurant that is not in the published set.`
+export function lateNightGuideLede(input: { openLate: number; gradeA: number }): string {
+  const listings = input.openLate === 1 ? "published listing is" : "published listings are"
+  const hold = input.gradeA === 1 ? "holds" : "hold"
+  const openLate = input.openLate.toLocaleString("en-US")
+  const gradeA = input.gradeA.toLocaleString("en-US")
+  return `Healthy food open late in NYC means a meal after 10pm. ${openLate} ${listings} open past 10pm on at least one day, and ${gradeA} of them ${hold} a matched Grade A. Grade A is a food-safety grade, not a health claim. Hours are the working hours stored on the listing. A close at exactly 10:00 PM does not count.`
 }
 
 export function lateNightGuideDescription(input: { restaurants: number; neighborhoods: number }): string {
