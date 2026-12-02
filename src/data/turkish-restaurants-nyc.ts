@@ -354,7 +354,7 @@ if (CLINTON_NTA.count !== SHEEPSHEAD_NTA.count) {
 
 export const TURKISH_DESCRIPTION = `${formatCount(TURKISH_ESTABLISHMENT_COUNT)} Turkish restaurants are in the NYC inspection file, ${formatCount(TURKISH_BROOKLYN_COUNT)} of them in Brooklyn. ${formatCount(TURKISH_GRADE_A_COUNT)} hold a Grade A. DOHMH dataset ${DOHMH_DATASET_ID}, record date ${DOHMH_RECORD_DATE_LABEL}.`
 
-export const TURKISH_INTRO = `turkish restaurants nyc: ${formatCount(TURKISH_BROOKLYN_COUNT)} of the ${formatCount(TURKISH_ESTABLISHMENT_COUNT)} establishments with cuisine description Turkish are in Brooklyn. ${CLINTON_NTA.name} and ${SHEEPSHEAD_NTA.name} each have ${formatCount(CLINTON_NTA.count)}. ${formatCount(TURKISH_GRADE_A_COUNT)} hold a Grade A citywide. ${formatCount(TURKISH_INSPECTED_COUNT)} have an inspection date after the January 1, 1900 placeholder. ${FOOD_SAFETY_SENTENCE}`
+export const TURKISH_INTRO = `${formatCount(TURKISH_ESTABLISHMENT_COUNT)} establishments in the NYC inspection file list Turkish cuisine; ${formatCount(TURKISH_BROOKLYN_COUNT)} are in Brooklyn. ${CLINTON_NTA.name} and ${SHEEPSHEAD_NTA.name} each have ${formatCount(CLINTON_NTA.count)}. ${formatCount(TURKISH_GRADE_A_COUNT)} hold a Grade A citywide. ${formatCount(TURKISH_INSPECTED_COUNT)} have an inspection date after the January 1, 1900 placeholder. ${FOOD_SAFETY_SENTENCE}`
 
 function olderGradePhrase(grade: string): string {
   if (grade === "A" || grade === "B" || grade === "C") return `Grade ${grade}`

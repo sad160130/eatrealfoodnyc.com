@@ -359,7 +359,7 @@ export const ETHIOPIAN_BOROUGH_ONLY = ETHIOPIAN_RESTAURANTS.filter((row) => !row
 export const ETHIOPIAN_ROW_COUNT = (rawRows as RawRow[]).length
 export const ETHIOPIAN_DESCRIPTION = `${ETHIOPIAN_ESTABLISHMENT_COUNT} Ethiopian restaurants are in the NYC inspection file. ${ETHIOPIAN_GRADE_A_COUNT} hold a Grade A on the latest scored visit. DOHMH dataset ${DOHMH_DATASET_ID}, record date ${DOHMH_RECORD_DATE_LABEL}.`
 
-export const ETHIOPIAN_INTRO = `Ethiopian restaurants NYC: the city inspection file lists ${ETHIOPIAN_ESTABLISHMENT_COUNT} establishments with cuisine description Ethiopian, and ${ETHIOPIAN_GRADE_A_COUNT} hold a Grade A. ${FOOD_SAFETY_SENTENCE}`
+export const ETHIOPIAN_INTRO = `${ETHIOPIAN_ESTABLISHMENT_COUNT} establishments in the NYC inspection file list Ethiopian cuisine, and ${ETHIOPIAN_GRADE_A_COUNT} hold a Grade A. ${FOOD_SAFETY_SENTENCE}`
 
 function olderGradePhrase(grade: string): string {
   if (grade === "A" || grade === "B" || grade === "C") return `Grade ${grade}`
