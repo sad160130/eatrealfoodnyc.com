@@ -6,6 +6,7 @@ import { HEAVY_PLATE_PHOTO_CREDIT, HEAVY_PLATE_PHOTOS } from "@/lib/heavy-plate-
 import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
 import { founderPersons, guideAuthors } from "@/lib/founders"
 import { listingStamp } from "@/lib/listing-stamp"
+import { restaurantTelephone } from "@/lib/phone"
 import { stripReviewMarkup } from "@/lib/review-text"
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
@@ -235,7 +236,7 @@ export function buildRestaurantSchema(restaurant: {
         ? { image: restaurant.photo }
         : {}),
     ...(restaurant.latitude && restaurant.longitude && { geo: { "@type": "GeoCoordinates", latitude: restaurant.latitude, longitude: restaurant.longitude } }),
-    ...(restaurant.phone && { telephone: restaurant.phone }),
+    ...(restaurant.phone && { telephone: restaurantTelephone(restaurant.phone) }),
     ...(sameAs.length === 1 ? { sameAs: sameAs[0] } : sameAs.length > 1 ? { sameAs } : {}),
     ...(hours ? { openingHoursSpecification: hours } : {}),
     ...(restaurant.type ? { servesCuisine: [restaurant.type] } : {}),
