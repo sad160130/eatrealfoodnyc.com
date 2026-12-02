@@ -1,7 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { CLAIM_DIET_TAGS, CLAIM_FIXES } from "@/lib/claim-submission"
+import { CLAIM_HONEYPOT_FIELD } from "@/lib/form-trap"
 
 type Match = { slug: string; name: string; neighborhood: string | null }
 
@@ -18,6 +19,10 @@ export default function ClaimForm({
   const [matches, setMatches] = useState<Match[]>([])
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle")
   const [errorMsg, setErrorMsg] = useState("")
+  const [startedAt, setStartedAt] = useState("")
+  useEffect(() => {
+    setStartedAt(String(Date.now()))
+  }, [])
 
   async function search(event: React.FormEvent) {
     event.preventDefault()
@@ -44,18 +49,30 @@ export default function ClaimForm({
         email: String(form.get("email") ?? ""),
         phone: String(form.get("phone") ?? ""),
         notes: String(form.get("notes") ?? ""),
-        company_website: String(form.get("company_website") ?? ""),
+        [CLAIM_HONEYPOT_FIELD]: String(form.get(CLAIM_HONEYPOT_FIELD) ?? ""),
+        started_at: String(form.get("started_at") ?? ""),
         fixes,
         dietTags,
       }),
     })
-    if (response.ok) {
+    const data = (await response.json().catch(() => null)) as { success?: boolean; ignored?: boolean; accepted?: boolean; error?: string } | null
+    if (!response.ok || !data || data.success !== true) {
+      setErrorMsg(data && typeof data.error === "string" ? data.error : "Something went wrong")
+      setStatus("error")
+      return
+    }
+    // A filled honeypot looks received. Claim has no submit analytics event, so this
+    // return is what keeps an ignored response from being treated as a stored claim.
+    if (data.ignored === true) {
       setStatus("success")
       return
     }
-    const data = await response.json().catch(() => ({}))
-    setErrorMsg(typeof data.error === "string" ? data.error : "Something went wrong")
-    setStatus("error")
+    if (data.accepted !== true) {
+      setErrorMsg("Something went wrong")
+      setStatus("error")
+      return
+    }
+    setStatus("success")
   }
 
   if (status === "success") {
@@ -100,7 +117,18 @@ export default function ClaimForm({
         </ul>
       ) : null}
       <form onSubmit={onSubmit} className="mt-6 grid gap-4">
-        <input type="text" name="company_website" tabIndex={-1} autoComplete="off" className="absolute h-0 w-0 overflow-hidden" aria-hidden="true" />
+        <input type="hidden" name="started_at" value={startedAt} />
+        {/* Opaque name plus display:none. Autofill treats "company" fields as an organization and fills them. */}
+        <div style={{ display: "none" }} aria-hidden="true">
+          <input
+            type="text"
+            name={CLAIM_HONEYPOT_FIELD}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            defaultValue=""
+          />
+        </div>
         <Field label="Name" name="name" required autoComplete="name" />
         <Field label="Role" name="role" required placeholder="Owner, manager, or chef" />
         <Field label="Email" name="email" type="email" required autoComplete="email" />

@@ -7,6 +7,7 @@ import {
   DATA_SAMPLE_SOURCES,
   type DataSampleSource,
 } from "@/lib/data-sample-copy"
+import { inspectStartedAt } from "@/lib/form-trap"
 import { presentGrade } from "@/lib/grade-display"
 
 export const DATA_SAMPLE_LIMIT = 10
@@ -64,10 +65,13 @@ export type DataSampleLead = {
   sourcePath: string
 }
 
+export const DATA_SAMPLE_OUTCOMES = ["sent", "duplicate", "honeypot", "rate_limited", "error"] as const
+export type DataSampleOutcome = (typeof DATA_SAMPLE_OUTCOMES)[number]
+
 export type DataSampleDecision =
   | { ok: true; lead: DataSampleLead }
   | { ok: false; reason: "honeypot" }
-  | { ok: false; reason: "email" | "source" | "length"; error: string }
+  | { ok: false; reason: "too_fast" | "invalid_trap" | "email" | "source" | "length"; error: string }
 
 export type SampleEmailLinks = {
   monthly: string
@@ -296,10 +300,14 @@ export function validateDataSampleRequest(fields: {
   email?: string
   company?: string
   sells?: string
-  company_website?: string
+  honeypot?: string
+  startedAt?: string
   source?: string
+  now?: number
 }): DataSampleDecision {
-  if ((fields.company_website ?? "").trim().length > 0) return { ok: false, reason: "honeypot" }
+  // A filled honeypot is ignored before the email and the timer, so the caller can
+  // answer with a success-shaped `ignored` and skip the store.
+  if ((fields.honeypot ?? "").trim().length > 0) return { ok: false, reason: "honeypot" }
 
   const source = (fields.source ?? "").trim()
   if (!isDataSampleSource(source)) {
@@ -318,6 +326,14 @@ export function validateDataSampleRequest(fields: {
   const sells = singleLine(fields.sells ?? "")
   if (sells.length > DATA_SAMPLE_SELLS_MAX) {
     return { ok: false, reason: "length", error: DATA_SAMPLE_MESSAGES.sells }
+  }
+
+  const clock = inspectStartedAt(fields.startedAt ?? "", fields.now)
+  if (clock === "too_fast") {
+    return { ok: false, reason: "too_fast", error: DATA_SAMPLE_MESSAGES.tooFast }
+  }
+  if (clock !== "ok") {
+    return { ok: false, reason: "invalid_trap", error: DATA_SAMPLE_MESSAGES.refresh }
   }
 
   return {
@@ -359,6 +375,22 @@ export function findDuplicateSample(contents: readonly string[], email: string):
       return false
     }
   })
+}
+
+/**
+ * One line per submission. `source` is the form id (`data_page_top` and the like), never an email.
+ * A source or reason that contains `@` is dropped so a tampered field cannot smuggle an address into logs.
+ */
+export function dataSampleOutcomeLog(outcome: DataSampleOutcome, source: string | null, reason: string | null = null): {
+  event: "data_sample_outcome"
+  outcome: DataSampleOutcome
+  source: string | null
+  reason: string | null
+} {
+  const trimmed = source?.trim() ?? ""
+  const safeSource = trimmed && !trimmed.includes("@") && trimmed.length <= 80 ? trimmed : null
+  const safeReason = reason && !reason.includes("@") && reason.length <= 80 ? reason : null
+  return { event: "data_sample_outcome", outcome, source: safeSource, reason: safeReason }
 }
 
 export function maskEmail(email: string): string {

@@ -1,6 +1,6 @@
 "use client"
 
-import { useRef, useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { track } from "@vercel/analytics"
 import {
   DATA_SAMPLE_BUTTON,
@@ -8,6 +8,7 @@ import {
   DATA_SAMPLE_NOTE,
   type DataSampleSource,
 } from "@/lib/data-sample-copy"
+import { DATA_SAMPLE_HONEYPOT_FIELD } from "@/lib/form-trap"
 
 const fieldClass = "h-11 rounded-md border bg-white px-3 font-normal"
 
@@ -25,6 +26,10 @@ export default function DataSampleForm({
   const pending = useRef(false)
   const [phase, setPhase] = useState<"idle" | "submitting" | "sent" | "duplicate" | "error">("idle")
   const [error, setError] = useState("")
+  const [startedAt, setStartedAt] = useState("")
+  useEffect(() => {
+    setStartedAt(String(Date.now()))
+  }, [])
   const noteId = `${idPrefix}-note`
   const statusId = `${idPrefix}-status`
   const emailId = `${idPrefix}-email`
@@ -59,14 +64,22 @@ export default function DataSampleForm({
         setPhase("error")
         return
       }
+      // A honeypot hit looks sent. It is not a stored request, so it is not counted.
+      if (payload.sample === "ignored") {
+        setPhase("sent")
+        return
+      }
+      if (payload.sample !== "sent" && payload.sample !== "duplicate") {
+        setError(DATA_SAMPLE_MESSAGES.failed)
+        setPhase("error")
+        return
+      }
       if (payload.sample === "duplicate") setPhase("duplicate")
       else setPhase("sent")
-      if (payload.sample === "sent" || payload.sample === "duplicate") {
-        try {
-          track("data_sample_request", { source })
-        } catch {
-          // Analytics must not turn a saved request into an error.
-        }
+      try {
+        track("data_sample_request", { source })
+      } catch {
+        // Analytics must not turn a saved request into an error.
       }
     } catch {
       setError(DATA_SAMPLE_MESSAGES.failed)
@@ -92,20 +105,24 @@ export default function DataSampleForm({
       <form
         action="/api/data-sample"
         method="post"
-        className="relative mt-4 grid gap-3"
+        className="mt-4 grid gap-3"
         onSubmit={onSubmit}
         aria-busy={phase === "submitting"}
         aria-describedby={`${noteId} ${statusId}`}
       >
         <input type="hidden" name="source" value={source} />
-        <input
-          type="text"
-          name="company_website"
-          tabIndex={-1}
-          autoComplete="off"
-          aria-hidden="true"
-          className="absolute h-0 w-0 overflow-hidden"
-        />
+        <input type="hidden" name="started_at" value={startedAt} />
+        {/* Opaque name plus display:none. Autofill treats "company" fields as an organization and fills them. */}
+        <div style={{ display: "none" }} aria-hidden="true">
+          <input
+            type="text"
+            name={DATA_SAMPLE_HONEYPOT_FIELD}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            defaultValue=""
+          />
+        </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <label htmlFor={emailId} className="grid gap-1 text-sm font-medium" style={{ color: "var(--color-forest)" }}>
             Email

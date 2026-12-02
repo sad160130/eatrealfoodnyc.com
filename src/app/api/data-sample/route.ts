@@ -5,22 +5,24 @@ import { prisma } from "@/lib/db"
 import {
   allowDataSampleRequest,
   dataSampleClientIp,
+  dataSampleOutcomeLog,
   dataSampleSubmission,
   DATA_SAMPLE_DEDUPE_MS,
   DATA_SAMPLE_SUBMISSION_TYPE,
   findDuplicateSample,
   isDataSampleSource,
-  maskEmail,
   sampleEmailText,
   validateDataSampleRequest,
+  type DataSampleOutcome,
 } from "@/lib/data-sample"
+import { DATA_SAMPLE_HONEYPOT_FIELD } from "@/lib/form-trap"
 import { sendDataSampleEmail } from "@/lib/data-sample-mail"
 import { loadDataSampleRows, loadNewestInspectionLabel } from "@/lib/data-sample-query"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
-const FIELD_KEYS = ["email", "company", "sells", "company_website", "source"] as const
+const FIELD_KEYS = ["email", "company", "sells", DATA_SAMPLE_HONEYPOT_FIELD, "started_at", "source"] as const
 
 type SampleBody =
   | { ok: true; sample: "sent" | "duplicate" | "ignored" }
@@ -130,21 +132,43 @@ function clientIp(request: NextRequest): string {
   return real ? real.slice(0, 80) : "unknown"
 }
 
+function logSample(outcome: DataSampleOutcome, source: string | null, reason: string | null = null, extra?: { rows?: number; email_status?: string }) {
+  const line = dataSampleOutcomeLog(outcome, source, reason)
+  const emailStatus = extra?.email_status
+  const safeStatus = emailStatus === "sent" || emailStatus === "skipped" || emailStatus === "failed" ? emailStatus : undefined
+  console.info(JSON.stringify({
+    ...line,
+    ...(extra?.rows != null ? { rows: extra.rows } : {}),
+    ...(safeStatus ? { email_status: safeStatus } : {}),
+  }))
+}
+
 export async function POST(request: NextRequest) {
   const fields = await readFields(request)
   if (!fields) {
+    logSample("error", null, "invalid_body")
     return respond(request, 400, { ok: false, error: DATA_SAMPLE_MESSAGES.source }, undefined)
   }
 
-  const decision = validateDataSampleRequest(fields)
+  const decision = validateDataSampleRequest({
+    email: fields.email,
+    company: fields.company,
+    sells: fields.sells,
+    source: fields.source,
+    honeypot: fields[DATA_SAMPLE_HONEYPOT_FIELD],
+    startedAt: fields.started_at,
+  })
   if (!decision.ok) {
     if (decision.reason === "honeypot") {
+      logSample("honeypot", fields.source, null)
       return respond(request, 200, { ok: true, sample: "ignored" }, fields.source)
     }
+    logSample("error", fields.source, decision.reason)
     return respond(request, 400, { ok: false, error: decision.error }, fields.source)
   }
 
   if (!allowDataSampleRequest(clientIp(request))) {
+    logSample("rate_limited", decision.lead.source, null)
     return respond(request, 429, { ok: false, error: DATA_SAMPLE_MESSAGES.limited }, fields.source)
   }
 
@@ -160,21 +184,15 @@ export async function POST(request: NextRequest) {
       select: { content: true },
     })
     if (findDuplicateSample(recent.map((row) => row.content), lead.email)) {
-      console.info(
-        JSON.stringify({
-          event: "data_sample_duplicate",
-          email: maskEmail(lead.email),
-          source: lead.source,
-        })
-      )
+      logSample("duplicate", lead.source, null)
       return respond(request, 200, { ok: true, sample: "duplicate" }, lead.source)
     }
   } catch (error) {
     if (isMissingSubmissionsTable(error)) {
-      console.error(JSON.stringify({ event: "data_sample_store_failed", reason: "missing_table" }))
+      logSample("error", lead.source, "missing_table")
       return respond(request, 503, { ok: false, error: DATA_SAMPLE_MESSAGES.unavailable }, lead.source)
     }
-    console.error(JSON.stringify({ event: "data_sample_store_failed", reason: "lookup" }))
+    logSample("error", lead.source, "lookup")
     return respond(request, 500, { ok: false, error: DATA_SAMPLE_MESSAGES.failed }, lead.source)
   }
 
@@ -183,7 +201,7 @@ export async function POST(request: NextRequest) {
   try {
     ;[rows, newestInspectionLabel] = await Promise.all([loadDataSampleRows(), loadNewestInspectionLabel()])
   } catch {
-    console.error(JSON.stringify({ event: "data_sample_store_failed", reason: "rows" }))
+    logSample("error", lead.source, "rows")
     return respond(request, 500, { ok: false, error: DATA_SAMPLE_MESSAGES.failed }, lead.source)
   }
 
@@ -191,22 +209,14 @@ export async function POST(request: NextRequest) {
     await prisma.userSubmission.create({ data: dataSampleSubmission(lead) })
   } catch (error) {
     if (isMissingSubmissionsTable(error)) {
-      console.error(JSON.stringify({ event: "data_sample_store_failed", reason: "missing_table" }))
+      logSample("error", lead.source, "missing_table")
       return respond(request, 503, { ok: false, error: DATA_SAMPLE_MESSAGES.unavailable }, lead.source)
     }
-    console.error(JSON.stringify({ event: "data_sample_store_failed", reason: "create" }))
+    logSample("error", lead.source, "create")
     return respond(request, 500, { ok: false, error: DATA_SAMPLE_MESSAGES.failed }, lead.source)
   }
 
   const emailed = await sendDataSampleEmail(lead.email, sampleEmailText(rows, undefined, newestInspectionLabel))
-  console.info(
-    JSON.stringify({
-      event: "data_sample_stored",
-      email: maskEmail(lead.email),
-      source: lead.source,
-      rows: rows.length,
-      email_status: emailed,
-    })
-  )
+  logSample("sent", lead.source, null, { rows: rows.length, email_status: emailed })
   return respond(request, 200, { ok: true, sample: "sent" }, lead.source)
 }

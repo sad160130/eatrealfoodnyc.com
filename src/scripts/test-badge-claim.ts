@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs"
 import { badgeKind, badgeSnippet, inspectionLabel, renderBadgeSvg } from "../lib/badge"
-import { claimContent, claimHoneypotTripped, validateClaim } from "../lib/claim-submission"
+import { claimContent, claimOutcomeLog, claimTrapError, inspectClaimTrap, validateClaim } from "../lib/claim-submission"
+import { CLAIM_HONEYPOT_FIELD, FORM_MAX_SUBMIT_MS, FORM_MIN_SUBMIT_MS, honeypotFieldIsOpaque } from "../lib/form-trap"
 
 function assert(condition: boolean, message: string) {
   if (!condition) throw new Error(message)
@@ -50,7 +52,46 @@ const content = claimContent({
 assert(content.includes("Fixes: hours, diet tags"), "corrections are stored as text")
 assert(content.includes("Diet tags: vegan"), "known diet tags are stored")
 assert(!content.includes("made-up") && !content.includes("not-a-fix"), "unknown corrections are dropped")
-assert(claimHoneypotTripped("http://spam"), "a filled honeypot trips")
-assert(!claimHoneypotTripped("  "), "an empty honeypot does not trip")
+const now = 1_700_000_000_000
+const filled = inspectClaimTrap({ honeypot: "http://spam", startedAt: "", now })
+assert(!filled.ok && filled.reason === "honeypot", "a filled honeypot trips before the timer")
+const blank = inspectClaimTrap({ honeypot: "  ", startedAt: String(now - 10_000), now })
+assert(blank.ok, "an empty honeypot does not trip")
+const tooFast = inspectClaimTrap({ honeypot: "", startedAt: String(now - (FORM_MIN_SUBMIT_MS - 1)), now })
+assert(!tooFast.ok && tooFast.reason === "too_fast", "a submit inside the time trap is rejected")
+const onTime = inspectClaimTrap({ honeypot: "", startedAt: String(now - FORM_MIN_SUBMIT_MS), now })
+assert(onTime.ok, "a submit at the time-trap boundary is accepted")
+const stale = inspectClaimTrap({ honeypot: "", startedAt: String(now - FORM_MAX_SUBMIT_MS - 1), now })
+assert(!stale.ok && stale.reason === "invalid", "a day-old timestamp is rejected")
+const missingClock = inspectClaimTrap({ honeypot: "", startedAt: "", now })
+assert(!missingClock.ok && missingClock.reason === "invalid", "a missing timestamp is rejected")
+assert(claimTrapError("too_fast") !== claimTrapError("invalid"), "the timer errors are distinct")
+assert(honeypotFieldIsOpaque(CLAIM_HONEYPOT_FIELD), "the claim honeypot name has no autofill token")
+assert(CLAIM_HONEYPOT_FIELD === "cl_hp_field", "the claim honeypot field is cl_hp_field")
+
+const sentLog = claimOutcomeLog("sent")
+assert(sentLog.event === "claim_outcome" && sentLog.outcome === "sent" && sentLog.source === "/claim", "a stored claim logs sent")
+assert(!("email" in sentLog) && !JSON.stringify(sentLog).includes("@"), "a claim outcome log has no email")
+assert(claimOutcomeLog("honeypot").outcome === "honeypot", "a honeypot logs honeypot")
+assert(claimOutcomeLog("rate_limited").outcome === "rate_limited", "a limited claim logs rate_limited")
+assert(claimOutcomeLog("error", "save_failed").reason === "save_failed", "an error log keeps a closed reason")
+assert(claimOutcomeLog("error", "ada@example.com").reason === null, "a reason that looks like an email is dropped")
+
+const form = readFileSync(new URL("../components/claim-form.tsx", import.meta.url), "utf8")
+const route = readFileSync(new URL("../app/api/claim-listing/route.ts", import.meta.url), "utf8")
+assert(form.includes("CLAIM_HONEYPOT_FIELD"), "the claim form renders the renamed honeypot")
+assert(form.includes('style={{ display: "none" }}'), "the claim honeypot is display:none")
+assert(form.includes('autoComplete="off"'), "the claim honeypot keeps autocomplete off")
+assert(form.includes('name="started_at"'), "the claim form renders the time trap")
+assert(!form.includes("company_website"), "the claim form does not use a company field name")
+assert(form.includes('data.ignored === true'), "the claim form treats ignored as its own state")
+assert(form.indexOf('data.ignored === true') < form.indexOf('data.accepted !== true'), "ignored returns before a real accept")
+assert(!form.includes("track("), "the claim form has no submit analytics event to fire on a honeypot")
+assert(route.includes("CLAIM_HONEYPOT_FIELD"), "the claim route reads the renamed honeypot")
+assert(route.includes("started_at"), "the claim route reads the time trap")
+assert(route.includes('ignored: true'), "a claim honeypot returns ignored")
+assert(route.includes('accepted: true'), "a stored claim returns accepted")
+assert(route.includes("claimOutcomeLog"), "the claim route logs an outcome")
+assert(!route.includes("company_website"), "the claim route does not read a company field name")
 
 console.log("badge and claim tests passed")

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { PARTNER_INQUIRY_EMAIL } from "../config/contact"
 import { DATA_PRODUCT, DOHMH_DATASET } from "../config/data-product"
 import { getCanonicalUrl } from "../config/seo"
@@ -7,6 +8,7 @@ import { DATA_SAMPLE_BUTTON, DATA_SAMPLE_MESSAGES, DATA_SAMPLE_NOTE, DATA_SAMPLE
 import {
   buildSampleRows,
   createAttemptLimiter,
+  dataSampleOutcomeLog,
   dataSampleSubmission,
   DATA_SAMPLE_DEDUPE_MS,
   DATA_SAMPLE_EMAIL_MAX,
@@ -26,6 +28,7 @@ import {
   type SampleSourceRow,
 } from "../lib/data-sample"
 import { dataSampleMessage, sendDataSampleEmail } from "../lib/data-sample-mail"
+import { DATA_SAMPLE_HONEYPOT_FIELD, FORM_MIN_SUBMIT_MS, honeypotFieldIsOpaque } from "../lib/form-trap"
 
 function assert(condition: boolean, message: string) {
   if (!condition) throw new Error(message)
@@ -194,12 +197,16 @@ const unsetLinks = sampleEmailText(emailRows, { monthly: "  ", yearly: "", month
 assert(unsetLinks.includes("Payment link is not set."), "a blank payment link is not replaced with a new URL")
 assert(!unsetLinks.includes("stripe.com"), "a blank payment link does not invent a Stripe URL")
 
+const now = 1_700_000_000_000
+const startedAt = String(now - 10_000)
 const valid = validateDataSampleRequest({
   email: "  Ada@Example.com ",
   company: "  North Pest\n",
   sells: "pest control",
   source: "grades_guide",
-  company_website: "   ",
+  honeypot: "   ",
+  startedAt,
+  now,
 })
 assert(valid.ok === true, "a trimmed email is accepted")
 if (valid.ok) {
@@ -220,10 +227,58 @@ if (valid.ok) {
 
 const honeypot = validateDataSampleRequest({
   email: "not-an-email",
-  company_website: "https://spam.example",
+  honeypot: "https://spam.example",
+  startedAt: "",
   source: "data_page_top",
+  now,
 })
 assert(!honeypot.ok && honeypot.reason === "honeypot", "a filled honeypot is rejected before the email check")
+const tooFast = validateDataSampleRequest({
+  email: "ada@example.com",
+  source: "data_page_top",
+  honeypot: "",
+  startedAt: String(now - (FORM_MIN_SUBMIT_MS - 1)),
+  now,
+})
+assert(!tooFast.ok && tooFast.reason === "too_fast" && tooFast.error === DATA_SAMPLE_MESSAGES.tooFast, "a submit inside the time trap is rejected")
+const missingClock = validateDataSampleRequest({
+  email: "ada@example.com",
+  source: "data_page_bottom",
+  honeypot: "",
+  startedAt: "",
+  now,
+})
+assert(!missingClock.ok && missingClock.reason === "invalid_trap" && missingClock.error === DATA_SAMPLE_MESSAGES.refresh, "a missing timestamp asks for a refresh")
+assert(honeypotFieldIsOpaque(DATA_SAMPLE_HONEYPOT_FIELD), "the sample honeypot name has no autofill token")
+assert(DATA_SAMPLE_HONEYPOT_FIELD === "ds_hp_field", "the sample honeypot field is ds_hp_field")
+const sentLog = dataSampleOutcomeLog("sent", "data_page_top")
+assert(sentLog.event === "data_sample_outcome" && sentLog.outcome === "sent" && sentLog.source === "data_page_top", "a stored sample logs sent")
+assert(!("email" in sentLog) && !JSON.stringify(sentLog).includes("@"), "a sample outcome log has no email")
+assert(dataSampleOutcomeLog("duplicate", "grades_guide").outcome === "duplicate", "a duplicate logs duplicate")
+assert(dataSampleOutcomeLog("honeypot", "data_page_bottom").outcome === "honeypot", "a honeypot logs honeypot")
+assert(dataSampleOutcomeLog("rate_limited", "data_page_top").outcome === "rate_limited", "a limited sample logs rate_limited")
+assert(dataSampleOutcomeLog("error", "data_page_top", "lookup").reason === "lookup", "an error log keeps a closed reason")
+assert(dataSampleOutcomeLog("honeypot", "ada@example.com").source === null, "a source that looks like an email is dropped")
+assert(dataSampleOutcomeLog("error", "data_page_top", "ada@example.com").reason === null, "a reason that looks like an email is dropped")
+
+const form = readFileSync(new URL("../components/data-sample-form.tsx", import.meta.url), "utf8")
+const route = readFileSync(new URL("../app/api/data-sample/route.ts", import.meta.url), "utf8")
+assert(form.includes("DATA_SAMPLE_HONEYPOT_FIELD"), "the sample form renders the renamed honeypot")
+assert(form.includes('style={{ display: "none" }}'), "the sample honeypot is display:none")
+assert(form.includes('autoComplete="off"'), "the sample honeypot keeps autocomplete off")
+assert(form.includes('name="started_at"'), "the sample form renders the time trap")
+assert(!form.includes("company_website"), "the sample form does not use a company field name")
+assert(form.includes('payload.sample === "ignored"'), "the sample form treats ignored as its own state")
+const ignoredAt = form.indexOf('payload.sample === "ignored"')
+const trackAt = form.indexOf('track("data_sample_request"')
+assert(ignoredAt !== -1 && trackAt !== -1 && ignoredAt < trackAt, "ignored returns before the analytics event")
+assert(form.includes('payload.sample !== "sent" && payload.sample !== "duplicate"'), "analytics runs only after a real accept")
+assert(route.includes("DATA_SAMPLE_HONEYPOT_FIELD"), "the sample route reads the renamed honeypot")
+assert(route.includes("started_at"), "the sample route reads the time trap")
+assert(route.includes('sample: "ignored"'), "a sample honeypot returns ignored")
+assert(route.includes("dataSampleOutcomeLog"), "the sample route logs an outcome")
+assert(!route.includes("company_website"), "the sample route does not read a company field name")
+assert(!route.includes("maskEmail"), "the sample route does not log an email")
 
 const badEmail = validateDataSampleRequest({ email: "ada@example", source: "data_page_bottom" })
 assert(!badEmail.ok && badEmail.reason === "email" && badEmail.error === DATA_SAMPLE_MESSAGES.invalid, "an email without a dot is rejected")
@@ -247,6 +302,9 @@ const quoted = validateDataSampleRequest({
   email: "ada@example.com",
   company: 'Cafe "North"',
   source: "data_page_bottom",
+  honeypot: "",
+  startedAt,
+  now,
 })
 assert(quoted.ok === true, "quotes in a company name are accepted")
 if (quoted.ok) {

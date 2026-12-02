@@ -23,4 +23,6 @@ export const DATA_SAMPLE_MESSAGES = {
   source: "That request could not be saved.",
   company: "Shorten the company name to 120 characters.",
   sells: "Shorten what you sell to 160 characters.",
+  tooFast: "Please wait a moment and try the form again.",
+  refresh: "That request could not be saved. Refresh the page and try again.",
 } as const

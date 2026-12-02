@@ -1,3 +1,5 @@
+import { inspectStartedAt } from "@/lib/form-trap"
+
 export const CLAIM_FIXES = ["hours", "photos", "address", "diet tags", "other"] as const
 export type ClaimFix = (typeof CLAIM_FIXES)[number]
 
@@ -47,8 +49,41 @@ export function validateClaim(input: ClaimFields): ClaimError | null {
   return null
 }
 
-export function claimHoneypotTripped(value: string): boolean {
-  return value.trim().length > 0
+export const CLAIM_OUTCOMES = ["sent", "honeypot", "rate_limited", "error"] as const
+export type ClaimOutcome = (typeof CLAIM_OUTCOMES)[number]
+
+export type ClaimTrap =
+  | { ok: true }
+  | { ok: false; reason: "honeypot" | "too_fast" | "invalid" }
+
+/**
+ * Honeypot wins over the timer so a filled trap is not told why it failed.
+ * `startedAt` is unix milliseconds, set in the browser after the form hydrates.
+ */
+export function inspectClaimTrap(input: { honeypot: string; startedAt: string; now?: number }): ClaimTrap {
+  if (input.honeypot.trim().length > 0) return { ok: false, reason: "honeypot" }
+  const clock = inspectStartedAt(input.startedAt, input.now)
+  if (clock === "ok") return { ok: true }
+  return { ok: false, reason: clock === "too_fast" ? "too_fast" : "invalid" }
+}
+
+export function claimTrapError(reason: "too_fast" | "invalid"): string {
+  if (reason === "too_fast") return "Please wait a moment and try the form again."
+  return "That claim could not be saved. Refresh the page and try again."
+}
+
+/**
+ * One line per submission. `reason` is a closed code, never an email address.
+ * A reason that contains `@` is dropped.
+ */
+export function claimOutcomeLog(outcome: ClaimOutcome, reason: string | null = null): {
+  event: "claim_outcome"
+  outcome: ClaimOutcome
+  source: "/claim"
+  reason: string | null
+} {
+  const safe = reason && !reason.includes("@") ? reason : null
+  return { event: "claim_outcome", outcome, source: "/claim", reason: safe }
 }
 
 export function claimContent(input: ClaimFields): string {
