@@ -136,7 +136,7 @@ export default function PolishRestaurantsNyc() {
             </Link>
             . The same inspection-file method is on{" "}
             <Link href="/guides/peruvian-restaurants-nyc" className="font-semibold text-jade hover:text-forest">
-              peruvian restaurants nyc
+              Peruvian restaurants NYC
             </Link>{" "}
             and{" "}
             <Link href="/guides/ethiopian-restaurants-nyc" className="font-semibold text-jade hover:text-forest">

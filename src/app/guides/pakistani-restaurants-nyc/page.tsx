@@ -160,15 +160,15 @@ export default function PakistaniRestaurantsNyc() {
             </Link>
             . The same inspection-file method is on{" "}
             <Link href="/guides/turkish-restaurants-nyc" className="font-semibold text-jade hover:text-forest">
-              turkish restaurants nyc
+              Turkish restaurants NYC
             </Link>
             ,{" "}
             <Link href="/guides/polish-restaurants-nyc" className="font-semibold text-jade hover:text-forest">
-              polish restaurants nyc
+              Polish restaurants NYC
             </Link>
             ,{" "}
             <Link href="/guides/peruvian-restaurants-nyc" className="font-semibold text-jade hover:text-forest">
-              peruvian restaurants nyc
+              Peruvian restaurants NYC
             </Link>
             , and{" "}
             <Link href="/guides/ethiopian-restaurants-nyc" className="font-semibold text-jade hover:text-forest">

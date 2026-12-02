@@ -287,7 +287,7 @@ export const POLISH_GREENPOINT_GRADE_A_COUNT = POLISH_GREENPOINT.filter((row) =>
 
 export const POLISH_DESCRIPTION = `${formatCount(POLISH_ESTABLISHMENT_COUNT)} Polish restaurants are in the NYC inspection file, ${formatCount(POLISH_GREENPOINT_COUNT)} of them in Greenpoint. ${formatCount(POLISH_GRADE_A_COUNT)} hold a Grade A. DOHMH dataset ${DOHMH_DATASET_ID}, record date ${DOHMH_RECORD_DATE_LABEL}.`
 
-export const POLISH_INTRO = `polish restaurants nyc: ${formatCount(POLISH_GREENPOINT_COUNT)} of the ${formatCount(POLISH_ESTABLISHMENT_COUNT)} establishments with cuisine description Polish are in Greenpoint, Brooklyn. ${formatCount(POLISH_GREENPOINT_GRADE_A_COUNT)} of those ${formatCount(POLISH_GREENPOINT_COUNT)} hold a Grade A, and ${formatCount(POLISH_GRADE_A_COUNT)} hold a Grade A citywide. ${formatCount(POLISH_INSPECTED_COUNT)} have an inspection date after the January 1, 1900 placeholder. ${FOOD_SAFETY_SENTENCE}`
+export const POLISH_INTRO = `${formatCount(POLISH_ESTABLISHMENT_COUNT)} establishments in the NYC inspection file list Polish cuisine; ${formatCount(POLISH_GREENPOINT_COUNT)} are in Greenpoint, Brooklyn. ${formatCount(POLISH_GREENPOINT_GRADE_A_COUNT)} of those ${formatCount(POLISH_GREENPOINT_COUNT)} hold a Grade A, and ${formatCount(POLISH_GRADE_A_COUNT)} hold a Grade A citywide. ${formatCount(POLISH_INSPECTED_COUNT)} have an inspection date after the January 1, 1900 placeholder. ${FOOD_SAFETY_SENTENCE}`
 
 function olderGradePhrase(grade: string): string {
   if (grade === "A" || grade === "B" || grade === "C") return `Grade ${grade}`

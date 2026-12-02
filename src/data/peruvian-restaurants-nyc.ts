@@ -284,7 +284,7 @@ export const PERUVIAN_UNMATCHED = unmatchedListings as UnmatchedListing[]
 
 export const PERUVIAN_DESCRIPTION = `${formatCount(PERUVIAN_ESTABLISHMENT_COUNT)} Peruvian restaurants are in the NYC inspection file. ${formatCount(PERUVIAN_GRADE_A_COUNT)} hold a Grade A on the latest scored visit. DOHMH dataset ${DOHMH_DATASET_ID}, record date ${DOHMH_RECORD_DATE_LABEL}.`
 
-export const PERUVIAN_INTRO = `peruvian restaurants nyc: the city inspection file lists ${formatCount(PERUVIAN_ESTABLISHMENT_COUNT)} establishments with cuisine description Peruvian, and ${formatCount(PERUVIAN_GRADE_A_COUNT)} hold a Grade A. ${formatCount(PERUVIAN_INSPECTED_COUNT)} have an inspection date after the January 1, 1900 placeholder. ${FOOD_SAFETY_SENTENCE}`
+export const PERUVIAN_INTRO = `${formatCount(PERUVIAN_ESTABLISHMENT_COUNT)} establishments in the NYC inspection file list Peruvian cuisine, and ${formatCount(PERUVIAN_GRADE_A_COUNT)} hold a Grade A. ${formatCount(PERUVIAN_INSPECTED_COUNT)} have an inspection date after the January 1, 1900 placeholder. ${FOOD_SAFETY_SENTENCE}`
 
 function olderGradePhrase(grade: string): string {
   if (grade === "A" || grade === "B" || grade === "C") return `Grade ${grade}`
