@@ -1,7 +1,8 @@
 import assert from "node:assert/strict"
 import { GUIDES } from "../config/guides"
 import { calorieMenuParts, lowCalorieNearMeFaqs, NYC_CALORIE_MENU_ANSWER } from "../lib/hub-copy"
-import { formatInspectionMonth } from "../lib/seo-titles"
+import { formatInspectionMonth, gradeAHubTitle } from "../lib/seo-titles"
+import { displayListingName, streetFromAddress } from "../lib/listing-display-name"
 import {
   DESCRIPTION_MAX,
   GUIDE_DESCRIPTIONS,
@@ -600,6 +601,17 @@ for (const faq of lowCalorieFaqs) {
   assert.doesNotMatch(faq.answer, /\$/)
   assert.doesNotMatch(faq.answer, /\d+ calories/)
 }
+
+const bronxTitle = boroughHubTitle("Bronx", 66, 2026)
+assert.ok(bronxTitle.includes("the Bronx"), bronxTitle)
+assert.ok(bronxTitle.length <= TITLE_MAX, bronxTitle)
+assert.equal(gradeAHubTitle("Williamsburg", 36, "Nov 2026"), "Grade A Restaurants in Williamsburg (36, Nov 2026)")
+assert.ok(gradeAHubTitle("Upper East Side", 27, "Nov 2026").length <= TITLE_MAX)
+assert.equal(streetFromAddress("65 Bleecker St, New York, NY 10012"), "65 Bleecker St")
+const puraCounts = new Map([["Pura Vida Miami", 2]])
+assert.equal(displayListingName("Pura Vida Miami", "65 Bleecker St, New York, NY 10012", puraCounts), "Pura Vida Miami, 65 Bleecker St")
+assert.equal(displayListingName("Pura Vida Miami", "98 Kenmare St, New York, NY 10012", puraCounts), "Pura Vida Miami, 98 Kenmare St")
+assert.equal(displayListingName("Solo Cafe", "1 Main St, New York, NY 10001", puraCounts), "Solo Cafe")
 
 console.log("seo title tests passed")
 for (const guide of GUIDES) {

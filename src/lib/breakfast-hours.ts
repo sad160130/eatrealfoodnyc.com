@@ -42,6 +42,7 @@ export interface BreakfastSourceRow {
   inspection_score: number | null
   inspection_date: string | null
   working_hours: string | null
+  address?: string | null
 }
 
 export interface BreakfastSpot {
@@ -55,6 +56,7 @@ export interface BreakfastSpot {
   inspectionDateLabel: string
   weekdayOpenLabel: string
   weekdayOpenDetail: string
+  address: string | null
 }
 
 export interface BreakfastBorough {
@@ -239,6 +241,7 @@ function toSpot(row: BreakfastSourceRow, opening: WeekdayOpening): BreakfastSpot
     inspectionDateLabel: parsed ? formatLongDate(parsed) : "Date not on file",
     weekdayOpenLabel: opening.label,
     weekdayOpenDetail: opening.detail,
+    address: row.address ?? null,
   }
 }
 

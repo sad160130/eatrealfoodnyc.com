@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 import Link from "next/link"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/db"
-import { neighborhoodToSlug, parseDietaryTags } from "@/lib/utils"
+import { hrefWithQuery, neighborhoodToSlug, parseDietaryTags, spokenBorough } from "@/lib/utils"
 import { selectTopPicks } from "@/lib/top-picks"
 import { getCanonicalUrl } from "@/config/seo"
 import { BOROUGH_MAP } from "@/config/boroughs"
@@ -33,6 +33,9 @@ import { BoroughGradeContext } from "@/components/inspection-context"
 import { HubRecord } from "@/components/hub-record"
 import { hubStamp } from "@/lib/hub-record"
 import { formatLongDate } from "@/lib/inspection-dates"
+import { CLOSURES_HUB_PATH } from "@/lib/restaurant-closures"
+import { displayListingName } from "@/lib/listing-display-name"
+import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
 
 export async function generateStaticParams() {
   return ["manhattan", "brooklyn", "queens", "bronx", "staten-island"].map((borough) => ({
@@ -64,7 +67,7 @@ export async function generateMetadata({
   const description = manhattan
     ? manhattanHubDescription({ count: stats.count, gradeA: stats.gradeA, latestMonth: dataMonth })
     : fitDescription(
-        [`${stats.count.toLocaleString("en-US")} healthy restaurants in ${name} for ${year}. ${stats.gradeA.toLocaleString("en-US")} hold an official NYC DOHMH Grade A.`],
+        [`${stats.count.toLocaleString("en-US")} healthy restaurants in ${spokenBorough(name)} for ${year}. ${stats.gradeA.toLocaleString("en-US")} hold an official NYC DOHMH Grade A.`],
         [dataMonth ? `Matched inspections as of ${dataMonth}.` : ""].filter(Boolean)
       )
   return {
@@ -96,7 +99,7 @@ export default async function BoroughPage({
     business_status: "OPERATIONAL" as const,
     is_published: true,
   }
-  const [restaurantRows, ratingAgg, snapshot] = await Promise.all([
+  const [restaurantRows, ratingAgg, snapshot, nameCounts] = await Promise.all([
     prisma.restaurant.findMany({
       where: listedWhere,
       orderBy: [{ priorityRank: "desc" }, { rating: "desc" }, { reviews: "desc" }],
@@ -106,6 +109,7 @@ export default async function BoroughPage({
       _avg: { rating: true },
     }),
     getDirectorySnapshot(),
+    getSharedDisplayNameCounts(),
   ])
   const restaurants = await withPartnerStatus(restaurantRows)
   // One pass over the same published rows that render the sections below.
@@ -226,7 +230,7 @@ export default async function BoroughPage({
           </p>
 
           <h1 className="display-1 mt-3">
-            {boroughName === "Manhattan" ? "Healthy food in Manhattan" : `Healthy restaurants in ${boroughName}`}
+            {boroughName === "Manhattan" ? "Healthy food in Manhattan" : `Healthy restaurants in ${spokenBorough(boroughName)}`}
           </h1>
           <HubRecord
             place={boroughName}
@@ -248,6 +252,11 @@ export default async function BoroughPage({
             </p>
           )}
           <BoroughGradeContext borough={boroughName} />
+          <p className="mt-3 text-sm" style={{ maxWidth: "62ch" }}>
+            <Link href={CLOSURES_HUB_PATH} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+              closures in {spokenBorough(boroughName)}
+            </Link>
+          </p>
 
           {/* Inline stats — mid-dot separators, tabular nums, no pipes */}
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
@@ -284,7 +293,7 @@ export default async function BoroughPage({
 
           {/* Quick filters — homepage callout pattern, scaled down */}
           <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <Link href={`/search?borough=${boroughName}&open=true`} className="callout">
+            <Link href={hrefWithQuery("/search", { borough: boroughName, open: "true" })} className="callout">
               <span className="callout-initial">O<span style={{ color: "var(--color-muted)" }}>.</span></span>
               <span className="callout-label">Open right now</span>
               <span className="callout-pulse" aria-hidden="true" />
@@ -297,7 +306,7 @@ export default async function BoroughPage({
               <span className="callout-initial" style={{ color: "var(--color-amber)" }}>✦</span>
               <span className="callout-label">Hidden gems</span>
             </Link>
-            <Link href={`/map?borough=${boroughName}`} className="callout">
+            <Link href={hrefWithQuery("/map", { borough: boroughName })} className="callout">
               <span className="callout-initial">M<span style={{ color: "var(--color-muted)" }}>.</span></span>
               <span className="callout-label">Map view</span>
             </Link>
@@ -426,6 +435,7 @@ export default async function BoroughPage({
                             <RestaurantCard
                               key={restaurant.id}
                               restaurant={restaurant}
+                              displayName={displayListingName(restaurant.name, restaurant.address, nameCounts)}
                               priority={neighborhoodIndex === 0 && index < 4}
                               gradeLinkLabel="NYC DOHMH grade"
                             />

@@ -17,6 +17,11 @@ import {
   eventsInWindow,
   leadMonth,
   matchPublishedListing,
+  CLOSURES_HUB_TITLE,
+  closuresHubDescription,
+  closuresWeekLead,
+  closuresWeekParagraph,
+  closureFaqs,
   monthAnswer,
   monthNeedsSoFar,
   parseClosureMonthSlug,
@@ -109,8 +114,27 @@ for (const label of ["November 2026", "September 2026", "December 2026"]) {
   const title = fitTitle([`NYC restaurant closures, ${label}`], { allowBrand: true })
   assert.ok(title.length <= TITLE_MAX, `${title.length}: ${title}`)
 }
-const hubTitle = fitTitle(["NYC restaurant closures"], { allowBrand: true })
-assert.ok(hubTitle.length <= TITLE_MAX, hubTitle)
+assert.equal(CLOSURES_HUB_TITLE, "NYC Restaurants Closed by the Health Department This Week")
+assert.ok(CLOSURES_HUB_TITLE.length <= TITLE_MAX, CLOSURES_HUB_TITLE)
+const weekLead = closuresWeekLead(report)
+assert.match(weekLead, /2 closures Nov 24–Nov 30/)
+assert.doesNotMatch(weekLead, /November 2026 has/)
+const hubDescription = closuresHubDescription(report)
+assert.ok(hubDescription.length <= DESCRIPTION_MAX, String(hubDescription.length))
+assert.ok(hubDescription.startsWith(weekLead), hubDescription)
+for (const month of ["2026-11", "2026-12", "2025-09"]) {
+  assert.notEqual(hubDescription, monthAnswer(report, month, NOW))
+}
+assert.match(closuresWeekParagraph(report), /last 7 days/)
+assert.equal(
+  closureFaqs(report, NOW)[0]?.question,
+  "Which NYC restaurants were closed by the health department this week?"
+)
+const emptyWeek = buildClosuresReport(
+  [row({ camis: "8", inspectionDate: "2026-11-24T00:00:00.000", action: CLOSED_ACTION, dba: "LATEST" })],
+  { recordDate: "2026-12-01T06:00:00.000", inspectionMax: "2026-11-24T00:00:00.000" }
+)
+assert.equal(closuresWeekLead(emptyWeek), "0 closures Nov 25–Dec 1; latest Nov 24")
 
 const listings: ListingRef[] = [
   { slug: "empire-wok", name: "Empire Wok", borough: "Bronx", address: "1230 Castle Hill Avenue, Bronx, NY 10462", inspectionCamis: null },
@@ -143,5 +167,17 @@ for (const file of [
   const source = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8")
   assert.match(source, /export const revalidate = 86400/, `${file} revalidate must be a literal`)
 }
+
+const sitemap = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8")
+assert.match(sitemap, /getClosuresRecordDay/)
+assert.match(sitemap, /path === CLOSURES_HUB_PATH \? closureLastMod/)
+const boroughHub = readFileSync(new URL("../app/nyc/[borough]/healthy-restaurants/page.tsx", import.meta.url), "utf8")
+assert.match(boroughHub, /closures in \{spokenBorough\(boroughName\)\}/)
+assert.match(boroughHub, /hrefWithQuery\("\/search"/)
+assert.match(boroughHub, /hrefWithQuery\("\/map"/)
+const home = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8")
+assert.match(home, /href="\/data\/nyc-restaurant-closures"/)
+const footer = readFileSync(new URL("../components/footer.tsx", import.meta.url), "utf8")
+assert.match(footer, /href: "\/data\/nyc-restaurant-closures"/)
 
 console.log("restaurant closures tests passed")

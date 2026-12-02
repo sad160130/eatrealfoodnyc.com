@@ -10,6 +10,7 @@
  */
 
 import { parseInspectionDate } from "./inspection-dates"
+import { spokenBorough } from "./utils"
 
 export function shortMonth(date: Date | null | undefined): string | null {
   if (!date) return null
@@ -67,7 +68,7 @@ export function fitDescription(head: string[], tails: string[], max = DESCRIPTIO
     const next = `${text} ${tail}`.replace(/\s+/g, " ").trim()
     if (next.length <= max) return next
   }
-  return text
+  return text.length <= max ? text : clipText(text, max)
 }
 
 const INNER_MAX = TITLE_MAX - TITLE_TEMPLATE_SUFFIX.length
@@ -450,16 +451,13 @@ function formatCount(value: number): string {
  */
 export function breakfastGuideTitle(gradeA: number): string {
   const count = formatCount(gradeA)
-  const spots = gradeA === 1 ? "Spot" : "Spots"
-  // The query lead plus the live count is 60–65 characters. TITLE_CAP is the
-  // ceiling; a shorter rung is used only when a count would pass it.
   return fitTitle(
     [
-      gradeA > 0 ? `Healthy Breakfast Near Me (NYC): ${count} Grade A ${spots} Open by 8 AM` : null,
+      gradeA > 0 ? `Healthy Breakfast Near Me (NYC): ${count} Grade A Open by 8 AM` : null,
       gradeA > 0 ? `Healthy Breakfast Near Me (NYC): ${count} Grade A` : null,
       "Healthy Breakfast Near Me (NYC)",
     ],
-    { allowBrand: false, max: TITLE_CAP },
+    { allowBrand: false, max: TITLE_MAX, cap: TITLE_MAX },
   )
 }
 
@@ -694,10 +692,11 @@ export function homeTitle(gradeA: number, year: number): string {
 }
 
 export function neighborhoodHubTitle(hood: string, borough: string, gradeA: number, year: number): string {
+  const place = `${hood}, ${spokenBorough(borough)}`
   const count = gradeA > 0 ? `${gradeA.toLocaleString("en-US")} Grade A` : null
   return fitTitle(
     [
-      count ? `Healthy Restaurants in ${hood}, ${borough} | ${count}` : null,
+      count ? `Healthy Restaurants in ${place} | ${count}` : null,
       count ? `Healthy Restaurants in ${hood} ${year} | ${count}` : null,
       count ? `Healthy Restaurants in ${hood} | ${count}` : null,
       count ? `Healthy Restaurants, ${hood} | ${count}` : null,
@@ -708,15 +707,39 @@ export function neighborhoodHubTitle(hood: string, borough: string, gradeA: numb
 }
 
 export function boroughHubTitle(borough: string, gradeA: number, year: number): string {
+  const place = spokenBorough(borough)
   const count = gradeA > 0 ? `${gradeA.toLocaleString("en-US")} Grade A` : null
   return fitTitle(
     [
-      count ? `Healthy Restaurants in ${borough} ${year} | ${count}` : null,
-      count ? `Healthy ${borough} Restaurants ${year} | ${count}` : null,
-      `Healthy Restaurants in ${borough} ${year}`,
-      `Healthy Restaurants in ${borough}`,
+      count ? `Healthy Restaurants in ${place} ${year} | ${count}` : null,
+      count ? `Healthy Restaurants in ${place} | ${count}` : null,
+      `Healthy Restaurants in ${place} ${year}`,
+      `Healthy Restaurants in ${place}`,
     ],
     { allowBrand: false }
+  )
+}
+
+/** "Nov 2026" from a "November 2026" inspection month. */
+export function shortGradeMonth(label: string | null): string | null {
+  if (!label) return null
+  const match = /^([A-Za-z]+)\s+(\d{4})$/.exec(label.trim())
+  if (!match) return label
+  return `${match[1].slice(0, 3)} ${match[2]}`
+}
+
+/** Grade A hub title: "Grade A Restaurants in {Area} ({n}, {Mon YYYY})". */
+export function gradeAHubTitle(area: string, total: number, month: string | null): string {
+  const count = total.toLocaleString("en-US")
+  const dated = month ? `${count}, ${month}` : count
+  return fitTitle(
+    [
+      `Grade A Restaurants in ${area} (${dated})`,
+      `Grade A in ${area} (${dated})`,
+      `Grade A in ${area} (${count})`,
+      `Grade A in ${area}`,
+    ],
+    { allowBrand: false, max: TITLE_MAX, cap: TITLE_MAX }
   )
 }
 
@@ -803,10 +826,11 @@ export function gradeAPageDescription(input: {
   if (full.length <= DESCRIPTION_MAX) return full
   const shorter = [lead, pageBit].filter(Boolean).join(" ")
   if (shorter.length <= DESCRIPTION_MAX) return shorter
-  return pageBit || lead
+  return clipText(pageBit || lead, DESCRIPTION_MAX)
 }
 
 export function dietBoroughHubTitle(label: string, borough: string, count: number, gradeA: number, year: number): string {
+  const place = spokenBorough(borough)
   const bits = [
     count > 0 ? `${count.toLocaleString("en-US")} Listed` : null,
     gradeA > 0 ? `${gradeA.toLocaleString("en-US")} Grade A` : null,
@@ -814,10 +838,10 @@ export function dietBoroughHubTitle(label: string, borough: string, count: numbe
   const listed = bits.join(", ")
   return fitTitle(
     [
-      listed ? `${label} Restaurants in ${borough} ${year} | ${listed}` : null,
-      listed ? `${label} Restaurants in ${borough} | ${listed}` : null,
-      listed ? `${label} in ${borough} | ${listed}` : null,
-      `${label} Restaurants in ${borough}`,
+      listed ? `${label} Restaurants in ${place} ${year} | ${listed}` : null,
+      listed ? `${label} Restaurants in ${place} | ${listed}` : null,
+      listed ? `${label} in ${place} | ${listed}` : null,
+      `${label} Restaurants in ${place}`,
     ],
     { allowBrand: false }
   )

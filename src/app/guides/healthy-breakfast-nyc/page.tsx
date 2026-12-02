@@ -18,6 +18,9 @@ import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
 import { getBuiltNeighborhoodHubs, hubKey } from "@/lib/neighborhood-hubs"
 import { formatLongDate } from "@/lib/inspection-dates"
 import { ClaimListingCta } from "@/components/product-ctas"
+import { displayListingName } from "@/lib/listing-display-name"
+import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
+import { getSiteStats } from "@/lib/site-stats"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
 const guide = getGuideBySlug("healthy-breakfast-nyc")!
@@ -112,7 +115,13 @@ export async function generateMetadata(): Promise<Metadata> {
 const linkClass = "font-medium text-jade underline underline-offset-2 hover:text-forest"
 
 export default async function HealthyBreakfastGuide() {
-  const [data, hubs] = await Promise.all([getBreakfastGuideData(), getBuiltNeighborhoodHubs()])
+  const [data, hubs, nameCounts, siteStats] = await Promise.all([
+    getBreakfastGuideData(),
+    getBuiltNeighborhoodHubs(),
+    getSharedDisplayNameCounts(),
+    getSiteStats(),
+  ])
+  const spotName = (spot: { name: string; address: string | null }) => displayListingName(spot.name, spot.address, nameCounts)
   const description = breakfastGuideDescription({ earlyOpeners: data.earlyOpeners, gradeA: data.gradeA })
   const gradedNeighborhoods = data.neighborhoods.filter((row) => row.gradeA > 0)
   const neighborhoodRows = gradedNeighborhoods.slice(0, BREAKFAST_NEIGHBORHOOD_TABLE_LIMIT)
@@ -178,7 +187,7 @@ export default async function HealthyBreakfastGuide() {
         description: `${data.listed.length} published Grade A restaurants that open by 8 AM on weekdays, up to 10 per borough.`,
         siteUrl,
         restaurants: data.listed.map((spot) => ({
-          name: spot.name,
+          name: spotName(spot),
           slug: spot.slug,
           rating: spot.rating,
           reviews: spot.reviews,
@@ -364,7 +373,7 @@ export default async function HealthyBreakfastGuide() {
                           </span>
                           <div className="min-w-0">
                             <Link href={`/restaurants/${spot.slug}`} className="font-semibold underline-offset-4 hover:underline" style={{ color: "var(--color-jade)" }}>
-                              {spot.name}
+                              {spotName(spot)}
                             </Link>
                             <p className="mt-1 text-sm" style={{ color: "var(--color-text)" }} title={spot.weekdayOpenDetail}>
                               {spot.neighborhood ?? "Neighborhood not on file"}
@@ -416,7 +425,7 @@ export default async function HealthyBreakfastGuide() {
           </div>
         </section>
 
-        <GuideReportNote>
+        <GuideReportNote recordDate={siteStats.dataAsOfLabel}>
           An early opening time is not an inspection result. The share of letter-graded restaurants that hold an A is in the
         </GuideReportNote>
         <section id="faq" className="mb-16 scroll-mt-24">

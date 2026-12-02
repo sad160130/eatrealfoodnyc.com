@@ -31,6 +31,7 @@ export const getBreakfastGuideData = cache(async (): Promise<BreakfastGuideData>
       inspection_score: true,
       inspection_date: true,
       working_hours: true,
+      address: true,
     },
   })
   return buildBreakfastGuideData(rows)

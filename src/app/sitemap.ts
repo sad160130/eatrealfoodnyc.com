@@ -17,6 +17,7 @@ import {
 } from "@/lib/grade-a"
 import { listNeighborhoodDietCombos, neighborhoodDietPath } from "@/lib/neighborhood-diet"
 import { CLOSURES_HUB_PATH, closureSitemapPaths, nycCalendarDay } from "@/lib/restaurant-closures"
+import { getClosuresRecordDay } from "@/lib/restaurant-closures-load"
 import { HOLIDAY_CATERING_PATH } from "@/lib/holiday-catering"
 import { neighborhoodGradeALastMod } from "@/lib/grade-a-freshness"
 import { listingStamp, latestStamp } from "@/lib/listing-stamp"
@@ -99,6 +100,7 @@ function entry(
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com").replace(/\/$/, "")
+  const closureLastMod = asDate(await getClosuresRecordDay())
 
   const restaurants = await prisma.restaurant.findMany({
     where: { is_published: true, business_status: "OPERATIONAL" },
@@ -265,7 +267,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         siteUrl,
         path,
         path === CLOSURES_HUB_PATH ? 0.9 : 0.7,
-        path === CLOSURES_HUB_PATH || path.endsWith(nycCalendarDay(new Date()).slice(0, 7)) ? "daily" : "monthly"
+        path === CLOSURES_HUB_PATH || path.endsWith(nycCalendarDay(new Date()).slice(0, 7)) ? "daily" : "monthly",
+        path === CLOSURES_HUB_PATH ? closureLastMod : undefined
       )
     ),
   ]

@@ -2,7 +2,7 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/db"
 import { pageMeta } from "@/lib/page-meta"
-import { buildPipeTitle, gradeAPageDescription, gradeAPagedTitle } from "@/lib/seo-titles"
+import { gradeAHubTitle, gradeAPageDescription, gradeAPagedTitle, shortGradeMonth } from "@/lib/seo-titles"
 import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
 import { withPartnerStatus } from "@/lib/partner-status-db"
 import RestaurantCard from "@/components/restaurant-card"
@@ -21,7 +21,9 @@ import {
   gradeAPageCount,
   latestGradeAMonth,
 } from "@/lib/grade-a"
-import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
+import { boroughToSlug, neighborhoodToSlug, spokenBorough } from "@/lib/utils"
+import { displayListingName } from "@/lib/listing-display-name"
+import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
 import { HubRecord } from "@/components/hub-record"
 import { neighborhoodGradeAPageUpdated } from "@/lib/grade-a-freshness"
 import { hubStamp } from "@/lib/hub-record"
@@ -29,7 +31,7 @@ import { gradeAListAnswer, gradeAListQuestion } from "@/lib/grade-a-faq"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
 import { ExplainerAudio } from "@/components/explainer-audio"
-import { WilliamsburgCityFile } from "@/components/williamsburg-city-file"
+import { WilliamsburgCityFile, williamsburgCityFileFaqs } from "@/components/williamsburg-city-file"
 
 export interface GradeAScope {
   boroughName?: string
@@ -39,8 +41,26 @@ export interface GradeAScope {
 
 function placeLabel(scope: GradeAScope) {
   if (scope.neighborhoodName) return scope.neighborhoodName
-  if (scope.boroughName) return scope.boroughName
+  if (scope.boroughName) return spokenBorough(scope.boroughName)
   return "New York City"
+}
+
+function mergeFaqs<T extends { question: string }>(base: T[], extra: T[]): T[] {
+  const seen = new Set<string>()
+  const merged: T[] = []
+  for (const faq of base) {
+    const override = extra.find((item) => item.question === faq.question)
+    const chosen = override ?? faq
+    if (seen.has(chosen.question)) continue
+    seen.add(chosen.question)
+    merged.push(chosen)
+  }
+  for (const faq of extra) {
+    if (seen.has(faq.question)) continue
+    seen.add(faq.question)
+    merged.push(faq)
+  }
+  return merged
 }
 
 function pathFor(scope: GradeAScope, page = scope.page) {
@@ -51,22 +71,21 @@ function pathFor(scope: GradeAScope, page = scope.page) {
   return gradeACityPath(page)
 }
 
-function keyword(scope: GradeAScope) {
-  if (scope.boroughName || scope.neighborhoodName) return `Grade A Restaurants in ${placeLabel(scope)}`
-  return "Grade A Restaurants NYC"
-}
-
 export async function gradeAMetadata(scope: GradeAScope) {
-  const total = await countGradeA({
-    borough: scope.boroughName,
-    neighborhood: scope.neighborhoodName,
-  })
+  const [total, latestMonthLabel] = await Promise.all([
+    countGradeA({
+      borough: scope.boroughName,
+      neighborhood: scope.neighborhoodName,
+    }),
+    latestGradeAMonth({ borough: scope.boroughName, neighborhood: scope.neighborhoodName }),
+  ])
   if (scope.page > 1 && (scope.page > gradeAPageCount(total) || total < (scope.boroughName ? GRADE_A_MIN : 1))) {
     return { title: "Not Found" }
   }
   const pages = gradeAPageCount(total)
-  const benefit = scope.page > 1 ? null : total > 0 ? `${total.toLocaleString("en-US")} listed` : null
-  const title = scope.page > 1 ? gradeAPagedTitle(placeLabel(scope), scope.page) : buildPipeTitle(keyword(scope), benefit)
+  const title = scope.page > 1
+    ? gradeAPagedTitle(placeLabel(scope), scope.page)
+    : gradeAHubTitle(placeLabel(scope), total, shortGradeMonth(latestMonthLabel))
   const description = gradeAPageDescription({
     total,
     place: placeLabel(scope),
@@ -92,7 +111,7 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
   const pages = gradeAPageCount(total)
   if (scope.page > pages) notFound()
 
-  const [rows, latestMonth, boroughs, dated, siteStats] = await Promise.all([
+  const [rows, latestMonth, boroughs, dated, siteStats, nameCounts] = await Promise.all([
     prisma.restaurant.findMany({
       where,
       orderBy: [{ rating: "desc" }, { reviews: "desc" }, { name: "asc" }],
@@ -106,6 +125,7 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
       select: { inspection_date: true, updated_at: true },
     }),
     getSiteStats(),
+    getSharedDisplayNameCounts(),
   ])
   const restaurants = await withPartnerStatus(rows)
   const listingUpdated = hubStamp(dated)
@@ -153,6 +173,9 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
       answer: gradeAListAnswer(total, place),
     },
   ]
+  const faqsForPage = scope.boroughName === "Brooklyn" && scope.neighborhoodName === "Williamsburg" && scope.page === 1
+    ? mergeFaqs(faqs, williamsburgCityFileFaqs)
+    : faqs
   const citywide = !scope.boroughName && !scope.neighborhoodName
   const cityIntro = citywide ? gradeACityIntro(total, latestMonth, siteStats) : []
   const crumbs = [
@@ -233,7 +256,7 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
                   <tr key={restaurant.slug} className="border-t" style={{ borderColor: "var(--hairline)" }}>
                     <td className="px-3 py-2">
                       <Link href={`/restaurants/${restaurant.slug}`} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
-                        {restaurant.name}
+                        {displayListingName(restaurant.name, restaurant.address, nameCounts)}
                       </Link>
                     </td>
                     <td className="px-3 py-2">{restaurant.address}</td>
@@ -249,7 +272,12 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
         </div>
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {restaurants.map((restaurant) => (
-            <RestaurantCard key={restaurant.slug} restaurant={restaurant} gradeLinkLabel="NYC DOHMH grade" />
+            <RestaurantCard
+              key={restaurant.slug}
+              restaurant={restaurant}
+              displayName={displayListingName(restaurant.name, restaurant.address, nameCounts)}
+              gradeLinkLabel="NYC DOHMH grade"
+            />
           ))}
         </div>
         {pages > 1 && (
@@ -285,7 +313,7 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
           </p>
         )}
       </section>
-      <FAQSection faqs={faqs} heading={`Grade A restaurants in ${place}`} />
+      <FAQSection faqs={faqsForPage} heading={`Grade A restaurants in ${place}`} />
       <div className="mx-auto max-w-3xl px-6 pb-16">
         <AboutThisData variant="hub" restaurantCount={total} gradeACount={total} />
       </div>

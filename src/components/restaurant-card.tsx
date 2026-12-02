@@ -25,6 +25,8 @@ import { skipImageOptimizer } from "@/lib/photo-src"
 interface RestaurantCardProps {
   restaurant: Restaurant
   priority?: boolean
+  /** Street-qualified name when two published listings share a display name. */
+  displayName?: string
   /** Hub grids pass a shorter label so a page of cards does not repeat "Official". */
   gradeLinkLabel?: string
 }
@@ -47,13 +49,14 @@ interface RestaurantCardProps {
  *     (amber's only role on the site)
  *   - Top-rated badge removed: the rating numerals already say it
  */
-export default function RestaurantCard({ restaurant, priority = false, gradeLinkLabel }: RestaurantCardProps) {
+export default function RestaurantCard({ restaurant, priority = false, displayName, gradeLinkLabel }: RestaurantCardProps) {
   const [imageError, setImageError] = useState(false)
+  const name = displayName?.trim() || restaurant.name
   const price = formatPriceRange(restaurant.price_range)
   const tags = parseDietaryTags(restaurant.dietary_tags).slice(0, 3)
   const restaurantUrl = `/restaurants/${restaurant.slug}`
   const locationLabel = [restaurant.neighborhood, restaurant.borough].filter(Boolean).join(" · ")
-  const cardLabel = `${restaurant.name} — healthy restaurant${locationLabel ? ` in ${locationLabel}` : " in New York City"}`
+  const cardLabel = `${name} — healthy restaurant${locationLabel ? ` in ${locationLabel}` : " in New York City"}`
   const gradeView = presentGrade(restaurant.inspection_grade)
 
   return (
@@ -65,7 +68,7 @@ export default function RestaurantCard({ restaurant, priority = false, gradeLink
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-cream">
         <Link
           href={restaurantUrl}
-          aria-label={`View full listing for ${restaurant.name}`}
+          aria-label={`View full listing for ${name}`}
           className="block h-full w-full"
         >
           {restaurant.photo && !imageError ? (
@@ -75,7 +78,7 @@ export default function RestaurantCard({ restaurant, priority = false, gradeLink
                 restaurant.photo === HEAVY_PLATE_PHOTOS.hero.src
                   ? HEAVY_PLATE_PHOTOS.hero.alt
                   : getRestaurantImageAlt({
-                      name: restaurant.name,
+                      name,
                       type: restaurant.type,
                       neighborhood: restaurant.neighborhood,
                       borough: restaurant.borough,
@@ -91,7 +94,7 @@ export default function RestaurantCard({ restaurant, priority = false, gradeLink
           ) : (
             <div
               role="img"
-              aria-label={`${restaurant.name} — no photo available`}
+              aria-label={`${name} — no photo available`}
               className="flex h-full w-full items-center justify-center bg-gradient-to-br from-forest to-jade"
             >
               <span
@@ -99,7 +102,7 @@ export default function RestaurantCard({ restaurant, priority = false, gradeLink
                 className="font-bold text-cream"
                 style={{ fontFamily: "var(--font-display)", fontSize: "3.5rem", letterSpacing: "-0.02em" }}
               >
-                {restaurant.name.charAt(0)}
+                {name.charAt(0)}
               </span>
             </div>
           )}
@@ -165,8 +168,8 @@ export default function RestaurantCard({ restaurant, priority = false, gradeLink
             className="min-w-0 flex-1 text-base font-semibold leading-snug"
             style={{ color: "var(--color-text)" }}
           >
-            <Link href={restaurantUrl} className="line-clamp-1 transition-colors hover:text-jade">
-              {restaurant.name}
+            <Link href={restaurantUrl} className="line-clamp-2 transition-colors hover:text-jade">
+              {name}
             </Link>
             {restaurant.is_hidden_gem && (
               <span
