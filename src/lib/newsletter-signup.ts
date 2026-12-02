@@ -1,0 +1,81 @@
+export const NEWSLETTER_SIGNUP_EVENT = "newsletter_signup_outcome" as const
+
+export const NEWSLETTER_SIGNUP_OUTCOMES = [
+  "created_sent",
+  "created_send_failed",
+  "duplicate_resent",
+  "duplicate_resend_limited",
+  "already_confirmed",
+  "honeypot",
+  "too_fast",
+  "invalid_trap",
+  "invalid_email",
+  "no_consent",
+  "rate_limited",
+  "insert_failed",
+] as const
+
+export type NewsletterSignupOutcome = (typeof NEWSLETTER_SIGNUP_OUTCOMES)[number]
+
+export type NewsletterDelivery = "sent" | "skipped"
+
+/**
+ * `delivery` is present only when the address was stored or was already on the list.
+ * A honeypot hit stays `{ ok: true, status: "confirm" }` with no `delivery`, so the
+ * browser UI still looks successful and analytics does not count it.
+ */
+export type NewsletterResult =
+  | { ok: true; status: "confirm"; delivery?: NewsletterDelivery }
+  | { ok: true; status: "already"; delivery: "skipped" }
+  | { ok: false; error: string }
+
+const CONFIRM_SEND_ERROR = "We couldn't send the confirmation email. Please try again."
+const SAVE_ERROR = "We couldn't save that signup. Please try again."
+
+export function newsletterSignupResult(outcome: NewsletterSignupOutcome): NewsletterResult {
+  switch (outcome) {
+    case "honeypot":
+      return { ok: true, status: "confirm" }
+    case "created_sent":
+    case "duplicate_resent":
+      return { ok: true, status: "confirm", delivery: "sent" }
+    case "duplicate_resend_limited":
+      return { ok: true, status: "confirm", delivery: "skipped" }
+    case "already_confirmed":
+      return { ok: true, status: "already", delivery: "skipped" }
+    case "too_fast":
+      return { ok: false, error: "Please wait a moment and try the form again." }
+    case "invalid_trap":
+      return { ok: false, error: "That signup could not be saved. Refresh the page and try again." }
+    case "invalid_email":
+      return { ok: false, error: "Enter a valid email address." }
+    case "no_consent":
+      return { ok: false, error: "Please confirm you want the weekly email." }
+    case "rate_limited":
+      return { ok: false, error: "Too many signups from this network. Try again in a few minutes." }
+    case "created_send_failed":
+      return { ok: false, error: CONFIRM_SEND_ERROR }
+    case "insert_failed":
+      return { ok: false, error: SAVE_ERROR }
+  }
+}
+
+/** Analytics counts a signup only when mail went out or the address is already on the list. */
+export function newsletterSignupDelivery(outcome: NewsletterSignupOutcome): NewsletterDelivery | null {
+  const result = newsletterSignupResult(outcome)
+  if (!result.ok || !result.delivery) return null
+  return result.delivery
+}
+
+/**
+ * One line per submission. `source` is the public path, never an email address.
+ * A path that contains `@` is dropped so a tampered source cannot smuggle an address into logs.
+ */
+export function newsletterSignupLog(outcome: NewsletterSignupOutcome, source: string | null): {
+  event: typeof NEWSLETTER_SIGNUP_EVENT
+  outcome: NewsletterSignupOutcome
+  source: string | null
+} {
+  const safe = source && !source.includes("@") ? source : null
+  return { event: NEWSLETTER_SIGNUP_EVENT, outcome, source: safe }
+}

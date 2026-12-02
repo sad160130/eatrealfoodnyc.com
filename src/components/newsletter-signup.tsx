@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { track } from "@vercel/analytics"
 import { subscribeNewsletter } from "@/app/actions/newsletter"
-import { normalizeNewsletterSource } from "@/lib/newsletter-trap"
+import { NEWSLETTER_HONEYPOT_FIELD, normalizeNewsletterSource } from "@/lib/newsletter-trap"
 
 export default function NewsletterSignup({
   tone = "light",
@@ -44,7 +44,8 @@ export default function NewsletterSignup({
       setStatus("error")
       return
     }
-    if (result.status === "confirm") track("newsletter_signup", { source_path: source })
+    // `delivery` is set only when a confirmation was sent or the address is already on the list.
+    if (result.delivery) track("newsletter_signup", { source_path: source, delivery: result.delivery })
     setStatus(result.status)
   }
 
@@ -82,18 +83,20 @@ export default function NewsletterSignup({
             : "Check your email for a confirmation link. It expires in 7 days."}
         </p>
       ) : (
-        <form action={onSubmit} className="relative mt-4">
+        <form action={onSubmit} className="mt-4">
           <input type="hidden" name="source_path" value={source} />
           <input type="hidden" name="started_at" value={startedAt} />
-          <input
-            type="text"
-            name="company_website"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-            defaultValue=""
-            className="absolute h-0 w-0 overflow-hidden"
-          />
+          {/* Opaque name plus display:none. Autofill treats "company" fields as an organization and fills them. */}
+          <div style={{ display: "none" }} aria-hidden="true">
+            <input
+              type="text"
+              name={NEWSLETTER_HONEYPOT_FIELD}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              defaultValue=""
+            />
+          </div>
           <label className="grid gap-1 text-sm" style={{ color: text }}>
             Email
             <input

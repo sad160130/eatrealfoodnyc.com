@@ -4,6 +4,13 @@ export const NEWSLETTER_MIN_SUBMIT_MS = 2_000
 export const NEWSLETTER_MAX_SUBMIT_MS = 24 * 60 * 60 * 1000
 const CLOCK_SKEW_MS = 60_000
 
+/**
+ * Autofill matches company, name, email, url, website, org, address, and phone.
+ * This token has none of those substrings. The input also sits in display:none,
+ * which Chrome and Safari password managers skip.
+ */
+export const NEWSLETTER_HONEYPOT_FIELD = "nl_hp_field"
+
 export type NewsletterTrap =
   | { ok: true }
   | { ok: false; reason: "honeypot" | "too_fast" | "invalid" }
@@ -25,11 +32,11 @@ export function normalizeNewsletterSource(value: string): string | null {
  * `startedAt` is unix milliseconds, set in the browser after the form hydrates.
  */
 export function inspectNewsletterTrap(input: {
-  companyWebsite: string
+  honeypot: string
   startedAt: string
   now?: number
 }): NewsletterTrap {
-  if (input.companyWebsite.trim().length > 0) return { ok: false, reason: "honeypot" }
+  if (input.honeypot.trim().length > 0) return { ok: false, reason: "honeypot" }
   const raw = input.startedAt.trim()
   if (!/^\d+$/.test(raw)) return { ok: false, reason: "invalid" }
   const started = Number(raw)
