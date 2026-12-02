@@ -11,24 +11,18 @@ import { stripReviewMarkup } from "@/lib/review-text"
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
 
+/**
+ * Brand identity for the site. Layout, /about, and the clean-eating guide
+ * all emit this object. Publisher refs use the same @id. Do not add a
+ * service area or a topic list: a PostalAddress on the organization is not
+ * a street address.
+ */
 export const ORGANIZATION_SCHEMA = {
   "@type": "Organization",
   "@id": `${SITE_URL}/#organization`,
   name: "Eat Real Food NYC",
   url: SITE_URL,
   logo: { "@type": "ImageObject", "@id": `${SITE_URL}/#logo`, url: `${SITE_URL}/logo.png`, contentUrl: `${SITE_URL}/logo.png`, caption: "Eat Real Food NYC" },
-  description: "A directory of healthy restaurants in New York City, with NYC Department of Health inspection grades when a record is matched.",
-  foundingDate: "2026",
-  areaServed: { "@type": "City", name: "New York City", address: { "@type": "PostalAddress", addressRegion: "NY", addressCountry: "US" } },
-  knowsAbout: [
-    "Healthy restaurants in New York City",
-    "NYC restaurant health inspection grades",
-    "Vegan restaurants NYC",
-    "Halal restaurants NYC",
-    "Gluten-free restaurants NYC",
-    "Kosher restaurants NYC",
-    "NYC Department of Health restaurant grading",
-  ],
   contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: PARTNER_INQUIRY_EMAIL },
   sameAs: ["https://www.youtube.com/@EatRealFoodNYC"],
   founder: founderPersons(),
