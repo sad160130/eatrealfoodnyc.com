@@ -1,4 +1,5 @@
 import { DIET_CONFIG } from "@/config/dietary-tags"
+import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { parseDietaryTags } from "@/lib/utils"
 
 /**
@@ -17,6 +18,7 @@ const CANONICAL_TAG_SET = new Set(CANONICAL_TAGS)
 export interface ScorecardListing {
   neighborhood: string | null
   inspection_grade: string | null
+  latest_inspection_date?: string | null
   is_hidden_gem: boolean
   dietary_tags: string | null
 }
@@ -120,7 +122,7 @@ export function buildNeighborhoodScorecard(rows: readonly ScorecardListing[]): B
       byName.set(name, acc)
     }
     acc.total += 1
-    if (row.inspection_grade === "A") {
+    if (isCurrentGradeA(row)) {
       acc.gradeA += 1
       gradeA += 1
     } else if (row.inspection_grade === "B") {

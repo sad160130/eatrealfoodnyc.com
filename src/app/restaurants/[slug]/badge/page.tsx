@@ -6,6 +6,7 @@ import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 import BadgeSnippet from "@/components/badge-snippet"
 import { badgeKind, badgeSnippet, inspectionLabel } from "@/lib/badge"
 import { officialBadgeLead, officialGradeFacts } from "@/lib/official-grade"
+import { pendingReinspection } from "@/lib/latest-city-inspection"
 
 export const revalidate = 86400
 
@@ -13,10 +14,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const restaurant = await prisma.restaurant.findFirst({
     where: { slug, is_published: true },
-    select: { name: true, inspection_grade: true },
+    select: { name: true, inspection_grade: true, inspection_date: true, latest_inspection_date: true, latest_inspection_score: true },
   })
   if (!restaurant) return {}
-  const kind = badgeKind(restaurant.inspection_grade)
+  const pending = pendingReinspection({
+    gradeDate: restaurant.inspection_date,
+    latestDate: restaurant.latest_inspection_date,
+    latestScore: restaurant.latest_inspection_score,
+  })
+  const kind = badgeKind(pending ? null : restaurant.inspection_grade)
   const title = buildPipeTitle(kind === "grade-a" ? `Grade A badge for ${restaurant.name}` : `Listing badge for ${restaurant.name}`, null)
   return pageMeta({
     path: `/restaurants/${slug}`,
@@ -39,16 +45,25 @@ export default async function BadgePage({ params }: { params: Promise<{ slug: st
       inspection_score: true,
       inspection_camis: true,
       inspection_attribution: true,
+      latest_inspection_date: true,
+      latest_inspection_score: true,
     },
   })
   if (!restaurant) notFound()
-  const kind = badgeKind(restaurant.inspection_grade)
+  const pending = pendingReinspection({
+    gradeDate: restaurant.inspection_date,
+    latestDate: restaurant.latest_inspection_date,
+    latestScore: restaurant.latest_inspection_score,
+  })
+  const kind = badgeKind(pending ? null : restaurant.inspection_grade)
   const official = officialGradeFacts({
     grade: restaurant.inspection_grade,
     camis: restaurant.inspection_camis,
     attribution: restaurant.inspection_attribution,
     score: restaurant.inspection_score,
     inspectionDate: restaurant.inspection_date,
+    latestInspectionDate: restaurant.latest_inspection_date,
+    latestInspectionScore: restaurant.latest_inspection_score,
   })
   const inspected = kind === "grade-a" ? inspectionLabel(restaurant.inspection_date) : null
   const snippet = badgeSnippet(restaurant.slug, kind)

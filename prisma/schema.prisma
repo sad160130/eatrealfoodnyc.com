@@ -45,6 +45,13 @@ model Restaurant {
   /// `inspected_under_host_kitchen_permit` when the letter belongs to a host kitchen.
   /// Null means the grade is the listing's own matched record.
   inspection_attribution String?
+  /// M/D/YYYY of a newer ungraded city inspection. Null on existing rows.
+  /// The daily cron sets this for a matched CAMIS. It does not replace inspection_grade.
+  latest_inspection_date  String?
+  /// Score on that newer ungraded inspection. Does not replace inspection_score.
+  latest_inspection_score Int?
+  /// NYC Open Data inspection_type for that newer ungraded inspection.
+  latest_inspection_type  String?
   description      String?
   phone            String?
   website          String?

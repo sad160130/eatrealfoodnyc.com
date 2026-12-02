@@ -28,6 +28,7 @@ export const getBreakfastGuideData = cache(async (): Promise<BreakfastGuideData>
       rating: true,
       reviews: true,
       inspection_grade: true,
+      latest_inspection_date: true,
       inspection_score: true,
       inspection_date: true,
       working_hours: true,

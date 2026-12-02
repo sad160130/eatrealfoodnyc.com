@@ -1,7 +1,7 @@
 import { revalidatePath, revalidateTag } from "next/cache"
 import { cronAuthorized } from "@/lib/compliance-weekly"
 import { prisma } from "@/lib/db"
-import { applyInspectionWrites } from "@/lib/dohmh-refresh-db"
+import { applyInspectionWrites, applyLatestInspectionWrites } from "@/lib/dohmh-refresh-db"
 import { inspectionRefreshPaths } from "@/lib/inspection-revalidate"
 import { CLOSURES_CACHE_TAG, CLOSURES_CSV_PATH, closurePagePaths } from "@/lib/restaurant-closures"
 import {
@@ -30,6 +30,9 @@ const RESTAURANT_SELECT = {
   inspection_date: true,
   inspection_camis: true,
   inspection_attribution: true,
+  latest_inspection_date: true,
+  latest_inspection_score: true,
+  latest_inspection_type: true,
 } as const
 
 async function defaultRun(options: { dry: boolean }): Promise<DohmhRefreshResult> {
@@ -43,9 +46,11 @@ async function defaultRun(options: { dry: boolean }): Promise<DohmhRefreshResult
         pageSize: DOHMH_CRON_PAGE_SIZE,
         maxRows: DOHMH_CRON_MAX_ROWS,
         recordDate: true,
+        includeUngraded: true,
       }),
     loadRestaurants: () => prisma.restaurant.findMany({ select: RESTAURANT_SELECT }),
     applyWrites: applyInspectionWrites,
+    applyLatestWrites: applyLatestInspectionWrites,
   })
 }
 

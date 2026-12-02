@@ -16,6 +16,7 @@ export const RESTAURANT_REST_COLUMNS = [
   "id", "name", "slug", "type", "borough", "neighborhood", "address", "street", "city", "state",
   "latitude", "longitude", "rating", "reviews", "price_range", "dietary_tags", "inspection_grade",
   "inspection_date", "inspection_score", "inspection_camis", "inspection_permit_dba", "inspection_attribution",
+  "latest_inspection_date", "latest_inspection_score", "latest_inspection_type",
   "description", "phone", "website", "working_hours", "photo",
   "street_view", "business_status", "is_hidden_gem", "is_published", "is_verified", "priority_rank",
   "email", "company_facebook", "company_instagram", "company_linkedin", "company_x",

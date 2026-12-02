@@ -1,6 +1,7 @@
 import { formatInspectionMonth } from "./seo-titles"
 import { parseInspectionDate } from "./inspection-dates"
 import { isHostKitchenPermit } from "./host-kitchen"
+import { pendingReinspection } from "./latest-city-inspection"
 import { officialGradeFacts, officialLede } from "./official-grade"
 
 export function wordCount(text: string) {
@@ -40,10 +41,23 @@ export function restaurantCapsule(input: {
   inspectionAttribution?: string | null
   inspectionCamis?: string | null
   inspectionPermitDba?: string | null
+  latestInspectionDate?: string | null
+  latestInspectionScore?: number | null
 }) {
   const place = [input.neighborhood, input.borough].filter(Boolean).join(", ") || "New York City"
   const month = formatInspectionMonth(input.inspectionDate)
   const grade = input.grade?.trim() || null
+  const pending = pendingReinspection({
+    gradeDate: input.inspectionDate,
+    latestDate: input.latestInspectionDate,
+    latestScore: input.latestInspectionScore,
+  })
+  if (pending) {
+    return fitCapsule(
+      `${input.name} in ${place} has a newer city inspection: ${pending.date}, ${pending.score} points, grade pending re-inspection`,
+      []
+    )
+  }
   const official = officialGradeFacts({
     grade: input.grade,
     camis: input.inspectionCamis,

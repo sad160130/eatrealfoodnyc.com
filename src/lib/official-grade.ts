@@ -1,5 +1,6 @@
 import { isHostKitchenPermit } from "@/lib/host-kitchen"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
+import { pendingReinspection } from "@/lib/latest-city-inspection"
 import { letterGrade } from "@/lib/seo-titles"
 
 export interface OfficialGradeFacts {
@@ -21,7 +22,18 @@ export function officialGradeFacts(input: {
   attribution?: string | null
   score?: number | null
   inspectionDate?: string | null
+  latestInspectionDate?: string | null
+  latestInspectionScore?: number | null
 }): OfficialGradeFacts | null {
+  if (
+    pendingReinspection({
+      gradeDate: input.inspectionDate,
+      latestDate: input.latestInspectionDate,
+      latestScore: input.latestInspectionScore,
+    })
+  ) {
+    return null
+  }
   if (isHostKitchenPermit(input.attribution)) return null
   const grade = letterGrade(input.grade)
   if (!grade) return null

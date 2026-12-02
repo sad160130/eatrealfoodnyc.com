@@ -401,8 +401,9 @@ export function restaurantListingDescription(input: {
   reviews: number | null
   tags: string[]
   hostPermit?: { camis: string; dba: string } | null
+  pendingReinspection?: string | null
 }): string {
-  const grade = letterGrade(input.grade)
+  const grade = input.pendingReinspection ? null : letterGrade(input.grade)
   const month = input.snapshot && !inspectionIsRecent(input.inspectionDate, input.snapshot)
     ? null
     : formatInspectionMonth(input.inspectionDate)
@@ -414,7 +415,9 @@ export function restaurantListingDescription(input: {
       ? `${input.name}: ${type} in ${place}.`
       : `${input.name}${place ? ` in ${place}` : ""}.`
   let gradeSentence: string
-  if (input.hostPermit && grade) {
+  if (input.pendingReinspection) {
+    gradeSentence = input.pendingReinspection.endsWith(".") ? input.pendingReinspection : `${input.pendingReinspection}.`
+  } else if (input.hostPermit && grade) {
     const bits = [`NYC DOHMH Grade ${grade}`]
     if (input.score != null) bits.push(`score ${input.score}`)
     if (month) bits.push(`inspected ${month}`)

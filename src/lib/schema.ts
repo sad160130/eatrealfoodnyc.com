@@ -1,6 +1,7 @@
 import type { RestaurantReview, ReviewsSummary } from "./reviews"
 import { presentGrade } from "@/lib/grade-display"
 import { hostKitchenGradeValue, isHostKitchenPermit } from "@/lib/host-kitchen"
+import { pendingReinspection } from "@/lib/latest-city-inspection"
 import { officialGradeFacts } from "@/lib/official-grade"
 import { HEAVY_PLATE_PHOTO_CREDIT, HEAVY_PLATE_PHOTOS } from "@/lib/heavy-plate-photos"
 import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
@@ -167,18 +168,27 @@ export function buildRestaurantSchema(restaurant: {
   inspection_camis?: string | null;
   inspection_permit_dba?: string | null;
   inspection_attribution?: string | null;
+  latest_inspection_date?: string | null;
+  latest_inspection_score?: number | null;
   photo?: string | null;
   working_hours?: string | null;
   updated_at: string | Date;
 }) {
   const gradeView = presentGrade(restaurant.inspection_grade)
   const hostPermit = isHostKitchenPermit(restaurant.inspection_attribution)
+  const pending = pendingReinspection({
+    gradeDate: restaurant.inspection_date,
+    latestDate: restaurant.latest_inspection_date,
+    latestScore: restaurant.latest_inspection_score,
+  })
   const official = officialGradeFacts({
     grade: restaurant.inspection_grade,
     camis: restaurant.inspection_camis,
     attribution: restaurant.inspection_attribution,
     score: restaurant.inspection_score,
     inspectionDate: restaurant.inspection_date,
+    latestInspectionDate: restaurant.latest_inspection_date,
+    latestInspectionScore: restaurant.latest_inspection_score,
   })
   const hours = openingHoursSpecification(restaurant.working_hours)
   const street = restaurant.street?.trim()
@@ -200,6 +210,9 @@ export function buildRestaurantSchema(restaurant: {
           { "@type": "PropertyValue" as const, name: "NYC DOHMH inspection score", value: String(official.score) },
           { "@type": "PropertyValue" as const, name: "NYC DOHMH inspection date", value: official.dateIso },
         ]
+      : []),
+    ...(pending
+      ? [{ "@type": "PropertyValue" as const, name: "Latest NYC DOHMH inspection", value: pending.line }]
       : []),
     ...(hostPermit && restaurant.inspection_camis
       ? [{ "@type": "PropertyValue" as const, name: "Host kitchen permit CAMIS", value: restaurant.inspection_camis }]

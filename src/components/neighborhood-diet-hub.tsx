@@ -16,6 +16,7 @@ import FAQSection from "@/components/faq-section"
 import TopicalBreadcrumb from "@/components/topical-breadcrumb"
 import AboutThisData from "@/components/about-this-data"
 import { formatMonthYear, latestInspectionDate } from "@/lib/inspection-dates"
+import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { HubRecord } from "@/components/hub-record"
 import { hubStamp } from "@/lib/hub-record"
 import {
@@ -33,7 +34,7 @@ export async function neighborhoodDietMetadata(input: {
 }) {
   const listed = await loadListed(input)
   if (listed.length < COMBO_MIN_RESTAURANTS) return { title: "Not Found" }
-  const gradeA = listed.filter((row) => row.inspection_grade === "A").length
+  const gradeA = listed.filter((row) => isCurrentGradeA(row)).length
   const label = dietLabel(input.tag)
   const title = input.tag === "kosher"
     ? kosherNeighborhoodTitle(input.neighborhoodName, gradeA)
@@ -88,7 +89,7 @@ export async function NeighborhoodDietHub(input: {
   ])
   const label = dietLabel(input.tag)
   const config = DIET_CONFIG[input.tag]
-  const gradeA = restaurants.filter((row) => row.inspection_grade === "A").length
+  const gradeA = restaurants.filter((row) => isCurrentGradeA(row)).length
   const rated = restaurants.filter((row) => (row.rating ?? 0) > 0)
   const avg = roundAverage(
     rated.length ? rated.reduce((sum, row) => sum + (row.rating ?? 0), 0) / rated.length : null
