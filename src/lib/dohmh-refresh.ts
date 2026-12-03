@@ -23,6 +23,18 @@ export const DOHMH_REFRESH_WINDOW_DAYS = 14
 export const DOHMH_CRON_PAGE_SIZE = 5_000
 export const DOHMH_CRON_MAX_ROWS = 100_000
 
+/** One try plus three retries. The last failure keeps the original error. */
+export const DOHMH_FETCH_MAX_ATTEMPTS = 4
+/** Waits before attempts 2, 3, and 4 when the response has no Retry-After. */
+export const DOHMH_FETCH_BACKOFF_MS = [2_000, 6_000, 15_000] as const
+export const DOHMH_FETCH_RETRY_AFTER_CAP_MS = 30_000
+/**
+ * Ceiling for one SODA call. Four attempts plus three 30s Retry-After waits
+ * is 270s, inside the route maxDuration of 300s, with time left for the writes.
+ */
+export const DOHMH_FETCH_TIMEOUT_MS = 45_000
+export const DOHMH_FETCH_BUDGET_MS = 270_000
+
 /** Manual full lookback. The cron must not use these. */
 export const DOHMH_SCRIPT_PAGE_SIZE = 50_000
 export const DOHMH_SCRIPT_MAX_ROWS = 2_000_000
@@ -113,6 +125,106 @@ export function newestInspectionIso(rows: Array<Pick<DohmhInspection, "inspectio
   return latest ? latest.toISOString().slice(0, 10) : null
 }
 
+/** 429 and 5xx are transient. Other 4xx responses are not retried. */
+export function isRetryableDohmhStatus(status: number): boolean {
+  return status === 429 || status >= 500
+}
+
+function retryAfterDelayMs(header: string | null, now: number): number | null {
+  if (header == null) return null
+  const trimmed = header.trim()
+  if (!trimmed) return null
+  if (/^\d+(\.\d+)?$/.test(trimmed)) {
+    const seconds = Number(trimmed)
+    if (!Number.isFinite(seconds) || seconds < 0) return null
+    return Math.round(seconds * 1000)
+  }
+  const when = Date.parse(trimmed)
+  if (!Number.isFinite(when)) return null
+  return Math.max(0, when - now)
+}
+
+/**
+ * Delay before the next attempt. `attempt` is the 1-based try that just failed.
+ * A Retry-After value replaces the backoff and is capped at 30 seconds.
+ */
+export function dohmhRetryDelayMs(attempt: number, retryAfter: string | null, now = Date.now()): number {
+  const fromHeader = retryAfterDelayMs(retryAfter, now)
+  if (fromHeader != null) return Math.min(fromHeader, DOHMH_FETCH_RETRY_AFTER_CAP_MS)
+  const index = Math.min(Math.max(attempt, 1), DOHMH_FETCH_BACKOFF_MS.length) - 1
+  return DOHMH_FETCH_BACKOFF_MS[index]
+}
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function logDohmhFetchRetry(status: number | null, offset: number, attempt: number) {
+  console.info(JSON.stringify({ event: "dohmh_fetch_retry", status, offset, attempt }))
+}
+
+async function discardBody(response: Response) {
+  try {
+    await response.body?.cancel()
+  } catch {
+    // The status is what decides the retry. A body that will not cancel does not change it.
+  }
+}
+
+function dohmhRequestFailed(status: number, offset: number): Error {
+  return new Error(`DOHMH request failed (${status}) at offset ${offset}`)
+}
+
+function withinBudget(waitMs: number, deadline: number): boolean {
+  return Date.now() + waitMs + DOHMH_FETCH_TIMEOUT_MS <= deadline
+}
+
+async function fetchDohmhPage(
+  fetchImpl: typeof fetch,
+  url: string,
+  headers: Record<string, string>,
+  offset: number,
+  sleep: (ms: number) => Promise<void>,
+  deadline: number
+): Promise<Response> {
+  let lastNetworkError: unknown
+  for (let attempt = 1; attempt <= DOHMH_FETCH_MAX_ATTEMPTS; attempt += 1) {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), DOHMH_FETCH_TIMEOUT_MS)
+    let response: Response | undefined
+    try {
+      response = await fetchImpl(url, {
+        headers,
+        cache: "no-store",
+        signal: controller.signal,
+      })
+    } catch (error) {
+      lastNetworkError = error
+    } finally {
+      clearTimeout(timer)
+    }
+
+    if (response?.ok) return response
+
+    if (response) {
+      await discardBody(response)
+      const retry = isRetryableDohmhStatus(response.status) && attempt < DOHMH_FETCH_MAX_ATTEMPTS
+      const wait = dohmhRetryDelayMs(attempt, response.headers.get("retry-after"))
+      if (!retry || !withinBudget(wait, deadline)) throw dohmhRequestFailed(response.status, offset)
+      logDohmhFetchRetry(response.status, offset, attempt)
+      await sleep(wait)
+      continue
+    }
+
+    if (attempt >= DOHMH_FETCH_MAX_ATTEMPTS) throw lastNetworkError
+    const wait = dohmhRetryDelayMs(attempt, null)
+    if (!withinBudget(wait, deadline)) throw lastNetworkError
+    logDohmhFetchRetry(null, offset, attempt)
+    await sleep(wait)
+  }
+  throw lastNetworkError instanceof Error ? lastNetworkError : new Error(`DOHMH request failed at offset ${offset}`)
+}
+
 export async function fetchDohmhInspections(options: {
   since: string
   token?: string
@@ -124,22 +236,29 @@ export async function fetchDohmhInspections(options: {
   /** Cron pulls. Keeps a scored row whose grade is blank. The manual script leaves this off. */
   includeUngraded?: boolean
   onPage?: (info: { offset: number; pageRows: number }) => void
+  /** Test hook. Production waits the real backoff. */
+  sleep?: (ms: number) => Promise<void>
 }): Promise<DohmhInspection[]> {
   const pageSize = options.pageSize ?? DOHMH_CRON_PAGE_SIZE
   const maxRows = options.maxRows ?? DOHMH_CRON_MAX_ROWS
   if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 50_000) throw new Error("invalid page size")
   if (!Number.isInteger(maxRows) || maxRows < pageSize) throw new Error("invalid row cap")
   const fetchImpl = options.fetchImpl ?? fetch
+  const sleep = options.sleep ?? delay
   const headers: Record<string, string> = {}
   if (options.token) headers["X-App-Token"] = options.token
   const rows: DohmhInspection[] = []
+  const deadline = Date.now() + DOHMH_FETCH_BUDGET_MS
 
   for (let offset = 0; offset < maxRows; offset += pageSize) {
-    const response = await fetchImpl(
+    const response = await fetchDohmhPage(
+      fetchImpl,
       dohmhInspectionsUrl(options.since, offset, pageSize, options.recordDate === true, options.includeUngraded === true),
-      { headers }
+      headers,
+      offset,
+      sleep,
+      deadline
     )
-    if (!response.ok) throw new Error(`DOHMH request failed (${response.status}) at offset ${offset}`)
     const page: unknown = await response.json()
     if (!Array.isArray(page)) throw new Error(`DOHMH response was not a list at offset ${offset}`)
     for (const row of page) {

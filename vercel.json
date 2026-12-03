@@ -9,6 +9,10 @@
       "schedule": "0 12 * * *"
     },
     {
+      "path": "/api/cron/refresh-dohmh?catchup=1",
+      "schedule": "0 16 * * *"
+    },
+    {
       "path": "/api/cron/newsletter-weekly",
       "schedule": "0 14 * * 4"
     },
