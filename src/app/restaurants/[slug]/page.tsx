@@ -39,6 +39,8 @@ import AccuracyFeedback from "@/components/accuracy-feedback"
 import InspectionRecord from "@/components/inspection-record"
 import { InspectionContext } from "@/components/inspection-context"
 import YoutubeShortEmbed from "@/components/youtube-short-embed"
+import DeraInspectionHistory from "@/components/dera-inspection-history"
+import { isDeraInspectionListing } from "@/data/dera-inspection-history"
 import OfficialGradeLink from "@/components/official-grade-link"
 import { getCanonicalUrl } from "@/config/seo"
 import SaveButton from "@/components/save-button"
@@ -722,11 +724,20 @@ export default async function RestaurantPage({
               </section>
 
             <InspectionRecord restaurant={restaurant} />
-            <YoutubeShortEmbed
-              slug={restaurant.slug}
-              restaurantName={restaurant.name}
-              inspectionDate={restaurant.inspection_date}
-            />
+            {isDeraInspectionListing(restaurant) ? (
+              <DeraInspectionHistory
+                slug={restaurant.slug}
+                camis={restaurant.inspection_camis}
+                restaurantName={restaurant.name}
+                inspectionDate={restaurant.inspection_date}
+              />
+            ) : (
+              <YoutubeShortEmbed
+                slug={restaurant.slug}
+                restaurantName={restaurant.name}
+                inspectionDate={restaurant.inspection_date}
+              />
+            )}
             <NearbyGradeASection restaurant={restaurant} />
             <RestaurantFaq restaurant={restaurant} />
 
