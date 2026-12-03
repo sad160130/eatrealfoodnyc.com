@@ -2,6 +2,11 @@ import { revalidatePath, revalidateTag } from "next/cache"
 import { cronAuthorized } from "@/lib/compliance-weekly"
 import { prisma } from "@/lib/db"
 import { applyInspectionWrites, applyLatestInspectionWrites } from "@/lib/dohmh-refresh-db"
+import {
+  dohmhRefreshUtcDate,
+  runtimeDohmhRefreshMarker,
+  type DohmhRefreshMarker,
+} from "@/lib/dohmh-refresh-marker"
 import { inspectionRefreshPaths } from "@/lib/inspection-revalidate"
 import { CLOSURES_CACHE_TAG, CLOSURES_CSV_PATH, closurePagePaths } from "@/lib/restaurant-closures"
 import {
@@ -70,12 +75,28 @@ function revalidateInspectionPages(result: DohmhRefreshResult) {
 export async function handleDohmhRefreshCron(
   request: Request,
   run: (options: { dry: boolean }) => Promise<DohmhRefreshResult> = defaultRun,
-  revalidate: (result: DohmhRefreshResult) => void | Promise<void> = revalidateInspectionPages
+  revalidate: (result: DohmhRefreshResult) => void | Promise<void> = revalidateInspectionPages,
+  marker: DohmhRefreshMarker = runtimeDohmhRefreshMarker
 ): Promise<Response> {
   if (!cronAuthorized(request.headers.get("authorization"), process.env.CRON_SECRET)) {
     return Response.json({ error: "unauthorized" }, { status: 401 })
   }
-  const dry = new URL(request.url).searchParams.get("dry") === "1"
+  const url = new URL(request.url)
+  const dry = url.searchParams.get("dry") === "1"
+  const catchup = url.searchParams.get("catchup") === "1"
+  const utcDate = dohmhRefreshUtcDate()
+  if (catchup && !dry) {
+    let alreadyRan = false
+    try {
+      alreadyRan = await marker.alreadyRan(utcDate)
+    } catch {
+      alreadyRan = false
+    }
+    if (alreadyRan) {
+      console.info(JSON.stringify({ event: "dohmh_refresh_skip", reason: "already_ran_today" }))
+      return Response.json({ ok: true, skipped: true, reason: "already_ran_today" })
+    }
+  }
   try {
     const result = await run({ dry })
     try {
@@ -86,7 +107,16 @@ export async function handleDohmhRefreshCron(
       const message = raw.replace(/[a-z][a-z0-9+.-]*:\/\/\S+/gi, "[redacted]").slice(0, 160)
       console.error(`DOHMH page revalidation failed (${name}${message ? `: ${message}` : ""})`)
     }
-    console.info(JSON.stringify({ event: "dohmh_refresh", ...result }))
+    if (!dry) {
+      try {
+        await marker.markRan(utcDate)
+      } catch (error) {
+        const raw = error instanceof Error ? error.message : "marker failed"
+        const message = raw.replace(/[a-z][a-z0-9+.-]*:\/\/\S+/gi, "[redacted]").slice(0, 160)
+        console.error(JSON.stringify({ event: "dohmh_refresh_marker_failed", message }))
+      }
+    }
+    console.info(JSON.stringify({ event: "dohmh_refresh", ...(catchup ? { catchup: true } : {}), ...result }))
     return Response.json({ ok: true, ...result })
   } catch (error) {
     const message = error instanceof Error ? error.message : "refresh failed"

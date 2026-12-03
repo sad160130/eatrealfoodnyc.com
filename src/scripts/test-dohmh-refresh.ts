@@ -8,8 +8,11 @@ import {
   type InspectionTarget,
 } from "../lib/dohmh-grade"
 import {
+  DOHMH_FETCH_BACKOFF_MS,
+  DOHMH_FETCH_RETRY_AFTER_CAP_MS,
   dohmhInspectionWhere,
   dohmhInspectionsUrl,
+  dohmhRetryDelayMs,
   dohmhWindowStart,
   fetchDohmhInspections,
   newestInspectionIso,
@@ -17,6 +20,12 @@ import {
   snapshotsFromInspections,
   type DohmhRefreshResult,
 } from "../lib/dohmh-refresh"
+import {
+  dohmhRefreshMarkerTtlSeconds,
+  dohmhRefreshUtcDate,
+  runtimeDohmhRefreshMarker,
+  type DohmhRefreshMarker,
+} from "../lib/dohmh-refresh-marker"
 import { buildNewsletterIssue, type NewsletterSourceRow } from "../lib/newsletter-issue"
 import { handleDohmhRefreshCron } from "../app/api/cron/refresh-dohmh/route"
 import { inspectionRefreshPaths } from "../lib/inspection-revalidate"
@@ -397,17 +406,186 @@ assert(fetched.map((row) => row.camis).join("|") === "1|2", "rows without a CAMI
 assert(fetched[1].score === 18, "a numeric SODA score is kept")
 
 let tokenLeaked = false
+let exhaustedCalls = 0
 try {
   await fetchDohmhInspections({
     since: "2026-11-06",
     token: "secret-token",
-    fetchImpl: async () => new Response("secret-token", { status: 503 }),
+    sleep: async () => {},
+    fetchImpl: async () => {
+      exhaustedCalls += 1
+      return new Response("secret-token", { status: 503 })
+    },
   })
 } catch (error) {
   tokenLeaked = error instanceof Error && error.message.includes("secret-token")
-  assert(error instanceof Error && error.message.includes("503"), "a failed SODA response reports the status")
+  assert(
+    error instanceof Error && error.message === "DOHMH request failed (503) at offset 0",
+    "a failed SODA response reports the status"
+  )
 }
+assert(exhaustedCalls === 4, "a 503 is tried four times before the original error is thrown")
 assert(!tokenLeaked, "a SODA failure does not include the app token")
+
+const retrySleeps: number[] = []
+const retryLogs: Array<{ event?: string; status?: number | null; offset?: number; attempt?: number }> = []
+const originalRetryInfo = console.info
+console.info = (message?: unknown) => {
+  try {
+    retryLogs.push(JSON.parse(String(message)) as { event?: string; status?: number | null; offset?: number; attempt?: number })
+  } catch {
+    retryLogs.push({})
+  }
+}
+let recoveredCalls = 0
+const recovered = await fetchDohmhInspections({
+  since: "2026-11-06",
+  pageSize: 2,
+  maxRows: 4,
+  sleep: async (ms) => {
+    retrySleeps.push(ms)
+  },
+  fetchImpl: async () => {
+    recoveredCalls += 1
+    if (recoveredCalls === 1) return new Response("unavailable", { status: 503 })
+    return new Response(
+      JSON.stringify([{ camis: "1", dba: "Alpha", grade: "A", score: "4", inspection_date: "2026-11-18T00:00:00.000" }]),
+      { status: 200 }
+    )
+  },
+})
+console.info = originalRetryInfo
+assert(recoveredCalls === 2 && recovered.length === 1 && recovered[0].camis === "1", "a 503 followed by 200 succeeds")
+assert(retrySleeps.length === 1 && retrySleeps[0] === DOHMH_FETCH_BACKOFF_MS[0], "the first retry waits about 2 seconds")
+const recoveredRetry = retryLogs.filter((line) => line.event === "dohmh_fetch_retry")
+assert(
+  recoveredRetry.length === 1 && recoveredRetry[0].status === 503 && recoveredRetry[0].offset === 0 && recoveredRetry[0].attempt === 1,
+  "a retry logs the status, offset, and attempt"
+)
+
+const failingLogs: Array<{ event?: string; status?: number | null; offset?: number; attempt?: number }> = []
+const failingSleeps: number[] = []
+const originalFailingInfo = console.info
+console.info = (message?: unknown) => {
+  try {
+    failingLogs.push(JSON.parse(String(message)) as { event?: string; status?: number | null; offset?: number; attempt?: number })
+  } catch {
+    failingLogs.push({})
+  }
+}
+let failingCalls = 0
+let failingMessage = ""
+try {
+  await fetchDohmhInspections({
+    since: "2026-11-06",
+    sleep: async (ms) => {
+      failingSleeps.push(ms)
+    },
+    fetchImpl: async () => {
+      failingCalls += 1
+      return new Response("unavailable", { status: 503 })
+    },
+  })
+} catch (error) {
+  failingMessage = error instanceof Error ? error.message : ""
+}
+console.info = originalFailingInfo
+assert(failingCalls === 4, "four 503 responses are the whole attempt budget")
+assert(failingMessage === "DOHMH request failed (503) at offset 0", "four 503 responses fail with the same error")
+assert(
+  failingSleeps.join(",") === DOHMH_FETCH_BACKOFF_MS.join(","),
+  "the waits before the later attempts are about 2s, 6s, and 15s"
+)
+const failingRetries = failingLogs.filter((line) => line.event === "dohmh_fetch_retry")
+assert(
+  failingRetries.length === 3 && failingRetries.every((line, index) => line.status === 503 && line.offset === 0 && line.attempt === index + 1),
+  "each retry before the final 503 is logged"
+)
+
+let missingCalls = 0
+let missingSleeps = 0
+let missingMessage = ""
+try {
+  await fetchDohmhInspections({
+    since: "2026-11-06",
+    sleep: async () => {
+      missingSleeps += 1
+    },
+    fetchImpl: async () => {
+      missingCalls += 1
+      return new Response("missing", { status: 404 })
+    },
+  })
+} catch (error) {
+  missingMessage = error instanceof Error ? error.message : ""
+}
+assert(missingCalls === 1 && missingSleeps === 0, "a 404 does not retry")
+assert(missingMessage === "DOHMH request failed (404) at offset 0", "a 404 still reports the status")
+
+const limitedSleeps: number[] = []
+let limitedCalls = 0
+const limited = await fetchDohmhInspections({
+  since: "2026-11-06",
+  pageSize: 2,
+  maxRows: 4,
+  sleep: async (ms) => {
+    limitedSleeps.push(ms)
+  },
+  fetchImpl: async () => {
+    limitedCalls += 1
+    if (limitedCalls === 1) return new Response("slow down", { status: 429, headers: { "retry-after": "120" } })
+    return new Response(JSON.stringify([{ camis: "9", dba: "Gamma", grade: "A", inspection_date: "2026-11-18T00:00:00.000" }]), { status: 200 })
+  },
+})
+assert(limitedCalls === 2 && limited.length === 1, "a 429 is retried")
+assert(limitedSleeps[0] === DOHMH_FETCH_RETRY_AFTER_CAP_MS, "Retry-After is honored and capped at 30 seconds")
+assert(
+  dohmhRetryDelayMs(1, "Wed, 21 Oct 2015 07:28:00 GMT", Date.parse("Wed, 21 Oct 2015 07:28:00 GMT")) === 0,
+  "a Retry-After date in the past does not wait"
+)
+
+let thrownCalls = 0
+const thrownLogs: Array<{ event?: string; status?: number | null }> = []
+const originalThrownInfo = console.info
+console.info = (message?: unknown) => {
+  try {
+    thrownLogs.push(JSON.parse(String(message)) as { event?: string; status?: number | null })
+  } catch {
+    thrownLogs.push({})
+  }
+}
+const afterThrow = await fetchDohmhInspections({
+  since: "2026-11-06",
+  pageSize: 2,
+  maxRows: 4,
+  sleep: async () => {},
+  fetchImpl: async () => {
+    thrownCalls += 1
+    if (thrownCalls === 1) throw new Error("socket hang up")
+    return new Response(JSON.stringify([{ camis: "3", dba: "Delta", grade: "B", inspection_date: "2026-11-18T00:00:00.000" }]), { status: 200 })
+  },
+})
+console.info = originalThrownInfo
+assert(thrownCalls === 2 && afterThrow[0].camis === "3", "a thrown fetch is retried")
+assert(
+  thrownLogs.some((line) => line.event === "dohmh_fetch_retry" && line.status === null),
+  "a network error retry logs a null status"
+)
+assert(
+  dohmhRefreshMarkerTtlSeconds(new Date("2026-12-03T12:00:00.000Z")) === 12 * 60 * 60,
+  "a marker written at 12:00 UTC lasts until the next UTC midnight"
+)
+assert(
+  dohmhRefreshMarkerTtlSeconds(new Date("2026-12-03T23:59:50.000Z")) === 60,
+  "a marker near midnight still has a short TTL"
+)
+const previousVercel = process.env.VERCEL
+delete process.env.VERCEL
+assert((await runtimeDohmhRefreshMarker.alreadyRan("2026-12-03")) === false, "outside Vercel the catch-up does not see a stored run")
+await runtimeDohmhRefreshMarker.markRan("2026-12-03")
+assert((await runtimeDohmhRefreshMarker.alreadyRan("2026-12-03")) === false, "outside Vercel a success flag is not stored")
+if (previousVercel === undefined) delete process.env.VERCEL
+else process.env.VERCEL = previousVercel
 
 const writes: unknown[] = []
 const first = await runDohmhRefresh({
@@ -518,8 +696,10 @@ const vercel = JSON.parse(readFileSync(join(process.cwd(), "vercel.json"), "utf8
   crons: Array<{ path: string; schedule: string }>
 }
 const refreshCron = vercel.crons.find((cron) => cron.path === "/api/cron/refresh-dohmh")
+const catchupCron = vercel.crons.find((cron) => cron.path === "/api/cron/refresh-dohmh?catchup=1")
 const newsletterCron = vercel.crons.find((cron) => cron.path === "/api/cron/newsletter-weekly")
-assert(refreshCron?.schedule === "0 12 * * *", "the refresh cron runs once a day at 12:00 UTC")
+assert(refreshCron?.schedule === "0 12 * * *", "the refresh cron runs every day at 12:00 UTC")
+assert(catchupCron?.schedule === "0 16 * * *", "the catch-up cron runs every day at 16:00 UTC")
 assert(newsletterCron?.schedule === "0 14 * * 4", "the newsletter cron stays Thursday at 14:00 UTC")
 assert(
   Number(refreshCron?.schedule.split(" ")[1]) < Number(newsletterCron?.schedule.split(" ")[1]),
@@ -623,6 +803,148 @@ const revalidateBody = await revalidateFailed.json()
 assert(
   revalidateFailed.status === 200 && revalidateBody.restaurantsUpdated === 3,
   "a revalidation failure still reports the completed refresh"
+)
+
+function markerFor(already: boolean): { marker: DohmhRefreshMarker; marks: string[]; checks: number } {
+  const marks: string[] = []
+  const state = { checks: 0 }
+  return {
+    marks,
+    get checks() {
+      return state.checks
+    },
+    marker: {
+      async alreadyRan() {
+        state.checks += 1
+        return already
+      },
+      async markRan(utcDate) {
+        marks.push(utcDate)
+      },
+    },
+  }
+}
+
+const skipMarker = markerFor(true)
+const skipLogs: string[] = []
+const originalSkipInfo = console.info
+console.info = (message?: unknown) => {
+  skipLogs.push(String(message))
+}
+const skipped = await handleDohmhRefreshCron(
+  new Request("https://www.eatrealfoodnyc.com/api/cron/refresh-dohmh?catchup=1", {
+    headers: { authorization: "Bearer cron-secret" },
+  }),
+  async () => {
+    throw new Error("a catch-up that already ran must not fetch")
+  },
+  () => {
+    throw new Error("a skipped catch-up must not revalidate")
+  },
+  skipMarker.marker
+)
+console.info = originalSkipInfo
+const skipBody = await skipped.json()
+assert(skipped.status === 200 && skipBody.skipped === true && skipBody.reason === "already_ran_today", "a catch-up that already ran returns a skip")
+assert(skipMarker.checks === 1 && skipMarker.marks.length === 0, "the skip reads the marker and does not write it")
+assert(
+  skipLogs.some((line) => line === JSON.stringify({ event: "dohmh_refresh_skip", reason: "already_ran_today" })),
+  "a catch-up that already ran logs dohmh_refresh_skip"
+)
+
+const freshMarker = markerFor(false)
+let catchupDry: boolean | null = null
+const catchupRun = await handleDohmhRefreshCron(
+  new Request("https://www.eatrealfoodnyc.com/api/cron/refresh-dohmh?catchup=1", {
+    headers: { authorization: "Bearer cron-secret" },
+  }),
+  async (options) => {
+    catchupDry = options.dry
+    return updatedBody
+  },
+  () => {},
+  freshMarker.marker
+)
+const catchupBody = await catchupRun.json()
+assert(catchupRun.status === 200 && catchupDry === false && catchupBody.restaurantsUpdated === 3, "a catch-up with no marker runs the refresh")
+assert(
+  freshMarker.checks === 1 && freshMarker.marks.length === 1 && freshMarker.marks[0] === dohmhRefreshUtcDate(),
+  "a successful catch-up records today's UTC date"
+)
+
+const primaryMarker = markerFor(true)
+let primaryRan = false
+const primary = await handleDohmhRefreshCron(
+  new Request("https://www.eatrealfoodnyc.com/api/cron/refresh-dohmh", {
+    headers: { authorization: "Bearer cron-secret" },
+  }),
+  async () => {
+    primaryRan = true
+    return updatedBody
+  },
+  () => {},
+  primaryMarker.marker
+)
+assert(primary.status === 200 && primaryRan && primaryMarker.checks === 0, "the 12:00 run does not skip when today's marker is set")
+assert(primaryMarker.marks.length === 1, "the 12:00 run records a successful refresh")
+
+const dryMarker = markerFor(true)
+let dryCatchupRan = false
+const dryCatchup = await handleDohmhRefreshCron(
+  new Request("https://www.eatrealfoodnyc.com/api/cron/refresh-dohmh?catchup=1&dry=1", {
+    headers: { authorization: "Bearer cron-secret" },
+  }),
+  async (options) => {
+    dryCatchupRan = options.dry
+    return { ...updatedBody, dryRun: true, restaurantsUpdated: 0 }
+  },
+  () => {},
+  dryMarker.marker
+)
+assert(dryCatchup.status === 200 && dryCatchupRan && dryMarker.checks === 0 && dryMarker.marks.length === 0, "a dry catch-up does not read or write the success marker")
+
+const failedMarker = markerFor(false)
+const failedCatchup = await handleDohmhRefreshCron(
+  new Request("https://www.eatrealfoodnyc.com/api/cron/refresh-dohmh?catchup=1", {
+    headers: { authorization: "Bearer cron-secret" },
+  }),
+  async () => {
+    throw new Error("upstream down")
+  },
+  () => {},
+  failedMarker.marker
+)
+assert(failedCatchup.status === 500 && failedMarker.marks.length === 0, "a failed catch-up does not record a success")
+
+const brokenMarker: DohmhRefreshMarker = {
+  async alreadyRan() {
+    throw new Error("cache unavailable")
+  },
+  async markRan() {
+    throw new Error("cache write failed")
+  },
+}
+const brokenLogs: string[] = []
+const originalBrokenError = console.error
+console.error = (message?: unknown) => {
+  brokenLogs.push(String(message))
+}
+const broken = await handleDohmhRefreshCron(
+  new Request("https://www.eatrealfoodnyc.com/api/cron/refresh-dohmh?catchup=1", {
+    headers: { authorization: "Bearer cron-secret" },
+  }),
+  async () => updatedBody,
+  () => {},
+  brokenMarker
+)
+console.error = originalBrokenError
+assert(broken.status === 200, "a marker that cannot be read does not block the catch-up")
+assert(
+  brokenLogs.some((line) => {
+    const parsed = JSON.parse(line) as { event?: string; message?: string }
+    return parsed.event === "dohmh_refresh_marker_failed" && parsed.message === "cache write failed"
+  }),
+  "a marker write failure is logged and the refresh still succeeds"
 )
 
 console.log("\nDOHMH refresh tests passed")
