@@ -746,41 +746,6 @@ export function gradeAHubTitle(area: string, total: number, month: string | null
   )
 }
 
-/**
- * Manhattan only. Search Console shows "healthy food near me" on this hub.
- * Other boroughs stay on boroughHubTitle. Grade A is the NYC DOHMH letter.
- */
-export function manhattanHubTitle(gradeA: number, year: number): string {
-  const count = gradeA > 0 ? formatCount(gradeA) : null
-  const noun = gradeA === 1 ? "Restaurant" : "Restaurants"
-  return fitTitle(
-    [
-      count ? `Healthy Food in Manhattan: ${count} Grade A ${noun} (${year})` : null,
-      count ? `Healthy Food in Manhattan: ${count} Grade A (${year})` : null,
-      count ? `Healthy Food in Manhattan | ${count} Grade A` : null,
-      `Healthy Food in Manhattan ${year}`,
-      "Healthy Food in Manhattan",
-    ],
-    { allowBrand: false }
-  )
-}
-
-export function manhattanHubDescription(input: {
-  count: number
-  gradeA: number
-  latestMonth: string | null
-}): string {
-  const listed = formatCount(input.count)
-  const noun = input.count === 1 ? "restaurant" : "restaurants"
-  const counts = input.gradeA > 0
-    ? `${listed} published ${noun}, ${formatCount(input.gradeA)} with an official NYC DOHMH Grade A.`
-    : `${listed} published ${noun}. An official NYC DOHMH grade is shown when a record is matched.`
-  return fitDescription(
-    ["Find healthy food near you by Manhattan neighborhood.", counts],
-    [input.latestMonth ? `Matched inspections as of ${input.latestMonth}.` : ""]
-  )
-}
-
 export function dietHubTitle(label: string, count: number, gradeA: number, year: number): string {
   const bits = [
     count > 0 ? `${count.toLocaleString("en-US")} Listed` : null,
