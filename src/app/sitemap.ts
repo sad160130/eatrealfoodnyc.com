@@ -17,7 +17,7 @@ import {
   gradeAPageCount,
 } from "@/lib/grade-a"
 import { listNeighborhoodDietCombos, neighborhoodDietPath } from "@/lib/neighborhood-diet"
-import { CLOSURES_HUB_PATH, closureSitemapPaths, nycCalendarDay } from "@/lib/restaurant-closures"
+import { CLOSURES_HUB_PATH, closureSitemapPaths, isClosureBoroughPath, nycCalendarDay } from "@/lib/restaurant-closures"
 import { getClosuresRecordDay } from "@/lib/restaurant-closures-load"
 import { HOLIDAY_CATERING_PATH } from "@/lib/holiday-catering"
 import { neighborhoodGradeALastMod } from "@/lib/grade-a-freshness"
@@ -270,9 +270,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       entry(
         siteUrl,
         path,
-        path === CLOSURES_HUB_PATH ? 0.9 : 0.7,
-        path === CLOSURES_HUB_PATH || path.endsWith(nycCalendarDay(new Date()).slice(0, 7)) ? "daily" : "monthly",
-        path === CLOSURES_HUB_PATH ? closureLastMod : undefined
+        path === CLOSURES_HUB_PATH ? 0.9 : isClosureBoroughPath(path) ? 0.8 : 0.7,
+        path === CLOSURES_HUB_PATH || isClosureBoroughPath(path) || path.endsWith(nycCalendarDay(new Date()).slice(0, 7)) ? "daily" : "monthly",
+        path === CLOSURES_HUB_PATH || isClosureBoroughPath(path) ? closureLastMod : undefined
       )
     ),
   ]

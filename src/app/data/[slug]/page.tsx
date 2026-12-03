@@ -7,9 +7,11 @@ import { BoroughCountTable, ClosureEventTable } from "@/components/closure-table
 import { FOOD_SAFETY_SENTENCE } from "@/lib/nta-grade-share"
 import { getClosuresReport } from "@/lib/restaurant-closures-load"
 import {
+  BOROUGHS,
   CLOSURES_CSV_PATH,
   CLOSURES_HUB_PATH,
   DOHMH_DATASET_ID,
+  closureBoroughPath,
   closureMonthIsServed,
   closureMonthPath,
   closureMonthsThrough,
@@ -90,7 +92,11 @@ export default async function ClosuresMonthPage({ params }: { params: Promise<{ 
           The open-data file includes restaurants in active status on the extract date. A restaurant that was closed and later left the active file is absent. Counts for earlier months are what the current active file still shows, not a complete historical census.
         </p>
       </div>
-      <BoroughCountTable rows={summary.byBorough} caption={`Closure events and restaurants by borough in ${monthLabel(month)}`} />
+      <BoroughCountTable
+        rows={summary.byBorough}
+        caption={`Closure events and restaurants by borough in ${monthLabel(month)}`}
+        hrefFor={(name) => ((BOROUGHS as readonly string[]).includes(name) ? closureBoroughPath(name) : null)}
+      />
       <h2 className="h2-serif mt-12">Restaurants</h2>
       {rows.length > 0 ? (
         <ClosureEventTable events={rows} caption={`Closure events in ${monthLabel(month)}`} />

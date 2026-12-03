@@ -6,10 +6,12 @@ import { BoroughCountTable, ClosureEventTable } from "@/components/closure-table
 import { FOOD_SAFETY_SENTENCE } from "@/lib/nta-grade-share"
 import { getClosuresReport } from "@/lib/restaurant-closures-load"
 import {
+  BOROUGHS,
   CLOSURES_CSV_PATH,
   CLOSURES_HUB_PATH,
   DOHMH_DATASET_ID,
   CLOSURES_HUB_TITLE,
+  closureBoroughPath,
   closureFaqs,
   closureMonthPath,
   closureMonthsThrough,
@@ -23,6 +25,7 @@ import {
   nycCalendarDay,
   recentClosureWindow,
 } from "@/lib/restaurant-closures"
+import { spokenBorough } from "@/lib/utils"
 
 // A literal, so Next can read the segment config. Same interval as CLOSURES_REVALIDATE_SECONDS.
 export const revalidate = 86400
@@ -98,7 +101,20 @@ export default async function ClosuresHubPage() {
       <p className="mt-3 text-base leading-relaxed" style={{ maxWidth: "65ch" }}>
         {coverageSentence(report, currentMonth, now)} {currentSummary.events.toLocaleString("en-US")} closure {currentSummary.events === 1 ? "event" : "events"} and {currentSummary.restaurants.toLocaleString("en-US")} {currentSummary.restaurants === 1 ? "restaurant" : "restaurants"}.
       </p>
-      <BoroughCountTable rows={currentSummary.byBorough} caption={`${monthLabel(currentMonth)} closure events and restaurants by borough`} />
+      <BoroughCountTable
+        rows={currentSummary.byBorough}
+        caption={`${monthLabel(currentMonth)} closure events and restaurants by borough`}
+        hrefFor={(name) => ((BOROUGHS as readonly string[]).includes(name) ? closureBoroughPath(name) : null)}
+      />
+      <ul className="mt-4 space-y-2 text-base leading-relaxed">
+        {BOROUGHS.map((borough) => (
+          <li key={borough}>
+            <Link href={closureBoroughPath(borough)} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+              Restaurants closed by the Health Department in {spokenBorough(borough)}
+            </Link>
+          </li>
+        ))}
+      </ul>
       <h2 id="months" className="h2-serif mt-12 scroll-mt-24">
         Monthly pages
       </h2>

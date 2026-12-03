@@ -1,8 +1,10 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
+import { buildLlmsTxt } from "../lib/llms-txt"
 import { fitTitle, DESCRIPTION_MAX, TITLE_MAX } from "../lib/seo-titles"
 import {
   CLOSED_ACTION,
+  BOROUGHS,
   CLOSURES_HUB_PATH,
   RECLOSED_ACTION,
   REOPENED_ACTION,
@@ -22,8 +24,24 @@ import {
   closuresWeekLead,
   closuresWeekParagraph,
   closureFaqs,
+  boroughClosureWindow,
+  boroughEvents,
+  boroughMonthRows,
+  closureBoroughAnswer,
+  closureBoroughCsvPath,
+  closureBoroughDescription,
+  closureBoroughFaqs,
+  closureBoroughFromSlug,
+  closureBoroughHeading,
+  closureBoroughPath,
+  closureBoroughTitle,
+  closureSitemapPaths,
+  closureSpanDays,
+  closuresBoroughCsv,
+  medianNumber,
   monthAnswer,
   monthNeedsSoFar,
+  neighborhoodFromNta,
   parseClosureMonthSlug,
   recentClosureWindow,
   wordCount,
@@ -161,6 +179,8 @@ assert.doesNotMatch(csv, /OLD PLACE/)
 
 for (const file of [
   "src/app/data/nyc-restaurant-closures/page.tsx",
+  "src/app/data/nyc-restaurant-closures/[borough]/page.tsx",
+  "src/app/data/nyc-restaurant-closures/[borough]/csv/route.ts",
   "src/app/data/[slug]/page.tsx",
   "src/app/data/nyc-restaurant-closures.csv/route.ts",
 ]) {
@@ -170,7 +190,7 @@ for (const file of [
 
 const sitemap = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8")
 assert.match(sitemap, /getClosuresRecordDay/)
-assert.match(sitemap, /path === CLOSURES_HUB_PATH \? closureLastMod/)
+assert.match(sitemap, /path === CLOSURES_HUB_PATH \|\| isClosureBoroughPath\(path\) \? closureLastMod/)
 const boroughHub = readFileSync(new URL("../app/nyc/[borough]/healthy-restaurants/page.tsx", import.meta.url), "utf8")
 assert.match(boroughHub, /closures in \{spokenBorough\(boroughName\)\}/)
 assert.match(boroughHub, /hrefWithQuery\("\/search"/)
@@ -179,5 +199,133 @@ const home = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8")
 assert.match(home, /href="\/data\/nyc-restaurant-closures"/)
 const footer = readFileSync(new URL("../components/footer.tsx", import.meta.url), "utf8")
 assert.match(footer, /href: "\/data\/nyc-restaurant-closures"/)
+assert.match(boroughHub, /closureBoroughPath\(boroughName\)/)
+
+assert.equal(neighborhoodFromNta("QN29"), "Elmhurst")
+assert.equal(neighborhoodFromNta("NOPE"), null)
+assert.equal(closureBoroughFromSlug("staten-island"), "Staten Island")
+assert.equal(closureBoroughFromSlug("bronx.csv"), null)
+assert.equal(closureBoroughPath("Staten Island"), "/data/nyc-restaurant-closures/staten-island")
+assert.equal(closureBoroughCsvPath("Bronx"), "/data/nyc-restaurant-closures/bronx.csv")
+assert.equal(closureBoroughHeading("Bronx", "2026-12-02"), "Restaurants Closed by the Health Department in the Bronx (December 2026 update)")
+assert.equal(closureBoroughHeading("Manhattan", "2026-12-02"), "Restaurants Closed by the Health Department in Manhattan (December 2026 update)")
+for (const borough of BOROUGHS) {
+  const title = closureBoroughTitle(borough)
+  assert.ok(title.length <= TITLE_MAX, `${title.length}: ${title}`)
+  assert.match(title, new RegExp(borough === "Bronx" ? "Bronx" : borough))
+}
+assert.deepEqual(boroughClosureWindow("2026-11-30"), { start: "2026-09-02", end: "2026-11-30" })
+assert.deepEqual(closureSpanDays({ closureDate: "2026-09-01", reopenedDate: "2026-09-05" }), 4)
+assert.equal(medianNumber([4, 10]), 7)
+assert.equal(medianNumber([4]), 4)
+assert.equal(medianNumber([]), null)
+
+const boroughRows: ClosureSourceRow[] = [
+  row({ camis: "10", inspectionDate: "2026-11-20T00:00:00.000", action: CLOSED_ACTION, dba: "ELM", boro: "Queens" }),
+  row({ camis: "10", inspectionDate: "2026-11-20T00:00:00.000", action: CLOSED_ACTION, dba: "ELM", boro: "Queens", nta: "QN29" }),
+  row({ camis: "11", inspectionDate: "2026-09-01T00:00:00.000", action: CLOSED_ACTION, dba: "SPAN A", boro: "Manhattan" }),
+  row({ camis: "11", inspectionDate: "2026-09-05T00:00:00.000", action: REOPENED_ACTION, dba: "SPAN A", boro: "Manhattan" }),
+  row({ camis: "12", inspectionDate: "2026-10-01T00:00:00.000", action: CLOSED_ACTION, dba: "SPAN B", boro: "Manhattan" }),
+  row({ camis: "12", inspectionDate: "2026-10-11T00:00:00.000", action: REOPENED_ACTION, dba: "SPAN B", boro: "Manhattan" }),
+  row({ camis: "13", inspectionDate: "2026-11-28T00:00:00.000", action: CLOSED_ACTION, dba: "STILL", boro: "Manhattan", building: "9", street: "BROADWAY", zipcode: "10004" }),
+]
+const boroughReport = applyListingLinks(
+  buildClosuresReport(boroughRows, { recordDate: "2026-11-30T06:00:00.000", inspectionMax: "2026-11-28T00:00:00.000" }),
+  [{ slug: "still-cafe", name: "Still Cafe", borough: "Manhattan", address: "9 Broadway, New York, NY 10004", inspectionCamis: null, neighborhood: "Financial District" }]
+)
+assert.equal(boroughReport.events.find((event) => event.camis === "10")?.neighborhood, "Elmhurst")
+const still = boroughReport.events.find((event) => event.camis === "13")
+assert.equal(still?.neighborhood, "Financial District")
+assert.equal(still?.listingPath, "/restaurants/still-cafe")
+const manhattanRecent = eventsInWindow(boroughEvents(boroughReport.events, "Manhattan"), "2026-09-02", "2026-11-30")
+assert.deepEqual(manhattanRecent.map((event) => event.camis), ["13", "12"])
+const manhattanAnswer = closureBoroughAnswer({
+  borough: "Manhattan",
+  events: manhattanRecent.length,
+  restaurants: new Set(manhattanRecent.map((event) => event.camis)).size,
+  notReopened: manhattanRecent.filter((event) => !event.reopened).length,
+  recordDateLabel: boroughReport.recordDateLabel,
+})
+assert.ok(wordCount(manhattanAnswer) <= 40, manhattanAnswer)
+assert.match(manhattanAnswer, /43nn-pn8j/)
+assert.match(manhattanAnswer, /November 30, 2026/)
+const extreme = closureBoroughDescription({
+  borough: "Staten Island",
+  events: 10000,
+  restaurants: 10000,
+  notReopened: 10000,
+  recordDateLabel: "September 30, 2026",
+})
+assert.ok(extreme.length <= DESCRIPTION_MAX, `${extreme.length}: ${extreme}`)
+assert.match(extreme, /Staten Island/)
+assert.match(extreme, /43nn-pn8j/)
+assert.match(extreme, /September 30, 2026/)
+for (const borough of BOROUGHS) {
+  const description = closureBoroughDescription({
+    borough,
+    events: 3,
+    restaurants: 2,
+    notReopened: 1,
+    recordDateLabel: "December 2, 2026",
+  })
+  assert.ok(description.length <= DESCRIPTION_MAX, description)
+  assert.match(description, /43nn-pn8j/)
+}
+const faqs = closureBoroughFaqs(boroughReport, "Manhattan", NOW)
+assert.ok(faqs.length >= 4 && faqs.length <= 6, String(faqs.length))
+assert.equal(faqs[0]?.question, "How do I check if a restaurant in Manhattan was closed?")
+assert.equal(faqs[1]?.question, "Why does the Health Department close restaurants?")
+assert.equal(faqs[2]?.question, "How long do closed restaurants stay closed?")
+assert.match(faqs[2]?.answer ?? "", /median time from the closure date to that reopening date is 7 days/)
+assert.match(faqs.map((faq) => faq.answer).join(" "), /not reopened as of November 30, 2026/)
+assert.deepEqual(
+  boroughMonthRows(boroughReport, "Manhattan", NOW).map((row) => row.month),
+  ["2026-09", "2026-10", "2026-11", "2026-12"]
+)
+const queensCsv = closuresBoroughCsv(boroughReport, "Queens")
+assert.match(queensCsv, /neighborhood/)
+assert.match(queensCsv, /Elmhurst/)
+assert.doesNotMatch(queensCsv, /SPAN A/)
+const manhattanCsv = closuresBoroughCsv(boroughReport, "Manhattan")
+assert.match(manhattanCsv, /Financial District/)
+assert.match(manhattanCsv, /\/restaurants\/still-cafe/)
+assert.doesNotMatch(manhattanCsv, /ELM/)
+
+const paths = closureSitemapPaths(NOW)
+for (const borough of ["manhattan", "brooklyn", "queens", "bronx", "staten-island"]) {
+  assert.ok(paths.includes(`/data/nyc-restaurant-closures/${borough}`), borough)
+}
+assert.ok(paths.includes(CLOSURES_HUB_PATH))
+assert.ok(paths.includes("/data/nyc-restaurant-closures-2026-11"))
+
+const hubPage = readFileSync(new URL("../../src/app/data/nyc-restaurant-closures/page.tsx", import.meta.url), "utf8")
+assert.match(hubPage, /closureBoroughPath\(borough\)/)
+assert.match(hubPage, /Restaurants closed by the Health Department in/)
+const boroughPage = readFileSync(new URL("../../src/app/data/nyc-restaurant-closures/[borough]/page.tsx", import.meta.url), "utf8")
+assert.match(boroughPage, /FAQPage/)
+assert.match(boroughPage, /researchJsonLd/)
+assert.match(boroughPage, /\/about\/our-data/)
+assert.match(boroughPage, /href=\{PEST_PATH\}/)
+assert.match(boroughPage, /healthy-restaurants/)
+assert.match(boroughPage, /CLOSURES_HUB_PATH/)
+const closureTables = readFileSync(new URL("../../src/components/closure-tables.tsx", import.meta.url), "utf8")
+assert.match(closureTables, /not reopened as of \$\{recordDateLabel\}/)
+const llmsFull = readFileSync(new URL("../../public/llms-full.txt", import.meta.url), "utf8")
+const llms = buildLlmsTxt({
+  published: 2212,
+  gradeA: 1227,
+  letterGraded: 1800,
+  neighborhoods: 103,
+  newestInspectionLabel: "November 23, 2026",
+  updatedOn: "2026-11-25",
+  dietTags: ["vegan"],
+})
+for (const borough of ["manhattan", "brooklyn", "queens", "bronx", "staten-island"]) {
+  const url = `https://www.eatrealfoodnyc.com/data/nyc-restaurant-closures/${borough}`
+  assert.ok(llms.includes(url), url)
+  assert.ok(llmsFull.includes(url), url)
+}
+const rewrite = readFileSync(new URL("../../next.config.ts", import.meta.url), "utf8")
+assert.match(rewrite, /\/data\/nyc-restaurant-closures\/:borough\.csv/)
 
 console.log("restaurant closures tests passed")

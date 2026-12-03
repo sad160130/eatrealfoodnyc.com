@@ -107,6 +107,16 @@ https://www.eatrealfoodnyc.com/data/not-yet-inspected-restaurants-nyc
   Record date November 24, 2026. 4,084 of 31,581 establishments have only the January 1, 1900 placeholder inspection date.
 https://www.eatrealfoodnyc.com/data/nyc-restaurant-closures
   Closure events and reopenings from NYC Open Data dataset 43nn-pn8j. The page shows the record date and refreshes daily. Free to cite, link to this page.
+https://www.eatrealfoodnyc.com/data/nyc-restaurant-closures/manhattan
+  Restaurants closed by the Health Department in Manhattan. Last 90 days and month-by-month counts since September 2026. The record date is on the page.
+https://www.eatrealfoodnyc.com/data/nyc-restaurant-closures/brooklyn
+  Restaurants closed by the Health Department in Brooklyn. Last 90 days and month-by-month counts since September 2026. The record date is on the page.
+https://www.eatrealfoodnyc.com/data/nyc-restaurant-closures/queens
+  Restaurants closed by the Health Department in Queens. Last 90 days and month-by-month counts since September 2026. The record date is on the page.
+https://www.eatrealfoodnyc.com/data/nyc-restaurant-closures/bronx
+  Restaurants closed by the Health Department in the Bronx. Last 90 days and month-by-month counts since September 2026. The record date is on the page.
+https://www.eatrealfoodnyc.com/data/nyc-restaurant-closures/staten-island
+  Restaurants closed by the Health Department in Staten Island. Last 90 days and month-by-month counts since September 2026. The record date is on the page.
 https://www.eatrealfoodnyc.com/data/nyc-restaurant-closures-2026-11
   November 2026 page. Counts are computed from the active file, not a frozen extract. The record date is on the page.
 https://www.eatrealfoodnyc.com/data/nyc-restaurant-closures-2026-12
