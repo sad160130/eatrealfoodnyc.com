@@ -185,8 +185,8 @@ assert(notYetGraded.writes.length === 1 && notYetGraded.writes[0].toGrade === nu
 const heavyPlateAddress = "800 Third Avenue, New York, NY 10022"
 const wonderAddressKey = "800|3 ave|10022"
 assert(
-  addressKeyFromListing(heavyPlateAddress) !== wonderAddressKey,
-  "Third Avenue and 3 AVENUE do not share an address key"
+  addressKeyFromListing(heavyPlateAddress) === wonderAddressKey,
+  "Third Avenue and 3 AVENUE share an address key"
 )
 const hostKitchenWrite = planInspectionUpdates(
   [
@@ -222,7 +222,7 @@ const hostKitchenWrite = planInspectionUpdates(
 )
 assert(
   hostKitchenWrite.writes.length === 1 && hostKitchenWrite.writes[0].matchedBy === "camis" && hostKitchenWrite.writes[0].camis === "50156850" && hostKitchenWrite.writes[0].toGrade === "B",
-  "a stored CAMIS updates the host-kitchen listing even when the street keys differ"
+  "a stored CAMIS updates the host-kitchen listing when another permit shares the address"
 )
 const camisMissing = planInspectionUpdates(
   [listing({ id: 51, name: "Wonder", address: "1 Other St, New York, NY 10001", inspection_camis: "50156850" })],

@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import {
   addressKeyFromDohmh,
   addressKeyFromListing,
+  addressWithCityZip,
   inspectionCamisMismatches,
   planInspectionUpdates,
   type GradeSnapshot,
@@ -78,5 +79,71 @@ const fixed = inspectionCamisMismatches(
   [dumplings, vergeOwn]
 )
 assert.equal(fixed.count, 0)
+
+const oreganoKey = addressKeyFromListing("102 Berry St, Brooklyn, NY 11211")
+assert.equal(oreganoKey, "102|berry st|11211")
+assert.equal(
+  addressKeyFromDohmh({ building: "102", street: "BERRY STREET", zip: "11249" }),
+  oreganoKey
+)
+assert.equal(
+  addressWithCityZip("102 Berry St, Brooklyn, NY 11211", "11249"),
+  "102 Berry St, Brooklyn, NY 11249"
+)
+assert.equal(addressWithCityZip("102 Berry St, Brooklyn, NY 11211", "11211"), null)
+assert.equal(addressWithCityZip("10 Main St, New York, NY 10001", "10011"), null)
+
+assert.equal(
+  addressKeyFromListing("60 W 48th St, New York, NY 10036"),
+  addressKeyFromDohmh({ building: "60", street: "WEST   48 STREET", zip: "10036" })
+)
+assert.equal(
+  addressKeyFromListing("352 7th Ave, New York, NY 10001"),
+  addressKeyFromDohmh({ building: "352", street: "SEVENTH AVENUE", zip: "10001" })
+)
+assert.equal(
+  addressKeyFromListing("37-02 Main St 2nd floor, Flushing, NY 11354"),
+  addressKeyFromDohmh({ building: "37-02", street: "MAIN STREET", zip: "11354" })
+)
+
+const oregano = listing({
+  id: 5597,
+  name: "Oregano",
+  slug: "oregano",
+  borough: "Brooklyn",
+  address: "102 Berry St, Brooklyn, NY 11211",
+  inspection_grade: "A",
+  inspection_score: 13,
+  inspection_date: "3/18/2024",
+})
+const oreganoCity = snap({
+  camis: "41686481",
+  name: "OREGANO",
+  borough: "brooklyn",
+  grade: "A",
+  score: 7,
+  inspectionDate: "2026-11-23",
+  addressKey: addressKeyFromDohmh({ building: "102", street: "BERRY STREET", zip: "11249" }),
+})
+const oreganoPlan = planInspectionUpdates([oregano], [oreganoCity], { replaceOlder: true })
+assert.equal(oreganoPlan.writes.length, 1)
+assert.equal(oreganoPlan.writes[0].camis, "41686481")
+assert.equal(oreganoPlan.writes[0].toGrade, "A")
+assert.equal(oreganoPlan.writes[0].toScore, 7)
+assert.equal(oreganoPlan.writes[0].toDate, "11/23/2026")
+assert.equal(oreganoPlan.unmatched, 0)
+
+const secondPermit = snap({
+  camis: "99999999",
+  name: "OREGANO",
+  borough: "brooklyn",
+  grade: "B",
+  score: 20,
+  inspectionDate: "2026-01-01",
+  addressKey: oreganoKey,
+})
+const ambiguousOregano = planInspectionUpdates([oregano], [oreganoCity, secondPermit], { replaceOlder: true })
+assert.equal(ambiguousOregano.writes.length, 0)
+assert.equal(ambiguousOregano.unmatched, 1)
 
 console.log("inspection camis tests passed")
