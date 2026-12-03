@@ -2,7 +2,8 @@ import { FALL_2026_REPORT as REPORT } from "@/data/fall-2026-inspection-report"
 import bestRated from "@/data/best-rated-restaurants"
 import scoreCliff from "@/data/score-13-cliff.json"
 import notYetInspected from "@/data/not-yet-inspected.json"
-import { CLOSURES_HUB_PATH } from "@/lib/restaurant-closures"
+import { BOROUGHS, CLOSURES_HUB_PATH, closureBoroughPath } from "@/lib/restaurant-closures"
+import { spokenBorough } from "@/lib/utils"
 import { PEST_PATH, pestSummary } from "@/lib/pest-report"
 
 export interface DataPageEntry {
@@ -66,8 +67,12 @@ function uninspectedSummary(): string {
 }
 
 export function llmsResearchAddendum(): string {
-  return dataPageIndex()
+  const pages = dataPageIndex()
     .filter((page) => page.href !== "/data/nyc-restaurant-health-grade-report" && page.href !== "/data/best-rated-restaurants")
     .map((page) => `  ${page.title}:\n  https://www.eatrealfoodnyc.com${page.href}\n  ${page.summary}`)
-    .join("\n")
+  const boroughs = BOROUGHS.map((borough) => {
+    const place = spokenBorough(borough)
+    return `  Restaurants closed by the Health Department in ${place}:\n  https://www.eatrealfoodnyc.com${closureBoroughPath(borough)}\n  Closure events in ${place} from NYC Open Data dataset 43nn-pn8j. The page lists the last 90 days and month-by-month counts since September 2026. It shows the record date and refreshes daily.`
+  })
+  return [...pages, ...boroughs].join("\n")
 }

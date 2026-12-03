@@ -34,7 +34,7 @@ import { BoroughGradeContext } from "@/components/inspection-context"
 import { HubRecord } from "@/components/hub-record"
 import { hubStamp } from "@/lib/hub-record"
 import { formatLongDate } from "@/lib/inspection-dates"
-import { CLOSURES_HUB_PATH } from "@/lib/restaurant-closures"
+import { closureBoroughPath } from "@/lib/restaurant-closures"
 import { displayListingName } from "@/lib/listing-display-name"
 import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
 
@@ -251,7 +251,7 @@ export default async function BoroughPage({
           )}
           <BoroughGradeContext borough={boroughName} />
           <p className="mt-3 text-sm" style={{ maxWidth: "62ch" }}>
-            <Link href={CLOSURES_HUB_PATH} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+            <Link href={closureBoroughPath(boroughName)} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
               closures in {spokenBorough(boroughName)}
             </Link>
           </p>
