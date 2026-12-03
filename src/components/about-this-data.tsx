@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { prisma } from "@/lib/db"
 import { getPublishedDirectoryCounts, PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
-import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
+import { cityRecordsScreenedPhrase, dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
 
 type Variant = "hub" | "guide" | "full"
 
@@ -232,7 +232,7 @@ export default async function AboutThisData({
       url: null as string | null,
       what: "Restaurant names, addresses, coordinates, phone numbers, websites, business hours, ratings, review counts, and photos.",
       how: "Our restaurant listings are sourced from Google Maps data for NYC food service establishments. We filter to operational businesses and run deduplication.",
-      coverage: `${siteStats.publishedListings.toLocaleString("en-US")} published listings. ${siteStats.restaurantsTracked.toLocaleString("en-US")} restaurant rows are tracked, including unpublished rows. ${dataAsOfSentence(siteStats.dataAsOfLabel)}`,
+      coverage: `${cityRecordsScreenedPhrase(siteStats.restaurantsTracked, siteStats.publishedListings)}. Published listings are the restaurants on this site. City records screened include rows that are not published. ${dataAsOfSentence(siteStats.dataAsOfLabel)}`,
     },
     {
       source: "NYC 2020 Neighborhood Tabulation Areas (NTAs)",

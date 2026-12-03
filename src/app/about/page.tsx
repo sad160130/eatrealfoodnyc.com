@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { pageMeta } from "@/lib/page-meta"
-import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
+import { cityRecordsScreenedPhrase, dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
+import { NOT_AFFILIATED_LINE } from "@/lib/refresh-schedule"
 import { ORGANIZATION_SCHEMA } from "@/lib/schema"
 import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 
@@ -33,7 +34,7 @@ export default async function AboutPage() {
             "@context": "https://schema.org",
             "@type": "WebPage",
             url: "https://www.eatrealfoodnyc.com/about",
-            dateModified: "2026-11-26",
+            dateModified: "2026-12-03",
           }),
         }}
       />
@@ -55,6 +56,9 @@ export default async function AboutPage() {
           <p className="mt-6 max-w-2xl text-xl leading-relaxed text-white/70">
             Eat Real Food NYC was built and is run by Snket Desai, who designed the site and wrote its code and data pipeline. Rohan Kadam is a co-founder.
           </p>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/80">
+            {NOT_AFFILIATED_LINE}
+          </p>
         </div>
       </div>
 
@@ -65,7 +69,7 @@ export default async function AboutPage() {
             { stat: stats.publishedListings.toLocaleString(), label: "Published listings", icon: "🍽️" },
             { stat: stats.neighborhoods.toLocaleString(), label: "Neighborhoods with a published listing", icon: "📍" },
             { stat: stats.gradeAListings.toLocaleString(), label: "Grade A among published listings", icon: "⭐" },
-            { stat: stats.restaurantsTracked.toLocaleString(), label: "Restaurant rows tracked, including unpublished", icon: "🗂️" },
+            { stat: stats.restaurantsTracked.toLocaleString(), label: "City records screened", icon: "🗂️" },
             { stat: "5", label: "NYC boroughs fully covered", icon: "🗺️" },
           ].map((item) => (
             <div key={item.label} className="text-center">
@@ -76,7 +80,7 @@ export default async function AboutPage() {
           ))}
         </div>
         <p className="mx-auto mt-8 max-w-5xl text-center text-sm" style={{ color: "var(--color-muted)" }}>
-          {dataAsOfSentence(stats.dataAsOfLabel)} Published listings are operational restaurants on this site. Restaurant rows tracked include unpublished rows.
+          {cityRecordsScreenedPhrase(stats.restaurantsTracked, stats.publishedListings)}. Published listings are the restaurants on this site. City records screened include rows that are not published. {dataAsOfSentence(stats.dataAsOfLabel)}
         </p>
       </div>
 
@@ -114,7 +118,7 @@ export default async function AboutPage() {
               { icon: "🏥", title: "Health Department data, not opinions", body: "Every restaurant in our directory shows the actual NYC DOHMH inspection grade, score, and date — pulled directly from the city's open data portal. Not a summary. Not a badge. The real grade the inspector assigned." },
               { icon: "🏷️", title: "Verified dietary tags, not guesswork", body: "Our 12 dietary tags — from vegan and halal to gluten-free and kosher — are applied conservatively. We only tag a restaurant when it genuinely specializes in or is certified for that dietary need." },
               { icon: "💎", title: "Hidden gems, not paid rankings", body: "We identify hidden gem restaurants algorithmically — high ratings, lower review counts, currently operating. No restaurant pays to appear in our directory, and no restaurant can pay for hidden-gem status or a higher place in our default rankings. Some eligible restaurants may choose a clearly labeled Partner placement. Those placements are disclosed, optional, and kept separate from organic results. They never change a health grade, a Health Score, or a dietary tag." },
-              { icon: "📊", title: "Neighborhood-level health data", body: "We are the only NYC restaurant directory that lets you compare neighborhoods by health inspection grade rates, dietary diversity, and restaurant quality." },
+              { icon: "📊", title: "Neighborhood-level health data", body: "Eat Real Food NYC is an NYC healthy restaurant directory that pairs official DOHMH inspection grades with neighborhood comparisons of grade rates, dietary tags, and ratings." },
             ].map((item) => (
               <div key={item.title} className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
                 <span className="text-3xl">{item.icon}</span>
@@ -183,7 +187,7 @@ export default async function AboutPage() {
             Questions, corrections, or press inquiries?
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-base text-white/60">
-            Rohan reads every message. If you find an error in our data, want to suggest a restaurant, or need information for a press piece, reach out.
+            Snket Desai and Rohan Kadam read every message. If you find an error in our data, want to suggest a restaurant, or need information for a press piece, reach out.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
             <Link href="/contact" className="rounded-xl bg-sage px-8 py-4 font-semibold text-white transition-all hover:bg-white hover:text-forest">Contact us →</Link>

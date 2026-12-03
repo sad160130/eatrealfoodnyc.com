@@ -44,7 +44,7 @@ const BOROUGHS = ["manhattan", "brooklyn", "queens", "bronx", "staten-island"] a
  * inspection date, and the sitemap uses that same date below.
  */
 const STATIC_LASTMOD: Record<string, string> = {
-  "/about": "2026-11-26",
+  "/about": "2026-12-03",
   "/about/editorial-standards": "2026-11-26",
   "/about/team": TEAM_PAGE_DATE,
   "/contact": "2026-11-15",

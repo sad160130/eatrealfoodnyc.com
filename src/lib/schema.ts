@@ -24,6 +24,7 @@ export const ORGANIZATION_SCHEMA = {
   name: "Eat Real Food NYC",
   url: SITE_URL,
   logo: { "@type": "ImageObject", "@id": `${SITE_URL}/#logo`, url: `${SITE_URL}/logo.png`, contentUrl: `${SITE_URL}/logo.png`, caption: "Eat Real Food NYC" },
+  email: PARTNER_INQUIRY_EMAIL,
   contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: PARTNER_INQUIRY_EMAIL },
   sameAs: ["https://www.youtube.com/@EatRealFoodNYC"],
   founder: founderPersons(),

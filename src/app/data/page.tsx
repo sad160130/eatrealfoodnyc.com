@@ -8,7 +8,7 @@ import { UpdatedWebPage } from "@/components/updated-webpage"
 import { HIGH_SCORE } from "@/lib/compliance-csv"
 import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
 import { getPublishedDirectoryCounts } from "@/lib/directory-stats"
-import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
+import { cityRecordsScreenedPhrase, dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
 import { ExplainerAudio } from "@/components/explainer-audio"
 import { gradeABoroughPath } from "@/lib/grade-a"
 import { DATA_WEEKLY_TITLE, dataWeeklyFaqs } from "@/lib/money-pages"
@@ -326,7 +326,7 @@ function dataSectionIntro(stats: Awaited<ReturnType<typeof getSiteStats>>): stri
   }
   return [
     opening,
-    `The published directory lists ${stats.publishedListings.toLocaleString("en-US")} operational restaurants, ${stats.gradeAListings.toLocaleString("en-US")} of them with a matched Grade A, in ${stats.neighborhoods.toLocaleString("en-US")} neighborhoods. ${stats.restaurantsTracked.toLocaleString("en-US")} restaurant rows are tracked, including unpublished rows. ${dataAsOfSentence(stats.dataAsOfLabel)} Grade A is a food-safety grade, not a health claim.`,
+    `The published directory lists ${stats.publishedListings.toLocaleString("en-US")} operational restaurants, ${stats.gradeAListings.toLocaleString("en-US")} of them with a matched Grade A, in ${stats.neighborhoods.toLocaleString("en-US")} neighborhoods. ${cityRecordsScreenedPhrase(stats.restaurantsTracked, stats.publishedListings)}. ${dataAsOfSentence(stats.dataAsOfLabel)} Grade A is a food-safety grade, not a health claim.`,
   ]
 }
 

@@ -242,18 +242,27 @@ export function youtubeShortRowCount(): number {
  * Fields are the video id, name, thumbnails, duration, and upload date,
  * plus the Short URL and the listing URL. No view counts, ratings, or transcripts.
  */
-export function buildYoutubeShortVideoObject(short: YoutubeShort, listingUrl: string) {
+export function buildYoutubeShortVideoObject(
+  short: YoutubeShort,
+  listingUrl: string,
+  options?: { description?: string; contentUrl?: string; pageUrl?: string }
+) {
+  const pageUrl = options?.pageUrl ?? listingUrl
+  const description = options?.description?.trim()
+  const contentUrl = options?.contentUrl?.trim()
   return {
     "@context": "https://schema.org",
     "@type": "VideoObject",
-    "@id": `${listingUrl}#youtube-short`,
+    "@id": `${pageUrl}#youtube-short`,
     name: short.title,
+    ...(description ? { description } : {}),
     thumbnailUrl: [short.thumbnailUrl, short.fallbackThumbnailUrl],
     uploadDate: short.uploadDate,
     ...(short.duration ? { duration: short.duration } : {}),
+    ...(contentUrl ? { contentUrl } : {}),
     embedUrl: short.embedUrl,
     url: short.shortUrl,
-    mainEntityOfPage: listingUrl,
+    mainEntityOfPage: pageUrl,
     publisher: PUBLISHER_REF,
   }
 }
