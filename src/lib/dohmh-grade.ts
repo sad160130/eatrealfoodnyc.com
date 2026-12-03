@@ -130,19 +130,65 @@ export function normalizePlaceName(value: string): string {
     .trim()
 }
 
+/**
+ * USPS split 11249 out of 11211. The same Williamsburg building is filed
+ * under either ZIP. Other adjacent ZIPs are different blocks and stay distinct.
+ */
+const ZIP_SPLIT_11211 = ["11211", "11249"] as const
+
+const SPELLED_ORDINALS: Record<string, string> = {
+  first: "1",
+  second: "2",
+  third: "3",
+  fourth: "4",
+  fifth: "5",
+  sixth: "6",
+  seventh: "7",
+  eighth: "8",
+  ninth: "9",
+  tenth: "10",
+  eleventh: "11",
+  twelfth: "12",
+}
+
+function canonicalZip(zip: string): string {
+  return zip === "11249" ? "11211" : zip
+}
+
+/**
+ * One street token for a listing line and a DOHMH street.
+ * "W 48th St" and "WEST 48 STREET" both become "w 48 st".
+ * Floor and unit words are dropped so "Main St 2nd floor" matches "MAIN STREET".
+ */
 function streetToken(value: string): string {
-  return value
-    .toLowerCase()
-    .replace(/\./g, "")
+  let text = value.toLowerCase().replace(/\./g, "")
+  text = text
+    .replace(/\b(?:\d+(?:st|nd|rd|th)?\s+)?floors?\b/g, " ")
+    .replace(/#\s*[a-z0-9]+/g, " ")
+    .replace(/\b(?:store|apt|unit|suite|ste)\b(?:\s*#?\s*[a-z0-9]+)?/g, " ")
     .replace(/\b(boulevard|blvd)\b/g, "blvd")
     .replace(/\b(avenue|ave)\b/g, "ave")
     .replace(/\b(street|st)\b/g, "st")
     .replace(/\b(road|rd)\b/g, "rd")
     .replace(/\b(place|pl)\b/g, "pl")
     .replace(/\b(drive|dr)\b/g, "dr")
+    .replace(/\b(lane|ln)\b/g, "ln")
+    .replace(/\b(terrace|ter)\b/g, "ter")
+    .replace(/\b(parkway|pkwy|pky)\b/g, "pkwy")
+    .replace(/\b(highway|hwy)\b/g, "hwy")
+    .replace(/\b(plaza|plz)\b/g, "plz")
+    .replace(/\b(court|ct)\b/g, "ct")
+    .replace(/\b(square|sq)\b/g, "sq")
+    .replace(/\beast\b/g, "e")
+    .replace(/\bwest\b/g, "w")
+    .replace(/\bnorth\b/g, "n")
+    .replace(/\bsouth\b/g, "s")
+    .replace(/\b(first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)\b/g, (word) => SPELLED_ORDINALS[word] ?? word)
+    .replace(/\b(\d+)(?:st|nd|rd|th)\b/g, "$1")
     .replace(/[^a-z0-9]+/g, " ")
     .replace(/\s+/g, " ")
     .trim()
+  return text
 }
 
 /** "33-07 Ditmars Blvd, Queens, NY 11105" → "33-07|ditmars blvd|11105" */
@@ -154,7 +200,7 @@ export function addressKeyFromListing(address: string | null | undefined): strin
   if (!building || !street || !zip) return null
   const normalized = streetToken(street)
   if (!normalized) return null
-  return `${building}|${normalized}|${zip}`
+  return `${building}|${normalized}|${canonicalZip(zip)}`
 }
 
 export function addressKeyFromDohmh(row: Pick<DohmhInspection, "building" | "street" | "zip">): string | null {
@@ -163,7 +209,20 @@ export function addressKeyFromDohmh(row: Pick<DohmhInspection, "building" | "str
   const street = streetToken(row.street)
   const zip = row.zip.match(/\d{5}/)?.[0]
   if (!building || !street || !zip) return null
-  return `${building}|${street}|${zip}`
+  return `${building}|${street}|${canonicalZip(zip)}`
+}
+
+/**
+ * Listing ZIP replaced by the city ZIP when they are the two halves of a
+ * known split. A different ZIP is left alone.
+ */
+export function addressWithCityZip(address: string, cityZip: string): string | null {
+  const city = cityZip.match(/\d{5}/)?.[0]
+  const current = address.match(/\b(\d{5})(?:-\d{4})?\b/)?.[1]
+  if (!city || !current || current === city) return null
+  const split = (ZIP_SPLIT_11211 as readonly string[]).includes(current) && (ZIP_SPLIT_11211 as readonly string[]).includes(city)
+  if (!split) return null
+  return address.replace(new RegExp(`\\b${current}\\b`), city)
 }
 
 export function isGradedCode(value: string | null | undefined): value is GradedCode {
