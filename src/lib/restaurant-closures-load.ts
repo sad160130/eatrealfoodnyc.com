@@ -52,6 +52,7 @@ function sourceRow(row: Record<string, string>): ClosureSourceRow {
     building: row.building,
     street: row.street,
     zipcode: row.zipcode,
+    nta: row.nta,
   }
 }
 
@@ -66,7 +67,7 @@ export async function fetchClosuresReport(): Promise<ClosuresReport> {
   const pageSize = 50000
   for (let offset = 0; ; offset += pageSize) {
     const page = await soda({
-      $select: "camis,dba,boro,inspection_date,action,building,street,zipcode",
+      $select: "camis,dba,boro,inspection_date,action,building,street,zipcode,max(nta) as nta",
       $group: "camis,dba,boro,inspection_date,action,building,street,zipcode",
       $where: ACTION_WHERE,
       $order: "inspection_date,camis",
@@ -88,6 +89,7 @@ async function loadPublishedListings(): Promise<ListingRef[]> {
       name: true,
       borough: true,
       address: true,
+      neighborhood: true,
       inspection_camis: true,
     },
   })
@@ -96,6 +98,7 @@ async function loadPublishedListings(): Promise<ListingRef[]> {
     name: row.name,
     borough: row.borough,
     address: row.address,
+    neighborhood: row.neighborhood,
     inspectionCamis: row.inspection_camis,
   }))
 }

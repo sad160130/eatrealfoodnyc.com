@@ -4,6 +4,14 @@ import { closedListingRedirects } from "./src/config/listing-overrides";
 import { impression404Redirects } from "./src/lib/impression-404-redirects";
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return [
+      {
+        source: "/data/nyc-restaurant-closures/:borough.csv",
+        destination: "/data/nyc-restaurant-closures/:borough/csv",
+      },
+    ]
+  },
   async redirects() {
     return [
       // Apex host → www. The homepage has no trailing slash.
