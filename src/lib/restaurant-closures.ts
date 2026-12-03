@@ -593,11 +593,61 @@ export function matchPublishedListing(event: Pick<ClosureEvent, "camis" | "dba" 
   return uniqueListing(byName)
 }
 
+function pushIndex(map: Map<string, ListingRef[]>, key: string, listing: ListingRef) {
+  const list = map.get(key)
+  if (list) list.push(listing)
+  else map.set(key, [listing])
+}
+
+/**
+ * Same decisions as matchPublishedListing, with the listing indexes built once.
+ * Recomputing a street key per closure per listing blocks static generation.
+ */
+function matchIndexedListing(
+  event: Pick<ClosureEvent, "camis" | "dba" | "borough" | "building" | "street" | "zip">,
+  byCamis: Map<string, ListingRef[]>,
+  byAddress: Map<string, ListingRef[]>,
+  byName: Map<string, ListingRef[]>
+): ListingRef | null {
+  const camisHits = byCamis.get(event.camis) ?? []
+  if (camisHits.length === 1) return camisHits[0]
+  if (camisHits.length === 0) {
+    const addressKey = addressKeyFromDohmh({ building: event.building, street: event.street, zip: event.zip })
+    if (addressKey) {
+      const addressHits = byAddress.get(addressKey) ?? []
+      if (addressHits.length === 1) return addressHits[0]
+      if (addressHits.length > 1) return null
+    }
+  }
+  const borough = normalizeBorough(event.borough)
+  const name = normalizePlaceName(event.dba)
+  if (!borough || !name) return null
+  if (camisHits.length > 1) {
+    const named = camisHits.filter((listing) => {
+      const listingBorough = normalizeBorough(listing.borough)
+      return listingBorough === borough && normalizePlaceName(listing.name) === name
+    })
+    return uniqueListing(named)
+  }
+  return uniqueListing(byName.get(`${name}|${borough}`) ?? [])
+}
+
 export function applyListingLinks(report: ClosuresReport, listings: ListingRef[]): ClosuresReport {
+  const byCamis = new Map<string, ListingRef[]>()
+  const byAddress = new Map<string, ListingRef[]>()
+  const byName = new Map<string, ListingRef[]>()
+  for (const listing of listings) {
+    if (listing.inspectionCamis) pushIndex(byCamis, listing.inspectionCamis, listing)
+    const addressKey = addressKeyFromListing(listing.address)
+    if (addressKey) pushIndex(byAddress, addressKey, listing)
+    const borough = normalizeBorough(listing.borough)
+    const name = normalizePlaceName(listing.name)
+    if (borough && name) pushIndex(byName, `${name}|${borough}`, listing)
+  }
   return {
     ...report,
     events: report.events.map((event) => {
-      const listing = matchPublishedListing(event, listings)
+      const listing = matchIndexedListing(event, byCamis, byAddress, byName)
       const listingNeighborhood = listing?.neighborhood?.trim() || null
       const neighborhood = event.neighborhood ?? listingNeighborhood
       if (!listing) {
