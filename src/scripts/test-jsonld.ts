@@ -55,7 +55,7 @@ assert.deepEqual(siteGraph()["@graph"][0].sameAs, ["https://www.youtube.com/@Eat
 const organization = siteGraph()["@graph"][0]
 assert.deepEqual(
   Object.keys(organization).sort(),
-  ["@id", "@type", "contactPoint", "founder", "logo", "name", "sameAs", "url"],
+  ["@id", "@type", "contactPoint", "email", "founder", "logo", "name", "sameAs", "url"],
 )
 assert.equal(organization.logo["@type"], "ImageObject")
 assert.equal(organization.contactPoint["@type"], "ContactPoint")
@@ -96,8 +96,14 @@ assert.equal(founders[1].name, "Rohan Kadam")
 assert.equal(founders[0].jobTitle, "Co-founder")
 assert.equal(founders[1].jobTitle, "Co-founder")
 assert.equal(founders[0].url, "https://www.eatrealfoodnyc.com/about/team")
-assert.equal("sameAs" in founders[0], false)
+assert.equal(founders[0].alternateName, "Sanket Desai")
+assert.deepEqual(founders[0].sameAs, [
+  "https://github.com/sad160130",
+  "https://www.youtube.com/@EatRealFoodNYC",
+])
 assert.equal(founders[1].sameAs, "https://www.linkedin.com/in/rohan-kadam-176922204")
+assert.equal(organization.email, "partner@eatrealfoodnyc.com")
+assert.equal("foundingDate" in organization, false)
 const authors = guideAuthors()
 assert.equal(authors[0].name, "Snket Desai")
 assert.equal(authors[1].name, "Rohan Kadam")

@@ -23,6 +23,23 @@ const text = buildLlmsTxt({
 })
 assert.match(text, /## Key facts/)
 assert.match(text, /Published listings: 2,212/)
+assert.match(text, /Founders: Snket Desai \(Sanket Desai\) and Rohan Kadam/)
+assert.match(text, /Only contact: partner@eatrealfoodnyc\.com/)
+assert.match(text, /Not affiliated with Eat Real \(eatreal\.org\) or Eat Real Halal/)
+assert.match(text, /free for diners/)
+assert.match(text, /Payment never changes a restaurant's official NYC DOHMH grade/)
+assert.match(text, /data\/nyc-restaurant-pest-report/)
+const withTracked = buildLlmsTxt({
+  published: 2212,
+  gradeA: 1227,
+  letterGraded: 1800,
+  neighborhoods: 103,
+  newestInspectionLabel: "November 23, 2026",
+  updatedOn: "2026-11-25",
+  dietTags: ["vegan", "halal"],
+  tracked: 8836,
+})
+assert.match(withTracked, /City records screened: 8,836 \/ Published listings: 2,212/)
 assert.match(text, /Grade A listings: 1,227/)
 assert.match(text, /Listings with an A, B, or C grade: 1,800/)
 assert.match(text, /Neighborhoods: 103/)

@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { pageMeta } from "@/lib/page-meta"
 import { DOHMH_INSPECTION_DATASET_URL } from "@/lib/schema"
+import { snketPerson } from "@/lib/founders"
 import {
   TEAM_OPENING_LEAD,
   TEAM_OPENING_SOURCE,
@@ -30,6 +31,12 @@ export default function TeamPage() {
             url: "https://www.eatrealfoodnyc.com/about/team",
             dateModified: TEAM_PAGE_DATE,
           }),
+        }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({ "@context": "https://schema.org", ...snketPerson() }).replace(/</g, "\\u003c"),
         }}
       />
       {/* Hero */}
@@ -67,13 +74,69 @@ export default function TeamPage() {
                 <span className="text-3xl font-bold text-white" style={{ fontFamily: "Georgia, serif" }}>SD</span>
               </div>
               <div className="min-w-64 flex-1">
-                <h2 className="text-2xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
-                  Snket Desai
-                </h2>
-                <p className="mt-1 text-sm font-semibold text-jade">Co-founder</p>
-                <p className="mt-5 leading-relaxed text-gray-700">
-                  Snket Desai is a co-founder of Eat Real Food NYC.
-                </p>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-2xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+                      Snket Desai
+                    </h2>
+                    <p className="mt-1 text-sm font-semibold text-jade">Co-founder</p>
+                    <p className="mt-0.5 text-xs" style={{ color: "var(--color-muted)" }}>
+                      Also known as Sanket Desai
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <a
+                      href="https://github.com/sad160130"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg border border-sage/30 px-3 py-1.5 text-xs font-semibold text-jade transition-colors hover:border-jade"
+                    >
+                      GitHub →
+                    </a>
+                    <a
+                      href="https://www.youtube.com/@EatRealFoodNYC"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-lg border border-sage/30 px-3 py-1.5 text-xs font-semibold text-jade transition-colors hover:border-jade"
+                    >
+                      YouTube →
+                    </a>
+                  </div>
+                </div>
+                <div className="mt-5 space-y-4 leading-relaxed text-gray-700">
+                  <p>
+                    Snket Desai, also known as Sanket Desai, is a co-founder of Eat Real Food NYC.
+                    He designed the site and wrote the code and the data pipeline that joins each
+                    published listing to an official NYC Department of Health inspection record.
+                  </p>
+                  <p>
+                    He keeps that work in public. The site code is on GitHub, and the Eat Real Food
+                    NYC YouTube channel walks through inspection records, including how a letter
+                    grade is earned. Grades, scores, and dates on the site are the city&apos;s,
+                    cited from NYC Open Data dataset 43nn-pn8j.
+                  </p>
+                  <p>
+                    Snket and Rohan Kadam both read corrections, restaurant suggestions, and press
+                    mail. A message about a grade, a closed restaurant, or a dietary tag is reviewed
+                    by both founders.
+                  </p>
+                </div>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {[
+                    "Site engineering",
+                    "Data pipeline",
+                    "NYC DOHMH records",
+                    "Directory publishing",
+                    "Inspection grades",
+                  ].map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-full bg-sage/10 px-3 py-1 text-xs font-medium text-jade"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           </div>

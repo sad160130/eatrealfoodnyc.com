@@ -7,6 +7,8 @@ import FAQSchema from "@/components/faq-schema"
 import { getPublishedDirectoryCounts } from "@/lib/directory-stats"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { dohmhRefreshSentence, DOHMH_REFRESH_CRON, DOHMH_REFRESH_PATH } from "@/lib/dohmh-cadence"
+import { HOW_WE_MAKE_MONEY, REFRESH_SCHEDULE } from "@/lib/refresh-schedule"
+import { formatLongDate } from "@/lib/inspection-dates"
 import { dataAsOfSentence, getSiteStats, type SiteStats } from "@/lib/site-stats"
 import { DOHMH_DATASET } from "@/config/data-product"
 import { UpdatedWebPage } from "@/components/updated-webpage"
@@ -126,12 +128,12 @@ export default async function OurDataPage() {
                 <tr className="border-t border-gray-100">
                   <td className="px-4 py-3">Google Maps</td>
                   <td className="px-4 py-3">Rating, review count, and open or closed status</td>
-                  <td className="px-4 py-3">Updated periodically.</td>
+                  <td className="px-4 py-3">Monthly.</td>
                 </tr>
                 <tr className="border-t border-gray-100">
                   <td className="px-4 py-3">Editorial review</td>
                   <td className="px-4 py-3">Dietary tags</td>
-                  <td className="px-4 py-3">Reviewed before a tag is applied.</td>
+                  <td className="px-4 py-3">Quarterly, and before a tag is applied.</td>
                 </tr>
               </tbody>
             </table>
@@ -212,6 +214,26 @@ export default async function OurDataPage() {
           </div>
         </section>
 
+        <section className="mb-16" id="refresh-schedule">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-sage">REFRESH SCHEDULE</p>
+          <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+            Refresh schedule
+          </h2>
+          <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+            <p className="text-sm leading-relaxed text-gray-700">
+              Last full refresh: {formatLongDate(new Date(`${OUR_DATA_PAGE_DATE}T00:00:00.000Z`))}.
+            </p>
+            <dl className="mt-4 space-y-3">
+              {REFRESH_SCHEDULE.map((row) => (
+                <div key={row.item} className="grid gap-1 border-t border-gray-100 pt-3 sm:grid-cols-[14rem_1fr]">
+                  <dt className="text-sm font-semibold text-forest">{row.item}</dt>
+                  <dd className="text-sm leading-relaxed text-gray-700">{row.cadence}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
         {/* Data Update Frequency */}
         <section className="mb-16">
           <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-sage">DATA FRESHNESS</p>
@@ -222,9 +244,9 @@ export default async function OurDataPage() {
             <div className="space-y-4">
               {[
                 { frequency: "Daily", item: gradeCopy },
-                { frequency: "Periodically", item: "Google Maps ratings, review counts, and business status (open/closed) are updated periodically." },
-                { frequency: "Editorial", item: "Dietary tags are reviewed editorially before they are applied. A tag is added only when the restaurant identifies with that diet." },
-                { frequency: "Ongoing", item: "User-submitted corrections are reviewed within 48 hours and applied to the database if verified." },
+                { frequency: "Monthly", item: "Google Maps ratings, review counts, and business status (open or closed) are updated monthly." },
+                { frequency: "Quarterly", item: "Dietary tags are reviewed quarterly, and before a tag is applied. A tag is added only when the restaurant identifies with that diet." },
+                { frequency: "Corrections", item: "Owner and diner corrections are reviewed and applied within 48 hours to 7 days when the correction checks out." },
               ].map((item) => (
                 <div key={item.frequency} className="flex gap-4">
                   <span className="flex-shrink-0 rounded-lg bg-sage/10 px-3 py-1 text-xs font-bold uppercase text-forest">
@@ -284,5 +306,6 @@ function ourDataFaqs(stats: SiteStats): Array<{ question: string; answer: string
       question: "How do you decide a restaurant is healthy/dietary-tagged?",
       answer: "A published listing is an operational restaurant with is_published set. A dietary tag is applied only when the restaurant identifies that way or has substantial dedicated menu coverage. A tag is not a health-inspection grade and not a certification this directory issues. The grade does not add a diet tag.",
     },
+    HOW_WE_MAKE_MONEY,
   ]
 }

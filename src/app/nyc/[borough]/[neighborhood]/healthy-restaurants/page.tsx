@@ -32,6 +32,8 @@ import { NeighborhoodGradeContext } from "@/components/inspection-context"
 import { HubRecord } from "@/components/hub-record"
 import { HostKitchenMention } from "@/components/host-kitchen-mention"
 import { displayListingName } from "@/lib/listing-display-name"
+import JacksonHeightsSouthAsian from "@/components/jackson-heights-south-asian"
+import { jacksonHeightsFaqs } from "@/data/jackson-heights-south-asian"
 import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
 
 export async function generateStaticParams() {
@@ -288,6 +290,15 @@ export default async function NeighborhoodPage({
             </span>
           </div>
 
+          {boroughSlug === "queens" && neighborhoodSlug === "jackson-heights" ? (
+            <JacksonHeightsSouthAsian
+              restaurants={restaurants.map((row) => ({ name: row.name, slug: row.slug, type: row.type }))}
+              published={restaurants.length}
+              graded={gradedCount}
+              gradeA={restaurants.filter((row) => isCurrentGradeA(row)).length}
+            />
+          ) : null}
+
           {/* Quick filters — homepage callout pattern */}
           <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-2">
             <Link
@@ -516,6 +527,12 @@ export default async function NeighborhoodPage({
             question: `How many healthy restaurants are in ${neighborhoodName}?`,
             answer: `${restaurants.length} published restaurants are listed in ${neighborhoodName}, ${boroughName}.`,
           },
+          ...(boroughSlug === "queens" && neighborhoodSlug === "jackson-heights"
+            ? jacksonHeightsFaqs({
+                graded: gradedCount,
+                gradeA: restaurants.filter((row) => isCurrentGradeA(row)).length,
+              })
+            : []),
         ].filter((faq) => faq.answer)}
         heading={`Healthy Restaurants in ${neighborhoodName} — FAQ`}
         subheading={`Common questions about dining in ${neighborhoodName}, ${boroughName}.`}

@@ -1,9 +1,12 @@
 # Eat Real Food NYC — extended agent index
 # https://www.eatrealfoodnyc.com/llms-full.txt
 # Companion to https://www.eatrealfoodnyc.com/llms.txt
-# Last updated: 2026-11-26
+# Last updated: 2026-12-03
 
-Founders: Snket Desai and Rohan Kadam
+Founders: Snket Desai (Sanket Desai) and Rohan Kadam
+Only contact: partner@eatrealfoodnyc.com
+Not affiliated with Eat Real (eatreal.org) or Eat Real Halal.
+Eat Real Food NYC is free for diners. Revenue comes from clearly labeled Partner placements and Compliance Weekly inspection alerts for restaurant owners. Payment never changes a restaurant's official NYC DOHMH grade or inspection record.
 
 This file lists the public, indexable documents. It does not list individual
 restaurant URLs. Those live in the sitemap, which also carries each URL's
@@ -95,6 +98,7 @@ https://www.eatrealfoodnyc.com/guides/healthy-breakfast-nyc
 
 ## Original research
 
+https://www.eatrealfoodnyc.com/data/nyc-restaurant-pest-report
 https://www.eatrealfoodnyc.com/data/nyc-restaurant-health-grade-report
 https://www.eatrealfoodnyc.com/data/best-rated-restaurants
 https://www.eatrealfoodnyc.com/data/nyc-restaurant-score-13-cliff

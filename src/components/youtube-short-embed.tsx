@@ -19,10 +19,23 @@ export default function YoutubeShortEmbed({
   slug,
   restaurantName,
   inspectionDate,
+  caption,
+  description,
+  contentUrl,
+  pageUrl,
+  markListingCurrent = true,
 }: {
   slug: string
   restaurantName: string
   inspectionDate: string | null
+  /** Replaces the video title as the visible caption. The VideoObject name stays the YouTube title. */
+  caption?: string
+  description?: string
+  contentUrl?: string
+  /** Page this VideoObject belongs to. Defaults to the restaurant listing. */
+  pageUrl?: string
+  /** The listing link is the current page only on that listing. */
+  markListingCurrent?: boolean
 }) {
   const short = getYoutubeShort(slug)
   if (!short) return null
@@ -30,7 +43,7 @@ export default function YoutubeShortEmbed({
   const headingId = `youtube-short-${slug}`
   const inspection = officialInspectionDate(inspectionDate)
   const listingUrl = getCanonicalUrl(`/restaurants/${slug}`)
-  const schema = buildYoutubeShortVideoObject(short, listingUrl)
+  const schema = buildYoutubeShortVideoObject(short, listingUrl, { description, contentUrl, pageUrl })
   const linkStyle = {
     color: "var(--color-jade)",
     textDecoration: "underline",
@@ -54,7 +67,7 @@ export default function YoutubeShortEmbed({
           className="mt-4 space-y-2 text-sm leading-relaxed"
           style={{ color: "var(--color-text)", maxWidth: "62ch" }}
         >
-          <p>{short.title}</p>
+          <p>{caption?.trim() || short.title}</p>
           <p>
             Official inspection date:{" "}
             {inspection.dateTime ? (
@@ -66,7 +79,7 @@ export default function YoutubeShortEmbed({
           </p>
           <p>A grade is a sanitary score, not a taste score.</p>
           <p>
-            <a href={`/restaurants/${slug}`} aria-current="page" style={linkStyle}>
+            <a href={`/restaurants/${slug}`} {...(markListingCurrent ? { "aria-current": "page" as const } : {})} style={linkStyle}>
               {restaurantName} listing
             </a>
             <span aria-hidden="true"> · </span>

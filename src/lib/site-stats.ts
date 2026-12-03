@@ -61,6 +61,12 @@ export function dataAsOfSentence(label: string | null): string {
   return label ? `Data as of ${label}.` : "Data as of date not on file."
 }
 
+/** Screened city rows and the published directory, in one phrase so the larger count is not the directory. */
+export function cityRecordsScreenedPhrase(tracked: number, published: number): string {
+  const count = (value: number) => value.toLocaleString("en-US")
+  return `${count(tracked)} city records screened / ${count(published)} published`
+}
+
 async function querySiteStats(): Promise<SiteStats> {
   const where = PUBLISHED_LISTING_WHERE
   const [publishedListings, restaurantsTracked, gradeAListings, gradedListings, hiddenGems, neighborhoodGroups, inspectionDates] =

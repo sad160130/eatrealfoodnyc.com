@@ -12,7 +12,7 @@ import RestaurantCard from "@/components/restaurant-card"
 import { withPartnerStatus } from "@/lib/partner-status-db"
 import { isDirectoryEligible } from "@/config/publishable-types"
 import { DIET_CONFIG } from "@/config/dietary-tags"
-import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
+import { cityRecordsScreenedPhrase, dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
 import { homeHeroCopy } from "@/lib/home-hero"
 import { homeNewsletterCopy } from "@/lib/home-newsletter"
 import HomeHeroCta from "@/components/home-hero-cta"
@@ -573,12 +573,14 @@ export default async function HomePage() {
                 matches an inspection record.{" "}
                 {stats.gradedListings.toLocaleString()} of{" "}
                 {totalCount.toLocaleString()} published listings have an A, B, or C ({stats.gradedPercent}%).{" "}
-                {(totalCount - stats.gradedListings).toLocaleString()} do not. {dataAsOfSentence(stats.dataAsOfLabel)}
+                {(totalCount - stats.gradedListings).toLocaleString()} do not.{" "}
+                {cityRecordsScreenedPhrase(stats.restaurantsTracked, stats.publishedListings)}.{" "}
+                {dataAsOfSentence(stats.dataAsOfLabel)}
               </p>
 
               <dl className="mt-12 grid grid-cols-2 gap-x-10 gap-y-10 sm:grid-cols-3">
                 <Stat number={stats.publishedListings.toLocaleString()} label="Published listings" />
-                <Stat number={stats.restaurantsTracked.toLocaleString()} label="Restaurant rows tracked, including unpublished" />
+                <Stat number={stats.restaurantsTracked.toLocaleString()} label="City records screened" />
                 <Stat number={stats.gradeAListings.toLocaleString()} label="Grade A among published listings" />
                 <Stat number={stats.neighborhoods.toLocaleString()} label="Neighborhoods with a published listing" />
                 <Stat number={`${stats.gradedListings.toLocaleString()} (${stats.gradedPercent}%)`} label="Published listings with an A, B, or C" />
