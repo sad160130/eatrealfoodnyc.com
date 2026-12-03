@@ -3,6 +3,7 @@ import bestRated from "@/data/best-rated-restaurants"
 import scoreCliff from "@/data/score-13-cliff.json"
 import notYetInspected from "@/data/not-yet-inspected.json"
 import { CLOSURES_HUB_PATH } from "@/lib/restaurant-closures"
+import { PEST_PATH, pestSummary } from "@/lib/pest-report"
 
 export interface DataPageEntry {
   href: string
@@ -18,6 +19,11 @@ const bestRatedSummary = `${bestRated.summary.total.toLocaleString("en-US")} res
  */
 export function dataPageIndex(): DataPageEntry[] {
   return [
+    {
+      href: PEST_PATH,
+      title: "NYC Restaurant Pest Report 2026",
+      summary: pestSummary(),
+    },
     {
       href: "/data/nyc-restaurant-health-grade-report",
       title: "NYC Restaurant Inspection Report, Fall 2026",

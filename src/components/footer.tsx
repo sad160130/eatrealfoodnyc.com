@@ -27,6 +27,7 @@ const TOOLS = [
   { label: "Compliance Weekly", href: "/data" },
   { label: "Health Grade Report", href: "/data/nyc-restaurant-health-grade-report" },
   { label: "Restaurant closures", href: "/data/nyc-restaurant-closures" },
+  { label: "Restaurant pest report", href: "/data/nyc-restaurant-pest-report" },
   { label: "NYC Health Grades Explained", href: "/guides/nyc-health-grades-explained" },
   { label: "How a Dietitian Reads Grades", href: "/guides/how-a-dietitian-reads-nyc-restaurant-grades" },
   { label: "Best Italian, 2026", href: "/guides/best-italian-restaurants-nyc" },
