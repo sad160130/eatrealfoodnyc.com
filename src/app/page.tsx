@@ -279,6 +279,12 @@ export default async function HomePage() {
             NYC restaurants closed by the health department this week
           </Link>
         </p>
+        <p className="mt-2 text-sm">
+          <Link href="/data/nyc-restaurant-pest-report" className="font-semibold underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+            NYC Restaurant Pest Report 2026
+          </Link>
+          : mice, rats, roaches, and filth flies by neighborhood, from the last 12 months of DOHMH inspections.
+        </p>
       </div>
 
       {/* ─── SAVED PREVIEW ─── */}

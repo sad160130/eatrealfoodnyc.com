@@ -1,5 +1,5 @@
 import { FALL_2026_REPORT as REPORT } from "@/data/fall-2026-inspection-report"
-import { boroughToSlug } from "@/lib/utils"
+import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
 
 /** NTAs below this letter-graded count are not in the report table. */
 export const NTA_MIN_LETTER_GRADED = 80
@@ -71,6 +71,21 @@ function ntaRows(borough: string) {
       row.code.startsWith(prefix) &&
       row.letterGraded >= NTA_MIN_LETTER_GRADED
   )
+}
+
+/**
+ * Directory slugs that this report's alias table sends to an NTA of this name.
+ * Used when a 2020 NTA name is the alias target (for example North Side-South Side
+ * → williamsburg) and that directory hub exists.
+ */
+export function aliasSlugsForNtaName(ntaName: string): string[] {
+  const key = norm(ntaName)
+  const slugs = new Set<string>()
+  for (const [directoryKey, target] of Object.entries(NTA_ALIASES)) {
+    if (norm(target) !== key) continue
+    slugs.add(neighborhoodToSlug(directoryKey))
+  }
+  return [...slugs]
 }
 
 export function matchNta(neighborhood: string, borough: string) {
