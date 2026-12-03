@@ -39,8 +39,6 @@ import {
   gradeAPageDescription,
   gradeAPagedTitle,
   boroughHubTitle,
-  manhattanHubDescription,
-  manhattanHubTitle,
   restaurantListingDescription,
   restaurantListingTitle,
   restaurantTitle,
@@ -522,43 +520,35 @@ const oneReview = restaurantListingDescription({
 assert.ok(oneReview.startsWith("1.0 star from 1 Google review."), oneReview)
 
 assert.equal(
-  manhattanHubTitle(400, 2026),
-  "Healthy Food in Manhattan: 400 Grade A Restaurants (2026)"
+  boroughHubTitle("Manhattan", 400, 2026),
+  "Healthy Restaurants in Manhattan 2026 | 400 Grade A"
 )
 assert.equal(
-  manhattanHubTitle(1, 2026),
-  "Healthy Food in Manhattan: 1 Grade A Restaurant (2026)"
+  boroughHubTitle("Manhattan", 1, 2026),
+  "Healthy Restaurants in Manhattan 2026 | 1 Grade A"
 )
-assert.equal(manhattanHubTitle(0, 2026), "Healthy Food in Manhattan 2026")
-assert.ok(!manhattanHubTitle(0, 2026).includes("Grade"))
+assert.equal(boroughHubTitle("Manhattan", 0, 2026), "Healthy Restaurants in Manhattan 2026")
+assert.ok(!boroughHubTitle("Manhattan", 0, 2026).includes("Grade"))
 assert.equal(
   boroughHubTitle("Brooklyn", 200, 2026),
   "Healthy Restaurants in Brooklyn 2026 | 200 Grade A"
 )
 assert.ok(boroughHubTitle("Manhattan", 300, 2026).startsWith("Healthy Restaurants in Manhattan"))
+assert.ok(!boroughHubTitle("Manhattan", 300, 2026).toLowerCase().includes("healthy food"))
 assert.ok(!boroughHubTitle("Queens", 80, 2026).startsWith("Healthy Food"))
 
-for (const count of [0, 1, 12, 400, 1929, 8835]) {
-  for (const gradeA of [0, 1, count]) {
-    const title = manhattanHubTitle(gradeA, 2026)
+for (const borough of ["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"]) {
+  for (const gradeA of [0, 1, 12, 400, 1929, 8835]) {
+    const title = boroughHubTitle(borough, gradeA, 2026)
     assert.ok(title.length <= TITLE_MAX, `${title.length}: ${title}`)
-    assert.ok(title.startsWith("Healthy Food in Manhattan"), title)
+    assert.ok(title.startsWith("Healthy Restaurants in "), title)
+    assert.ok(!/^healthy food/i.test(title), title)
+    const place = borough === "Bronx" ? "the Bronx" : borough
+    assert.ok(title.includes(place), title)
     if (gradeA > 0) {
-      assert.ok(title.includes(gradeA.toLocaleString("en-US")), title)
-      assert.ok(title.includes("Grade A"), title)
+      assert.ok(title.includes(`${gradeA.toLocaleString("en-US")} Grade A`), title)
     } else {
       assert.ok(!title.includes("Grade"), title)
-    }
-    const description = manhattanHubDescription({ count, gradeA, latestMonth: "Nov 2026" })
-    assert.ok(description.startsWith("Find healthy food near you by Manhattan neighborhood."), description)
-    assert.ok(description.includes("Manhattan neighborhood"), description)
-    assert.ok(description.length <= DESCRIPTION_MAX, `${description.length}: ${description}`)
-    assert.ok(description.includes(count.toLocaleString("en-US")), description)
-    if (gradeA > 0) {
-      assert.ok(description.includes(`${gradeA.toLocaleString("en-US")} with an official NYC DOHMH Grade A`), description)
-    } else {
-      assert.ok(!description.includes("Grade A"), description)
-      assert.ok(description.includes("official NYC DOHMH grade is shown"), description)
     }
   }
 }

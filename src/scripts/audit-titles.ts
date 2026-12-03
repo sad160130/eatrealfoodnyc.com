@@ -7,6 +7,7 @@ import {
   dietHubTitle,
   lowCalorieNearMeTitle,
   homeTitle,
+  boroughHubTitle,
   neighborhoodHubTitle,
   restaurantListingTitle,
 } from "../lib/seo-titles"
@@ -29,6 +30,11 @@ for (const gradeA of [0, 1, 147, 202, 8835]) {
   check("low-calorie", lowCalorieNearMeTitle(gradeA, 202))
 }
 check("vegan brooklyn", dietBoroughHubTitle("Vegan", "Brooklyn", 37, 28, 2026))
+for (const borough of ["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"]) {
+  for (const gradeA of [0, 1, 400, 8835]) {
+    check(`${borough} hub ${gradeA}`, boroughHubTitle(borough, gradeA, 2026))
+  }
+}
 check(
   "fatboys",
   restaurantListingTitle({
@@ -80,6 +86,8 @@ for (const row of top) {
 console.log("Sample titles:")
 console.log(" home:", homeTitle(1216, 2026))
 console.log(" williamsburg:", neighborhoodHubTitle("Williamsburg", "Brooklyn", 32, 2026))
+console.log(" manhattan:", boroughHubTitle("Manhattan", 400, 2026))
+console.log(" brooklyn:", boroughHubTitle("Brooklyn", 200, 2026))
 console.log(" vegan:", dietHubTitle("Vegan", 106, 73, 2026))
 console.log(
   " fatboys:",
@@ -97,4 +105,4 @@ if (issues.length) {
   console.error(issues.join("\n"))
   process.exit(1)
 }
-console.log(`Checked ${7 + top.length} titles. None exceed ${TITLE_CAP} or use an ellipsis.`)
+console.log(`Checked ${32 + top.length} titles. None exceed ${TITLE_CAP} or use an ellipsis.`)

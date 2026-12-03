@@ -9,7 +9,7 @@ import { getCanonicalUrl } from "@/config/seo"
 import { BOROUGH_MAP } from "@/config/boroughs"
 import { gradeStatsFor } from "@/lib/hub-grade-stats"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
-import { boroughHubTitle, fitDescription, manhattanHubDescription, manhattanHubTitle, shortMonth } from "@/lib/seo-titles"
+import { boroughHubTitle, fitDescription, shortMonth } from "@/lib/seo-titles"
 import { placeFaqs, placeIntro } from "@/lib/hub-copy"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
@@ -46,8 +46,8 @@ export async function generateStaticParams() {
 
 export const revalidate = 86400
 
-/** Neighborhood hubs linked from the Manhattan near-me sentence, ranked by published listings. */
-const MANHATTAN_NEAR_ME_LINKS = 4
+/** Top Manhattan neighborhood hubs by published listing count. */
+const MANHATTAN_NEIGHBORHOOD_HUB_LINKS = 4
 
 export async function generateMetadata({
   params,
@@ -63,14 +63,11 @@ export async function generateMetadata({
   const snapshot = await getDirectorySnapshot()
   const year = (snapshot.lastPublishAt ?? new Date()).getUTCFullYear()
   const dataMonth = shortMonth(snapshot.latestInspectionAt)
-  const manhattan = name === "Manhattan"
-  const title = manhattan ? manhattanHubTitle(stats.gradeA, year) : boroughHubTitle(name, stats.gradeA, year)
-  const description = manhattan
-    ? manhattanHubDescription({ count: stats.count, gradeA: stats.gradeA, latestMonth: dataMonth })
-    : fitDescription(
-        [`${stats.count.toLocaleString("en-US")} healthy restaurants in ${spokenBorough(name)} for ${year}. ${stats.gradeA.toLocaleString("en-US")} hold an official NYC DOHMH Grade A.`],
-        [dataMonth ? `Matched inspections as of ${dataMonth}.` : ""].filter(Boolean)
-      )
+  const title = boroughHubTitle(name, stats.gradeA, year)
+  const description = fitDescription(
+    [`${stats.count.toLocaleString("en-US")} healthy restaurants in ${spokenBorough(name)} for ${year}. ${stats.gradeA.toLocaleString("en-US")} hold an official NYC DOHMH Grade A.`],
+    [dataMonth ? `Matched inspections as of ${dataMonth}.` : ""].filter(Boolean)
+  )
   return {
     title: { absolute: title },
     description,
@@ -80,7 +77,7 @@ export async function generateMetadata({
       description,
       url: canonicalUrl,
       type: "website",
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: manhattan ? "Healthy food in Manhattan" : `Healthy Restaurants in ${name}, NYC` }],
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `Healthy Restaurants in ${name}, NYC` }],
     },
     robots: { index: true, follow: true },
   }
@@ -163,10 +160,10 @@ export default async function BoroughPage({
   // should render) but must not be linked — those hub URLs are never built.
   const validHubs = await getBuiltNeighborhoodHubs()
   const hubExists = (hood: string) => validHubs.has(hubKey(boroughName, hood))
-  const nearMeNeighborhoods = boroughName === "Manhattan"
+  const linkedNeighborhoods = boroughName === "Manhattan"
     ? neighborhoodsSorted
         .filter(([hood]) => hood !== UNASSIGNED_NEIGHBORHOOD && hubExists(hood))
-        .slice(0, MANHATTAN_NEAR_ME_LINKS)
+        .slice(0, MANHATTAN_NEIGHBORHOOD_HUB_LINKS)
         .map(([hood]) => hood)
     : []
 
@@ -231,7 +228,7 @@ export default async function BoroughPage({
           </p>
 
           <h1 className="display-1 mt-3">
-            {boroughName === "Manhattan" ? "Healthy food in Manhattan" : `Healthy restaurants in ${spokenBorough(boroughName)}`}
+            Healthy restaurants in {spokenBorough(boroughName)}
           </h1>
           <HubRecord
             place={boroughName}
@@ -247,9 +244,9 @@ export default async function BoroughPage({
           {boroughParagraphs.map((paragraph) => (
             <p key={paragraph.slice(0, 48)} className="dek mt-4" style={{ maxWidth: "62ch" }}>{paragraph}</p>
           ))}
-          {nearMeNeighborhoods.length > 0 && (
+          {linkedNeighborhoods.length > 0 && (
             <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
-              Find healthy food near you in <NeighborhoodList boroughSlug={boroughSlug} names={nearMeNeighborhoods} />.
+              The neighborhood hubs with the most published listings are <NeighborhoodList boroughSlug={boroughSlug} names={linkedNeighborhoods} />.
             </p>
           )}
           <BoroughGradeContext borough={boroughName} />
@@ -679,7 +676,7 @@ export default async function BoroughPage({
 function NeighborhoodList({ boroughSlug, names }: { boroughSlug: string; names: string[] }) {
   return names.map((name, index) => (
     <span key={name}>
-      {index === 0 ? null : index === names.length - 1 ? (names.length === 2 ? " or " : ", or ") : ", "}
+      {index === 0 ? null : index === names.length - 1 ? (names.length === 2 ? " and " : ", and ") : ", "}
       <Link
         href={`/nyc/${boroughSlug}/${neighborhoodToSlug(name)}/healthy-restaurants`}
         className="underline underline-offset-4"
