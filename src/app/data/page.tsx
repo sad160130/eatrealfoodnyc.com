@@ -13,7 +13,8 @@ import { ExplainerAudio } from "@/components/explainer-audio"
 import { gradeABoroughPath } from "@/lib/grade-a"
 import { DATA_WEEKLY_TITLE, dataWeeklyFaqs } from "@/lib/money-pages"
 import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
-import DataProductCta, { DataHeroCta } from "@/components/data-product-cta"
+import DataProductCta, { DataEmailContentsCta, DataHeroCta } from "@/components/data-product-cta"
+import { emailContentsCopy } from "@/lib/data-email-copy"
 import DataSampleForm from "@/components/data-sample-form"
 import FAQSchema from "@/components/faq-schema"
 import { DATA_PRODUCT, DOHMH_DATASET, NEIGHBORHOOD_INSPECTION_REPORT } from "@/config/data-product"
@@ -86,6 +87,7 @@ export default async function DataProductPage({
   const newestInspectionLabel = newestInspectionAt ? formatLongDate(newestInspectionAt) : null
   const faqs = dataWeeklyFaqs()
   const dataIntro = dataSectionIntro(stats)
+  const emailBlock = emailContentsCopy({ pending, highScore, closed, notInspected, sampleLimit: DATA_SAMPLE_LIMIT })
 
   const rows: SampleRow[] = [
     ...pendingRows.map((row) => toSample(row, "Grade pending")),
@@ -194,21 +196,35 @@ export default async function DataProductPage({
         </p>
       </div>
       <article className="mx-auto max-w-3xl px-6 py-12">
-        <h2 className="h2-serif">What is in the email</h2>
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          <section className="border p-5" style={{ borderColor: "var(--hairline)", backgroundColor: "#fff" }}>
-            <h3 className="font-bold" style={{ fontFamily: "var(--font-display)" }}>Inspection leads</h3>
-            <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--color-muted)" }}>
-              Grade pending (city codes Z and P), high score (28 or more violation points, the city&apos;s Grade C threshold), and closed (any business status other than operational). This database currently has {pending.toLocaleString("en-US")} grade-pending rows, {highScore.toLocaleString("en-US")} high-score rows, and {closed.toLocaleString("en-US")} non-operational rows.
-            </p>
-          </section>
-          <section className="border p-5" style={{ borderColor: "var(--hairline)", backgroundColor: "#fff" }}>
-            <h3 className="font-bold" style={{ fontFamily: "var(--font-display)" }}>New openings</h3>
-            <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--color-muted)" }}>
-              Pre-permit listings and restaurants not yet inspected. This directory does not store a pre-permit flag, so that column is specified and left empty. Not-yet-inspected means a published listing with no inspection date and no A, B, or C: {notInspected.toLocaleString("en-US")} rows.
-            </p>
-          </section>
-        </div>
+        <section aria-labelledby="what-in-email">
+          <h2 id="what-in-email" className="h2-serif">{emailBlock.heading}</h2>
+          <p className="dek mt-3">{emailBlock.subhead}</p>
+          <div className="mt-4 space-y-3 text-base leading-relaxed" style={{ maxWidth: "65ch" }}>
+            {emailBlock.outcome.map((sentence) => (
+              <p key={sentence}>{sentence}</p>
+            ))}
+          </div>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <section className="border p-5" style={{ borderColor: "var(--hairline)", backgroundColor: "#fff" }}>
+              <h3 className="font-bold" style={{ fontFamily: "var(--font-display)" }}>{emailBlock.leadsTitle}</h3>
+              <div className="mt-2 space-y-2 text-sm leading-relaxed" style={{ color: "var(--color-muted)" }}>
+                {emailBlock.leads.map((sentence) => (
+                  <p key={sentence}>{sentence}</p>
+                ))}
+              </div>
+            </section>
+            <section className="border p-5" style={{ borderColor: "var(--hairline)", backgroundColor: "#fff" }}>
+              <h3 className="font-bold" style={{ fontFamily: "var(--font-display)" }}>{emailBlock.openingsTitle}</h3>
+              <div className="mt-2 space-y-2 text-sm leading-relaxed" style={{ color: "var(--color-muted)" }}>
+                {emailBlock.openings.map((sentence) => (
+                  <p key={sentence}>{sentence}</p>
+                ))}
+              </div>
+            </section>
+          </div>
+          <p className="mt-6 text-base leading-relaxed">{emailBlock.cta}</p>
+          <DataEmailContentsCta />
+        </section>
 
         <h2 className="h2-serif mt-12">Redacted sample</h2>
         <p className="mt-3 text-sm leading-relaxed" style={{ color: "var(--color-muted)" }}>

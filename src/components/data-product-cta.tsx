@@ -4,6 +4,8 @@ import { useState } from "react"
 import { track } from "@vercel/analytics"
 import { DATA_PRODUCT } from "@/config/data-product"
 import { joinDataWaitlist } from "@/app/actions/data-waitlist"
+import { DATA_SAMPLE_BUTTON } from "@/lib/data-sample-copy"
+import { EMAIL_CONTENTS_CTA_SOURCE } from "@/lib/data-email-copy"
 
 function trackCta(plan: "monthly" | "yearly" | "waitlist") {
   track("data_cta_click", { plan })
@@ -23,6 +25,24 @@ export function DataHeroCta() {
       className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-md bg-forest px-5 text-sm font-semibold text-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jade sm:w-auto"
     >
       Email me 10 free rows
+    </a>
+  )
+}
+
+export function DataEmailContentsCta() {
+  return (
+    <a
+      href="#free-sample"
+      onClick={() => {
+        try {
+          track("data_cta_click", { source: EMAIL_CONTENTS_CTA_SOURCE })
+        } catch {
+          // Analytics must not block the jump to the sample form.
+        }
+      }}
+      className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-md bg-forest px-5 text-sm font-semibold text-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jade sm:w-auto"
+    >
+      {DATA_SAMPLE_BUTTON}
     </a>
   )
 }
