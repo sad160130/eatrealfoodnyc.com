@@ -484,6 +484,11 @@ export function healthGradesGuideTitle(): string {
 
 export const DIETITIAN_GRADES_GUIDE_TITLE = "How a Dietitian Reads NYC Restaurant Grades"
 
+export const GRADE_PENDING_GUIDE_TITLE = "What Does Grade Pending Mean? NYC Restaurant Signs Explained"
+
+export const GRADE_PENDING_GUIDE_DESCRIPTION =
+  "What does Grade Pending mean in NYC? A card posted after a reinspection of 14 or more points, with a B or C, until an OATH hearing. Not a new-restaurant label."
+
 export function dietitianGradesGuideTitle(): string {
   return fitTitle([DIETITIAN_GRADES_GUIDE_TITLE], { allowBrand: false })
 }
@@ -817,6 +822,7 @@ export function dietBoroughHubTitle(label: string, borough: string, count: numbe
 
 export const GUIDE_DESCRIPTIONS: Record<string, string> = {
   "nyc-health-grades-explained": HEALTH_GRADES_GUIDE_DESCRIPTION,
+  "what-does-grade-pending-mean": GRADE_PENDING_GUIDE_DESCRIPTION,
   "how-a-dietitian-reads-nyc-restaurant-grades": DIETITIAN_GRADES_GUIDE_DESCRIPTION,
   "how-to-choose-clean-eating-restaurants-manhattan": CLEAN_EATING_MANHATTAN_GUIDE_DESCRIPTION,
   "nyc-restaurant-inspection-process":

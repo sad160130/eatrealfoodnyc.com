@@ -42,7 +42,12 @@ import {
   PAKISTANI_TITLE,
   QUEENS_HUB,
 } from "@/data/pakistani-restaurants-nyc"
-import { CLEAN_EATING_MANHATTAN_GUIDE_TITLE, DIETITIAN_GRADES_GUIDE_TITLE, GUIDE_DESCRIPTIONS, HEALTH_GRADES_GUIDE_TITLE, guideTitle, lateNightGuideTitle } from "@/lib/seo-titles"
+import {
+  GRADE_PENDING_GUIDE_H1,
+  GRADE_PENDING_PUBLISHED,
+  GRADE_PENDING_UPDATED,
+} from "@/content/grade-pending-guide"
+import { CLEAN_EATING_MANHATTAN_GUIDE_TITLE, DIETITIAN_GRADES_GUIDE_TITLE, GRADE_PENDING_GUIDE_DESCRIPTION, GRADE_PENDING_GUIDE_TITLE, GUIDE_DESCRIPTIONS, HEALTH_GRADES_GUIDE_TITLE, guideTitle, lateNightGuideTitle } from "@/lib/seo-titles"
 
 export interface GuideArticle {
   slug: string
@@ -83,9 +88,10 @@ export const GUIDES: GuideArticle[] = [
     readTime: "8 min read",
     featured: true,
     publishedDate: "2026-03-27",
-    updatedDate: "2026-12-02",
+    updatedDate: "2026-12-04",
     keywords: ["nyc restaurant grades", "nyc restaurant health grade", "restaurant grade nyc"],
     relatedGuides: [
+      "what-does-grade-pending-mean",
       "how-to-choose-clean-eating-restaurants-manhattan",
       "how-a-dietitian-reads-nyc-restaurant-grades",
       "nyc-restaurant-inspection-process",
@@ -151,6 +157,30 @@ export const GUIDES: GuideArticle[] = [
     ],
   },
   {
+    slug: "what-does-grade-pending-mean",
+    title: GRADE_PENDING_GUIDE_H1,
+    metaTitle: GRADE_PENDING_GUIDE_TITLE,
+    shortTitle: "Grade Pending",
+    description: GRADE_PENDING_GUIDE_DESCRIPTION,
+    category: "Health & Safety",
+    emoji: "Z",
+    readTime: "6 min read",
+    featured: false,
+    publishedDate: GRADE_PENDING_PUBLISHED,
+    updatedDate: GRADE_PENDING_UPDATED,
+    keywords: ["what does grade pending mean", "grade pending meaning"],
+    relatedGuides: [
+      "nyc-health-grades-explained",
+      "nyc-restaurant-inspection-process",
+      "how-a-dietitian-reads-nyc-restaurant-grades",
+    ],
+    relatedHubPages: [
+      { label: "Browse Grade A restaurants", href: "/healthy-restaurants/grade-a" },
+      { label: "View health grade map", href: "/map" },
+      { label: "Healthy restaurants in Manhattan", href: "/nyc/manhattan/healthy-restaurants" },
+    ],
+  },
+  {
     slug: "nyc-restaurant-inspection-process",
     title: "How the NYC Restaurant Inspection Process Works — A Diner's Guide",
     metaTitle: guideTitle("nyc-restaurant-inspection-process", "NYC Inspections"),
@@ -161,9 +191,10 @@ export const GUIDES: GuideArticle[] = [
     readTime: "7 min read",
     featured: false,
     publishedDate: "2026-03-27",
-    updatedDate: "2026-12-01",
+    updatedDate: "2026-12-04",
     keywords: ["nyc restaurant inspection", "how restaurant inspections work nyc", "nyc dohmh inspection"],
     relatedGuides: [
+      "what-does-grade-pending-mean",
       "how-to-choose-clean-eating-restaurants-manhattan",
       "nyc-health-grades-explained",
       "how-a-dietitian-reads-nyc-restaurant-grades",
