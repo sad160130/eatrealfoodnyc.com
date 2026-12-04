@@ -7,11 +7,13 @@ import { latestStamp, listingStamp } from "@/lib/listing-stamp"
  * A later data pull that does not change the rendered listings or this copy
  * leaves the page date where it is. These are not build-clock dates.
  *
- * Williamsburg: the city-file section and the November 30, 2026 infographic
- * on /nyc/brooklyn/williamsburg/grade-a-restaurants.
+ * Williamsburg: the city-file section on
+ * /nyc/brooklyn/williamsburg/grade-a-restaurants, clarified December 4, 2026
+ * so the published-listing count, the November 27 BK72+BK73 extract, and the
+ * November 30 graphic (which adds East Williamsburg) stay separate.
  */
 const NEIGHBORHOOD_GRADE_A_CONTENT_UPDATED: Record<string, string> = {
-  "Brooklyn|Williamsburg": "2026-11-30",
+  "Brooklyn|Williamsburg": "2026-12-04",
 }
 
 function contentKey(borough: string, neighborhood: string): string {

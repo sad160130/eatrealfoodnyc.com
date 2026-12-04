@@ -1,9 +1,16 @@
+import type { ReactNode } from "react"
 import FAQSchema from "@/components/faq-schema"
 import FAQItem from "@/components/faq-item"
 
 interface FAQ {
   question: string
+  /** Plain text. FAQPage acceptedAnswer uses this string. */
   answer: string
+  /**
+   * Visible body when names or URLs are linked.
+   * Its text content must equal `answer`.
+   */
+  answerContent?: ReactNode
 }
 
 interface FAQSectionProps {
@@ -42,7 +49,7 @@ export default function FAQSection({
             <FAQItem
               key={index}
               question={faq.question}
-              answer={faq.answer}
+              answer={faq.answerContent ?? faq.answer}
               isLast={index === faqs.length - 1}
             />
           ))}
