@@ -6,6 +6,7 @@ export const YEAR = "2026"
 export const GUIDE_KEYWORDS = {
   "grade-a-restaurants-by-borough-nyc": "grade a restaurants by borough nyc",
   "nyc-health-grades-explained": "nyc restaurant grades",
+  "what-does-grade-pending-mean": "what does grade pending mean",
   "how-a-dietitian-reads-nyc-restaurant-grades": "nyc restaurant grades and menu tags",
   "how-to-choose-clean-eating-restaurants-manhattan": "clean eating restaurants manhattan",
   "ethiopian-restaurants-nyc": "Ethiopian restaurants NYC",

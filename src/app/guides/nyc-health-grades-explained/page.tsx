@@ -170,7 +170,11 @@ export default async function NYCHealthGradesGuide() {
                 What Grade Pending means
               </h3>
               <p className="leading-relaxed text-gray-700">
-                Grade Pending means the letter grade for the current cycle is still being determined. When a reinspection scores 14 or more and the restaurant is not closed, it receives both the letter-grade card for that score and a Grade Pending card. It posts one of those cards until it has a chance to be heard at the OATH Health Tribunal. A first inspection of 14 or more does not itself issue a Grade Pending card: the restaurant keeps its previous grade card, or posts nothing if it has never had one, until the reinspection.
+                Grade Pending means the letter grade for the current cycle is still being determined. When a reinspection scores 14 or more and the restaurant is not closed, it receives both the letter-grade card for that score and a Grade Pending card. It posts one of those cards until it has a chance to be heard at the OATH Health Tribunal. A first inspection of 14 or more does not itself issue a Grade Pending card: the restaurant keeps its previous grade card, or posts nothing if it has never had one, until the reinspection. The posting rules, the Z and P codes, and the monthly city-file counts are in{" "}
+                <Link href="/guides/what-does-grade-pending-mean" className="font-semibold text-jade hover:text-forest">
+                  what does Grade Pending mean
+                </Link>
+                .
               </p>
             </div>
             <div id="grade-z" className="scroll-mt-24">
@@ -709,7 +713,7 @@ export default async function NYCHealthGradesGuide() {
               {[
                 { title: "Check the inspection date", body: "A Grade B from two years ago is very different from a Grade B last month. Restaurants improve. Look at when the grade was issued and whether a re-inspection has happened since." },
                 { title: "Look at the specific violations", body: "The NYC Open Data portal shows the specific violations found. A Grade B from a facility condition issue is less concerning than a Grade B from a food temperature or pest violation." },
-                { title: "Check if a re-inspection is pending", body: 'A "Grade Pending" sign means the restaurant is waiting for its re-inspection score. This is not the same as a permanent grade and the restaurant may well earn an A at the follow-up.' },
+                { title: "Read a Grade Pending sign", body: "A Grade Pending sign usually means the reinspection already scored 14 or more and the result is being contested. It is not a wait for the first reinspection, and it is not a new-restaurant label." },
                 { title: "Consider the restaurant's history", body: "A restaurant that has earned Grade A consistently for years and recently received a B is different from one with a pattern of poor scores. Consistency matters." },
               ].map((item) => (
                 <div key={item.title} className="flex gap-3">
