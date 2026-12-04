@@ -2,7 +2,18 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { getGuideBySlug } from "../config/guides"
 import { HEALTH_GRADE_FAQS, HEALTH_GRADES_LEDE } from "../content/health-grade-faqs"
-import { gradeAListAnswer, gradeAListQuestion } from "../lib/grade-a-faq"
+import { createElement } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { GradeAListAnswer } from "../components/grade-a-list-answer"
+import {
+  GRADE_A_FAQ_NAME_LIMIT,
+  gradeAAnswerText,
+  gradeAListAnswer,
+  gradeAListAnswerParts,
+  gradeAListQuestion,
+  gradeAPlaceGeography,
+  type GradeAFaqListing,
+} from "../lib/grade-a-faq"
 import { HEALTH_GRADES_GUIDE_TITLE } from "../lib/seo-titles"
 import { summarizePublishedGrades } from "../lib/grade-guide-snapshot"
 
@@ -104,16 +115,98 @@ assert.match(page, /<h2[^>]*>Sources<\/h2>/)
 assert.equal(gradeAListQuestion({ neighborhoodName: "Williamsburg" }), "Which NYC restaurants have an A grade in Williamsburg?")
 assert.equal(gradeAListQuestion({ boroughName: "Brooklyn" }), "Which NYC restaurants have an A grade in Brooklyn?")
 assert.equal(gradeAListQuestion({}), "Which NYC restaurants have an A grade?")
-const williamsburgAnswer = gradeAListAnswer(42, "Williamsburg")
-assert.match(williamsburgAnswer, /42 published operational restaurants/)
-assert.match(williamsburgAnswer, /not every inspected restaurant in Williamsburg/)
+assert.equal(gradeAPlaceGeography({ neighborhoodName: "Williamsburg" }, "Williamsburg"), "the neighborhood this directory calls Williamsburg")
+assert.equal(gradeAPlaceGeography({ boroughName: "Brooklyn" }, "Brooklyn"), "Brooklyn")
+
+function listing(name: string, slug: string, inspectionDate: string | null): GradeAFaqListing {
+  return { name, path: `/restaurants/${slug}`, inspectionDate }
+}
+
+const nine: GradeAFaqListing[] = [
+  listing("Zaytoon", "zaytoon", "November 2, 2026"),
+  listing("Isla & Co", "isla-co-williamsburg", "November 12, 2026"),
+  listing("Cafe Mogador", "cafe-mogador", "October 3, 2026"),
+  listing("Lilia", "lilia", null),
+  listing("Llama Inn", "llama-inn", "August 1, 2026"),
+  listing("Fornino", "fornino", "January 9, 2026"),
+  listing("Diner", "diner", "March 4, 2026"),
+  listing("Egg", "egg", "April 5, 2026"),
+  listing("Aurora", "aurora", "May 6, 2026"),
+]
+const williamsburgInput = {
+  total: 42,
+  place: "Williamsburg",
+  geography: gradeAPlaceGeography({ neighborhoodName: "Williamsburg" }, "Williamsburg"),
+  listings: nine,
+  countAsOf: "November 18, 2026",
+  source: "published" as const,
+}
+const williamsburgAnswer = gradeAListAnswer(williamsburgInput)
+assert.ok(williamsburgAnswer.startsWith("Aurora (latest inspection May 6, 2026; https://www.eatrealfoodnyc.com/restaurants/aurora)"))
+assert.match(williamsburgAnswer, /Isla & Co \(latest inspection November 12, 2026; https:\/\/www\.eatrealfoodnyc\.com\/restaurants\/isla-co-williamsburg\)/)
+assert.match(williamsburgAnswer, /Lilia \(latest inspection no inspection date on file; https:\/\/www\.eatrealfoodnyc\.com\/restaurants\/lilia\)/)
+assert.equal(williamsburgAnswer.includes("Zaytoon"), false, "the ninth name stays out of the eight-name sample")
+assert.equal((williamsburgAnswer.match(/latest inspection/g) ?? []).length, GRADE_A_FAQ_NAME_LIMIT)
+assert.ok(williamsburgAnswer.indexOf("Aurora") < williamsburgAnswer.indexOf("42 published operational restaurants"))
+assert.match(williamsburgAnswer, /42 published operational restaurants in this directory, in the neighborhood this directory calls Williamsburg, have a matched NYC Department of Health and Mental Hygiene Grade A\./)
+assert.match(williamsburgAnswer, /The newest inspection date or record edit among those listings is November 18, 2026\./)
+assert.match(williamsburgAnswer, /That count is not every restaurant in Williamsburg with a Grade A\./)
+assert.match(williamsburgAnswer, /not every published listing on this page/)
+assert.match(williamsburgAnswer, /in alphabetical order/)
 assert.match(williamsburgAnswer, /https:\/\/a816-health\.nyc\.gov\/ABCEatsRestaurants/)
 assert.match(williamsburgAnswer, /guides\/nyc-health-grades-explained/)
 assert.doesNotMatch(williamsburgAnswer, /\bbest\b/i)
-assert.equal(gradeAListAnswer(1102, "Manhattan").includes("1,102"), true)
+assert.doesNotMatch(williamsburgAnswer, /\brank/i)
+const visible = renderToStaticMarkup(createElement(GradeAListAnswer, { parts: gradeAListAnswerParts(williamsburgInput) }))
+const visibleText = visible
+  .replace(/<[^>]+>/g, "")
+  .replace(/&amp;/g, "&")
+  .replace(/&lt;/g, "<")
+  .replace(/&gt;/g, ">")
+  .replace(/&quot;/g, "\"")
+  .replace(/&#x27;/g, "'")
+  .replace(/&#39;/g, "'")
+assert.equal(visibleText, gradeAAnswerText(gradeAListAnswerParts(williamsburgInput)))
+assert.match(visible, /href="https:\/\/www\.eatrealfoodnyc\.com\/restaurants\/isla-co-williamsburg"/)
+assert.match(visible, />Isla &amp; Co</)
+assert.equal(gradeAListAnswer({
+  total: 1102,
+  place: "Manhattan",
+  geography: "Manhattan",
+  listings: [listing("Only One", "only-one", "November 1, 2026")],
+  countAsOf: null,
+  source: "published",
+}).includes("1,102"), true)
+const single = gradeAListAnswer({
+  total: 1,
+  place: "Manhattan",
+  geography: "Manhattan",
+  listings: [listing("Only One", "only-one", "November 1, 2026")],
+  countAsOf: null,
+  source: "published",
+})
+assert.match(single, /^Only One \(latest inspection November 1, 2026; https:\/\/www\.eatrealfoodnyc\.com\/restaurants\/only-one\) has a matched/)
+assert.match(single, /No inspection date or record edit is stored on those listings\./)
+const cityFile = gradeAListAnswer({
+  total: 31,
+  place: "Williamsburg",
+  geography: "the neighborhood this directory calls Williamsburg",
+  listings: [
+    { name: "11:11 CAFE", path: null, inspectionDate: "August 12, 2025" },
+    { name: "ABBA BAR & GRILL", path: "/restaurants/should-not-link", inspectionDate: "November 5, 2026" },
+  ],
+  countAsOf: "November 18, 2026",
+  source: "city-file",
+})
+assert.match(cityFile, /^11:11 CAFE \(latest inspection August 12, 2025\) and ABBA BAR & GRILL \(latest inspection November 5, 2026\) have a latest grade of A in the city-file table on this page\./)
+assert.equal(cityFile.includes("/restaurants/"), false)
 const hub = readFileSync(new URL("../components/grade-a-hub.tsx", import.meta.url), "utf8")
 assert.match(hub, /gradeAListQuestion\(scope\)/)
-assert.match(hub, /gradeAListAnswer\(total, place\)/)
+assert.match(hub, /gradeAListAnswerParts\(/)
+assert.match(hub, /answer: listAnswer/)
+assert.match(hub, /answerContent: <GradeAListAnswer parts=\{listParts\} \/>/)
 assert.match(hub, /Published Grade A listings on this page/)
+assert.equal((hub.match(/<FAQSection/g) ?? []).length, 1)
+assert.doesNotMatch(hub, /FAQPage/)
 
 console.log("grade guide snapshot tests passed")

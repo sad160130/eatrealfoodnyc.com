@@ -28,10 +28,10 @@ const williamsburg = neighborhoodGradeAPageUpdated(
   "Brooklyn",
   "Williamsburg",
 )
-assert.equal(neighborhoodGradeAContentUpdatedIso("Brooklyn", "Williamsburg"), "2026-11-30")
+assert.equal(neighborhoodGradeAContentUpdatedIso("Brooklyn", "Williamsburg"), "2026-12-04")
 assert.ok(williamsburg)
-assert.equal(isoDay(williamsburg), "2026-11-30")
-assert.equal(formatLongDate(williamsburg), "November 30, 2026")
+assert.equal(isoDay(williamsburg), "2026-12-04")
+assert.equal(formatLongDate(williamsburg), "December 4, 2026")
 
 const newerListing = neighborhoodGradeAPageUpdated(
   [{ inspection_date: "12/15/2026" }],
@@ -43,7 +43,7 @@ assert.equal(isoDay(newerListing), "2026-12-15", "a later rendered inspection wi
 
 const contentOnly = neighborhoodGradeAPageUpdated([], "Brooklyn", "Williamsburg")
 assert.ok(contentOnly)
-assert.equal(isoDay(contentOnly), "2026-11-30")
+assert.equal(isoDay(contentOnly), "2026-12-04")
 
 const brighton = neighborhoodGradeAPageUpdated(
   [
@@ -70,7 +70,7 @@ assert.equal(isoDay(sameAgain!), isoDay(williamsburg), "the same listings and co
 const sitemapDay = neighborhoodGradeALastMod("Brooklyn", "Williamsburg", [
   parseInspectionDate("10/23/2026") ?? undefined,
 ])
-assert.equal(sitemapDay ? isoDay(sitemapDay) : null, "2026-11-30")
+assert.equal(sitemapDay ? isoDay(sitemapDay) : null, "2026-12-04")
 const brightonSitemap = neighborhoodGradeALastMod("Staten Island", "New Brighton", [
   parseInspectionDate("10/19/2026") ?? undefined,
 ])
@@ -78,7 +78,7 @@ assert.equal(brightonSitemap ? isoDay(brightonSitemap) : null, "2026-10-19")
 
 const freshness = readFileSync(new URL("../lib/grade-a-freshness.ts", import.meta.url), "utf8")
 assert.doesNotMatch(freshness, /new Date\(/)
-assert.match(freshness, /2026-11-30/)
+assert.match(freshness, /2026-12-04/)
 
 const hub = renderToStaticMarkup(
   <HubRecord
@@ -91,9 +91,9 @@ const hub = renderToStaticMarkup(
     mode="grade-a"
   />
 )
-assert.match(hub, /Updated November 30, 2026\./)
+assert.match(hub, /Updated December 4, 2026\./)
 assert.match(hub, /newest inspection date or record edit among these listings is October 23, 2026/)
-assert.match(hub, /"dateModified":"2026-11-30"/)
+assert.match(hub, /"dateModified":"2026-12-04"/)
 assert.match(hub, /nyc\/brooklyn\/williamsburg\/grade-a-restaurants/)
 
 const unchanged = renderToStaticMarkup(

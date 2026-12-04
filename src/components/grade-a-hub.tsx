@@ -27,11 +27,23 @@ import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
 import { HubRecord } from "@/components/hub-record"
 import { neighborhoodGradeAPageUpdated } from "@/lib/grade-a-freshness"
 import { hubStamp } from "@/lib/hub-record"
-import { gradeAListAnswer, gradeAListQuestion } from "@/lib/grade-a-faq"
+import {
+  gradeAAnswerText,
+  gradeACountSentences,
+  gradeAListAnswerParts,
+  gradeAListQuestion,
+  gradeAPlaceGeography,
+  type GradeAFaqListing,
+} from "@/lib/grade-a-faq"
+import { GradeAListAnswer } from "@/components/grade-a-list-answer"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
 import { ExplainerAudio } from "@/components/explainer-audio"
-import { WilliamsburgCityFile, williamsburgCityFileFaqs } from "@/components/williamsburg-city-file"
+import {
+  WilliamsburgCityFile,
+  williamsburgCityFileFaqListings,
+  williamsburgCityFileFaqs,
+} from "@/components/williamsburg-city-file"
 
 export interface GradeAScope {
   boroughName?: string
@@ -134,10 +146,35 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
       ? neighborhoodGradeAPageUpdated(dated, scope.boroughName, scope.neighborhoodName)
       : null
   const place = placeLabel(scope)
+  const geography = gradeAPlaceGeography(scope, place)
+  const countAsOf = listingUpdated ? formatLongDate(listingUpdated) : null
+  const isWilliamsburg = scope.boroughName === "Brooklyn" && scope.neighborhoodName === "Williamsburg" && scope.page === 1
+  const pageListings: GradeAFaqListing[] = restaurants.map((restaurant) => {
+    const inspected = parseInspectionDate(restaurant.inspection_date)
+    return {
+      name: displayListingName(restaurant.name, restaurant.address, nameCounts),
+      path: `/restaurants/${restaurant.slug}`,
+      inspectionDate: inspected ? formatLongDate(inspected) : null,
+    }
+  })
+  const named = pageListings.length > 0
+    ? { listings: pageListings, source: "published" as const }
+    : isWilliamsburg
+      ? { listings: williamsburgCityFileFaqListings(), source: "city-file" as const }
+      : { listings: [], source: "published" as const }
+  const listParts = gradeAListAnswerParts({
+    total,
+    place,
+    geography,
+    listings: named.listings,
+    countAsOf,
+    source: named.source,
+  })
+  const listAnswer = gradeAAnswerText(listParts)
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
   const itemList = buildHubItemList({
     name: `Grade A restaurants in ${place}`,
-    description: `${total.toLocaleString("en-US")} published operational restaurants in ${place} with NYC DOHMH Grade A.`,
+    description: `${total.toLocaleString("en-US")} published operational restaurants in this directory, in ${place}, with a matched NYC DOHMH Grade A.`,
     siteUrl,
     restaurants: restaurants.slice(0, 10),
   })
@@ -156,7 +193,7 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
   const faqs = [
     {
       question: `How many Grade A restaurants are in ${place}?`,
-      answer: `${total.toLocaleString("en-US")} published operational restaurants in ${place} currently hold Grade A. The letter is the matched NYC DOHMH grade, not a score we assign.`,
+      answer: `${gradeACountSentences({ total, place, geography, countAsOf })} The letter is the matched NYC Department of Health and Mental Hygiene grade, not a score this directory assigns.`,
     },
     {
       question: "What does a NYC DOHMH Grade A mean?",
@@ -170,11 +207,12 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
     },
     {
       question: gradeAListQuestion(scope),
-      answer: gradeAListAnswer(total, place),
+      answer: listAnswer,
+      answerContent: <GradeAListAnswer parts={listParts} />,
     },
   ]
-  const faqsForPage = scope.boroughName === "Brooklyn" && scope.neighborhoodName === "Williamsburg" && scope.page === 1
-    ? mergeFaqs(faqs, williamsburgCityFileFaqs)
+  const faqsForPage = isWilliamsburg
+    ? mergeFaqs(faqs, williamsburgCityFileFaqs({ count: total, asOf: countAsOf }))
     : faqs
   const citywide = !scope.boroughName && !scope.neighborhoodName
   const cityIntro = citywide ? gradeACityIntro(total, latestMonth, siteStats) : []
@@ -199,8 +237,8 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
           <TopicalBreadcrumb items={crumbs} />
           <p className="eyebrow mt-6">NYC DOHMH Grade A</p>
           <h1 className="display-1 mt-3">Grade A restaurants in {place}</h1>
-          {scope.boroughName === "Brooklyn" && scope.neighborhoodName === "Williamsburg" && scope.page === 1 ? (
-            <WilliamsburgCityFile />
+          {isWilliamsburg ? (
+            <WilliamsburgCityFile publishedCount={total} publishedAsOf={countAsOf} />
           ) : null}
           <HubRecord
             place={place}
@@ -212,10 +250,7 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
             mode="grade-a"
           />
           <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
-            {total.toLocaleString("en-US")} published restaurants in {place} hold Grade A.
-            The grade is the official NYC Department of Health and Mental Hygiene letter on the matched inspection
-            {latestMonth ? `, and the newest matched inspection month is ${latestMonth}` : ""}.
-            A blank, pending, or ungraded record is not listed here.
+            {`${total.toLocaleString("en-US")} published operational restaurants in this directory, in ${place}, hold a matched NYC Department of Health and Mental Hygiene Grade A.${latestMonth ? ` The newest matched inspection month among those listings is ${latestMonth}.` : ""} That count is not every restaurant in ${place} with a Grade A. A blank, pending, or ungraded record is not listed here.`}
           </p>
         </div>
       </header>
@@ -239,7 +274,7 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
         <div className="mb-12 overflow-x-auto border" style={{ borderColor: "var(--hairline)", backgroundColor: "#fff" }}>
           <table className="w-full text-left text-sm">
             <caption className="px-3 py-3 text-left" style={{ color: "var(--color-text)" }}>
-              Published Grade A listings on this page. This table is not every inspected restaurant in {place}.
+              Published Grade A listings on this page, in this directory. This table is not every restaurant in {place} with a Grade A.
             </caption>
             <thead>
               <tr style={{ color: "var(--color-muted)" }}>
