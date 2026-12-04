@@ -9,7 +9,7 @@ import FAQSchema from "@/components/faq-schema"
 import { PARTNER_INQUIRY_EMAIL, PARTNER_INQUIRY_PATH } from "@/config/contact"
 import PartnerLabel from "@/components/partner-label"
 import PartnerTierCards, { PartnerInquiryCards } from "@/components/partner-tier-cards"
-import { PARTNER_TIERS, partnerTierPriceSentence, type PartnerTier } from "@/config/partner-tiers"
+import { partnerTierPriceSentence } from "@/config/partner-tiers"
 import { ClaimListingCta } from "@/components/product-ctas"
 import { PartnerCta } from "@/components/tracked-external-link"
 import { PartnerPurchaseNotice, PartnerReferralLine } from "@/components/partner-query-notes"
@@ -25,6 +25,16 @@ export const metadata: Metadata = {
 }
 
 export const revalidate = 3600
+
+/**
+ * One Search Console window for this block. Replace the whole object when a
+ * newer export is the one we show. Do not add figures from anywhere else.
+ */
+const GOOGLE_SEARCH_AUDIENCE = {
+  label: "Google Search, Nov 6 - Dec 3, 2026",
+  impressions: 98251,
+  clicks: 583,
+} as const
 
 const FAQ = [
   {
@@ -80,7 +90,6 @@ export default async function PartnerWithUsPage() {
     getDirectorySnapshot(),
   ])
   const focusedFaqs = partnerFaqs()
-  const [featured, spotlight, neighborhoodSponsor] = PARTNER_TIERS
 
   return (
     <div className="min-h-screen pt-16" style={{ backgroundColor: "var(--color-cream)" }}>
@@ -133,21 +142,35 @@ export default async function PartnerWithUsPage() {
           <PartnerPurchaseNotice />
         </Suspense>
         <section aria-labelledby="partner-value" className="mb-16">
-          <h2 id="partner-value" className="mb-4 text-xs font-semibold uppercase tracking-widest text-sage">What you get</h2>
-          <ul className="list-disc space-y-3 pl-5 text-base leading-relaxed text-gray-700">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-sage">What you get</p>
+          <h2 id="partner-value" className="text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+            Get seen next to Grade A listings.
+          </h2>
+          <p className="mt-4 max-w-2xl text-base leading-relaxed text-gray-700">
+            Your listing, your claim, and your Grade A badge are free. You get in with a current Grade A, or with no current grade and no current violations. A labeled monthly spot puts you in front of diners who already want a clean kitchen.
+          </p>
+          <ul className="mt-6 list-disc space-y-3 pl-5 text-base leading-relaxed text-gray-700">
             <li>
-              <span className="font-semibold text-forest">Free, always: </span>
-              listing, claim, and Grade A badge; eligible with a current Grade A, or no current grade and no current violations.
+              <span className="font-semibold text-forest">Where it shows: </span>
+              Your Partner or Sponsored label shows on your listing page and in labeled Partner modules, next to {counted(counts.gradeA, "Grade A listing")}. A neighborhood sponsor shows on that neighborhood page. Diners browse {counted(counts.restaurants, "published listing")} in {counted(counts.neighborhoods, "neighborhood")}, the same public directory, not the full inspection dataset. Paying never changes your grade, score, tag, or ranking.
             </li>
             <li>
-              <span className="font-semibold text-forest">Optional labeled placements: </span>
-              {featured.name} {tierMonthly(featured)}, {spotlight.name} {tierMonthly(spotlight)}, {neighborhoodSponsor.name} {tierMonthly(neighborhoodSponsor)}; payment never changes a grade, score, tag, or ranking.
+              <span className="font-semibold text-forest">When it starts: </span>
+              After we confirm eligibility and you send photos and a short description, the aim is a few business days, not a long creative process. Partner listings are month to month and billed from day one. There is no free first month. Cancel before the next bill and the label comes off when the paid period ends. Exclusive page sponsorships may have a minimum term.
             </li>
             <li>
-              <span className="font-semibold text-forest">Trusted company: </span>
-              {counted(counts.restaurants, "published listing")}, {counted(counts.gradeA, "Grade A listing")}, and {counted(counts.neighborhoods, "neighborhood")}. Analytics started November 2026; we make no traffic guarantees. These counts are published, operational listings, the same set as the public directory, not the full inspection dataset.
+              <span className="font-semibold text-forest">Who sees it: </span>
+              Health-conscious NYC diners. {GOOGLE_SEARCH_AUDIENCE.label}: {GOOGLE_SEARCH_AUDIENCE.impressions.toLocaleString("en-US")} search impressions and {GOOGLE_SEARCH_AUDIENCE.clicks.toLocaleString("en-US")} clicks. We make no traffic guarantees.
             </li>
           </ul>
+          <PartnerCta
+            tier="inquiry"
+            source="what_you_get"
+            href="#optional-paid-placement"
+            className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-xl bg-forest px-5 text-center text-sm font-semibold text-cream transition-colors hover:bg-jade focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest sm:w-auto"
+          >
+            See monthly placements
+          </PartnerCta>
         </section>
         <section className="mb-16">
           <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-sage">START HERE</p>
@@ -377,8 +400,4 @@ export default async function PartnerWithUsPage() {
 function counted(count: number, singular: string) {
   const plural = singular.endsWith("y") ? `${singular.slice(0, -1)}ies` : `${singular}s`
   return `${count.toLocaleString("en-US")} ${count === 1 ? singular : plural}`
-}
-
-function tierMonthly(tier: PartnerTier) {
-  return `$${tier.priceMonthlyUsd}/mo`
 }
