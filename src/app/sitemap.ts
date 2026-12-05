@@ -263,7 +263,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "monthly",
       directoryUpdated
     ),
-    entry(siteUrl, "/data/nyc-restaurant-score-13-cliff", 0.9, "monthly", asDate("2026-11-25")),
+    entry(siteUrl, "/data/nyc-restaurant-score-13-cliff", 0.9, "monthly", asDate("2026-12-05")),
     entry(siteUrl, "/data/nyc-restaurant-pest-report", 0.9, "monthly", asDate(pestReport.recordDay)),
     entry(siteUrl, "/data/not-yet-inspected-restaurants-nyc", 0.9, "monthly", asDate("2026-11-25")),
     ...closureSitemapPaths().map((path) =>
