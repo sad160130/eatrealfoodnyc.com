@@ -17,6 +17,11 @@ export function researchJsonLd(input: {
   csvPath: string
   datasetUrl: string
   datasetId: string
+  temporalCoverage?: string
+  spatialCoverage?: { "@type": "Place"; name: string }
+  variableMeasured?: Array<{ "@type": "PropertyValue"; name: string; description: string }>
+  distributionName?: string
+  includeDatePublished?: boolean
 }) {
   const url = `${SITE}${input.path}`
   return [
@@ -37,14 +42,19 @@ export function researchJsonLd(input: {
       name: input.title,
       description: input.description,
       url,
+      ...(input.includeDatePublished ? { datePublished: input.datePublished } : {}),
       dateModified: input.dateModified,
       creator: { "@type": "Organization", name: "Eat Real Food NYC", url: SITE },
       license: "https://creativecommons.org/licenses/by/4.0/",
       isBasedOn: dohmhInspectionDataset(input.datasetId),
+      ...(input.temporalCoverage ? { temporalCoverage: input.temporalCoverage } : {}),
+      ...(input.spatialCoverage ? { spatialCoverage: input.spatialCoverage } : {}),
+      ...(input.variableMeasured ? { variableMeasured: input.variableMeasured } : {}),
       distribution: {
         "@type": "DataDownload",
         encodingFormat: "text/csv",
         contentUrl: `${SITE}${input.csvPath}`,
+        ...(input.distributionName ? { name: input.distributionName } : {}),
       },
     },
   ]

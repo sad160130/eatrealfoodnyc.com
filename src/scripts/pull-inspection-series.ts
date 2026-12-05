@@ -8,10 +8,18 @@ import { mkdirSync, writeFileSync } from "node:fs"
 import { resolve } from "node:path"
 import { formatLongDate, parseInspectionDate } from "../lib/inspection-dates"
 import { CLOSED_ACTION, RECLOSED_ACTION, aggregateClosureRows } from "../lib/restaurant-closures"
+import {
+  INITIAL_INSPECTION_TYPE,
+  SODA_ENDPOINT,
+  buildScoreCliffCsv,
+  byYearWhere,
+  histogramWhere,
+  summarizeScoreRows,
+} from "../lib/score-cliff-export"
 
-const SODA = "https://data.cityofnewyork.us/resource/43nn-pn8j.json"
+const SODA = SODA_ENDPOINT
 const VIEW = "https://data.cityofnewyork.us/api/views/43nn-pn8j.json"
-const INITIAL = "Cycle Inspection / Initial Inspection"
+const INITIAL = INITIAL_INSPECTION_TYPE
 const BOROUGHS = ["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"]
 
 async function soda(params: Record<string, string>): Promise<Record<string, string>[]> {
@@ -60,7 +68,7 @@ async function main() {
   console.log("scores")
   const scoreRows = await sodaAll({
     $select: "camis,inspection_date,score",
-    $where: `inspection_type='${INITIAL}' AND inspection_date >= '2026-01-01T00:00:00.000' AND inspection_date < '2027-01-01T00:00:00.000' AND score IS NOT NULL`,
+    $where: histogramWhere(),
     $group: "camis,inspection_date,score",
   })
   const byInspection = new Map<string, number>()
@@ -84,6 +92,15 @@ async function main() {
   const n = byInspection.size
   console.log("unique initial inspections", n, "split score keys", splitScores, "above 30", above30)
   console.log("12", counts.get(12) ?? 0, "13", counts.get(13) ?? 0, "14", counts.get(14) ?? 0, "15", counts.get(15) ?? 0)
+
+  console.log("scores by year")
+  const yearRows = await sodaAll({
+    $select: "camis,inspection_date,score",
+    $where: byYearWhere(),
+    $group: "camis,inspection_date,score",
+  })
+  const summarized = summarizeScoreRows(yearRows)
+  console.log("by year", summarized.years.map((year) => `${year.year}:${year.n}`).join(" "))
 
   console.log("uninspected")
   const placeholder = await sodaAll({
@@ -143,6 +160,17 @@ async function main() {
     splitScores,
     above30,
     histogram,
+    byYear: {
+      pulledOn: source.computedOn,
+      recordDate,
+      recordDateLabel: label(recordDate),
+      rowsUpdatedAt,
+      inspectionMax,
+      inspectionMaxLabel: label(inspectionMax),
+      fileRows,
+      splitScores: summarized.splitScores,
+      years: summarized.years,
+    },
   }
   const uninspected = {
     ...source,
@@ -181,7 +209,7 @@ async function main() {
   writeFileSync(resolve(dataDir, "not-yet-inspected.json"), JSON.stringify(uninspected))
   writeFileSync(resolve(dataDir, "restaurant-closures.json"), JSON.stringify(closures))
 
-  const scoreCsv = ["score,inspections", ...histogram.map((row) => `${row.score},${row.n}`), `above_30,${above30}`].join("\n") + "\n"
+  const scoreCsv = buildScoreCliffCsv(score)
   const uninspectedCsv = ["borough,establishments_with_placeholder_date_only", ...uninspected.byBorough.map((row) => `${csv(row.name)},${row.count}`)].join("\n") + "\n"
   const closureCsv = ["month,borough,closure_events,unique_restaurants"]
   for (const month of closures.months) {
