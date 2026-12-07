@@ -1,15 +1,11 @@
 import { cache } from "react"
 import { prisma } from "@/lib/db"
 import { shortenRevalidate } from "@/lib/db-fallback"
-import {
-  DOHMH_FETCH_MAX_ATTEMPTS,
-  DOHMH_SODA_URL,
-  dohmhRetryDelayMs,
-  isRetryableDohmhStatus,
-} from "@/lib/dohmh-refresh"
+import { layeredStore, memoryStore, runtimeCacheStore, withLastGood, type LastGoodStore } from "@/lib/last-good"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import { formatLongDate, formatMonthYear, parseInspectionDate } from "@/lib/inspection-dates"
 import { DOHMH_DATASET_ID } from "@/lib/restaurant-closures"
+import { fetchSodaJson, type SodaFetch } from "@/lib/soda-fetch"
 
 /** Same 24-hour interval as the guide route's `revalidate` literal. */
 export const GRADE_PENDING_REVALIDATE_SECONDS = 86400
@@ -32,6 +28,8 @@ export interface GradePendingOpenData {
   newestInspectionLabel: string | null
   year: number
   months: GradePendingMonth[]
+  /** Set when this object is the last saved file because the city file did not respond. */
+  stale?: boolean
 }
 
 export interface GradePendingListing {
@@ -189,47 +187,52 @@ export function selectPublishedGradePending(rows: GradePendingListingRow[]): Pub
   return { total: pending.length, listings: pending.slice(0, GRADE_PENDING_LISTING_LIMIT) }
 }
 
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
+export function isGradePendingOpenData(value: unknown): value is GradePendingOpenData {
+  if (!value || typeof value !== "object") return false
+  const data = value as Partial<GradePendingOpenData>
+  return (
+    data.datasetId === DOHMH_DATASET_ID &&
+    typeof data.recordDay === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(data.recordDay) &&
+    typeof data.recordDateLabel === "string" &&
+    typeof data.year === "number" &&
+    Array.isArray(data.months)
+  )
 }
 
-async function soda(params: Record<string, string>): Promise<unknown> {
-  const url = new URL(DOHMH_SODA_URL)
-  for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value)
-  const headers: Record<string, string> = {
-    Accept: "application/json",
-    "User-Agent": "eatrealfoodnyc-research",
-  }
-  if (process.env.DOHMH_APP_TOKEN) headers["X-App-Token"] = process.env.DOHMH_APP_TOKEN
-
-  let lastError: unknown
-  for (let attempt = 1; attempt <= DOHMH_FETCH_MAX_ATTEMPTS; attempt += 1) {
-    try {
-      const response = await fetch(url, {
-        headers,
-        signal: AbortSignal.timeout(SODA_TIMEOUT_MS),
-        next: { revalidate: GRADE_PENDING_REVALIDATE_SECONDS },
-      })
-      if (response.ok) return await response.json()
-      const status = response.status
-      await response.body?.cancel().catch(() => undefined)
-      const retry = isRetryableDohmhStatus(status) && attempt < DOHMH_FETCH_MAX_ATTEMPTS
-      if (!retry) throw new Error(`DOHMH grade pending request failed (${status})`)
-      console.info(JSON.stringify({ event: "grade_pending_fetch_retry", status, attempt }))
-      await delay(dohmhRetryDelayMs(attempt, response.headers.get("retry-after")))
-    } catch (error) {
-      if (error instanceof Error && error.message.startsWith("DOHMH grade pending request failed")) throw error
-      lastError = error
-      if (attempt >= DOHMH_FETCH_MAX_ATTEMPTS) break
-      console.info(JSON.stringify({ event: "grade_pending_fetch_retry", status: null, attempt }))
-      await delay(dohmhRetryDelayMs(attempt, null))
-    }
-  }
-  throw lastError instanceof Error ? lastError : new Error("DOHMH grade pending request failed")
+export interface GradePendingFetchDeps {
+  fetchImpl?: SodaFetch
+  sleep?: (ms: number) => Promise<void>
+  store?: LastGoodStore<GradePendingOpenData>
+  skipRevalidate?: boolean
 }
 
-async function loadGradePendingOpenData(): Promise<GradePendingOpenData> {
+/** Test seam. Production leaves every field unset. */
+export const gradePendingLoadControl: GradePendingFetchDeps = {}
+
+const gradePendingMemory = memoryStore<GradePendingOpenData>()
+const gradePendingPersistent = runtimeCacheStore<GradePendingOpenData>({
+  key: "grade-pending-open-data-v1",
+  ttlSeconds: 14 * 24 * 60 * 60,
+  maxBytes: 200_000,
+})
+
+function gradePendingStore(): LastGoodStore<GradePendingOpenData> {
+  return gradePendingLoadControl.store ?? layeredStore([gradePendingMemory, gradePendingPersistent])
+}
+
+async function loadGradePendingOpenData(deps: Pick<GradePendingFetchDeps, "fetchImpl" | "sleep"> = {}): Promise<GradePendingOpenData> {
   const year = gradePendingCalendarYear()
+  const soda = (params: Record<string, string>) =>
+    fetchSodaJson({
+      params,
+      revalidateSeconds: GRADE_PENDING_REVALIDATE_SECONDS,
+      timeoutMs: SODA_TIMEOUT_MS,
+      label: "grade pending",
+      logEvent: "grade_pending_fetch_retry",
+      fetchImpl: deps.fetchImpl,
+      sleep: deps.sleep,
+    })
   const [monthsPayload, metaPayload] = await Promise.all([
     soda({
       $select: "date_trunc_ym(inspection_date) as month, count(distinct camis) as restaurants",
@@ -244,16 +247,30 @@ async function loadGradePendingOpenData(): Promise<GradePendingOpenData> {
   return parseGradePendingOpenData(monthsPayload, metaPayload, year)
 }
 
-/** Null when the city file cannot be read. Callers must not print a substitute count. */
+export async function resolveGradePendingOpenData(deps: GradePendingFetchDeps = {}) {
+  return withLastGood(
+    () => loadGradePendingOpenData(deps),
+    deps.store ?? gradePendingStore(),
+    isGradePendingOpenData
+  )
+}
+
+/**
+ * Null when the city file cannot be read and no saved file exists.
+ * A stale result is the last saved file, marked `stale`, not a substitute count.
+ */
 export const getGradePendingOpenData = cache(async (): Promise<GradePendingOpenData | null> => {
-  try {
-    return await loadGradePendingOpenData()
-  } catch (error) {
-    const name = error instanceof Error ? error.name : "Error"
-    console.error(`Grade Pending open data unavailable (${name})`)
-    await shortenRevalidate()
-    return null
-  }
+  const result = await resolveGradePendingOpenData({
+    fetchImpl: gradePendingLoadControl.fetchImpl,
+    sleep: gradePendingLoadControl.sleep,
+    store: gradePendingLoadControl.store,
+  })
+  if (result.status === "live") return result.value
+  if (!gradePendingLoadControl.skipRevalidate) await shortenRevalidate()
+  if (result.status === "stale") return { ...result.value, stale: true }
+  const name = result.error instanceof Error ? result.error.name : "Error"
+  console.error(`Grade Pending open data unavailable (${name})`)
+  return null
 })
 
 /** Null when the directory cannot be read. A successful query may total zero. */
