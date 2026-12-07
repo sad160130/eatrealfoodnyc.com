@@ -13,6 +13,8 @@ import { getGuideBySlug } from "@/config/guides"
 import { getCanonicalUrl } from "@/config/seo"
 import {
   ABCEATS_URL,
+  GRADE_PENDING_CC_BY_URL,
+  GRADE_PENDING_CSV_PATH,
   GRADE_PENDING_FAQS,
   GRADE_PENDING_GUIDE_H1,
   GRADE_PENDING_GUIDE_LEDE,
@@ -23,11 +25,14 @@ import {
   HEALTH_CODE_RULES,
   OATH_GUIDE_PDF,
   OPEN_DATA_DATASET_URL,
+  gradePendingDatasetJsonLd,
 } from "@/content/grade-pending-guide"
 import { guideContentDate } from "@/lib/content-date"
 import {
+  GRADE_PENDING_BOROUGHS,
   getGradePendingOpenData,
   getPublishedGradePending,
+  gradePendingBoroughRows,
   latestCompleteMonth,
   monthIsPartial,
   partialMonthNote,
@@ -92,6 +97,7 @@ export default async function GradePendingGuidePage() {
   const dateModified = guideContentDate(guide)
   const partial = openData ? partialMonthNote(openData) : null
   const complete = openData ? latestCompleteMonth(openData) : null
+  const boroughRows = openData ? gradePendingBoroughRows(openData) : null
   const note = !openData
     ? GRADE_PENDING_OPEN_DATA_UNAVAILABLE
     : openData.stale
@@ -130,6 +136,14 @@ export default async function GradePendingGuidePage() {
           }),
         }}
       />
+      {openData && boroughRows && boroughRows.length > 0 ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(gradePendingDatasetJsonLd(openData, pageUrl)),
+          }}
+        />
+      ) : null}
 
       <GuideHero guide={guide} heading={GRADE_PENDING_GUIDE_H1} subtitle={GRADE_PENDING_GUIDE_LEDE} note={note} stats={heroStats(openData, published)} />
 
@@ -141,6 +155,7 @@ export default async function GradePendingGuidePage() {
             { href: "#compared", label: "Grade Pending, Not Yet Graded, and closed" },
             { href: "#should-you-eat", label: "Should you eat there?" },
             { href: "#monthly-counts", label: "How many restaurants have a grade Z row" },
+            { href: "#by-borough", label: "Grade Z restaurants by borough" },
             { href: "#published-listings", label: "Published listings with Grade Pending" },
             { href: "#faq", label: "Frequently asked questions" },
           ]}
@@ -291,6 +306,51 @@ export default async function GradePendingGuidePage() {
                 </p>
               )}
               {partial ? <p className="text-lg leading-relaxed text-gray-700">{partial}</p> : null}
+              {boroughRows && boroughRows.length > 0 ? (
+                <>
+                  <h3 id="by-borough" className="mb-2 mt-10 scroll-mt-24 text-xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+                    By borough
+                  </h3>
+                  <p className="mb-4 text-lg leading-relaxed text-gray-700">
+                    The same grade Z rows, split by the borough on the city file. Each cell is a distinct CAMIS. The citywide column is the monthly count above. The five boroughs add up to it.
+                  </p>
+                  <div className="my-6 overflow-x-auto border" style={{ borderColor: "var(--hairline)", borderRadius: "4px", backgroundColor: "#fff" }}>
+                    <table className="w-full min-w-[44rem] text-sm">
+                      <caption className="sr-only">
+                        Distinct restaurants with a grade Z row by month and borough in {openData.year}. The citywide column equals the five boroughs. Record date {openData.recordDateLabel}.
+                      </caption>
+                      <thead>
+                        <tr style={{ color: "var(--color-muted)" }}>
+                          <th className="px-4 py-3 text-left font-medium">Month</th>
+                          {GRADE_PENDING_BOROUGHS.map((borough) => (
+                            <th key={borough} className="whitespace-nowrap px-4 py-3 text-right font-medium">{borough}</th>
+                          ))}
+                          <th className="px-4 py-3 text-right font-medium">Citywide</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {boroughRows.map((month) => (
+                          <tr key={month.month} className="border-t" style={{ borderColor: "var(--hairline)" }}>
+                            <td className="whitespace-nowrap px-4 py-3 text-gray-700">
+                              {month.label}
+                              {monthIsPartial(month.month, openData.newestInspectionDay) ? " (partial)" : ""}
+                            </td>
+                            {GRADE_PENDING_BOROUGHS.map((borough) => (
+                              <td key={borough} className="px-4 py-3 text-right tabular text-forest">{count(month.byBorough[borough])}</td>
+                            ))}
+                            <td className="px-4 py-3 text-right tabular font-semibold text-forest">{count(month.restaurants)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="text-lg leading-relaxed text-gray-700">
+                    <a href={GRADE_PENDING_CSV_PATH} className={linkClass}>Download the borough counts (CSV)</a>.{" "}
+                    Eat Real Food NYC, based on NYC DOHMH data,{" "}
+                    <a href={GRADE_PENDING_CC_BY_URL} className={linkClass}>CC BY 4.0</a>.
+                  </p>
+                </>
+              ) : null}
             </>
           ) : (
             <p className="text-lg leading-relaxed text-gray-700">{GRADE_PENDING_OPEN_DATA_UNAVAILABLE}</p>
