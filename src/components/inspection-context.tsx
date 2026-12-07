@@ -71,14 +71,63 @@ export async function InspectionContext({
   )
 }
 
+const BOROUGH_GRADE_GUIDE = "/guides/nyc-health-grades-explained"
+
+function boroughGradesGuide(borough: string): { before: string; anchor: string; after: string } | null {
+  switch (borough) {
+    case "Manhattan":
+      return {
+        before: "The letter on each listing follows ",
+        anchor: "NYC restaurant grades",
+        after: ": an A is 0 to 13 points on the initial inspection or the reinspection, and a B or C is issued only on reinspection.",
+      }
+    case "Brooklyn":
+      return {
+        before: "Brooklyn uses the same cutoffs as the rest of the city. ",
+        anchor: "How NYC restaurant grades work",
+        after: " covers the initial inspection, the reinspection, and why Grade Pending is not a letter.",
+      }
+    case "Queens":
+      return {
+        before: "A Queens A, B, or C is a sanitary score. ",
+        anchor: "What NYC restaurant grades mean",
+        after: " is the citywide explanation of those letters.",
+      }
+    case "Bronx":
+      return {
+        before: "Bronx cards use the city score bands. See ",
+        anchor: "NYC restaurant grades for A, B, and C",
+        after: " for 0 to 13, 14 to 27, and 28 or more.",
+      }
+    case "Staten Island":
+      return {
+        before: "Staten Island posts the same letters as the other boroughs. ",
+        anchor: "NYC restaurant grades on the inspection card",
+        after: " explains A, B, and C, and why a pending card is not a fourth letter.",
+      }
+    default:
+      return null
+  }
+}
+
 export async function BoroughGradeContext({ borough }: { borough: string }) {
   const share = boroughGradeShare(borough)
   if (!share) return null
   const stats = await getSiteStats()
   const top = boroughTopGuide(borough)
+  const gradesGuide = boroughGradesGuide(borough)
   return (
     <div className="mt-4 space-y-2 text-sm" style={{ color: "var(--color-text)", maxWidth: "62ch", lineHeight: 1.55 }}>
       <ShareSentence share={share} recordDate={stats.dataAsOfLabel} />
+      {gradesGuide ? (
+        <p>
+          {gradesGuide.before}
+          <Link href={BOROUGH_GRADE_GUIDE} className={linkClass} style={linkStyle}>
+            {gradesGuide.anchor}
+          </Link>
+          {gradesGuide.after}
+        </p>
+      ) : null}
       <p>
         <Link href="/guides/grade-a-restaurants-by-borough-nyc" className={linkClass} style={linkStyle}>
           Grade A restaurants by borough

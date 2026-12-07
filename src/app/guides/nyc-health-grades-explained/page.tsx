@@ -88,6 +88,8 @@ export default async function NYCHealthGradesGuide() {
 
       <GuideHero
         guide={guide}
+        answerHeading="How do NYC restaurant grades work?"
+        answerHeadingId="how-nyc-restaurant-grades-work"
         subtitle={HEALTH_GRADES_LEDE}
         note={`${revisedLabel ? `Updated ${revisedLabel}. ` : ""}${dataAsOfSentence(siteStats.dataAsOfLabel)} Directory figures on this page are published listings. The citywide section is a separate DOHMH file pull dated ${citywide.pulledOnLabel}.`}
         stats={[
@@ -102,6 +104,8 @@ export default async function NYCHealthGradesGuide() {
       <div className="mx-auto max-w-4xl px-6 py-16">
         <GuideTOC
           items={[
+            { href: "#how-nyc-restaurant-grades-work", label: "How NYC restaurant grades work" },
+            { href: "#grades-by-the-numbers", label: "NYC restaurant grades by the numbers" },
             { href: "#grades-at-a-glance", label: "NYC restaurant grades at a glance" },
             { href: "#grade-explainer-video", label: "Grade explainer video" },
             { href: "#what-grade-a-means", label: "What a Grade A means" },
@@ -121,6 +125,59 @@ export default async function NYCHealthGradesGuide() {
             { href: "#faq", label: "Frequently asked questions" },
           ]}
         />
+
+        <section id="grades-by-the-numbers" className="mb-16 scroll-mt-24">
+          <h2 className="mb-4 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+            NYC restaurant grades by the numbers
+          </h2>
+          <p className="mb-6 text-lg leading-relaxed text-gray-700">
+            Each count is one establishment in NYC Open Data dataset {citywide.datasetId}. The letter is that establishment&apos;s newest inspection graded A, B, or C. The file was pulled {citywide.pulledOnLabel}. The newest inspection date in it is {citywide.newestInspectionLabel}. Grade Pending is not part of the letter-graded share. It counts establishments whose newest row is Z or P, and one establishment can be in both counts.
+          </p>
+          <div className="my-6 overflow-x-auto border" style={{ borderColor: "var(--hairline)", borderRadius: "4px", backgroundColor: "#fff" }}>
+            <table className="w-full text-sm">
+              <caption className="sr-only">
+                NYC restaurant grades by the numbers from DOHMH dataset {citywide.datasetId}, pulled {citywide.pulledOnLabel}
+              </caption>
+              <thead>
+                <tr style={{ color: "var(--color-muted)" }}>
+                  <th className="px-4 py-3 text-left font-medium">On file</th>
+                  <th className="px-4 py-3 text-left font-medium">Rule</th>
+                  <th className="px-4 py-3 text-right font-medium">Establishments</th>
+                  <th className="px-4 py-3 text-right font-medium">Share of letter-graded</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(
+                  [
+                    ["A", "0–13 points, initial inspection or reinspection", citywide.a],
+                    ["B", "14–27 points on a reinspection", citywide.b],
+                    ["C", "28 or more points on a reinspection", citywide.c],
+                  ] as const
+                ).map((row) => (
+                  <tr key={row[0]} className="border-t" style={{ borderColor: "var(--hairline)" }}>
+                    <td className="px-4 py-3 font-bold text-jade" style={{ fontFamily: "Georgia, serif" }}>{row[0]}</td>
+                    <td className="px-4 py-3 text-gray-700">{row[1]}</td>
+                    <td className="px-4 py-3 text-right tabular font-semibold text-forest">{count(row[2])}</td>
+                    <td className="px-4 py-3 text-right tabular text-forest">{percentOneDecimal(row[2], citywide.letterGraded)}</td>
+                  </tr>
+                ))}
+                <tr className="border-t" style={{ borderColor: "var(--hairline)" }}>
+                  <td className="px-4 py-3 font-bold text-jade" style={{ fontFamily: "Georgia, serif" }}>Grade Pending</td>
+                  <td className="px-4 py-3 text-gray-700">Not a letter. Newest row is Z or P.</td>
+                  <td className="px-4 py-3 text-right tabular font-semibold text-forest">{count(citywide.pending)} ({count(citywide.pendingZ)} Z, {count(citywide.pendingP)} P)</td>
+                  <td className="px-4 py-3 text-right text-gray-700">Separate count</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-sm leading-relaxed text-gray-600">
+            Letter-graded total: {count(citywide.letterGraded)}. Source:{" "}
+            <a href={citywide.datasetUrl} className="font-semibold text-jade hover:text-forest" target="_blank" rel="noopener noreferrer">
+              NYC Open Data dataset {citywide.datasetId}
+            </a>
+            , pulled {citywide.pulledOnLabel} ({citywide.timezone}). Borough shares from the same pull are in the citywide section below. Counts later on this page that say published listings are this directory, not this file.
+          </p>
+        </section>
 
         <section id="grades-at-a-glance" className="mb-16 scroll-mt-24">
           <h2 className="mb-4 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>

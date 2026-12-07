@@ -215,7 +215,7 @@ export default async function HomePage() {
                 { href: "/search?open=true", label: "Open now" },
                 { href: "/near-me", label: "Near me" },
                 { href: "/map", label: "Map" },
-                { href: "/guides/nyc-health-grades-explained", label: "How grades work" },
+                { href: "/guides/nyc-health-grades-explained", label: "NYC restaurant grades" },
                 { href: "/data", label: "Inspection data" },
                 { href: "/guides/best-italian-restaurants-nyc", label: "Best Italian, 2026" },
                 { href: "/guides/best-pizza-restaurants-nyc", label: "Best pizza, 2026" },
@@ -671,8 +671,8 @@ export default async function HomePage() {
             {[
               {
                 slug: "nyc-health-grades-explained",
-                title: "NYC Health Grades Explained",
-                desc: "What Grade A, B, and C really mean — and how the inspection process works.",
+                title: "How NYC restaurant grades work",
+                desc: "A is 0 to 13, a reinspection of 14 to 27 is a B, and 28 or more is a C. Grade Pending is not a letter.",
                 category: "Health & safety",
               },
               {
@@ -795,7 +795,7 @@ function LinkedAnswer({ text }: { text: string }) {
         part.startsWith("/") ? (
           <Link key={index} href={part} className="font-semibold underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
             {part === "/guides/nyc-health-grades-explained"
-              ? "the grades guide"
+              ? "what NYC restaurant grades mean"
               : part === "/about/our-data"
                 ? "how this directory sources grades"
                 : part}

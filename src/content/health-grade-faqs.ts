@@ -1,12 +1,35 @@
+import { CITYWIDE_RESTAURANT_GRADES } from "../data/citywide-restaurant-grades"
+import { percentOneDecimal } from "../lib/citywide-grades"
+
 /**
  * Search questions for /guides/nyc-health-grades-explained.
  * Wording is the GSC/PAA set for this page. Answers stay inside the
  * NYC Health Code and DOHMH scoring rules cited on the page.
+ * The citywide share is the checked DOHMH file in src/data, not a live recount.
  */
+
+const cityGrades = CITYWIDE_RESTAURANT_GRADES
+const cityGradeAShare = percentOneDecimal(cityGrades.a, cityGrades.letterGraded)
+const cityLetterGraded = cityGrades.letterGraded.toLocaleString("en-US")
+
 export const HEALTH_GRADES_LEDE =
-  "NYC restaurant grades are the letters the Department of Health and Mental Hygiene posts after a sanitary inspection. A score of 0 to 13 points is an A. A reinspection score of 14 to 27 is a B, and 28 or more is a C. Grade Pending is not a letter. Fewer points is a better grade."
+  "NYC restaurant grades are letters the Department of Health posts after a sanitary inspection. A score of 0 to 13 on the initial inspection or the reinspection is an A. A B is 14 to 27 and a C is 28 or more, both only on reinspection. Grade Pending is a card, not a letter. Fewer points is better."
 
 export const HEALTH_GRADE_FAQS = [
+  {
+    question: "What are NYC restaurant grades?",
+    answer: `NYC restaurant grades are the letters A, B, and C that the Department of Health and Mental Hygiene assigns from a sanitary inspection score. A is 0 to 13 points on the initial inspection or the reinspection. A B is 14 to 27 points and a C is 28 or more, and both are issued on the reinspection, not the first visit of the cycle. Grade Pending is a card, not a fourth letter. In the DOHMH file pulled ${cityGrades.pulledOnLabel}, ${cityGradeAShare} of ${cityLetterGraded} letter-graded establishments held an A. The newest inspection date in that file is ${cityGrades.newestInspectionLabel}.`,
+  },
+  {
+    question: "What is a B rating for a restaurant?",
+    answer:
+      "A B rating for a New York City restaurant is a sanitary score of 14 to 27 points on a reinspection. The Department of Health and Mental Hygiene does not issue a B on the first inspection of a cycle. A first-visit score of 14 or more stays ungraded, and the reinspection is scheduled no sooner than 7 days later.",
+  },
+  {
+    question: "What does a C rating mean?",
+    answer:
+      "A C rating in New York City means a reinspection scored 28 or more points. It is the lowest letter the Department of Health and Mental Hygiene issues, and it is not given on the first inspection of a cycle. A later compliance inspection does not change the letter for that cycle. The letter records food safety on inspection day, not taste, nutrition, or price.",
+  },
   {
     question: "What does a C rating mean for restaurants?",
     answer:

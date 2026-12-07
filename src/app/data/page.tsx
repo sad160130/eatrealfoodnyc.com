@@ -127,6 +127,13 @@ export default async function DataProductPage({
           <p className="dek mt-4">
             A Grade Pending sign, a score at the Grade C line, a closure, or a restaurant that has not been inspected yet is the week a vendor can still help. By the time that restaurant is in a directory roundup, the week is gone.
           </p>
+          <p className="mt-4 text-base leading-relaxed" style={{ maxWidth: "65ch" }}>
+            The letters in those files are{" "}
+            <Link href="/guides/nyc-health-grades-explained" className="font-semibold underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+              NYC restaurant grades
+            </Link>
+            : A, B, and C, plus Grade Pending when the letter for the cycle is not final.
+          </p>
           <p className="mt-4 text-base leading-relaxed">
             {DATA_PRODUCT.name} is the Monday list of those restaurants. ${DATA_PRODUCT.priceMonthlyUsd} a month or ${DATA_PRODUCT.priceYearlyUsd} a year. Each email has two CSVs: inspection leads (Grade Pending, {HIGH_SCORE} or more violation points, or closed) and published listings not yet inspected.
           </p>
@@ -291,7 +298,7 @@ export default async function DataProductPage({
             </li>
             <li>
               <Link href="/guides/nyc-health-grades-explained" className="font-semibold underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
-                NYC health grades explained
+                how NYC restaurant grades work
               </Link>
             </li>
             <li>

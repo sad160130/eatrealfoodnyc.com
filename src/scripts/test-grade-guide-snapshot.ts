@@ -52,10 +52,13 @@ assert.equal(empty.gradeAShareOfPublished, 0)
 assert.equal(empty.latestInspectionIso, null)
 assert.equal(empty.latestInspectionLabel, null)
 
-assert.equal(HEALTH_GRADE_FAQS.length, 8, "grades guide keeps the PAA set and the two restored questions")
+assert.equal(HEALTH_GRADE_FAQS.length, 11, "grades guide keeps the PAA set plus the NYC restaurant grades questions")
 const questions = HEALTH_GRADE_FAQS.map((faq) => faq.question)
 assert.equal(new Set(questions).size, questions.length, "FAQ questions are not duplicated")
 for (const expected of [
+  "What are NYC restaurant grades?",
+  "What is a B rating for a restaurant?",
+  "What does a C rating mean?",
   "What does a C rating mean for restaurants?",
   "What does a B rating mean for a restaurant?",
   "Is a B rating for a restaurant bad?",
@@ -89,11 +92,28 @@ assert.match(whereCheck?.answer ?? "", /matched grade, score, and inspection dat
 const ledeWords = HEALTH_GRADES_LEDE.trim().split(/\s+/)
 assert.ok(ledeWords.length >= 40 && ledeWords.length <= 60, `lede is ${ledeWords.length} words`)
 assert.equal(HEALTH_GRADES_LEDE.match(/NYC restaurant grades/g)?.length, 1)
+assert.match(HEALTH_GRADES_LEDE, /initial inspection/)
+assert.match(HEALTH_GRADES_LEDE, /reinspection/)
+assert.match(HEALTH_GRADES_LEDE, /0 to 13/)
+assert.match(HEALTH_GRADES_LEDE, /14 to 27/)
+assert.match(HEALTH_GRADES_LEDE, /28 or more/)
+assert.match(HEALTH_GRADES_LEDE, /Grade Pending is a card, not a letter/)
+const whatAre = HEALTH_GRADE_FAQS.find((faq) => faq.question === "What are NYC restaurant grades?")
+assert.match(whatAre?.answer ?? "", /89\.5% of 24,855/)
+assert.match(whatAre?.answer ?? "", /November 25, 2026/)
+assert.match(whatAre?.answer ?? "", /November 23, 2026/)
+assert.match(whatAre?.answer ?? "", /Grade Pending is a card, not a fourth letter/)
+const bRating = HEALTH_GRADE_FAQS.find((faq) => faq.question === "What is a B rating for a restaurant?")
+assert.match(bRating?.answer ?? "", /14 to 27/)
+assert.match(bRating?.answer ?? "", /no sooner than 7 days/)
+const cShort = HEALTH_GRADE_FAQS.find((faq) => faq.question === "What does a C rating mean?")
+assert.match(cShort?.answer ?? "", /28 or more/)
+assert.notEqual(cShort?.answer, HEALTH_GRADE_FAQS.find((faq) => faq.question === "What does a C rating mean for restaurants?")?.answer)
 const guide = getGuideBySlug("nyc-health-grades-explained")
 assert.ok(guide)
 assert.ok(guide.title.startsWith("NYC Restaurant Grades"), guide.title)
 assert.equal(guide.metaTitle, HEALTH_GRADES_GUIDE_TITLE)
-assert.equal(guide.updatedDate, "2026-12-04")
+assert.equal(guide.updatedDate, "2026-12-07")
 const page = readFileSync(new URL("../app/guides/nyc-health-grades-explained/page.tsx", import.meta.url), "utf8")
 for (const href of [
   "/guides/grade-a-restaurants-by-borough-nyc",
@@ -111,6 +131,28 @@ for (const faq of HEALTH_GRADE_FAQS) {
 const c = HEALTH_GRADE_FAQS.find((faq) => faq.question === "What does a C rating mean for restaurants?")
 assert.ok(c?.answer.includes("28"), "C answer states the 28-point cutoff")
 assert.match(page, /<h2[^>]*>Sources<\/h2>/)
+assert.match(page, /How do NYC restaurant grades work\?/)
+assert.match(page, /id="grades-by-the-numbers"/)
+assert.match(page, /NYC restaurant grades by the numbers/)
+assert.match(page, /Separate count/)
+const home = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8")
+assert.match(home, /label: "NYC restaurant grades"/)
+assert.match(home, /title: "How NYC restaurant grades work"/)
+assert.match(home, /what NYC restaurant grades mean/)
+const dataPage = readFileSync(new URL("../app/data/page.tsx", import.meta.url), "utf8")
+assert.match(dataPage, />\s*NYC restaurant grades\s*</)
+assert.match(dataPage, />\s*how NYC restaurant grades work\s*</)
+const boroughs = readFileSync(new URL("../components/inspection-context.tsx", import.meta.url), "utf8")
+for (const anchor of [
+  "NYC restaurant grades",
+  "How NYC restaurant grades work",
+  "What NYC restaurant grades mean",
+  "NYC restaurant grades for A, B, and C",
+  "NYC restaurant grades on the inspection card",
+]) {
+  assert.match(boroughs, new RegExp(anchor.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
+}
+assert.doesNotMatch(boroughs, /what does grade pending mean/i)
 
 assert.equal(gradeAListQuestion({ neighborhoodName: "Williamsburg" }), "Which NYC restaurants have an A grade in Williamsburg?")
 assert.equal(gradeAListQuestion({ boroughName: "Brooklyn" }), "Which NYC restaurants have an A grade in Brooklyn?")

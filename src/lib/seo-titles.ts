@@ -9,8 +9,13 @@
  * the benefit instead of inventing one.
  */
 
+import { CITYWIDE_RESTAURANT_GRADES } from "../data/citywide-restaurant-grades"
+import { percentOneDecimal } from "./citywide-grades"
 import { parseInspectionDate } from "./inspection-dates"
 import { spokenBorough } from "./utils"
+
+const CITY_GRADE_FILE = CITYWIDE_RESTAURANT_GRADES
+const CITY_GRADE_A_SHARE = percentOneDecimal(CITY_GRADE_FILE.a, CITY_GRADE_FILE.letterGraded)
 
 export function shortMonth(date: Date | null | undefined): string | null {
   if (!date) return null
@@ -476,10 +481,18 @@ export function lateNightGuideTitle(neighborhoods: number): string {
   )
 }
 
-export const HEALTH_GRADES_GUIDE_TITLE = "What Does a C Rating Mean? NYC Grades"
+const HEALTH_GRADES_TITLE_LEAD = "NYC Restaurant Grades: A, B, C, and Grade Pending"
+
+export const HEALTH_GRADES_GUIDE_TITLE = fitTitle(
+  [
+    `${HEALTH_GRADES_TITLE_LEAD} (${CITY_GRADE_A_SHARE} A)`,
+    HEALTH_GRADES_TITLE_LEAD,
+  ],
+  { allowBrand: false, max: TITLE_MAX, cap: TITLE_MAX },
+)
 
 export function healthGradesGuideTitle(): string {
-  return fitTitle([HEALTH_GRADES_GUIDE_TITLE, "NYC Restaurant Grades"], { allowBrand: false })
+  return HEALTH_GRADES_GUIDE_TITLE
 }
 
 export const DIETITIAN_GRADES_GUIDE_TITLE = "How a Dietitian Reads NYC Restaurant Grades"
@@ -605,8 +618,16 @@ export function kosherHealthGradesDescription(input: { count: number; gradeA: nu
   return fitDescription([`Kosher restaurant health grades in NYC. ${ratio}`], [listed])
 }
 
-export const HEALTH_GRADES_GUIDE_DESCRIPTION =
-  "What does a C rating mean for NYC restaurant grades? A is 0\u201313 points, B is 14\u201327 on a reinspection, and C is 28 or more on the official NYC DOHMH score."
+export const HEALTH_GRADES_GUIDE_DESCRIPTION = (() => {
+  const graded = CITY_GRADE_FILE.letterGraded.toLocaleString("en-US")
+  const text = `NYC Restaurant Grades: A is 0–13, B is 14–27, C is 28 or more. Grade Pending, not a letter. ${CITY_GRADE_A_SHARE} of ${graded} graded are A, official NYC DOHMH, ${CITY_GRADE_FILE.pulledOnLabel}.`
+  return text.length <= DESCRIPTION_MAX
+    ? text
+    : fitDescription(
+        ["NYC Restaurant Grades: A is 0–13, B is 14–27, C is 28 or more. Grade Pending, not a letter."],
+        [`${CITY_GRADE_A_SHARE} of ${graded} graded are A, official NYC DOHMH, ${CITY_GRADE_FILE.pulledOnLabel}.`],
+      )
+})()
 
 export const DIETITIAN_GRADES_GUIDE_DESCRIPTION =
   "How a dietitian reads NYC restaurant grades and menu tags, with Lisa Moskovitz, RD, CDN, and six Grade A stops near The NY Nutrition Group."

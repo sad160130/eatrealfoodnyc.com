@@ -9,9 +9,13 @@ interface GuideHeroProps {
   stats?: Array<{ stat: string; label: string }>
   /** A data-derived line under the lede, such as the newest inspection date. */
   note?: string | null
+  /** Question the subtitle answers. Rendered as an h2 directly above the lede. */
+  answerHeading?: string
+  /** Fragment id for answerHeading, so the table of contents can point at it. */
+  answerHeadingId?: string
 }
 
-export default function GuideHero({ guide, subtitle, heading, stats, note }: GuideHeroProps) {
+export default function GuideHero({ guide, subtitle, heading, stats, note, answerHeading, answerHeadingId }: GuideHeroProps) {
   const publishedLabel = new Date(`${guide.publishedDate}T00:00:00Z`).toLocaleDateString("en-US", {
     month: "long",
     year: "numeric",
@@ -56,9 +60,15 @@ export default function GuideHero({ guide, subtitle, heading, stats, note }: Gui
 
         <h1 className="display-1 mt-4">{heading ?? guide.title}</h1>
 
-        {/* Subtitle / lede */}
+        {answerHeading ? (
+          <h2 id={answerHeadingId} className="h2-serif mt-8">
+            {answerHeading}
+          </h2>
+        ) : null}
+
+        {/* Subtitle / lede. With an answer heading, this paragraph is the definition. */}
         <p
-          className="mt-5"
+          className={answerHeading ? "mt-3" : "mt-5"}
           style={{
             fontFamily: "var(--font-display)",
             fontStyle: "italic",

@@ -88,7 +88,7 @@ export const GUIDES: GuideArticle[] = [
     readTime: "8 min read",
     featured: true,
     publishedDate: "2026-03-27",
-    updatedDate: "2026-12-04",
+    updatedDate: "2026-12-07",
     keywords: ["nyc restaurant grades", "nyc restaurant health grade", "restaurant grade nyc"],
     relatedGuides: [
       "what-does-grade-pending-mean",

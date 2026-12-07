@@ -1,5 +1,7 @@
 import assert from "node:assert/strict"
 import { GUIDES } from "../config/guides"
+import { CITYWIDE_RESTAURANT_GRADES } from "../data/citywide-restaurant-grades"
+import { percentOneDecimal } from "../lib/citywide-grades"
 import { calorieMenuParts, lowCalorieNearMeFaqs, NYC_CALORIE_MENU_ANSWER } from "../lib/hub-copy"
 import { formatInspectionMonth, gradeAHubTitle } from "../lib/seo-titles"
 import { displayListingName, streetFromAddress } from "../lib/listing-display-name"
@@ -225,16 +227,24 @@ for (const neighborhoods of hoods) {
 }
 const gradesTitle = healthGradesGuideTitle()
 const gradesDescription = healthGradesGuideDescription()
+const cityGradeAShare = percentOneDecimal(CITYWIDE_RESTAURANT_GRADES.a, CITYWIDE_RESTAURANT_GRADES.letterGraded)
 assert.equal(gradesTitle, HEALTH_GRADES_GUIDE_TITLE)
-assert.ok(gradesTitle.startsWith("What Does a C Rating Mean"), gradesTitle)
+assert.ok(gradesTitle.startsWith("NYC Restaurant Grades"), gradesTitle)
+assert.match(gradesTitle, /A, B, C, and Grade Pending/)
+assert.match(gradesTitle, new RegExp(cityGradeAShare.replace(".", "\\.")))
 assert.ok(gradesTitle.length <= TITLE_MAX, `${gradesTitle.length}: ${gradesTitle}`)
 assert.equal(gradesDescription, HEALTH_GRADES_GUIDE_DESCRIPTION)
-assert.equal(gradesDescription.split(".").filter(Boolean).length, 1, gradesDescription)
+assert.ok(gradesDescription.startsWith("NYC Restaurant Grades"), gradesDescription)
 assert.match(gradesDescription, /0–13/)
 assert.match(gradesDescription, /14–27/)
 assert.match(gradesDescription, /28 or more/)
+assert.match(gradesDescription, /Grade Pending/)
 assert.match(gradesDescription, /official NYC DOHMH/)
+assert.match(gradesDescription, new RegExp(cityGradeAShare.replace(".", "\\.")))
+assert.match(gradesDescription, new RegExp(CITYWIDE_RESTAURANT_GRADES.letterGraded.toLocaleString("en-US")))
+assert.match(gradesDescription, new RegExp(CITYWIDE_RESTAURANT_GRADES.pulledOnLabel))
 assert.ok(gradesDescription.length <= 160, `${gradesDescription.length}: ${gradesDescription}`)
+assert.doesNotMatch(gradesDescription, /…/)
 for (const label of ["Gluten-Free", "Vegetarian"]) {
   for (const count of counts) {
     for (const gradeA of counts) {
