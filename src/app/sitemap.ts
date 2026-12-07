@@ -22,6 +22,7 @@ import { getClosuresRecordDay } from "@/lib/restaurant-closures-load"
 import { HOLIDAY_CATERING_PATH } from "@/lib/holiday-catering"
 import { neighborhoodGradeALastMod } from "@/lib/grade-a-freshness"
 import { listingStamp, latestStamp } from "@/lib/listing-stamp"
+import { guideContentDate } from "@/lib/content-date"
 import { OUR_DATA_PAGE_DATE, TEAM_PAGE_DATE } from "@/lib/visible-dates"
 import pestReport from "@/data/nyc-restaurant-pest-report.json"
 import { omitFromSitemap } from "@/lib/sitemap-policy"
@@ -137,7 +138,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       `/guides/${guide.slug}`,
       guide.slug === "grade-a-restaurants-by-borough-nyc" ? 0.8 : 0.85,
       "monthly",
-      asDate(guide.updatedDate ?? guide.publishedDate)
+      asDate(guideContentDate(guide))
     )
   )
 
@@ -272,7 +273,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         path,
         path === CLOSURES_HUB_PATH ? 0.9 : isClosureBoroughPath(path) ? 0.8 : 0.7,
         path === CLOSURES_HUB_PATH || isClosureBoroughPath(path) || path.endsWith(nycCalendarDay(new Date()).slice(0, 7)) ? "daily" : "monthly",
-        path === CLOSURES_HUB_PATH || isClosureBoroughPath(path) ? closureLastMod : undefined
+        closureLastMod
       )
     ),
   ]

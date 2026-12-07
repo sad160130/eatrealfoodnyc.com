@@ -8,6 +8,7 @@ import {
   officialFaqGradeAnswer,
   officialGradeFacts,
   officialLede,
+  officialListingOpening,
   officialRecordSentence,
   sourceRecordLabel,
 } from "../lib/official-grade"
@@ -53,8 +54,21 @@ const lede = restaurantCapsule({
 })
 assert.equal(
   lede,
-  "Dirt Candy in Lower East Side, Manhattan holds an official NYC DOHMH Grade A (score 7, inspected November 12, 2025)."
+  "Dirt Candy, a vegetarian restaurant at 86 Allen St in Lower East Side, Manhattan, holds an official NYC DOHMH Grade A (score 7, inspected November 12, 2025)."
 )
+assert.equal(
+  officialListingOpening({
+    name: "Dirt Candy",
+    place: "Lower East Side, Manhattan",
+    type: "Vegetarian",
+    address: "86 Allen St",
+    facts: dirt,
+  }),
+  lede
+)
+assert.match(lede, /vegetarian/)
+assert.match(lede, /86 Allen St/)
+assert.match(lede, /Grade A/)
 
 const pending = restaurantCapsule({
   name: "Pending Place",

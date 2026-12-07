@@ -23,8 +23,8 @@ import {
   HEALTH_CODE_RULES,
   OATH_GUIDE_PDF,
   OPEN_DATA_DATASET_URL,
-  gradePendingDateModified,
 } from "@/content/grade-pending-guide"
+import { guideContentDate } from "@/lib/content-date"
 import {
   getGradePendingOpenData,
   getPublishedGradePending,
@@ -89,7 +89,7 @@ function heroStats(openData: GradePendingOpenData | null, published: PublishedGr
 export default async function GradePendingGuidePage() {
   const [openData, published] = await Promise.all([getGradePendingOpenData(), getPublishedGradePending()])
   const pageUrl = getCanonicalUrl(GRADE_PENDING_GUIDE_PATH)
-  const dateModified = gradePendingDateModified(openData?.recordDay ?? null)
+  const dateModified = guideContentDate(guide)
   const partial = openData ? partialMonthNote(openData) : null
   const complete = openData ? latestCompleteMonth(openData) : null
   const note = !openData

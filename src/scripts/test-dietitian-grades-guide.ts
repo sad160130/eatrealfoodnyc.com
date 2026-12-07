@@ -84,7 +84,7 @@ for (const phrase of [
   "/restaurants/inday-flatiron",
   "/restaurants/friedmans-flatiron",
   "datePublished: DIETITIAN_GUIDE_DATE",
-  "dateModified: DIETITIAN_GUIDE_DATE",
+  "dateModified: guideContentDate(guide)",
 ]) {
   assert.ok(page.includes(phrase), phrase)
 }

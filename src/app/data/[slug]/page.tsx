@@ -14,6 +14,7 @@ import {
   DOHMH_DATASET_ID,
   closureBoroughPath,
   closureFreshnessLine,
+  closureMonthFaqs,
   closureMonthIsServed,
   closureMonthPath,
   closureMonthUnavailableDescription,
@@ -73,6 +74,7 @@ export default async function ClosuresMonthPage({ params }: { params: Promise<{ 
   const answer = monthAnswer(report, month, now)
   const summary = monthSummary(report, month)
   const rows = eventsInMonth(report.events, month)
+  const faqs = closureMonthFaqs(report, month, now)
   const cite = `How to cite: Eat Real Food NYC. “${title}.” Record date ${report.recordDateLabel} (${report.recordDate}), inspections through ${report.inspectionMaxLabel}. NYC Open Data dataset ${DOHMH_DATASET_ID}. https://www.eatrealfoodnyc.com${path}`
   return (
     <OriginalResearch
@@ -80,16 +82,27 @@ export default async function ClosuresMonthPage({ params }: { params: Promise<{ 
       crumb={`Closures ${month}`}
       title={title}
       lead={<p className="dek mt-4">{answer}</p>}
-      jsonLd={researchJsonLd({
-        path,
-        title,
-        description: answer,
-        datePublished: report.recordDay,
-        dateModified: report.recordDay,
-        csvPath: CLOSURES_CSV_PATH,
-        datasetUrl: report.datasetUrl,
-        datasetId: report.datasetId,
-      })}
+      jsonLd={[
+        ...researchJsonLd({
+          path,
+          title,
+          description: answer,
+          datePublished: report.recordDay,
+          dateModified: report.recordDay,
+          csvPath: CLOSURES_CSV_PATH,
+          datasetUrl: report.datasetUrl,
+          datasetId: report.datasetId,
+        }),
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqs.map((faq) => ({
+            "@type": "Question",
+            name: faq.question,
+            acceptedAnswer: { "@type": "Answer", text: faq.answer },
+          })),
+        },
+      ]}
     >
       <p className="text-sm" style={{ color: "var(--color-muted)" }}>
         {closureFreshnessLine(report, view.stale)} {coverageSentence(report, month, now)}{" "}
@@ -106,6 +119,12 @@ export default async function ClosuresMonthPage({ params }: { params: Promise<{ 
           The open-data file includes restaurants in active status on the extract date. A restaurant that was closed and later left the active file is absent. Counts for earlier months are what the current active file still shows, not a complete historical census.
         </p>
       </div>
+      {faqs.map((faq) => (
+        <section key={faq.question} className="mt-12">
+          <h2 className="h2-serif">{faq.question}</h2>
+          <p className="mt-3 text-base leading-relaxed" style={{ maxWidth: "65ch" }}>{faq.answer}</p>
+        </section>
+      ))}
       <BoroughCountTable
         rows={summary.byBorough}
         caption={`Closure events and restaurants by borough in ${monthLabel(month)}`}

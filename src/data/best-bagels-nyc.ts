@@ -346,7 +346,7 @@ export function organizationSchema(siteUrl: string) {
   }
 }
 
-export function articleSchema(siteUrl: string) {
+export function articleSchema(siteUrl: string, dateModified?: string) {
   const url = `${siteUrl}${BAGEL_PATH}`
   return {
     "@context": "https://schema.org",
@@ -354,7 +354,7 @@ export function articleSchema(siteUrl: string) {
     headline: BAGEL_TITLE,
     description: BAGEL_DESCRIPTION,
     datePublished: BAGEL_PUBLISHED,
-    dateModified: BAGEL_UPDATED,
+    dateModified: dateModified ?? BAGEL_UPDATED,
     author: guideAuthors(),
     publisher: { "@type": "Organization", name: "Eat Real Food NYC", url: siteUrl },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },

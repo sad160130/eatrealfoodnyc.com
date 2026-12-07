@@ -123,7 +123,7 @@ for (const href of [
 ]) {
   assert.ok(page.includes(href), href)
 }
-assert.match(page, /dateModified: guide\.updatedDate \?\? guide\.publishedDate/)
+assert.match(page, /dateModified: guideContentDate\(guide\)/)
 assert.match(page, /NYC Restaurant Compliance Weekly/)
 for (const faq of HEALTH_GRADE_FAQS) {
   assert.ok(faq.answer.length > 40, faq.question)

@@ -42,6 +42,7 @@ import {
   PAKISTANI_TITLE,
   QUEENS_HUB,
 } from "@/data/pakistani-restaurants-nyc"
+import { GRADE_A_BOROUGH_UPDATED } from "@/data/grade-a-restaurants-by-borough-nyc"
 import {
   GRADE_PENDING_GUIDE_H1,
   GRADE_PENDING_PUBLISHED,
@@ -254,7 +255,7 @@ export const GUIDES: GuideArticle[] = [
     readTime: "8 min read",
     featured: false,
     publishedDate: "2026-03-27",
-    updatedDate: "2026-12-01",
+    updatedDate: "2026-12-02",
     keywords: ["gluten free restaurants nyc", "gluten free dining new york", "celiac restaurants nyc"],
     relatedGuides: [
       "how-to-choose-clean-eating-restaurants-manhattan",
@@ -337,6 +338,7 @@ export const GUIDES: GuideArticle[] = [
     readTime: "8 min read",
     featured: false,
     publishedDate: "2026-03-27",
+    updatedDate: "2026-12-02",
     keywords: ["kosher restaurants nyc", "kosher restaurants manhattan", "how many kosher restaurants in nyc"],
     relatedGuides: ["halal-food-guide-nyc", "nyc-health-grades-explained", "best-healthy-neighborhoods-nyc"],
     relatedHubPages: [
@@ -497,7 +499,7 @@ export const GUIDES: GuideArticle[] = [
     readTime: "9 min read",
     featured: false,
     publishedDate: "2026-11-24",
-    updatedDate: "2026-12-01",
+    updatedDate: GRADE_A_BOROUGH_UPDATED,
     keywords: ["grade a restaurants by borough nyc"],
     relatedGuides: [
       "how-to-choose-clean-eating-restaurants-manhattan",

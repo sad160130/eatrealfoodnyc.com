@@ -465,6 +465,44 @@ export function monthAnswer(report: ClosuresReport, month: string, now = new Dat
   })
 }
 
+function boroughLeadAnswer(summary: MonthClosures, label: string): string {
+  const ranked = [...summary.byBorough].sort((a, b) => b.events - a.events || a.name.localeCompare(b.name))
+  const top = ranked[0]
+  if (!top || summary.events === 0) {
+    return `${label} has no closure events in this file, so no borough leads.`
+  }
+  const leaders = ranked.filter((row) => row.events === top.events)
+  const eventNoun = top.events === 1 ? "event" : "events"
+  const restaurantNoun = top.restaurants === 1 ? "restaurant" : "restaurants"
+  if (leaders.length === 1) {
+    return `${top.name} has the most closure events in ${label}: ${top.events.toLocaleString("en-US")} ${eventNoun} at ${top.restaurants.toLocaleString("en-US")} ${restaurantNoun}.`
+  }
+  const names = leaders.map((row) => row.name)
+  const list = names.length === 2 ? names.join(" and ") : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`
+  return `${list} are tied for the most closure events in ${label}, with ${top.events.toLocaleString("en-US")} ${eventNoun} each.`
+}
+
+/** Question headings and FAQPage copy for one month, from that month's rows. */
+export function closureMonthFaqs(report: ClosuresReport, month: string, now = new Date()): ClosureFaq[] {
+  const summary = monthSummary(report, month)
+  const label = monthLabel(month)
+  const reopenNoun = summary.reopenings === 1 ? "reopening event" : "reopening events"
+  return [
+    {
+      question: `How many NYC restaurants closed in ${label}?`,
+      answer: `${monthAnswer(report, month, now)} That is ${summary.restaurants.toLocaleString("en-US")} unique ${summary.restaurants === 1 ? "restaurant" : "restaurants"}.`,
+    },
+    {
+      question: `Which borough had the most restaurant closures in ${label}?`,
+      answer: boroughLeadAnswer(summary, label),
+    },
+    {
+      question: `How many restaurants reopened in ${label}?`,
+      answer: `${label} has ${summary.reopenings.toLocaleString("en-US")} ${reopenNoun} in this file. A reopening is an “Establishment re-opened by DOHMH” action. It is not a closure event.`,
+    },
+  ]
+}
+
 export function coverageSentence(report: ClosuresReport, month: string, now = new Date()): string {
   const current = nycCalendarDay(now).slice(0, 7)
   if (month === current) {

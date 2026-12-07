@@ -1,5 +1,6 @@
 import { guideAuthors } from "@/lib/founders"
 import type { Metadata } from "next"
+import { guideContentDate } from "@/lib/content-date"
 import type { ReactNode } from "react"
 import Link from "next/link"
 import FAQSchema from "@/components/faq-schema"
@@ -127,7 +128,7 @@ export default function DietitianGradesGuide() {
             mentions: [lisaPerson, nyNutritionGroup],
             publisher: { "@type": "Organization", name: "Eat Real Food NYC", url: siteUrl },
             datePublished: DIETITIAN_GUIDE_DATE,
-            dateModified: DIETITIAN_GUIDE_DATE,
+            dateModified: guideContentDate(guide),
             mainEntityOfPage: {
               "@type": "WebPage",
               "@id": `${siteUrl}/guides/${DIETITIAN_GUIDE_SLUG}`,
