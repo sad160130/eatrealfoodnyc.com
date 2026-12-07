@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { pageMeta } from "@/lib/page-meta"
+import { ClosuresUnavailable } from "@/components/closures-unavailable"
 import { OriginalResearch, researchJsonLd } from "@/components/original-research"
 import { BoroughCountTable, ClosureEventTable } from "@/components/closure-tables"
 import { FOOD_SAFETY_SENTENCE } from "@/lib/nta-grade-share"
@@ -12,8 +13,10 @@ import {
   CLOSURES_HUB_PATH,
   DOHMH_DATASET_ID,
   closureBoroughPath,
+  closureFreshnessLine,
   closureMonthIsServed,
   closureMonthPath,
+  closureMonthUnavailableDescription,
   closureMonthsThrough,
   coverageSentence,
   eventsInMonth,
@@ -41,10 +44,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const month = monthFromSlug(slug)
   if (!month) return {}
-  const report = await getClosuresReport()
+  const view = await getClosuresReport()
   const path = closureMonthPath(month)
   const title = `NYC restaurant closures, ${monthLabel(month)}`
-  const description = monthAnswer(report, month)
+  if (!view.available) {
+    return pageMeta({
+      path,
+      title,
+      description: closureMonthUnavailableDescription(month),
+      type: "article",
+      index: false,
+    })
+  }
+  const description = monthAnswer(view.report, month)
   return pageMeta({ path, title, description, type: "article" })
 }
 
@@ -52,10 +64,12 @@ export default async function ClosuresMonthPage({ params }: { params: Promise<{ 
   const { slug } = await params
   const month = monthFromSlug(slug)
   if (!month) notFound()
-  const now = new Date()
-  const report = await getClosuresReport()
+  const view = await getClosuresReport()
   const path = closureMonthPath(month)
   const title = `NYC restaurant closures, ${monthLabel(month)}`
+  if (!view.available) return <ClosuresUnavailable path={path} crumb={`Closures ${month}`} title={title} />
+  const now = new Date()
+  const report = view.report
   const answer = monthAnswer(report, month, now)
   const summary = monthSummary(report, month)
   const rows = eventsInMonth(report.events, month)
@@ -78,7 +92,7 @@ export default async function ClosuresMonthPage({ params }: { params: Promise<{ 
       })}
     >
       <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-        {coverageSentence(report, month, now)}{" "}
+        {closureFreshnessLine(report, view.stale)} {coverageSentence(report, month, now)}{" "}
         <Link href={CLOSURES_HUB_PATH} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
           NYC restaurant closures
         </Link>{" "}

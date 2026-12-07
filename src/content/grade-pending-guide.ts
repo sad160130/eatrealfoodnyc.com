@@ -16,7 +16,7 @@ export const GRADE_PENDING_GUIDE_LEDE =
   "What does Grade Pending mean? In New York City, a restaurant may post that card after a reinspection scores 14 or more points and it is not closed. The city also issues a B or C card. The restaurant may post Grade Pending until its OATH Health Tribunal hearing. It is not a new-restaurant label."
 
 export const GRADE_PENDING_OPEN_DATA_UNAVAILABLE =
-  "NYC Open Data could not be read for this render. No monthly count is shown."
+  "NYC Open Data is temporarily unavailable. No monthly count is shown."
 
 export const GRADE_PENDING_LISTINGS_UNAVAILABLE =
   "The directory could not be read for this render. No published-listing count is shown."

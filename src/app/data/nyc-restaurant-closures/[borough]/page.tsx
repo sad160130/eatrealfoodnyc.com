@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { pageMeta } from "@/lib/page-meta"
+import { ClosuresUnavailable } from "@/components/closures-unavailable"
 import { OriginalResearch, researchJsonLd } from "@/components/original-research"
 import { BoroughClosureTable, BoroughMonthCountTable } from "@/components/closure-tables"
 import { FOOD_SAFETY_SENTENCE } from "@/lib/nta-grade-share"
@@ -24,12 +25,15 @@ import {
   closureBoroughHeading,
   closureBoroughPath,
   closureBoroughTitle,
+  closureBoroughUnavailableDescription,
+  closureFreshnessLine,
   coverageSentence,
   dayLabel,
   displayName,
   eventsInWindow,
   latestClosure,
   monthLabel,
+  type ClosuresReport,
 } from "@/lib/restaurant-closures"
 
 // A literal, so Next can read the segment config. Same interval as CLOSURES_REVALIDATE_SECONDS.
@@ -40,7 +44,7 @@ export function generateStaticParams() {
   return BOROUGHS.map((borough) => ({ borough: boroughToSlug(borough) }))
 }
 
-function countsFor(report: Awaited<ReturnType<typeof getClosuresReport>>, borough: string) {
+function countsFor(report: ClosuresReport, borough: string) {
   const window = boroughClosureWindow(report.recordDay)
   const recent = eventsInWindow(boroughEvents(report.events, borough), window.start, window.end)
   const restaurants = new Set(recent.map((event) => event.camis)).size
@@ -52,7 +56,18 @@ export async function generateMetadata({ params }: { params: Promise<{ borough: 
   const { borough: slug } = await params
   const borough = closureBoroughFromSlug(slug)
   if (!borough) return {}
-  const report = await getClosuresReport()
+  const view = await getClosuresReport()
+  if (!view.available) {
+    return pageMeta({
+      path: closureBoroughPath(borough),
+      title: closureBoroughTitle(borough),
+      description: closureBoroughUnavailableDescription(borough),
+      type: "article",
+      index: false,
+      brand: false,
+    })
+  }
+  const report = view.report
   const { recent, restaurants, notReopened } = countsFor(report, borough)
   return pageMeta({
     path: closureBoroughPath(borough),
@@ -73,10 +88,14 @@ export default async function ClosureBoroughPage({ params }: { params: Promise<{
   const { borough: slug } = await params
   const borough = closureBoroughFromSlug(slug)
   if (!borough) notFound()
-  const now = new Date()
-  const report = await getClosuresReport()
-  const place = spokenBorough(borough)
+  const view = await getClosuresReport()
   const path = closureBoroughPath(borough)
+  if (!view.available) {
+    return <ClosuresUnavailable path={path} crumb={`${borough} closures`} title={closureBoroughTitle(borough)} />
+  }
+  const now = new Date()
+  const report = view.report
+  const place = spokenBorough(borough)
   const title = closureBoroughHeading(borough, report.recordDay)
   const { window, recent, restaurants, notReopened } = countsFor(report, borough)
   const latest = latestClosure(boroughEvents(report.events, borough))
@@ -121,7 +140,7 @@ export default async function ClosureBoroughPage({ params }: { params: Promise<{
       ]}
     >
       <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-        Source: NYC Open Data dataset {DOHMH_DATASET_ID}. Record date {report.recordDateLabel}. This page refreshes daily.
+        {closureFreshnessLine(report, view.stale)}
       </p>
       <h2 id="last-90-days" className="h2-serif mt-8 scroll-mt-24">
         Closed in the last 90 days

@@ -92,9 +92,11 @@ export default async function GradePendingGuidePage() {
   const dateModified = gradePendingDateModified(openData?.recordDay ?? null)
   const partial = openData ? partialMonthNote(openData) : null
   const complete = openData ? latestCompleteMonth(openData) : null
-  const note = openData
-    ? `City file record date ${openData.recordDateLabel}. The table counts distinct restaurants with a grade Z row.`
-    : "Monthly counts appear when NYC Open Data responds. This page does not substitute an older count."
+  const note = !openData
+    ? GRADE_PENDING_OPEN_DATA_UNAVAILABLE
+    : openData.stale
+      ? `The city file did not respond. These counts are the last saved file, record date ${openData.recordDateLabel}. The table counts distinct restaurants with a grade Z row.`
+      : `City file record date ${openData.recordDateLabel}. The table counts distinct restaurants with a grade Z row.`
 
   const calloutPoints = [
     ...(complete
@@ -256,7 +258,7 @@ export default async function GradePendingGuidePage() {
           {openData ? (
             <>
               <p className="mb-4 text-lg leading-relaxed text-gray-700">
-                Each number is a distinct CAMIS with at least one grade Z row in that month. The file&apos;s record date is {openData.recordDateLabel} ({openData.recordDate}). A restaurant can be counted in more than one month. Only establishments still in the active file are included. This is not a count of signs in windows on one day.
+                Each number is a distinct CAMIS with at least one grade Z row in that month. The file&apos;s record date is {openData.recordDateLabel} ({openData.recordDate}).{openData.stale ? " The city file did not respond on this refresh, so this is the last saved file." : ""} A restaurant can be counted in more than one month. Only establishments still in the active file are included. This is not a count of signs in windows on one day.
               </p>
               {openData.months.length > 0 ? (
                 <div className="my-6 overflow-hidden border" style={{ borderColor: "var(--hairline)", borderRadius: "4px", backgroundColor: "#fff" }}>

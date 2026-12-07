@@ -28,6 +28,11 @@ export const CLOSURES_HUB_TITLE = "NYC Restaurants Closed by the Health Departme
 export const CLOSURES_CSV_PATH = "/data/nyc-restaurant-closures.csv"
 export const CLOSURES_REVALIDATE_SECONDS = 86400
 export const CLOSURES_CACHE_TAG = "dohmh-closures"
+export const CLOSURES_UNAVAILABLE_LEAD =
+  "NYC closure data is temporarily unavailable. The city file did not respond, so no closure count is shown."
+export const CLOSURES_UNAVAILABLE_DESCRIPTION =
+  "NYC closure data is temporarily unavailable. Health Department closures from NYC Open Data dataset 43nn-pn8j are listed when the city file responds."
+export const CLOSURES_UNAVAILABLE_BODY = "NYC closure data is temporarily unavailable.\n"
 /** Inclusive window ending on the file's record date. */
 export const CLOSURE_BOROUGH_WINDOW_DAYS = 90
 /** First month on the borough pages' month table. */
@@ -504,6 +509,35 @@ export function closuresWeekLead(report: ClosuresReport): string {
   const latest = latestClosure(report.events)
   const latestBit = count === 0 && latest ? `; latest ${shortDayLabel(latest.closureDate)}` : ""
   return `${count.toLocaleString("en-US")} ${noun} ${range}${latestBit}`
+}
+
+export function closureBoroughUnavailableDescription(borough: string): string {
+  const place = spokenBorough(borough)
+  const text = `Closure data for ${place} is temporarily unavailable. NYC Open Data dataset ${DOHMH_DATASET_ID} did not respond.`
+  return text.length <= DESCRIPTION_MAX ? text : CLOSURES_UNAVAILABLE_DESCRIPTION
+}
+
+export function closureMonthUnavailableDescription(month: string): string {
+  const text = `${monthLabel(month)} closure data is temporarily unavailable. NYC Open Data dataset ${DOHMH_DATASET_ID} did not respond.`
+  return text.length <= DESCRIPTION_MAX ? text : CLOSURES_UNAVAILABLE_DESCRIPTION
+}
+
+/** Source line. A stale file is the last saved city response, not a new count. */
+export function closureFreshnessLine(report: Pick<ClosuresReport, "recordDateLabel">, stale: boolean): string {
+  if (stale) {
+    return `The city file did not respond on this refresh. The rows below are the last saved file from NYC Open Data dataset ${DOHMH_DATASET_ID}, record date ${report.recordDateLabel}.`
+  }
+  return `Source: NYC Open Data dataset ${DOHMH_DATASET_ID}. Record date ${report.recordDateLabel}. This page refreshes daily.`
+}
+
+export function closuresUnavailableResponse(): Response {
+  return new Response(CLOSURES_UNAVAILABLE_BODY, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "public, max-age=0, s-maxage=300",
+    },
+  })
 }
 
 export function closuresHubDescription(report: ClosuresReport): string {

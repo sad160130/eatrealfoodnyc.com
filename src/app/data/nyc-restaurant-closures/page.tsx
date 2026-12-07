@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { pageMeta } from "@/lib/page-meta"
+import { ClosuresUnavailable } from "@/components/closures-unavailable"
 import { OriginalResearch, researchJsonLd } from "@/components/original-research"
 import { BoroughCountTable, ClosureEventTable } from "@/components/closure-tables"
 import { FOOD_SAFETY_SENTENCE } from "@/lib/nta-grade-share"
@@ -11,8 +12,10 @@ import {
   CLOSURES_HUB_PATH,
   DOHMH_DATASET_ID,
   CLOSURES_HUB_TITLE,
+  CLOSURES_UNAVAILABLE_DESCRIPTION,
   closureBoroughPath,
   closureFaqs,
+  closureFreshnessLine,
   closureMonthPath,
   closureMonthsThrough,
   closuresHubDescription,
@@ -33,19 +36,22 @@ export const revalidate = 86400
 const TITLE = CLOSURES_HUB_TITLE
 
 export async function generateMetadata(): Promise<Metadata> {
-  const report = await getClosuresReport()
+  const view = await getClosuresReport()
   return pageMeta({
     path: CLOSURES_HUB_PATH,
     title: TITLE,
-    description: closuresHubDescription(report),
+    description: view.available ? closuresHubDescription(view.report) : CLOSURES_UNAVAILABLE_DESCRIPTION,
     type: "article",
+    index: view.available,
     brand: false,
   })
 }
 
 export default async function ClosuresHubPage() {
+  const view = await getClosuresReport()
+  if (!view.available) return <ClosuresUnavailable path={CLOSURES_HUB_PATH} crumb="Closures" title={TITLE} />
   const now = new Date()
-  const report = await getClosuresReport()
+  const report = view.report
   const weekAnswer = closuresWeekParagraph(report)
   const currentMonth = nycCalendarDay(now).slice(0, 7)
   const currentSummary = monthSummary(report, currentMonth)
@@ -82,7 +88,7 @@ export default async function ClosuresHubPage() {
       ]}
     >
       <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-        Source: NYC Open Data dataset {DOHMH_DATASET_ID}. Record date {report.recordDateLabel}. This page refreshes daily.
+        {closureFreshnessLine(report, view.stale)}
       </p>
       <h2 id="last-7-days" className="h2-serif mt-8 scroll-mt-24">
         Closed in the last 7 days
