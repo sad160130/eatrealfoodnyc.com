@@ -1,5 +1,6 @@
 import { guideAuthors } from "@/lib/founders"
 import type { Metadata } from "next"
+import { guideContentDate } from "@/lib/content-date"
 import Link from "next/link"
 import FAQSchema from "@/components/faq-schema"
 import FAQItem from "@/components/faq-item"
@@ -68,7 +69,7 @@ export default async function GlutenFreeGuide() {
             author: guideAuthors(),
             publisher: { "@type": "Organization", name: "Eat Real Food NYC", url: siteUrl },
             datePublished: guide.publishedDate,
-            dateModified: guide.publishedDate,
+            dateModified: guideContentDate(guide),
             mainEntityOfPage: { "@type": "WebPage", "@id": `${siteUrl}/guides/${guide.slug}` },
           }),
         }}

@@ -30,6 +30,7 @@ import NewsletterSignup from "@/components/newsletter-signup"
 import NeighborhoodSponsorSlot from "@/components/neighborhood-sponsor-slot"
 import { NeighborhoodGradeContext } from "@/components/inspection-context"
 import { HubRecord } from "@/components/hub-record"
+import { hubStamp } from "@/lib/hub-record"
 import { HostKitchenMention } from "@/components/host-kitchen-mention"
 import { displayListingName } from "@/lib/listing-display-name"
 import JacksonHeightsSouthAsian from "@/components/jackson-heights-south-asian"
@@ -224,8 +225,7 @@ export default async function NeighborhoodPage({
             gradeA={restaurants.filter((row) => isCurrentGradeA(row)).length}
             gradeB={restaurants.filter((row) => row.inspection_grade === "B").length}
             gradeC={restaurants.filter((row) => row.inspection_grade === "C").length}
-            updated={snapshot.latestInspectionAt}
-            asOf="directory"
+            updated={hubStamp(restaurants)}
             mode="all"
           />
 

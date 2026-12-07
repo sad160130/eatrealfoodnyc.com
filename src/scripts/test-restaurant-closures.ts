@@ -24,6 +24,7 @@ import {
   closuresWeekLead,
   closuresWeekParagraph,
   closureFaqs,
+  closureMonthFaqs,
   boroughClosureWindow,
   boroughEvents,
   boroughMonthRows,
@@ -117,6 +118,21 @@ const december = monthAnswer(report, "2026-12", NOW)
 assert.match(december, /December 2026 has 0 closure events so far/)
 assert.ok(wordCount(december) <= 40)
 
+const novemberFaqs = closureMonthFaqs(report, "2026-11", NOW)
+assert.equal(novemberFaqs.length, 3)
+assert.equal(novemberFaqs[0].question, "How many NYC restaurants closed in November 2026?")
+assert.match(novemberFaqs[0].answer, /6 closure events so far/)
+assert.match(novemberFaqs[0].answer, /unique restaurants/)
+assert.equal(novemberFaqs[1].question, "Which borough had the most restaurant closures in November 2026?")
+assert.match(novemberFaqs[1].answer, /Brooklyn and Queens are tied/)
+assert.doesNotMatch(novemberFaqs[1].answer, /no borough leads/)
+assert.equal(novemberFaqs[2].question, "How many restaurants reopened in November 2026?")
+assert.match(novemberFaqs[2].answer, /reopening/)
+const decemberFaqs = closureMonthFaqs(report, "2026-12", NOW)
+assert.match(decemberFaqs[0].answer, /0 closure events so far/)
+assert.match(decemberFaqs[1].answer, /no borough leads/)
+assert.match(decemberFaqs[2].answer, /0 reopening events/)
+
 assert.equal(parseClosureMonthSlug("nyc-restaurant-closures-2026-12"), "2026-12")
 assert.equal(parseClosureMonthSlug("nyc-restaurant-closures-2026-13"), null)
 assert.equal(parseClosureMonthSlug("nyc-restaurant-closures"), null)
@@ -190,7 +206,9 @@ for (const file of [
 
 const sitemap = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8")
 assert.match(sitemap, /getClosuresRecordDay/)
-assert.match(sitemap, /path === CLOSURES_HUB_PATH \|\| isClosureBoroughPath\(path\) \? closureLastMod/)
+assert.match(sitemap, /closureSitemapPaths\(\)\.map\(\(path\) =>/)
+assert.match(sitemap, /closureLastMod/)
+assert.doesNotMatch(sitemap, /isClosureBoroughPath\(path\) \? closureLastMod : undefined/)
 const boroughHub = readFileSync(new URL("../app/nyc/[borough]/healthy-restaurants/page.tsx", import.meta.url), "utf8")
 assert.match(boroughHub, /closures in \{spokenBorough\(boroughName\)\}/)
 assert.match(boroughHub, /hrefWithQuery\("\/search"/)
@@ -301,6 +319,10 @@ assert.ok(paths.includes("/data/nyc-restaurant-closures-2026-11"))
 const hubPage = readFileSync(new URL("../../src/app/data/nyc-restaurant-closures/page.tsx", import.meta.url), "utf8")
 assert.match(hubPage, /closureBoroughPath\(borough\)/)
 assert.match(hubPage, /Restaurants closed by the Health Department in/)
+const monthPage = readFileSync(new URL("../../src/app/data/[slug]/page.tsx", import.meta.url), "utf8")
+assert.match(monthPage, /closureMonthFaqs/)
+assert.match(monthPage, /FAQPage/)
+assert.match(monthPage, /dateModified: report\.recordDay/)
 const boroughPage = readFileSync(new URL("../../src/app/data/nyc-restaurant-closures/[borough]/page.tsx", import.meta.url), "utf8")
 assert.match(boroughPage, /FAQPage/)
 assert.match(boroughPage, /researchJsonLd/)

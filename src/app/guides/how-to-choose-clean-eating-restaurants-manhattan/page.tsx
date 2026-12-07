@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { guideContentDate } from "@/lib/content-date"
 import Link from "next/link"
 import GuideLayout from "@/components/guide-layout"
 import GuideTOC from "@/components/guide-toc"
@@ -18,7 +19,6 @@ const pageUrl = `${siteUrl}/guides/${SLUG}`
 const guide = getGuideBySlug(SLUG)!
 
 const H1 = "How to Choose a Clean-Eating Restaurant in Manhattan: Guide + Verified Grade A Reviews (2026)"
-const DATE = "2026-12-02"
 const BREADCRUMB = "How to choose a clean-eating restaurant in Manhattan"
 
 const DOHMH_FAQ = "https://www.nyc.gov/assets/doh/downloads/pdf/rii/restaurant-grading-faq.pdf"
@@ -71,16 +71,16 @@ export default function CleanEatingManhattanGuidePage() {
         description: guide.description,
         isPartOf: { "@id": `${siteUrl}/#website` },
         breadcrumb: { "@id": `${pageUrl}#breadcrumb` },
-        datePublished: DATE,
-        dateModified: DATE,
+        datePublished: guide.publishedDate,
+        dateModified: guideContentDate(guide),
       },
       {
         "@type": "Article",
         "@id": `${pageUrl}#article`,
         headline: H1,
         description: guide.description,
-        datePublished: DATE,
-        dateModified: DATE,
+        datePublished: guide.publishedDate,
+        dateModified: guideContentDate(guide),
         about: [
           { "@type": "Thing", name: "NYC DOHMH restaurant inspection grades" },
           { "@type": "Thing", name: "clean eating Manhattan" },

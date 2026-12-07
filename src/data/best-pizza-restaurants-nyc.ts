@@ -566,7 +566,7 @@ export function organizationSchema(siteUrl: string) {
   }
 }
 
-export function articleSchema(siteUrl: string) {
+export function articleSchema(siteUrl: string, dateModified?: string) {
   const url = `${siteUrl}${BEST_PIZZA_PATH}`
   return {
     "@context": "https://schema.org",
@@ -574,7 +574,7 @@ export function articleSchema(siteUrl: string) {
     headline: BEST_PIZZA_TITLE,
     description: BEST_PIZZA_DESCRIPTION,
     datePublished: BEST_PIZZA_PUBLISHED,
-    dateModified: BEST_PIZZA_PUBLISHED,
+    dateModified: dateModified ?? BEST_PIZZA_PUBLISHED,
     author: guideAuthors(),
     publisher: { "@type": "Organization", name: "Eat Real Food NYC", url: siteUrl },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },

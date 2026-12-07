@@ -32,8 +32,8 @@ assert.equal(meta.title && typeof meta.title === "object" && "absolute" in meta.
 
 const page = readFileSync(`src/app/guides/${SLUG}/page.tsx`, "utf8")
 const body = readFileSync("src/components/clean-eating-manhattan-guide.tsx", "utf8")
-assert.match(page, /datePublished: DATE/)
-assert.match(page, /dateModified: DATE/)
+assert.match(page, /datePublished: guide\.publishedDate/)
+assert.match(page, /dateModified: guideContentDate\(guide\)/)
 assert.match(page, /Updated December 2, 2026/)
 assert.match(page, /record date December 1, 2026/)
 assert.match(page, /"max-snippet": -1/)

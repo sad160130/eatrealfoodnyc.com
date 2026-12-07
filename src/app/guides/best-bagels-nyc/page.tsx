@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { guideContentDate } from "@/lib/content-date"
 import Link from "next/link"
 import FAQItem from "@/components/faq-item"
 import { getCanonicalUrl } from "@/config/seo"
@@ -67,7 +68,7 @@ export default function BestBagelsNyc() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify([
-            articleSchema(siteUrl),
+            articleSchema(siteUrl, guideContentDate(guide)),
             faqPageSchema(),
             itemListSchema(siteUrl),
             organizationSchema(siteUrl),

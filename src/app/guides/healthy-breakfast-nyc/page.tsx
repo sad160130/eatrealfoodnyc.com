@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { guideContentDate } from "@/lib/content-date"
 import type { ReactNode } from "react"
 import Link from "next/link"
 import FAQSchema from "@/components/faq-schema"
@@ -178,7 +179,7 @@ export default async function HealthyBreakfastGuide() {
       slug: guide.slug,
       description,
       publishedDate: guide.publishedDate,
-      dateModified: guide.updatedDate,
+      dateModified: guideContentDate(guide),
     }),
   }
   const itemList = data.listed.length > 0

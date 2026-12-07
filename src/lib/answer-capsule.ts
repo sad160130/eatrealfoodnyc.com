@@ -2,7 +2,7 @@ import { formatInspectionMonth } from "./seo-titles"
 import { parseInspectionDate } from "./inspection-dates"
 import { isHostKitchenPermit } from "./host-kitchen"
 import { pendingReinspection } from "./latest-city-inspection"
-import { officialGradeFacts, officialLede } from "./official-grade"
+import { officialGradeFacts, officialListingOpening } from "./official-grade"
 
 export function wordCount(text: string) {
   return text.trim().split(/\s+/).filter(Boolean).length
@@ -53,10 +53,19 @@ export function restaurantCapsule(input: {
     latestScore: input.latestInspectionScore,
   })
   if (pending) {
-    return fitCapsule(
-      `${input.name} in ${place} has a newer city inspection: ${pending.date}, ${pending.score} points, grade pending re-inspection`,
-      []
-    )
+    const cuisine = input.type?.trim().replace(/\s+restaurant$/i, "") ?? ""
+    const address = input.address?.trim() ?? ""
+    const status = `has a newer city inspection: ${pending.date}, ${pending.score} points, grade pending re-inspection`
+    if (cuisine && address) {
+      const article = /^[aeiou]/i.test(cuisine) ? "an" : "a"
+      return `${input.name}, ${article} ${cuisine.toLowerCase()} restaurant at ${address} in ${place}, ${status}.`
+    }
+    if (cuisine) {
+      const article = /^[aeiou]/i.test(cuisine) ? "an" : "a"
+      return `${input.name}, ${article} ${cuisine.toLowerCase()} restaurant in ${place}, ${status}.`
+    }
+    if (address) return `${input.name} at ${address} in ${place} ${status}.`
+    return fitCapsule(`${input.name} in ${place} ${status}`, [])
   }
   const official = officialGradeFacts({
     grade: input.grade,
@@ -65,7 +74,15 @@ export function restaurantCapsule(input: {
     score: input.score,
     inspectionDate: input.inspectionDate,
   })
-  if (official) return officialLede(input.name, place, official)
+  if (official) {
+    return officialListingOpening({
+      name: input.name,
+      place,
+      type: input.type,
+      address: input.address,
+      facts: official,
+    })
+  }
   if (isHostKitchenPermit(input.inspectionAttribution) && grade && input.inspectionCamis) {
     const dba = input.inspectionPermitDba?.trim() || "the host kitchen"
     const score = input.score != null ? `, score ${input.score}` : ""

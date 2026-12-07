@@ -16,6 +16,8 @@ export const GRADE_A_BOROUGH_SHORT_TITLE = "Grade A by Borough"
 export const GRADE_A_BOROUGH_DESCRIPTION =
   "Grade A restaurants by borough in NYC, verified November 24, 2026. Three latest DOHMH inspections are Grade A and match the listing."
 export const GRADE_A_BOROUGH_PUBLISHED = "2026-11-24"
+/** Last sentence added to the guide page, 2026-12-02. Not the build clock. */
+export const GRADE_A_BOROUGH_UPDATED = "2026-12-02"
 export const GRADE_A_BOROUGH_VERIFIED_ON = "November 24, 2026"
 export const GRADE_A_BOROUGH_KEYWORD = GUIDE_KEYWORDS["grade-a-restaurants-by-borough-nyc"]
 export const DOHMH_DATASET_ID = "43nn-pn8j"
@@ -381,7 +383,7 @@ export function organizationSchema(siteUrl: string) {
   }
 }
 
-export function articleSchema(siteUrl: string) {
+export function articleSchema(siteUrl: string, dateModified?: string) {
   const url = `${siteUrl}${GRADE_A_BOROUGH_PATH}`
   return {
     "@context": "https://schema.org",
@@ -389,7 +391,7 @@ export function articleSchema(siteUrl: string) {
     headline: GRADE_A_BOROUGH_TITLE,
     description: GRADE_A_BOROUGH_DESCRIPTION,
     datePublished: GRADE_A_BOROUGH_PUBLISHED,
-    dateModified: GRADE_A_BOROUGH_PUBLISHED,
+    dateModified: dateModified ?? GRADE_A_BOROUGH_UPDATED,
     author: guideAuthors(),
     publisher: { "@type": "Organization", name: "Eat Real Food NYC", url: siteUrl, logo: `${siteUrl}/logo.png` },
     mainEntityOfPage: { "@type": "WebPage", "@id": url },

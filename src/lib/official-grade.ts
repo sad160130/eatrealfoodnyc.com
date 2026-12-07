@@ -59,6 +59,37 @@ export function officialLede(name: string, place: string, facts: OfficialGradeFa
   return `${name} in ${place} holds an official NYC DOHMH Grade ${facts.grade} (score ${facts.score}, inspected ${facts.dateLong}).`
 }
 
+function articleFor(word: string): "a" | "an" {
+  return /^[aeiou]/i.test(word) ? "an" : "a"
+}
+
+/**
+ * Answer-first listing opening. Name, cuisine, street address, and
+ * neighborhood come from the listing. The grade sentence uses the matched
+ * NYC DOHMH record. Missing fields are left out rather than invented.
+ */
+export function officialListingOpening(input: {
+  name: string
+  place: string
+  type: string | null
+  address: string | null
+  facts: OfficialGradeFacts
+}): string {
+  const cuisine = input.type?.trim().replace(/\s+restaurant$/i, "") ?? ""
+  const address = input.address?.trim() ?? ""
+  const grade = `holds an official NYC DOHMH Grade ${input.facts.grade} (score ${input.facts.score}, inspected ${input.facts.dateLong})`
+  if (cuisine && address) {
+    return `${input.name}, ${articleFor(cuisine)} ${cuisine.toLowerCase()} restaurant at ${address} in ${input.place}, ${grade}.`
+  }
+  if (cuisine) {
+    return `${input.name}, ${articleFor(cuisine)} ${cuisine.toLowerCase()} restaurant in ${input.place}, ${grade}.`
+  }
+  if (address) {
+    return `${input.name} at ${address} in ${input.place} ${grade}.`
+  }
+  return officialLede(input.name, input.place, input.facts)
+}
+
 export function officialRecordSentence(name: string, facts: OfficialGradeFacts): string {
   return `Official NYC DOHMH record: ${name} received Grade ${facts.grade}, score ${facts.score}, on its ${facts.dateLong} inspection.`
 }

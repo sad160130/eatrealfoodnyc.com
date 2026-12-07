@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import { guideContentDate } from "@/lib/content-date"
 import Link from "next/link"
 import FAQItem from "@/components/faq-item"
 import { getCanonicalUrl } from "@/config/seo"
@@ -85,7 +86,7 @@ export default function TurkishRestaurantsNyc() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify([articleSchema(siteUrl), faqPageSchema(), organizationSchema(siteUrl)]),
+          __html: JSON.stringify([articleSchema(siteUrl, guideContentDate(guide)), faqPageSchema(), organizationSchema(siteUrl)]),
         }}
       />
 

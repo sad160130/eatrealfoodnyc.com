@@ -1,5 +1,6 @@
 import { guideAuthors } from "@/lib/founders"
 import type { Metadata } from "next"
+import { guideContentDate } from "@/lib/content-date"
 import Link from "next/link"
 import FAQSchema from "@/components/faq-schema"
 import FAQItem from "@/components/faq-item"
@@ -38,7 +39,7 @@ export default async function VeganNYCGuide() {
   return (
     <GuideLayout guide={guide}>
       <FAQSchema faqs={GUIDE_FAQS} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Article", headline: guide.title, description: guide.description, author: guideAuthors(), publisher: { "@type": "Organization", name: "Eat Real Food NYC", url: siteUrl }, datePublished: guide.publishedDate, dateModified: guide.publishedDate, mainEntityOfPage: { "@type": "WebPage", "@id": `${siteUrl}/guides/${guide.slug}` } }) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Article", headline: guide.title, description: guide.description, author: guideAuthors(), publisher: { "@type": "Organization", name: "Eat Real Food NYC", url: siteUrl }, datePublished: guide.publishedDate, dateModified: guideContentDate(guide), mainEntityOfPage: { "@type": "WebPage", "@id": `${siteUrl}/guides/${guide.slug}` } }) }} />
 
       <GuideHero guide={guide} subtitle="The definitive guide to vegan dining across all five NYC boroughs. Best neighborhoods, what to expect, and how to find the most committed plant-based kitchens." stats={[
         { stat: "107+", label: "Vegan restaurants" },
