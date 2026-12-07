@@ -4,7 +4,7 @@ import { shortenRevalidate } from "@/lib/db-fallback"
 import { layeredStore, memoryStore, runtimeCacheStore, withLastGood, type LastGoodStore } from "@/lib/last-good"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import { formatLongDate, formatMonthYear, parseInspectionDate } from "@/lib/inspection-dates"
-import { DOHMH_DATASET_ID } from "@/lib/restaurant-closures"
+import { BOROUGHS, DOHMH_DATASET_ID, csvCell } from "@/lib/restaurant-closures"
 import { fetchSodaJson, type SodaFetch } from "@/lib/soda-fetch"
 
 /** Same 24-hour interval as the guide route's `revalidate` literal. */
@@ -12,11 +12,23 @@ export const GRADE_PENDING_REVALIDATE_SECONDS = 86400
 export const GRADE_PENDING_LISTING_LIMIT = 8
 const SODA_TIMEOUT_MS = 20_000
 
+export type GradePendingBorough = (typeof BOROUGHS)[number]
+
+export type GradePendingBoroughCounts = Record<GradePendingBorough, number>
+
+/** Borough column order for the guide table and the CSV. Same five names as the closures pages. */
+export const GRADE_PENDING_BOROUGHS = BOROUGHS
+
 export interface GradePendingMonth {
   /** YYYY-MM */
   month: string
   label: string
   restaurants: number
+  /**
+   * Distinct CAMIS in each borough. Omitted on a last-saved file from before
+   * the borough split. When set, the five counts add up to `restaurants`.
+   */
+  byBorough?: GradePendingBoroughCounts
 }
 
 export interface GradePendingOpenData {
@@ -137,6 +149,91 @@ export function parseGradePendingOpenData(monthsPayload: unknown, metaPayload: u
   }
 }
 
+export function emptyGradePendingBoroughCounts(): GradePendingBoroughCounts {
+  return { Manhattan: 0, Brooklyn: 0, Queens: 0, Bronx: 0, "Staten Island": 0 }
+}
+
+export function gradePendingBoroughTotal(counts: GradePendingBoroughCounts): number {
+  return GRADE_PENDING_BOROUGHS.reduce((sum, borough) => sum + counts[borough], 0)
+}
+
+function isGradePendingBoroughCounts(value: unknown): value is GradePendingBoroughCounts {
+  if (!value || typeof value !== "object") return false
+  const record = value as Record<string, unknown>
+  if (Object.keys(record).length !== GRADE_PENDING_BOROUGHS.length) return false
+  return GRADE_PENDING_BOROUGHS.every((borough) => {
+    const count = record[borough]
+    return typeof count === "number" && Number.isInteger(count) && count >= 0
+  })
+}
+
+/**
+ * Attach the borough split to the citywide months. A missing borough is zero.
+ * Throws when the five boroughs do not add up to the citywide distinct CAMIS,
+ * or when the city file uses a borough name outside the five.
+ */
+export function applyGradePendingBoroughs(data: GradePendingOpenData, payload: unknown): GradePendingOpenData {
+  if (!Array.isArray(payload)) throw new Error("grade pending boroughs were not a list")
+  const counts = new Map<string, GradePendingBoroughCounts>()
+  const seen = new Set<string>()
+  for (const row of payload) {
+    if (!row || typeof row !== "object") throw new Error("invalid grade pending borough row")
+    const item = row as Record<string, unknown>
+    const month = monthKey(item.month, data.year)
+    const borough = typeof item.boro === "string" ? item.boro.trim() : ""
+    if (!(GRADE_PENDING_BOROUGHS as readonly string[]).includes(borough)) {
+      throw new Error("unexpected grade pending borough")
+    }
+    const key = `${month}\u0000${borough}`
+    if (seen.has(key)) throw new Error("duplicate grade pending borough")
+    seen.add(key)
+    const bucket = counts.get(month) ?? emptyGradePendingBoroughCounts()
+    bucket[borough as GradePendingBorough] = countValue(item.restaurants)
+    counts.set(month, bucket)
+  }
+  const known = new Set(data.months.map((month) => month.month))
+  for (const month of counts.keys()) {
+    if (!known.has(month)) throw new Error("grade pending borough month missing from the citywide count")
+  }
+  return {
+    ...data,
+    months: data.months.map((month) => {
+      const byBorough = counts.get(month.month) ?? emptyGradePendingBoroughCounts()
+      if (gradePendingBoroughTotal(byBorough) !== month.restaurants) {
+        throw new Error("grade pending boroughs do not sum to the citywide count")
+      }
+      return { ...month, byBorough }
+    }),
+  }
+}
+
+export type GradePendingBoroughMonth = GradePendingMonth & { byBorough: GradePendingBoroughCounts }
+
+/** Null when any month is missing a borough split or the split does not add up. */
+export function gradePendingBoroughRows(data: GradePendingOpenData): GradePendingBoroughMonth[] | null {
+  if (data.months.length === 0) return null
+  const rows: GradePendingBoroughMonth[] = []
+  for (const month of data.months) {
+    if (!isGradePendingBoroughCounts(month.byBorough)) return null
+    if (gradePendingBoroughTotal(month.byBorough) !== month.restaurants) return null
+    rows.push({ ...month, byBorough: month.byBorough })
+  }
+  return rows
+}
+
+/** CSV of the borough split. Null when the split is missing, so the route does not throw. */
+export function gradePendingBoroughCsv(data: GradePendingOpenData): string | null {
+  const rows = gradePendingBoroughRows(data)
+  if (!rows) return null
+  const lines = ["month,borough,restaurants_grade_pending,record_date"]
+  for (const month of rows) {
+    for (const borough of GRADE_PENDING_BOROUGHS) {
+      lines.push([month.month, csvCell(borough), String(month.byBorough[borough]), csvCell(data.recordDate)].join(","))
+    }
+  }
+  return `${lines.join("\n")}\n`
+}
+
 /** True when the newest inspection date falls in this month and is not the last day. */
 export function monthIsPartial(month: string, newestInspectionDay: string | null): boolean {
   if (!newestInspectionDay || !newestInspectionDay.startsWith(`${month}-`)) return false
@@ -190,14 +287,24 @@ export function selectPublishedGradePending(rows: GradePendingListingRow[]): Pub
 export function isGradePendingOpenData(value: unknown): value is GradePendingOpenData {
   if (!value || typeof value !== "object") return false
   const data = value as Partial<GradePendingOpenData>
-  return (
-    data.datasetId === DOHMH_DATASET_ID &&
-    typeof data.recordDay === "string" &&
-    /^\d{4}-\d{2}-\d{2}$/.test(data.recordDay) &&
-    typeof data.recordDateLabel === "string" &&
-    typeof data.year === "number" &&
-    Array.isArray(data.months)
-  )
+  if (
+    data.datasetId !== DOHMH_DATASET_ID ||
+    typeof data.recordDay !== "string" ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(data.recordDay) ||
+    typeof data.recordDateLabel !== "string" ||
+    typeof data.year !== "number" ||
+    !Array.isArray(data.months)
+  ) {
+    return false
+  }
+  return data.months.every((month) => {
+    if (!month || typeof month !== "object") return false
+    const row = month as Partial<GradePendingMonth>
+    if (typeof row.month !== "string" || !/^\d{4}-\d{2}$/.test(row.month)) return false
+    if (typeof row.restaurants !== "number" || !Number.isInteger(row.restaurants) || row.restaurants < 0) return false
+    if (row.byBorough == null) return true
+    return isGradePendingBoroughCounts(row.byBorough) && gradePendingBoroughTotal(row.byBorough) === row.restaurants
+  })
 }
 
 export interface GradePendingFetchDeps {
@@ -233,18 +340,25 @@ async function loadGradePendingOpenData(deps: Pick<GradePendingFetchDeps, "fetch
       fetchImpl: deps.fetchImpl,
       sleep: deps.sleep,
     })
-  const [monthsPayload, metaPayload] = await Promise.all([
+  const where = gradePendingZWhere(year)
+  const [monthsPayload, boroughPayload, metaPayload] = await Promise.all([
     soda({
       $select: "date_trunc_ym(inspection_date) as month, count(distinct camis) as restaurants",
-      $where: gradePendingZWhere(year),
+      $where: where,
       $group: "month",
       $order: "month",
+    }),
+    soda({
+      $select: "date_trunc_ym(inspection_date) as month, boro, count(distinct camis) as restaurants",
+      $where: where,
+      $group: "month, boro",
+      $order: "month, boro",
     }),
     soda({
       $select: "max(record_date) as record_date, max(inspection_date) as inspection_date",
     }),
   ])
-  return parseGradePendingOpenData(monthsPayload, metaPayload, year)
+  return applyGradePendingBoroughs(parseGradePendingOpenData(monthsPayload, metaPayload, year), boroughPayload)
 }
 
 export async function resolveGradePendingOpenData(deps: GradePendingFetchDeps = {}) {

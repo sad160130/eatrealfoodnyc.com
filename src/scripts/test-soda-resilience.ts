@@ -24,7 +24,9 @@ import {
   resolveClosuresReport,
 } from "../lib/restaurant-closures-load"
 import {
+  applyGradePendingBoroughs,
   getGradePendingOpenData,
+  gradePendingBoroughTotal,
   gradePendingLoadControl,
   isGradePendingOpenData,
   parseGradePendingOpenData,
@@ -211,13 +213,20 @@ resetSodaCircuitForTests()
   assert.match(await response.text(), /temporarily unavailable/)
 }
 
-const pendingSaved = parseGradePendingOpenData(
-  [{ month: "2026-11-01T00:00:00.000", restaurants: "3" }],
-  [{ record_date: "2026-12-01T00:00:00.000", inspection_date: "2026-11-28T00:00:00.000" }],
-  2026
+const pendingSaved = applyGradePendingBoroughs(
+  parseGradePendingOpenData(
+    [{ month: "2026-11-01T00:00:00.000", restaurants: "3" }],
+    [{ record_date: "2026-12-01T00:00:00.000", inspection_date: "2026-11-28T00:00:00.000" }],
+    2026
+  ),
+  [
+    { month: "2026-11-01T00:00:00.000", boro: "Manhattan", restaurants: "2" },
+    { month: "2026-11-01T00:00:00.000", boro: "Brooklyn", restaurants: "1" },
+  ]
 )
 assert.equal(isGradePendingOpenData(pendingSaved), true)
 assert.equal(pendingSaved.months[0]?.restaurants, 3)
+assert.equal(gradePendingBoroughTotal(pendingSaved.months[0]!.byBorough!), 3)
 
 resetSodaCircuitForTests()
 {
@@ -232,6 +241,9 @@ resetSodaCircuitForTests()
   if (result.status !== "stale") throw new Error("expected last-good grade pending file")
   assert.equal(result.value.recordDay, "2026-12-01")
   assert.equal(result.value.months[0]?.restaurants, 3)
+  assert.equal(result.value.months[0]?.byBorough?.Manhattan, 2)
+  assert.equal(result.value.months[0]?.byBorough?.Brooklyn, 1)
+  assert.equal(gradePendingBoroughTotal(result.value.months[0]!.byBorough!), result.value.months[0]?.restaurants)
   assert.equal(result.value.stale, undefined)
 }
 

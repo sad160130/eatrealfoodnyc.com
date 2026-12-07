@@ -4,12 +4,16 @@
  * data dictionary, and the OATH Health Tribunal guide. Live counts are not
  * stored here.
  */
+import type { GradePendingOpenData } from "@/lib/grade-pending-open-data"
+import { dohmhInspectionDataset } from "@/lib/schema"
 
 export const GRADE_PENDING_GUIDE_SLUG = "what-does-grade-pending-mean"
 export const GRADE_PENDING_GUIDE_PATH = "/guides/what-does-grade-pending-mean"
+export const GRADE_PENDING_CSV_PATH = `${GRADE_PENDING_GUIDE_PATH}.csv`
+export const GRADE_PENDING_CC_BY_URL = "https://creativecommons.org/licenses/by/4.0/"
 export const GRADE_PENDING_GUIDE_H1 = "What does Grade Pending mean?"
 export const GRADE_PENDING_PUBLISHED = "2026-12-04"
-export const GRADE_PENDING_UPDATED = "2026-12-04"
+export const GRADE_PENDING_UPDATED = "2026-12-07"
 
 /** Answer-first definition. Kept to 40–60 words for the opening paragraph. */
 export const GRADE_PENDING_GUIDE_LEDE =
@@ -76,4 +80,34 @@ export function wordCount(text: string): number {
 export function gradePendingDateModified(recordDay: string | null, editorial = GRADE_PENDING_UPDATED): string {
   if (!recordDay || !/^\d{4}-\d{2}-\d{2}$/.test(recordDay)) return editorial
   return recordDay > editorial ? recordDay : editorial
+}
+
+/** Dataset for the borough CSV. Counts stay out of the schema; they are computed at render. */
+export function gradePendingDatasetJsonLd(data: GradePendingOpenData, pageUrl: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Dataset",
+    name: "NYC restaurants with a grade Z row, by borough",
+    description: `Distinct restaurants (CAMIS) with a grade Z row in NYC Open Data dataset ${data.datasetId}, by month and borough, for ${data.year}. Record date ${data.recordDateLabel}. The five boroughs add up to the citywide month count.`,
+    url: pageUrl,
+    dateModified: gradePendingDateModified(data.recordDay),
+    creator: { "@type": "Organization", name: "Eat Real Food NYC", url: "https://www.eatrealfoodnyc.com" },
+    license: GRADE_PENDING_CC_BY_URL,
+    isBasedOn: dohmhInspectionDataset(data.datasetId),
+    spatialCoverage: { "@type": "Place", name: "New York City" },
+    temporalCoverage: String(data.year),
+    variableMeasured: [
+      {
+        "@type": "PropertyValue",
+        name: "restaurants_grade_pending",
+        description: "Distinct CAMIS with at least one grade Z inspection row in that month and borough.",
+      },
+    ],
+    distribution: {
+      "@type": "DataDownload",
+      encodingFormat: "text/csv",
+      contentUrl: `${pageUrl}.csv`,
+      name: "Grade Z restaurants by month and borough",
+    },
+  }
 }
