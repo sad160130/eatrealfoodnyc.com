@@ -13,6 +13,7 @@ export const NEWSLETTER_SIGNUP_OUTCOMES = [
   "no_consent",
   "rate_limited",
   "insert_failed",
+  "action_failed",
 ] as const
 
 export type NewsletterSignupOutcome = (typeof NEWSLETTER_SIGNUP_OUTCOMES)[number]
@@ -56,6 +57,7 @@ export function newsletterSignupResult(outcome: NewsletterSignupOutcome): Newsle
     case "created_send_failed":
       return { ok: false, error: CONFIRM_SEND_ERROR }
     case "insert_failed":
+    case "action_failed":
       return { ok: false, error: SAVE_ERROR }
   }
 }
@@ -67,15 +69,24 @@ export function newsletterSignupDelivery(outcome: NewsletterSignupOutcome): News
   return result.delivery
 }
 
+const TRAP_DETAILS = new Set(["empty", "malformed", "future", "stale"])
+
 /**
  * One line per submission. `source` is the public path, never an email address.
  * A path that contains `@` is dropped so a tampered source cannot smuggle an address into logs.
+ * `detail` is a trap reason word, or null. Anything else is dropped.
  */
-export function newsletterSignupLog(outcome: NewsletterSignupOutcome, source: string | null): {
+export function newsletterSignupLog(
+  outcome: NewsletterSignupOutcome,
+  source: string | null,
+  detail: string | null = null
+): {
   event: typeof NEWSLETTER_SIGNUP_EVENT
   outcome: NewsletterSignupOutcome
   source: string | null
+  detail: string | null
 } {
   const safe = source && !source.includes("@") ? source : null
-  return { event: NEWSLETTER_SIGNUP_EVENT, outcome, source: safe }
+  const safeDetail = detail && TRAP_DETAILS.has(detail) ? detail : null
+  return { event: NEWSLETTER_SIGNUP_EVENT, outcome, source: safe, detail: safeDetail }
 }

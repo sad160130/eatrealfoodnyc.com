@@ -1,6 +1,13 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { NEWSLETTER_HONEYPOT_FIELD, inspectNewsletterTrap } from "../lib/newsletter-trap"
+import {
+  NEWSLETTER_CLOCK_SKEW_MS,
+  NEWSLETTER_HONEYPOT_FIELD,
+  NEWSLETTER_MAX_SUBMIT_MS,
+  NEWSLETTER_MIN_SUBMIT_MS,
+  inspectNewsletterTrap,
+  repairNewsletterStartedAt,
+} from "../lib/newsletter-trap"
 import {
   NEWSLETTER_SIGNUP_OUTCOMES,
   newsletterSignupDelivery,
@@ -36,20 +43,45 @@ assert.match(signup, /autoComplete="off"/)
 assert.match(signup, /aria-hidden="true"/)
 assert.match(signup, /name="started_at"/)
 assert.equal(signup.includes("company_website"), false)
+assert.match(signup, /repairNewsletterStartedAt/)
+assert.match(signup, /catch \{/)
+assert.match(signup, /role="alert"/)
 assert.match(signup, /if \(!result\.ok\)/)
 assert.match(signup, /if \(result\.delivery\) track\("newsletter_signup", \{ source_path: source, delivery: result\.delivery \}\)/)
 assert.equal(signup.includes('result.status === "confirm") track'), false)
 
 assert.match(action, /NEWSLETTER_HONEYPOT_FIELD/)
 assert.equal(action.includes("company_website"), false)
-assert.match(action, /console\.info\(JSON\.stringify\(newsletterSignupLog\(outcome, source\)\)\)/)
+assert.match(action, /console\.info\(JSON\.stringify\(newsletterSignupLog\(outcome, source, detail\)\)\)/)
 assert.match(action, /trap\.reason === "too_fast" \? "too_fast" : "invalid_trap"/)
+assert.match(action, /action_failed/)
 assert.match(action, /started_at/)
 
 const now = 1_700_000_000_000
+assert.equal(NEWSLETTER_MIN_SUBMIT_MS, 0)
+const immediate = inspectNewsletterTrap({ honeypot: "", startedAt: String(now), now })
+assert.equal(immediate.ok, true)
+const dayOld = inspectNewsletterTrap({ honeypot: "", startedAt: String(now - 24 * 60 * 60 * 1000), now })
+assert.equal(dayOld.ok, true)
+const skewOk = inspectNewsletterTrap({ honeypot: "", startedAt: String(now + NEWSLETTER_CLOCK_SKEW_MS), now })
+assert.equal(skewOk.ok, true)
 const missingClock = inspectNewsletterTrap({ honeypot: "", startedAt: "", now })
 assert.equal(missingClock.ok, false)
 assert.equal(missingClock.ok ? "" : missingClock.reason, "invalid")
+assert.equal(missingClock.ok ? "" : missingClock.detail, "empty")
+const malformed = inspectNewsletterTrap({ honeypot: "", startedAt: "12.5", now })
+assert.equal(malformed.ok, false)
+assert.equal(malformed.ok ? "" : malformed.detail, "malformed")
+const future = inspectNewsletterTrap({ honeypot: "", startedAt: String(now + NEWSLETTER_CLOCK_SKEW_MS + 1), now })
+assert.equal(future.ok, false)
+assert.equal(future.ok ? "" : future.detail, "future")
+const stale = inspectNewsletterTrap({ honeypot: "", startedAt: String(now - NEWSLETTER_MAX_SUBMIT_MS - 1), now })
+assert.equal(stale.ok, false)
+assert.equal(stale.ok ? "" : stale.detail, "stale")
+assert.equal(repairNewsletterStartedAt("", now), String(now))
+assert.equal(repairNewsletterStartedAt("12.5", now), String(now))
+assert.equal(repairNewsletterStartedAt(String(now - NEWSLETTER_MAX_SUBMIT_MS - 1), now), String(now))
+assert.equal(repairNewsletterStartedAt(String(now - 10_000), now), String(now - 10_000))
 const filled = inspectNewsletterTrap({ honeypot: "filled", startedAt: String(now - 10_000), now })
 assert.equal(filled.ok, false)
 assert.equal(filled.ok ? "" : filled.reason, "honeypot")
@@ -67,6 +99,7 @@ const tracked = new Map<NewsletterSignupOutcome, "sent" | "skipped" | null>([
   ["no_consent", null],
   ["rate_limited", null],
   ["insert_failed", null],
+  ["action_failed", null],
 ])
 assert.equal(tracked.size, NEWSLETTER_SIGNUP_OUTCOMES.length)
 for (const outcome of NEWSLETTER_SIGNUP_OUTCOMES) {
@@ -76,8 +109,9 @@ for (const outcome of NEWSLETTER_SIGNUP_OUTCOMES) {
   assert.equal(logged.event, "newsletter_signup_outcome")
   assert.equal(logged.outcome, outcome)
   assert.equal(logged.source, "/newsletter")
+  assert.equal(logged.detail, null)
   assert.equal("email" in logged, false)
-  assert.deepEqual(Object.keys(logged), ["event", "outcome", "source"])
+  assert.deepEqual(Object.keys(logged), ["event", "outcome", "source", "detail"])
   if (outcome === "honeypot") {
     assert.equal(result.ok, true)
     assert.equal(result.ok && result.status, "confirm")
@@ -92,6 +126,9 @@ for (const outcome of NEWSLETTER_SIGNUP_OUTCOMES) {
 }
 assert.equal(newsletterSignupLog("honeypot", "/ada@example.com").source, null)
 assert.equal(newsletterSignupLog("invalid_trap", null).source, null)
+assert.equal(newsletterSignupLog("invalid_trap", "/newsletter", "stale").detail, "stale")
+assert.equal(newsletterSignupLog("invalid_trap", "/newsletter", "ada@example.com").detail, null)
+assert.equal(newsletterSignupLog("invalid_trap", "/", "empty").detail, "empty")
 const invalid = newsletterSignupResult("invalid_trap")
 const tooFast = newsletterSignupResult("too_fast")
 assert.equal(invalid.ok, false)
@@ -333,6 +370,23 @@ const summary = newsletterReconfirmPublic({
   skipped: 0,
 })
 assert.deepEqual(Object.keys(summary), ["dryRun", "backfill", "reminder", "selected", "sent", "failed", "skipped"])
+
+const layout = readFileSync(new URL("../components/guide-layout.tsx", import.meta.url), "utf8")
+assert.match(layout, /NewsletterSignup/)
+assert.match(layout, /compact/)
+assert.match(layout, /sourcePath=\{`\/guides\/\$\{guide\.slug\}`\}/)
+assert.match(layout, /Grade A Eats This Week/)
+const guidesIndex = readFileSync(new URL("../app/guides/page.tsx", import.meta.url), "utf8")
+assert.match(guidesIndex, /NewsletterSignup/)
+assert.match(guidesIndex, /sourcePath="\/guides"/)
+assert.match(guidesIndex, /Grade A Eats This Week/)
+for (const file of [
+  "../app/restaurants/[slug]/page.tsx",
+  "../app/nyc/[borough]/healthy-restaurants/page.tsx",
+  "../app/nyc/[borough]/[neighborhood]/healthy-restaurants/page.tsx",
+]) {
+  assert.match(readFileSync(new URL(file, import.meta.url), "utf8"), /<NewsletterSignup/)
+}
 
 const vercel = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8")) as {
   crons: Array<{ path: string; schedule: string }>

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { track } from "@vercel/analytics"
 import { subscribeNewsletter } from "@/app/actions/newsletter"
-import { NEWSLETTER_HONEYPOT_FIELD, normalizeNewsletterSource } from "@/lib/newsletter-trap"
+import { NEWSLETTER_HONEYPOT_FIELD, normalizeNewsletterSource, repairNewsletterStartedAt } from "@/lib/newsletter-trap"
 
 export default function NewsletterSignup({
   tone = "light",
@@ -14,6 +14,7 @@ export default function NewsletterSignup({
   subhead,
   buttonLabel = "Sign up",
   trustLine,
+  compact = false,
 }: {
   tone?: "light" | "dark"
   sourcePath?: string
@@ -21,6 +22,7 @@ export default function NewsletterSignup({
   subhead?: ReactNode
   buttonLabel?: string
   trustLine?: string
+  compact?: boolean
 }) {
   const pathname = usePathname()
   const source = normalizeNewsletterSource(sourcePath ?? pathname ?? "/") ?? "/"
@@ -38,15 +40,27 @@ export default function NewsletterSignup({
   async function onSubmit(formData: FormData) {
     setStatus("submitting")
     setError("")
-    const result = await subscribeNewsletter(formData)
-    if (!result.ok) {
-      setError(result.error)
-      setStatus("error")
-      return
+    const rawStarted = formData.get("started_at")
+    const current = typeof rawStarted === "string" ? rawStarted : ""
+    const repaired = repairNewsletterStartedAt(current)
+    if (repaired !== current) {
+      formData.set("started_at", repaired)
+      setStartedAt(repaired)
     }
-    // `delivery` is set only when a confirmation was sent or the address is already on the list.
-    if (result.delivery) track("newsletter_signup", { source_path: source, delivery: result.delivery })
-    setStatus(result.status)
+    try {
+      const result = await subscribeNewsletter(formData)
+      if (!result.ok) {
+        setError(result.error)
+        setStatus("error")
+        return
+      }
+      // `delivery` is set only when a confirmation was sent or the address is already on the list.
+      if (result.delivery) track("newsletter_signup", { source_path: source, delivery: result.delivery })
+      setStatus(result.status)
+    } catch {
+      setError("We couldn't save that signup. Please try again.")
+      setStatus("error")
+    }
   }
 
   return (
@@ -56,7 +70,7 @@ export default function NewsletterSignup({
       </p>
       <h2
         id={headingId}
-        className="mt-2 text-2xl font-bold"
+        className={compact ? "mt-2 text-xl font-bold" : "mt-2 text-2xl font-bold"}
         style={{ fontFamily: "var(--font-display)", color: dark ? "var(--color-cream)" : "var(--color-forest)" }}
       >
         {headline}

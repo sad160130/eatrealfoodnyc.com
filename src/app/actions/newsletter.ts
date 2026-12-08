@@ -11,7 +11,7 @@ import {
   type NewsletterResult,
   type NewsletterSignupOutcome,
 } from "@/lib/newsletter-signup"
-import { NEWSLETTER_HONEYPOT_FIELD, inspectNewsletterTrap, normalizeNewsletterSource } from "@/lib/newsletter-trap"
+import { NEWSLETTER_HONEYPOT_FIELD, inspectNewsletterTrap, normalizeNewsletterSource, type NewsletterTrapDetail } from "@/lib/newsletter-trap"
 import { isNewsletterEmail } from "@/lib/newsletter-token"
 
 function text(formData: FormData, name: string): string {
@@ -42,6 +42,20 @@ async function deliverConfirmation(email: string, releaseSlotOnSkip: boolean): P
 }
 
 export async function subscribeNewsletter(formData: FormData): Promise<NewsletterResult> {
+  try {
+    return await subscribeNewsletterInner(formData)
+  } catch (error) {
+    console.error(JSON.stringify({
+      event: "newsletter_signup_failed",
+      errorName: error instanceof Error ? error.name : "Error",
+      code: error instanceof Prisma.PrismaClientKnownRequestError ? error.code : null,
+    }))
+    console.info(JSON.stringify(newsletterSignupLog("action_failed", null)))
+    return newsletterSignupResult("action_failed")
+  }
+}
+
+async function subscribeNewsletterInner(formData: FormData): Promise<NewsletterResult> {
   const email = text(formData, "email").trim().toLowerCase()
   const consent = formData.get("consent") === "yes"
   const source = normalizeNewsletterSource(text(formData, "source_path"))
@@ -50,8 +64,8 @@ export async function subscribeNewsletter(formData: FormData): Promise<Newslette
     startedAt: text(formData, "started_at"),
   })
 
-  const finish = (outcome: NewsletterSignupOutcome): NewsletterResult => {
-    console.info(JSON.stringify(newsletterSignupLog(outcome, source)))
+  const finish = (outcome: NewsletterSignupOutcome, detail: NewsletterTrapDetail | null = null): NewsletterResult => {
+    console.info(JSON.stringify(newsletterSignupLog(outcome, source, detail)))
     return newsletterSignupResult(outcome)
   }
 
@@ -60,8 +74,9 @@ export async function subscribeNewsletter(formData: FormData): Promise<Newslette
   if (!trap.ok && trap.reason === "honeypot") return finish("honeypot")
   if (!consent) return finish("no_consent")
   if (!isNewsletterEmail(email)) return finish("invalid_email")
-  // A missing or empty started_at (submit before hydration) is `invalid` and stays a visible error.
-  if (!trap.ok) return finish(trap.reason === "too_fast" ? "too_fast" : "invalid_trap")
+  // The form replaces an empty or stale stamp before posting. A direct post that
+  // skips that step still lands here, with a visible error and a detail on the log line.
+  if (!trap.ok) return finish(trap.reason === "too_fast" ? "too_fast" : "invalid_trap", trap.reason === "invalid" ? trap.detail : null)
   if (!source) return finish("invalid_trap")
 
   const headerList = await headers()

@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { GuideArticle, getRelatedGuides } from "@/config/guides"
 import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
+import NewsletterSignup from "@/components/newsletter-signup"
 
 interface GuideLayoutProps {
   guide: GuideArticle
@@ -27,6 +28,9 @@ export default function GuideLayout({ guide, children, breadcrumbName, emitBread
       {children}
 
       <div className="mx-auto max-w-4xl px-6 pb-12">
+        <div className="mt-12 border-t pt-10" style={{ borderTopColor: "var(--hairline)" }}>
+          <NewsletterSignup compact sourcePath={`/guides/${guide.slug}`} headline="Grade A Eats This Week" />
+        </div>
         {/* Related hub pages */}
         <section
           className="mt-12 border-t pt-10"

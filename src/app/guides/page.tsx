@@ -4,6 +4,7 @@ import { GUIDES, GUIDE_CATEGORIES, getFeaturedGuides, getGuidesByCategory } from
 import { pageMeta } from "@/lib/page-meta"
 import { getPublishedDirectoryCounts } from "@/lib/directory-stats"
 import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
+import NewsletterSignup from "@/components/newsletter-signup"
 
 export const metadata: Metadata = pageMeta({
   path: "/guides",
@@ -206,6 +207,9 @@ export default async function GuidesPage() {
             </section>
           )
         })}
+        <div className="mt-16 border-t pt-10" style={{ borderTopColor: "var(--hairline)" }}>
+          <NewsletterSignup compact sourcePath="/guides" headline="Grade A Eats This Week" />
+        </div>
       </div>
     </div>
   )
