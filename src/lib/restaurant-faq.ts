@@ -1,5 +1,10 @@
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { hostKitchenFaqs, isHostKitchenPermit } from "@/lib/host-kitchen"
+import {
+  buildInspectionGlance,
+  cleanInspectionAnswer,
+  type InspectionGlance,
+} from "@/lib/inspection-glance"
 import { pendingReinspection } from "@/lib/latest-city-inspection"
 import { officialFaqGradeAnswer, officialGradeFacts } from "@/lib/official-grade"
 import { letterGrade } from "@/lib/seo-titles"
@@ -27,9 +32,25 @@ export function restaurantFaqs(input: {
   latestInspectionScore?: number | null
   menuUrl?: string | null
   instagramUrl?: string | null
+  /** When the page already built a glance, the FAQ repeats that sentence. */
+  inspectionGlance?: InspectionGlance
 }): Array<{ question: string; answer: string }> {
+  const glance = input.inspectionGlance ?? buildInspectionGlance({
+    grade: input.grade,
+    score: input.score,
+    inspectionDate: input.inspectionDate,
+    latestInspectionDate: input.latestInspectionDate,
+    latestInspectionScore: input.latestInspectionScore,
+    visits: null,
+    inspectionCount: null,
+    hostPermit: isHostKitchenPermit(input.inspectionAttribution),
+  })
+  const clean = {
+    question: `Is ${input.name} clean?`,
+    answer: cleanInspectionAnswer(input.name, glance.summary, glance.hostPermit),
+  }
   if (isHostKitchenPermit(input.inspectionAttribution)) {
-    return hostKitchenFaqs({
+    return [...hostKitchenFaqs({
       name: input.name,
       grade: input.grade,
       score: input.score,
@@ -39,7 +60,7 @@ export function restaurantFaqs(input: {
       permitDba: input.inspectionPermitDba ?? null,
       menuUrl: input.menuUrl ?? null,
       instagramUrl: input.instagramUrl ?? null,
-    })
+    }), clean]
   }
   const faqs: Array<{ question: string; answer: string }> = []
   const grade = letterGrade(input.grade)
@@ -124,5 +145,5 @@ export function restaurantFaqs(input: {
         .join(", ") + ".",
     })
   }
-  return faqs.length >= 3 ? faqs : []
+  return faqs.length >= 3 ? [...faqs, clean] : [clean]
 }

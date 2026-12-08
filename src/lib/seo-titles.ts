@@ -12,6 +12,7 @@
 import { CITYWIDE_RESTAURANT_GRADES } from "../data/citywide-restaurant-grades"
 import { percentOneDecimal } from "./citywide-grades"
 import { parseInspectionDate } from "./inspection-dates"
+import { formatInspectionDay, pendingReinspection } from "./latest-city-inspection"
 import { spokenBorough } from "./utils"
 
 const CITY_GRADE_FILE = CITYWIDE_RESTAURANT_GRADES
@@ -298,21 +299,13 @@ export function inspectionIsRecent(raw: string | null | undefined, snapshot: Dat
   return monthsBefore(snapshot, date) <= 18
 }
 
-function hasStoredReviews(
-  rating: number | null | undefined,
-  reviews: number | null | undefined
-): reviews is number {
-  return rating != null && rating > 0 && reviews != null && reviews > 0
-}
+const LISTING_DESCRIPTION_MAX = 155
 
-/** "4.5 stars from 1,515 Google reviews." Uses the stored rating and count only. */
-function googleReviewLead(rating: number, reviews: number): string {
-  const stars = rating.toFixed(1)
-  const starWord = Number(stars) === 1 ? "star" : "stars"
-  const reviewWord = reviews === 1 ? "review" : "reviews"
-  return `${stars} ${starWord} from ${reviews.toLocaleString("en-US")} Google ${reviewWord}.`
-}
-
+/**
+ * One primary keyword: the restaurant name. "Reviews" matches the query.
+ * A letter is included only when an A, B, or C is stored. The layout does
+ * not append a brand suffix, so this title does not add one either.
+ */
 export function restaurantListingTitle(input: {
   name: string
   neighborhood: string | null
@@ -326,70 +319,72 @@ export function restaurantListingTitle(input: {
   hostPermit?: boolean
 }): string {
   const grade = letterGrade(input.grade)
-  const month = formatInspectionMonth(input.inspectionDate)
-  const recent = inspectionIsRecent(input.inspectionDate, input.snapshot)
-  const hood = input.neighborhood
-  const borough = input.borough
-  const cuisine = cuisineLabel(input.type, input.name)
-  const shortName = clipListingTitle(input.name)
-  const dated = recent && month ? month : null
-  // Reviews queries are about half of listing impressions. Lead with them
-  // when a Google rating and a review count are stored. Long names fall
-  // through to the same no-Reviews candidates as an unreviewed listing.
-  const reviewCandidates: Array<string | null> = hasStoredReviews(input.rating, input.reviews)
-    ? grade
+  const place = input.neighborhood?.trim() || input.borough?.trim() || null
+  const name = input.name.replace(/\s+/g, " ").trim()
+  const graded = grade
+    ? input.hostPermit
       ? [
-          dated ? `${shortName} Reviews & Grade ${grade} (${dated})` : null,
-          hood ? `${shortName} Reviews, ${hood} | Grade ${grade}` : null,
-          dated ? `${shortName} Reviews | Grade ${grade}, ${dated}` : null,
-          `${shortName} Reviews | Grade ${grade}`,
+          place ? `${name} Reviews & Host permit Grade ${grade} (${place})` : null,
+          `${name} Reviews & Host permit Grade ${grade}`,
+          place ? `${name} | Host permit Grade ${grade}` : null,
+          `${name} | Host permit Grade ${grade}`,
         ]
       : [
-          hood ? `${shortName} Reviews, ${hood}` : null,
-          borough ? `${shortName} Reviews, ${borough}` : null,
-          `${shortName} Reviews`,
+          place ? `${name} Reviews & Health Grade ${grade} (${place})` : null,
+          place ? `${name} Reviews & Grade ${grade} (${place})` : null,
+          `${name} Reviews & Health Grade ${grade}`,
+          `${name} Reviews & Grade ${grade}`,
+          place ? `${name} Reviews & Health Grade (${place})` : null,
+          `${name} Reviews & Health Grade`,
         ]
-    : []
-  const titled = grade && input.hostPermit
-    ? fitTitle(
-        [
-          hood ? `${shortName}, ${hood} | Host permit Grade ${grade}` : null,
-          `${shortName} | Host permit Grade ${grade}`,
-          shortName,
-        ],
-        { allowBrand: false, max: TITLE_MAX, cap: TITLE_MAX }
-      )
-    : grade
-    ? fitTitle(
-        [
-          ...reviewCandidates,
-          dated && hood ? `${shortName}, ${hood} | Grade ${grade}, ${dated}` : null,
-          hood ? `${shortName}, ${hood} | NYC Grade ${grade}` : null,
-          hood ? `${shortName}, ${hood} | Grade ${grade}` : null,
-          borough ? `${shortName} | NYC Grade ${grade}, ${borough}` : null,
-          `${shortName} | Grade ${grade}`,
-          shortName,
-        ],
-        { allowBrand: false, max: TITLE_MAX, cap: TITLE_MAX }
-      )
-    : fitTitle(
-        [
-          ...reviewCandidates,
-          cuisine && hood && borough ? `${shortName} | ${cuisine} in ${hood}, ${borough}` : null,
-          cuisine && hood ? `${shortName} | ${cuisine} in ${hood}` : null,
-          hood ? `${shortName}, ${hood}` : null,
-          shortName,
-        ],
-        { allowBrand: false, max: TITLE_MAX, cap: TITLE_MAX }
-      )
+    : [
+        place ? `${name} Reviews & Health Grade (${place})` : null,
+        `${name} Reviews & Health Grade`,
+        place ? `${name} Reviews, ${place}` : null,
+      ]
+  const titled = fitTitle(
+    [
+      ...graded,
+      `${name} Reviews`,
+      grade && !input.hostPermit ? `${name} | Grade ${grade}` : null,
+      place ? `${name}, ${place}` : null,
+      clipListingTitle(name),
+    ],
+    { allowBrand: false, max: TITLE_MAX, cap: TITLE_MAX }
+  )
   return clipListingTitle(titled)
 }
 
-function cuisineLabel(type: string | null, name: string): string | null {
-  if (!type) return null
-  const cuisine = type.replace(/\s+restaurant$/i, "").trim()
-  if (!cuisine || name.toLowerCase().includes(cuisine.toLowerCase())) return null
-  return cuisine
+function clipListingName(name: string, max: number): string {
+  const cleaned = name.replace(/\s+/g, " ").trim()
+  if (cleaned.length <= max) return cleaned
+  const slice = cleaned.slice(0, max)
+  const space = slice.lastIndexOf(" ")
+  return (space > 12 ? slice.slice(0, space) : slice).trim()
+}
+
+function listingDescriptionSentence(input: {
+  name: string
+  place: string | null
+  when: string | null
+  score: number | null
+  gradeBit: string | null
+  host: string
+  tail: string
+}): string {
+  const where = input.place ? ` in ${input.place}` : ""
+  const head = `${input.name}${where}: NYC health inspection review`
+  if (!input.when && input.score == null && !input.gradeBit) {
+    const base = `${head}. No inspection date or score is on file.`
+    return input.tail ? `${base} ${input.tail}` : base
+  }
+  const parts: string[] = []
+  if (input.when) parts.push(`last inspected ${input.when}`)
+  if (input.score != null) parts.push(`score ${input.score}`)
+  let core = parts.join(", ")
+  if (input.gradeBit) core = core ? `${core} (${input.gradeBit})` : input.gradeBit
+  const sentence = `${head} — ${core}${input.host}.`
+  return input.tail ? `${sentence} ${input.tail}` : sentence
 }
 
 export function restaurantListingDescription(input: {
@@ -407,44 +402,71 @@ export function restaurantListingDescription(input: {
   tags: string[]
   hostPermit?: { camis: string; dba: string } | null
   pendingReinspection?: string | null
+  latestInspectionDate?: string | null
+  latestInspectionScore?: number | null
 }): string {
-  const grade = input.pendingReinspection ? null : letterGrade(input.grade)
-  const month = input.snapshot && !inspectionIsRecent(input.inspectionDate, input.snapshot)
-    ? null
-    : formatInspectionMonth(input.inspectionDate)
-  const type = input.type?.trim()
-  const place = [input.neighborhood, input.borough].filter(Boolean).join(", ")
-  const identity = input.address && input.neighborhood && type
-    ? `${input.name}: ${type.toLowerCase()} at ${input.address}, ${input.neighborhood}.`
-    : type && place
-      ? `${input.name}: ${type} in ${place}.`
-      : `${input.name}${place ? ` in ${place}` : ""}.`
-  let gradeSentence: string
-  if (input.pendingReinspection) {
-    gradeSentence = input.pendingReinspection.endsWith(".") ? input.pendingReinspection : `${input.pendingReinspection}.`
-  } else if (input.hostPermit && grade) {
-    const bits = [`NYC DOHMH Grade ${grade}`]
-    if (input.score != null) bits.push(`score ${input.score}`)
-    if (month) bits.push(`inspected ${month}`)
-    gradeSentence = `Inspected under host kitchen permit ${input.hostPermit.dba}, CAMIS ${input.hostPermit.camis}: ${bits.join(", ")}.`
-  } else if (grade) {
-    const bits = [`NYC DOHMH Grade ${grade}`]
-    if (input.score != null) bits.push(`score ${input.score}`)
-    if (month) bits.push(`inspected ${month}`)
-    gradeSentence = `${bits.join(", ")}.`
-  } else {
-    gradeSentence = "No NYC DOHMH letter grade on file yet."
+  const pending = input.latestInspectionDate
+    ? pendingReinspection({
+        gradeDate: input.inspectionDate,
+        latestDate: input.latestInspectionDate,
+        latestScore: input.latestInspectionScore,
+      })
+    : null
+  const parsed = pending ? null : parseInspectionDate(input.inspectionDate)
+  const when = pending ? pending.date : parsed ? formatInspectionDay(parsed) : null
+  const score = pending ? pending.score : input.score
+  const letter = pending ? null : letterGrade(input.grade)
+  const code = input.grade?.trim().toUpperCase() || ""
+  const gradeBit = letter
+    ? `Grade ${letter}`
+    : pending || code === "Z" || code === "P" || code === "N" || score != null
+      ? "grade pending"
+      : null
+  const host = input.hostPermit
+    ? `, under host kitchen permit ${input.hostPermit.dba}, CAMIS ${input.hostPermit.camis}`
+    : ""
+  const tails = [
+    "See violations, grade history and nearby Grade A spots.",
+    "See violations and grade history.",
+    "See nearby Grade A spots.",
+    "",
+  ]
+  const names = [input.name, clipListingName(input.name, 40), clipListingName(input.name, 24)]
+  const places = [input.neighborhood?.trim() || null, input.borough?.trim() || null, null]
+  // Keep the host-permit clause ahead of a shorter sentence that would
+  // describe the grade as the brand's own.
+  const hosts = host ? [host, ""] : [""]
+  const seen = new Set<string>()
+  for (const hostClause of hosts) {
+    for (const listingName of names) {
+      for (const place of places) {
+        for (const tail of tails) {
+          const text = listingDescriptionSentence({
+            name: listingName,
+            place,
+            when,
+            score,
+            gradeBit,
+            host: hostClause,
+            tail,
+          }).replace(/\s+/g, " ").trim()
+          if (!text || seen.has(text)) continue
+          seen.add(text)
+          if (text.length <= LISTING_DESCRIPTION_MAX) return text
+        }
+      }
+    }
   }
-  const rating = input.rating
-  const reviews = input.reviews
-  const rated = rating != null && rating > 0 && reviews != null && reviews > 0
-  // Rating stays first so a long address is what gets dropped at 160 characters.
-  const head = rated
-    ? [googleReviewLead(rating, reviews), gradeSentence, identity]
-    : [identity, gradeSentence]
-  const tails: string[] = []
-  if (input.tags.length > 0) tails.push(`Tagged ${input.tags.slice(0, 2).join(", ")}.`)
-  return fitDescription(head, tails)
+  const fallback = listingDescriptionSentence({
+    name: clipListingName(input.name, 40),
+    place: null,
+    when,
+    score,
+    gradeBit,
+    host: "",
+    tail: "",
+  })
+  return fallback.length <= LISTING_DESCRIPTION_MAX ? fallback : clipText(fallback, LISTING_DESCRIPTION_MAX)
 }
 
 const CTR_DESCRIPTION_MAX = 155

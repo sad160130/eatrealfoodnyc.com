@@ -60,8 +60,14 @@ assert.deepEqual(
     "How do I order?",
     "When was the kitchen last inspected?",
     "What does a score of 11 mean?",
+    "Is The Heavy Plate clean?",
   ]
 )
+const clean = faqs.find((faq) => faq.question === "Is The Heavy Plate clean?")
+assert.ok(clean)
+assert.match(clean.answer, /host kitchen permit/)
+assert.match(clean.answer, /not a verdict that the restaurant is clean/)
+assert.doesNotMatch(clean.answer, /The Heavy Plate holds/)
 assert.match(faqs[0].answer, /CAMIS 50156850/)
 assert.match(faqs[0].answer, /does not hold that grade under its own name/)
 assert.match(faqs[3].answer, /wonder\.com\/order\/upper-west-side\/the-heavy-plate-midtown-east/)
