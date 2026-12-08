@@ -16,7 +16,7 @@ import {
   getRestaurantImageAlt,
 } from "@/lib/utils"
 import { restaurantListingDescription, restaurantListingTitle } from "@/lib/seo-titles"
-import { buildInspectionGlance } from "@/lib/inspection-glance"
+import { buildInspectionGlance, descriptionFacts } from "@/lib/inspection-glance"
 import { loadInspectionSeries } from "@/lib/inspection-series"
 import InspectionGlanceBlock from "@/components/inspection-glance"
 import { displayListingName } from "@/lib/listing-display-name"
@@ -150,6 +150,17 @@ export async function generateMetadata({
     reviews: restaurant.reviews,
     hostPermit,
   })
+  const metaSeries = await loadInspectionSeries(restaurant.inspection_camis)
+  const metaGlance = buildInspectionGlance({
+    grade: restaurant.inspection_grade,
+    score: restaurant.inspection_score,
+    inspectionDate: restaurant.inspection_date,
+    latestInspectionDate: restaurant.latest_inspection_date,
+    latestInspectionScore: restaurant.latest_inspection_score,
+    visits: metaSeries?.visits ?? null,
+    inspectionCount: metaSeries && !metaSeries.truncated ? metaSeries.visits.length : null,
+    hostPermit,
+  })
   const description = restaurantListingDescription({
     name: shownName,
     type: restaurant.type,
@@ -168,6 +179,7 @@ export async function generateMetadata({
     hostPermit: hostPermit && restaurant.inspection_camis
       ? { camis: restaurant.inspection_camis, dba: restaurant.inspection_permit_dba || "host kitchen" }
       : null,
+    shown: descriptionFacts(metaGlance),
   })
 
   const canonicalUrl = getCanonicalUrl(`/restaurants/${restaurant.slug}`)

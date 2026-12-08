@@ -404,24 +404,28 @@ export function restaurantListingDescription(input: {
   pendingReinspection?: string | null
   latestInspectionDate?: string | null
   latestInspectionScore?: number | null
+  /** When the glance already chose the latest inspection, the snippet uses those numbers. */
+  shown?: { dateLabel: string | null; score: number | null; gradeBit: string | null } | null
 }): string {
-  const pending = input.latestInspectionDate
-    ? pendingReinspection({
+  const pending = input.shown || !input.latestInspectionDate
+    ? null
+    : pendingReinspection({
         gradeDate: input.inspectionDate,
         latestDate: input.latestInspectionDate,
         latestScore: input.latestInspectionScore,
       })
-    : null
   const parsed = pending ? null : parseInspectionDate(input.inspectionDate)
-  const when = pending ? pending.date : parsed ? formatInspectionDay(parsed) : null
-  const score = pending ? pending.score : input.score
-  const letter = pending ? null : letterGrade(input.grade)
+  const when = input.shown ? input.shown.dateLabel : pending ? pending.date : parsed ? formatInspectionDay(parsed) : null
+  const score = input.shown ? input.shown.score : pending ? pending.score : input.score
+  const letter = pending || input.shown ? null : letterGrade(input.grade)
   const code = input.grade?.trim().toUpperCase() || ""
-  const gradeBit = letter
-    ? `Grade ${letter}`
-    : pending || code === "Z" || code === "P" || code === "N" || score != null
-      ? "grade pending"
-      : null
+  const gradeBit = input.shown
+    ? input.shown.gradeBit
+    : letter
+      ? `Grade ${letter}`
+      : pending || code === "Z" || code === "P" || code === "N" || score != null
+        ? "grade pending"
+        : null
   const host = input.hostPermit
     ? `, under host kitchen permit ${input.hostPermit.dba}, CAMIS ${input.hostPermit.camis}`
     : ""

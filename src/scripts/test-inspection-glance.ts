@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs"
 import {
   buildInspectionGlance,
   cleanInspectionAnswer,
+  descriptionFacts,
   reduceInspectionRows,
 } from "../lib/inspection-glance"
 import { restaurantFaqs } from "../lib/restaurant-faq"
@@ -77,6 +78,31 @@ assert.equal(drifted.score, 9)
 assert.equal(drifted.history[0].line, "Nov 15, 2025 — score 9, Grade A, 3 violations")
 assert.equal(drifted.previousScore, 13)
 assert.equal(drifted.trend, "better")
+
+const newerFile = buildInspectionGlance({
+  grade: "A",
+  score: 51,
+  inspectionDate: "4/28/2026",
+  visits: [
+    { dateIso: "2026-08-25", score: 5, letter: null, gradePending: true, violations: 1 },
+    { dateIso: "2026-08-18", score: 32, letter: null, gradePending: true, violations: 6 },
+    { dateIso: "2026-04-28", score: 51, letter: null, gradePending: true, violations: 9 },
+    { dateIso: "2026-02-03", score: 26, letter: "B", gradePending: false, violations: 6 },
+  ],
+  inspectionCount: 4,
+})
+assert.equal(newerFile.dateLabel, "Aug 25, 2026")
+assert.equal(newerFile.score, 5)
+assert.equal(newerFile.statusLabel, "Grade pending")
+assert.equal(newerFile.previousScore, 32)
+assert.equal(newerFile.trend, "better")
+assert.match(newerFile.summary, /Aug 25, 2026 scored 5 \(grade pending\), better than the previous inspection score of 32, across 4 inspections/)
+assert.deepEqual(descriptionFacts(newerFile), {
+  dateLabel: "Aug 25, 2026",
+  score: 5,
+  gradeBit: "grade pending",
+})
+assert.equal(newerFile.history[0].line.startsWith("Aug 25, 2026"), true)
 assert.doesNotMatch(glance.summary, /clean/i)
 assert.equal(glance.summary.split(".").length, 2)
 

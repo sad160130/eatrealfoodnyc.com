@@ -151,33 +151,46 @@ export function buildInspectionGlance(input: {
     latestDate: input.latestInspectionDate,
     latestScore: input.latestInspectionScore,
   })
-  const letter = pending ? null : letterGrade(input.grade)
+  let letter = pending ? null : letterGrade(input.grade)
   const code = input.grade?.trim().toUpperCase() || ""
-  const score = pending ? pending.score : input.score
+  let score = pending ? pending.score : input.score
   const parsed = pending
     ? parseInspectionDate(input.latestInspectionDate)
     : parseInspectionDate(input.inspectionDate)
-  const dateLabel = pending ? pending.date : parsed ? formatInspectionDay(parsed) : null
-  const dateIso = parsed ? parsed.toISOString().slice(0, 10) : null
+  let dateLabel = pending ? pending.date : parsed ? formatInspectionDay(parsed) : null
+  let dateIso = parsed ? parsed.toISOString().slice(0, 10) : null
   let statusLabel = "No grade on file"
   if (letter) statusLabel = `Grade ${letter}`
   else if (pending || code === "Z" || code === "P" || score != null) statusLabel = "Grade pending"
   else if (code === "N") statusLabel = "Not yet graded"
 
-  const priorVisit = previousScoredVisit(input.visits, dateIso)
+  const visits = input.visits
+    ? [...input.visits].sort((a, b) => (a.dateIso < b.dateIso ? 1 : a.dateIso > b.dateIso ? -1 : 0))
+    : null
+  const newest = visits?.[0] ?? null
+  if (newest && newest.score != null && (!dateIso || newest.dateIso > dateIso)) {
+    score = newest.score
+    dateIso = newest.dateIso
+    const parsedNewest = parseInspectionDate(newest.dateIso)
+    dateLabel = parsedNewest ? formatInspectionDay(parsedNewest) : newest.dateIso
+    letter = newest.letter
+    statusLabel = newest.letter ? `Grade ${newest.letter}` : "Grade pending"
+  }
+
+  const priorVisit = previousScoredVisit(visits, dateIso)
   let previousScore = priorVisit?.score ?? null
-  if (previousScore == null && pending && input.score != null && input.visits == null) {
+  if (previousScore == null && pending && input.score != null && visits == null) {
     previousScore = input.score
   }
   const trend = score != null && previousScore != null ? compareScores(score, previousScore) : null
   const shownCount = input.inspectionCount === 0 && (score != null || dateLabel) ? null : input.inspectionCount
 
-  const displayedVisit = dateIso && input.visits
-    ? input.visits.find((visit) => visit.dateIso === dateIso) ?? null
+  const displayedVisit = dateIso && visits
+    ? visits.find((visit) => visit.dateIso === dateIso) ?? null
     : null
   const latestViolations = displayedVisit ? displayedVisit.violations : null
 
-  const history = (input.visits ?? []).slice(0, 6).map((visit) => {
+  const history = (visits ?? []).slice(0, 6).map((visit) => {
     const current = visit.dateIso === dateIso
     const shown = current
       ? {
@@ -245,6 +258,22 @@ export function buildInspectionGlance(input: {
     history,
     hostPermit,
   }
+}
+
+/** Grade phrase for the meta description, using the same inspection the glance shows. */
+export function descriptionFacts(glance: InspectionGlance): {
+  dateLabel: string | null
+  score: number | null
+  gradeBit: string | null
+} {
+  const gradeBit = glance.statusLabel === "Grade pending"
+    ? "grade pending"
+    : glance.statusLabel.startsWith("Grade ")
+      ? glance.statusLabel
+      : glance.score != null || glance.dateLabel
+        ? "grade pending"
+        : null
+  return { dateLabel: glance.dateLabel, score: glance.score, gradeBit }
 }
 
 /** FAQ answer for "Is {name} clean?" Uses the glance sentence and adds no new numbers. */
