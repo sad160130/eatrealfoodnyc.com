@@ -28,6 +28,10 @@ import DataSampleForm from "@/components/data-sample-form"
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
 const guide = getGuideBySlug("nyc-health-grades-explained")!
 
+/** Static snapshot of the current-grade graphic. Data as of December 7, 2026. Not computed at render. */
+const GRADES_BY_BOROUGH_EMBED =
+  '<a href="https://www.eatrealfoodnyc.com/guides/nyc-health-grades-explained"><img src="https://www.eatrealfoodnyc.com/infographics/nyc-restaurant-grades-by-borough-2026-12-08.png" alt="NYC restaurant grades by borough" width="960" height="540"></a><p>Source: <a href="https://www.eatrealfoodnyc.com/guides/nyc-health-grades-explained">Eat Real Food NYC</a>, NYC DOHMH data via NYC Open Data.</p>'
+
 export async function generateMetadata(): Promise<Metadata> {
   const meta = pageMeta({
     path: "/guides/nyc-health-grades-explained",
@@ -116,6 +120,7 @@ export default async function NYCHealthGradesGuide() {
             { href: "#grade-z", label: "What Z means in the inspection data" },
             { href: "#how-scoring-works", label: "How the scoring works" },
             { href: "#citywide-file", label: "Citywide grades in the DOHMH file" },
+            { href: "#grades-by-borough-current", label: "NYC restaurant grades by borough (current grade)" },
             { href: "#look-up-by-borough", label: "Look up a grade by borough" },
             { href: "#what-is-a-health-grade", label: "What is a NYC restaurant health grade?" },
             { href: "#grade-breakdown", label: "Grade A, B, and C — what each means" },
@@ -406,6 +411,45 @@ export default async function NYCHealthGradesGuide() {
             </Link>
             .
           </p>
+        </section>
+
+        <section id="grades-by-borough-current" className="mb-16 scroll-mt-24">
+          <h2 className="mb-4 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+            NYC restaurant grades by borough (current grade)
+          </h2>
+          <figure className="my-6 overflow-hidden border" style={{ borderColor: "var(--hairline)", borderRadius: "4px", backgroundColor: "#fff" }}>
+            <img
+              src="/infographics/nyc-restaurant-grades-by-borough-2026-12-08.png"
+              alt="NYC restaurant grades by borough: Grade A share from 80.3% in the Bronx to 76.1% in Queens; citywide 78.9%."
+              width={960}
+              height={540}
+              loading="lazy"
+              className="h-auto w-full"
+            />
+            <figcaption className="space-y-3 border-t px-4 py-3 text-sm leading-relaxed text-gray-700" style={{ borderColor: "var(--hairline)" }}>
+              <p>
+                Of 27,393 NYC restaurants with a graded inspection in the DOHMH file, 21,603 (78.9%) have Grade A as the grade on their most recent graded inspection, 1,778 have B, 527 have C, and 3,485 are Grade Pending or not yet graded (1,306 coded Z, 2,179 coded N, 0 coded P). By borough, the Grade A share is 80.3% in the Bronx (1,935 of 2,410), 79.9% in Manhattan (8,592 of 10,759), 79.2% in Brooklyn (5,550 of 7,008), 79.0% on Staten Island (785 of 994), and 76.1% in Queens (4,721 of 6,200). This 78.9% is not the 89.5% Grade A figure on this page. The 89.5% uses each restaurant&apos;s newest A, B, or C letter, even if a newer inspection is Grade Pending or not yet graded, and its denominator counts only restaurants that have an A, B, or C.
+              </p>
+              <p>Source: NYC DOHMH inspection results, NYC Open Data (43nn-pn8j), data as of December 7, 2026.</p>
+            </figcaption>
+          </figure>
+          <div>
+            <h3 className="mb-2 text-lg font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+              Embed this graphic
+            </h3>
+            <p className="mb-3 text-sm leading-relaxed text-gray-700">
+              Copy this HTML to place the graphic on another page. The image and the source line both link back to this guide.
+            </p>
+            <textarea
+              readOnly
+              rows={4}
+              spellCheck={false}
+              aria-label="HTML to embed the NYC restaurant grades by borough graphic"
+              value={GRADES_BY_BOROUGH_EMBED}
+              className="w-full border px-4 py-3 text-sm leading-relaxed text-forest"
+              style={{ borderColor: "var(--hairline)", borderRadius: "4px", backgroundColor: "#fff" }}
+            />
+          </div>
         </section>
 
         <div className="-mt-4 mb-8 rounded-xl border border-forest/10 bg-forest/5 px-5 py-4">
