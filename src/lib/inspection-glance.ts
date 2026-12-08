@@ -86,7 +86,9 @@ export function reduceInspectionRows(rows: unknown[], limit = ROW_LIMIT): Inspec
     const grade = textField(record.grade)?.toUpperCase()
     if (grade === "A" || grade === "B" || grade === "C") acc.letters.add(grade)
     else if (grade === "Z" || grade === "P") acc.pending = true
-    if (textField(record.violation_code)) acc.violations += 1
+    const counted = finiteScore(record.violations)
+    if (counted != null && counted >= 0) acc.violations += counted
+    else if (textField(record.violation_code)) acc.violations += 1
   }
   const visits: InspectionVisit[] = []
   for (const [dateIso, acc] of byDate) {

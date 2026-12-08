@@ -25,6 +25,16 @@ assert.equal(series.visits[0].letter, "A")
 assert.equal(series.visits[0].violations, 2)
 assert.equal(series.visits[1].violations, 0)
 
+const grouped = reduceInspectionRows([
+  { inspection_date: "2026-11-28T00:00:00.000", score: "12", grade: "A", violations: "2" },
+  { inspection_date: "2025-06-06T00:00:00.000", score: "12", grade: "A", violations: "4" },
+], 100)
+assert.equal(grouped.truncated, false)
+assert.equal(grouped.visits.length, 2)
+assert.equal(grouped.visits[0].violations, 2)
+assert.equal(grouped.visits[0].score, 12)
+assert.equal(grouped.visits[1].violations, 4)
+
 const conflict = reduceInspectionRows([
   { inspection_date: "2025-01-01T00:00:00.000", score: "9", grade: "A", violation_code: "10F" },
   { inspection_date: "2025-01-01T00:00:00.000", score: "12", grade: "B", violation_code: "10F" },

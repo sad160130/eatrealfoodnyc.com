@@ -208,6 +208,7 @@ export default async function RestaurantPage({
     softRead("reviews", () => getReviewsForRestaurant(slug, 15), EMPTY_REVIEWS),
   ])
   if (!restaurant || !restaurant.is_published) notFound()
+  const seriesPromise = loadInspectionSeries(restaurant.inspection_camis)
 
   // Loaded separately so a build can prerender before the partner_status
   // column exists. Null means this listing is not a partner.
@@ -266,7 +267,7 @@ export default async function RestaurantPage({
     : snapshot.lastPublishLabel ?? "the latest directory update"
 
   const shownName = displayListingName(restaurant.name, restaurant.address, await getSharedDisplayNameCounts())
-  const series = await loadInspectionSeries(restaurant.inspection_camis)
+  const series = await seriesPromise
   const glance = buildInspectionGlance({
     grade: restaurant.inspection_grade,
     score: restaurant.inspection_score,
