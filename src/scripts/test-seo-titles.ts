@@ -392,8 +392,8 @@ const annapurna = {
   snapshot: listingSnapshot,
 }
 const annapurnaBase = restaurantListingTitle(annapurna)
-assert.ok(!annapurnaBase.includes("Reviews"), annapurnaBase)
-assert.ok(annapurnaBase.includes("Grade A"), annapurnaBase)
+assert.equal(annapurnaBase, "Annapurna Bhavan Reviews & Health Grade A (Murray Hill)")
+assert.ok(!annapurnaBase.includes("Eat Real Food NYC"), annapurnaBase)
 assert.equal(
   restaurantListingTitle({ ...annapurna, rating: null, reviews: 1515 }),
   annapurnaBase
@@ -407,7 +407,7 @@ assert.equal(
   annapurnaBase
 )
 const annapurnaReviews = restaurantListingTitle({ ...annapurna, rating: 4.5, reviews: 1515 })
-assert.equal(annapurnaReviews, "Annapurna Bhavan Reviews & Grade A (Nov 2025)")
+assert.equal(annapurnaReviews, annapurnaBase)
 assert.ok(annapurnaReviews.length <= TITLE_MAX, annapurnaReviews)
 
 const dirt = restaurantListingTitle({
@@ -421,7 +421,7 @@ const dirt = restaurantListingTitle({
   rating: 4.6,
   reviews: 2200,
 })
-assert.equal(dirt, "Dirt Candy Reviews & Grade A (Nov 2025)")
+assert.equal(dirt, "Dirt Candy Reviews & Health Grade A (Lower East Side)")
 
 const parma = restaurantListingTitle({
   name: "Parma Pizzeria & Restaurant",
@@ -437,6 +437,7 @@ const parma = restaurantListingTitle({
 assert.ok(parma.startsWith("Parma Pizzeria & Restaurant Reviews"), parma)
 assert.ok(parma.includes("Grade A"), parma)
 assert.ok(parma.length <= TITLE_MAX, parma)
+assert.ok(!parma.includes("Eat Real Food NYC"), parma)
 
 const staleReviews = restaurantListingTitle({
   ...annapurna,
@@ -444,7 +445,7 @@ const staleReviews = restaurantListingTitle({
   rating: 4.5,
   reviews: 1515,
 })
-assert.equal(staleReviews, "Annapurna Bhavan Reviews, Murray Hill | Grade A")
+assert.equal(staleReviews, "Annapurna Bhavan Reviews & Health Grade A (Murray Hill)")
 assert.ok(!staleReviews.includes("2020"), staleReviews)
 
 const longReviewedName = "A".repeat(50)
@@ -469,9 +470,9 @@ const longReviewed = restaurantListingTitle({
   reviews: 10,
 })
 assert.equal(longReviewed, longBase)
-assert.ok(!longReviewed.includes("Reviews"), longReviewed)
-assert.ok(longReviewed.includes("Grade A"), longReviewed)
+assert.ok(longReviewed.includes("Reviews"), longReviewed)
 assert.ok(longReviewed.length <= TITLE_MAX, longReviewed)
+assert.ok(!longReviewed.includes("Eat Real Food NYC"), longReviewed)
 
 const ungradedReviews = restaurantListingTitle({
   name: "Corner Spot",
@@ -484,8 +485,20 @@ const ungradedReviews = restaurantListingTitle({
   rating: 4.2,
   reviews: 40,
 })
-assert.equal(ungradedReviews, "Corner Spot Reviews, Astoria")
-assert.ok(!ungradedReviews.includes("Grade"), ungradedReviews)
+assert.equal(ungradedReviews, "Corner Spot Reviews & Health Grade (Astoria)")
+assert.doesNotMatch(ungradedReviews, /Grade [ABCZ]/)
+
+const pendingTitle = restaurantListingTitle({
+  name: "Pending Place",
+  neighborhood: "Chelsea",
+  borough: "Manhattan",
+  grade: "Z",
+  inspectionDate: "9/1/2026",
+  type: "Cafe",
+  snapshot: listingSnapshot,
+})
+assert.equal(pendingTitle, "Pending Place Reviews & Health Grade (Chelsea)")
+assert.doesNotMatch(pendingTitle, /Grade [ABCZ]/)
 
 const listingDescription = {
   name: "Annapurna Bhavan",
@@ -504,22 +517,36 @@ const reviewedDescription = restaurantListingDescription({
   rating: 4.5,
   reviews: 1515,
 })
-assert.ok(reviewedDescription.startsWith("4.5 stars from 1,515 Google reviews."), reviewedDescription)
-assert.ok(reviewedDescription.indexOf("4.5 stars") < reviewedDescription.indexOf("NYC DOHMH Grade A"), reviewedDescription)
+assert.ok(reviewedDescription.startsWith("Annapurna Bhavan in Murray Hill: NYC health inspection review"), reviewedDescription)
+assert.ok(reviewedDescription.includes("last inspected Nov 15, 2025"), reviewedDescription)
 assert.ok(reviewedDescription.includes("score 9"), reviewedDescription)
-assert.ok(reviewedDescription.includes("Nov 2025"), reviewedDescription)
-assert.ok(reviewedDescription.length <= DESCRIPTION_MAX, `${reviewedDescription.length}: ${reviewedDescription}`)
-assert.ok(!reviewedDescription.includes("Rated 4.5/5"), reviewedDescription)
+assert.ok(reviewedDescription.includes("(Grade A)"), reviewedDescription)
+assert.equal(
+  reviewedDescription,
+  "Annapurna Bhavan in Murray Hill: NYC health inspection review — last inspected Nov 15, 2025, score 9 (Grade A). See violations and grade history."
+)
+assert.ok(reviewedDescription.length <= 155, `${reviewedDescription.length}: ${reviewedDescription}`)
+const shortNameDescription = restaurantListingDescription({
+  ...listingDescription,
+  name: "Atla",
+  rating: null,
+  reviews: 0,
+  tags: [],
+})
+assert.equal(
+  shortNameDescription,
+  "Atla in Murray Hill: NYC health inspection review — last inspected Nov 15, 2025, score 9 (Grade A). See violations, grade history and nearby Grade A spots."
+)
+assert.ok(shortNameDescription.length <= 155, `${shortNameDescription.length}: ${shortNameDescription}`)
+assert.ok(!reviewedDescription.toLowerCase().includes("google"), reviewedDescription)
+assert.ok(!reviewedDescription.includes("stars"), reviewedDescription)
 
 const plainDescription = restaurantListingDescription({
   ...listingDescription,
   rating: null,
   reviews: 0,
 })
-assert.ok(plainDescription.startsWith("Annapurna Bhavan:"), plainDescription)
-assert.ok(!plainDescription.toLowerCase().includes("google"), plainDescription)
-assert.ok(!plainDescription.includes("stars"), plainDescription)
-assert.ok(plainDescription.includes("NYC DOHMH Grade A"), plainDescription)
+assert.equal(plainDescription, reviewedDescription)
 
 const oneReview = restaurantListingDescription({
   ...listingDescription,
@@ -527,7 +554,35 @@ const oneReview = restaurantListingDescription({
   reviews: 1,
   tags: [],
 })
-assert.ok(oneReview.startsWith("1.0 star from 1 Google review."), oneReview)
+assert.ok(oneReview.startsWith("Annapurna Bhavan in Murray Hill:"), oneReview)
+assert.ok(!oneReview.includes("star"), oneReview)
+
+const missingInspection = restaurantListingDescription({
+  ...listingDescription,
+  grade: null,
+  score: null,
+  inspectionDate: null,
+  rating: null,
+  reviews: 0,
+  tags: [],
+})
+const pendingDescription = restaurantListingDescription({
+  ...listingDescription,
+  grade: "A",
+  score: 9,
+  inspectionDate: "3/4/2024",
+  latestInspectionDate: "9/22/2026",
+  latestInspectionScore: 25,
+  rating: null,
+  reviews: 0,
+})
+assert.match(pendingDescription, /last inspected Sep 22, 2026, score 25 \(grade pending\)/)
+assert.doesNotMatch(pendingDescription, /Grade A/)
+assert.ok(pendingDescription.length <= 155, `${pendingDescription.length}: ${pendingDescription}`)
+
+assert.ok(missingInspection.includes("No inspection date or score is on file."), missingInspection)
+assert.ok(missingInspection.length <= 155, `${missingInspection.length}: ${missingInspection}`)
+assert.doesNotMatch(missingInspection, /Grade [ABC]/)
 
 assert.equal(
   boroughHubTitle("Manhattan", 400, 2026),

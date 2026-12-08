@@ -16,6 +16,9 @@ import {
   getRestaurantImageAlt,
 } from "@/lib/utils"
 import { restaurantListingDescription, restaurantListingTitle } from "@/lib/seo-titles"
+import { buildInspectionGlance, descriptionFacts } from "@/lib/inspection-glance"
+import { loadInspectionSeries } from "@/lib/inspection-series"
+import InspectionGlanceBlock from "@/components/inspection-glance"
 import { displayListingName } from "@/lib/listing-display-name"
 import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
 import { GRADE_A_MIN, countGradeA, gradeANeighborhoodPath } from "@/lib/grade-a"
@@ -147,23 +150,36 @@ export async function generateMetadata({
     reviews: restaurant.reviews,
     hostPermit,
   })
+  const metaSeries = await loadInspectionSeries(restaurant.inspection_camis)
+  const metaGlance = buildInspectionGlance({
+    grade: restaurant.inspection_grade,
+    score: restaurant.inspection_score,
+    inspectionDate: restaurant.inspection_date,
+    latestInspectionDate: restaurant.latest_inspection_date,
+    latestInspectionScore: restaurant.latest_inspection_score,
+    visits: metaSeries?.visits ?? null,
+    inspectionCount: metaSeries && !metaSeries.truncated ? metaSeries.visits.length : null,
+    hostPermit,
+  })
   const description = restaurantListingDescription({
     name: shownName,
     type: restaurant.type,
     address: restaurant.address,
     neighborhood: restaurant.neighborhood,
     borough: restaurant.borough,
-    grade: pending ? null : restaurant.inspection_grade,
+    grade: restaurant.inspection_grade,
     score: restaurant.inspection_score,
     inspectionDate: restaurant.inspection_date,
+    latestInspectionDate: restaurant.latest_inspection_date,
+    latestInspectionScore: restaurant.latest_inspection_score,
     snapshot: snapshot.lastPublishAt ?? new Date(),
-    pendingReinspection: pending?.line ?? null,
     rating: restaurant.rating,
     reviews: restaurant.reviews,
     tags: parseDietaryTags(restaurant.dietary_tags),
     hostPermit: hostPermit && restaurant.inspection_camis
       ? { camis: restaurant.inspection_camis, dba: restaurant.inspection_permit_dba || "host kitchen" }
       : null,
+    shown: descriptionFacts(metaGlance),
   })
 
   const canonicalUrl = getCanonicalUrl(`/restaurants/${restaurant.slug}`)
@@ -204,6 +220,7 @@ export default async function RestaurantPage({
     softRead("reviews", () => getReviewsForRestaurant(slug, 15), EMPTY_REVIEWS),
   ])
   if (!restaurant || !restaurant.is_published) notFound()
+  const seriesPromise = loadInspectionSeries(restaurant.inspection_camis)
 
   // Loaded separately so a build can prerender before the partner_status
   // column exists. Null means this listing is not a partner.
@@ -262,6 +279,17 @@ export default async function RestaurantPage({
     : snapshot.lastPublishLabel ?? "the latest directory update"
 
   const shownName = displayListingName(restaurant.name, restaurant.address, await getSharedDisplayNameCounts())
+  const series = await seriesPromise
+  const glance = buildInspectionGlance({
+    grade: restaurant.inspection_grade,
+    score: restaurant.inspection_score,
+    inspectionDate: restaurant.inspection_date,
+    latestInspectionDate: restaurant.latest_inspection_date,
+    latestInspectionScore: restaurant.latest_inspection_score,
+    visits: series?.visits ?? null,
+    inspectionCount: series && !series.truncated ? series.visits.length : null,
+    hostPermit: hostKitchen,
+  })
   const gradeANeighborhoodTotal = restaurant.borough && restaurant.neighborhood
     ? await countGradeA({ borough: restaurant.borough, neighborhood: restaurant.neighborhood })
     : 0
@@ -371,6 +399,11 @@ export default async function RestaurantPage({
               </Link>
               .
             </p>
+            <InspectionGlanceBlock
+              glance={glance}
+              name={restaurant.inspection_permit_dba || restaurant.name}
+              camis={restaurant.inspection_camis}
+            />
             <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2" style={{ maxWidth: "62ch" }}>
               <div>
                 <dt className="eyebrow">Grade</dt>
@@ -739,7 +772,7 @@ export default async function RestaurantPage({
               />
             )}
             <NearbyGradeASection restaurant={restaurant} />
-            <RestaurantFaq restaurant={restaurant} />
+            <RestaurantFaq restaurant={restaurant} glance={glance} />
 
             {/* Community Rating */}
             <CommunityRating
@@ -1081,7 +1114,9 @@ async function NearbyGradeASection({
 
 async function RestaurantFaq({
   restaurant,
+  glance,
 }: {
+  glance: ReturnType<typeof buildInspectionGlance>
   restaurant: {
     name: string
     inspection_grade: string | null
@@ -1136,7 +1171,8 @@ async function RestaurantFaq({
     latestInspectionScore: restaurant.latest_inspection_score,
     menuUrl: restaurant.website,
     instagramUrl: restaurant.company_instagram,
+    inspectionGlance: glance,
   })
-  if (faqs.length < 3) return null
+  if (faqs.length === 0) return null
   return <FAQSection faqs={faqs} heading={`${restaurant.name}`} />
 }
