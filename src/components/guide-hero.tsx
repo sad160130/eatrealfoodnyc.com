@@ -13,9 +13,13 @@ interface GuideHeroProps {
   answerHeading?: string
   /** Fragment id for answerHeading, so the table of contents can point at it. */
   answerHeadingId?: string
+  /** "answer" is a direct first-screen answer in body text. The default stays the italic dek. */
+  ledeStyle?: "dek" | "answer"
+  /** In-page jumps rendered under the lede, before the stat row. */
+  jumps?: Array<{ href: string; label: string }>
 }
 
-export default function GuideHero({ guide, subtitle, heading, stats, note, answerHeading, answerHeadingId }: GuideHeroProps) {
+export default function GuideHero({ guide, subtitle, heading, stats, note, answerHeading, answerHeadingId, ledeStyle = "dek", jumps }: GuideHeroProps) {
   const publishedLabel = new Date(`${guide.publishedDate}T00:00:00Z`).toLocaleDateString("en-US", {
     month: "long",
     year: "numeric",
@@ -68,15 +72,17 @@ export default function GuideHero({ guide, subtitle, heading, stats, note, answe
 
         {/* Subtitle / lede. With an answer heading, this paragraph is the definition. */}
         <p
-          className={answerHeading ? "mt-3" : "mt-5"}
-          style={{
-            fontFamily: "var(--font-display)",
-            fontStyle: "italic",
-            fontSize: "1.25rem",
-            lineHeight: 1.5,
-            color: "var(--color-text)",
-            maxWidth: "62ch",
-          }}
+          className={ledeStyle === "answer" ? "mt-5 text-lg leading-relaxed" : answerHeading ? "mt-3" : "mt-5"}
+          style={ledeStyle === "answer"
+            ? { color: "var(--color-text)", maxWidth: "62ch" }
+            : {
+                fontFamily: "var(--font-display)",
+                fontStyle: "italic",
+                fontSize: "1.25rem",
+                lineHeight: 1.5,
+                color: "var(--color-text)",
+                maxWidth: "62ch",
+              }}
         >
           {subtitle}
         </p>
@@ -85,6 +91,30 @@ export default function GuideHero({ guide, subtitle, heading, stats, note, answe
           <p className="mt-4 text-sm" style={{ color: "var(--color-muted)" }}>
             {note}
           </p>
+        ) : null}
+
+        {jumps && jumps.length > 0 ? (
+          <nav aria-label="Borough and neighborhood lists" className="mt-5">
+            <p className="eyebrow" style={{ color: "var(--color-muted)" }}>Pick a list</p>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+              {jumps.map((jump) => (
+                <a
+                  key={jump.href}
+                  href={jump.href}
+                  className="inline-flex items-center gap-1.5 border px-4 py-3 text-sm font-semibold"
+                  style={{
+                    backgroundColor: "#FFFFFF",
+                    borderColor: "var(--hairline)",
+                    borderRadius: "3px",
+                    color: "var(--color-jade)",
+                  }}
+                >
+                  {jump.label}
+                  <span aria-hidden="true">→</span>
+                </a>
+              ))}
+            </div>
+          </nav>
         ) : null}
 
         {/* Stats — hairline cards, no white/10 background */}

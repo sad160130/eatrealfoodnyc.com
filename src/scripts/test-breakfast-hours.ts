@@ -4,6 +4,7 @@ import { getGuideBySlug } from "../config/guides"
 import { GUIDE_KEYWORDS } from "../config/keywords"
 import {
   BREAKFAST_LIST_LIMIT,
+  breakfastSnippetPlaces,
   buildBreakfastGuideData,
   weekdayOpening,
   type BreakfastSourceRow,
@@ -170,6 +171,13 @@ assert.equal(bronx?.gradeA, 12)
 assert.equal(bronx?.shown.length, BREAKFAST_LIST_LIMIT)
 assert.equal(data.boroughs.map((borough) => borough.borough).join(","), "Manhattan,Brooklyn,Queens,Bronx,Staten Island")
 assert.equal(data.listed.length, manhattan.shown.length + BREAKFAST_LIST_LIMIT)
+assert.equal(breakfastSnippetPlaces(data).boroughName, "The Bronx")
+assert.equal(breakfastSnippetPlaces(data).boroughGradeA, 12)
+assert.equal(breakfastSnippetPlaces(data).boroughEarly, 12)
+assert.equal(breakfastSnippetPlaces(data).neighborhoodName, "West Village")
+assert.equal(breakfastSnippetPlaces(data).neighborhoodBorough, "Bronx")
+assert.equal(breakfastSnippetPlaces(data).neighborhoodGradeA, 12)
+assert.equal(breakfastSnippetPlaces(data).neighborhoodEarly, 12)
 
 assert.equal(getGuideBySlug("healthy-breakfast-nyc")?.title, "Healthy breakfast near me in NYC")
 assert.ok(getGuideBySlug("healthy-breakfast-nyc")?.title.toLowerCase().includes(GUIDE_KEYWORDS["healthy-breakfast-nyc"]))
@@ -190,6 +198,13 @@ assert.match(page, /Where can I find a healthy breakfast near me in NYC\?/)
 assert.match(page, /What are the best healthy breakfast restaurants in NYC\?/)
 assert.match(page, /43nn-pn8j/)
 assert.match(page, /by-neighborhood/)
+assert.match(page, /#which-borough/)
+assert.match(page, /By borough: open by 8 AM and Grade A/)
+assert.match(page, /By neighborhood: Grade A open by 8 AM/)
+assert.match(page, /ledeStyle="answer"/)
+assert.match(page, /laterDay\(/)
+assert.match(page, /breakfastSnippetPlaces/)
+assert.doesNotMatch(page, /guide\.updatedDate\}T00:00:00Z/)
 assert.doesNotMatch(page, /Why healthy breakfast matters|organic ingredients/i)
 assert.match(grades, /href: "\/guides\/healthy-breakfast-nyc", label: "healthy breakfast in NYC"/)
 for (const file of [
@@ -203,6 +218,6 @@ for (const file of [
   assert.match(source, /healthy breakfast near me/i, file)
 }
 assert.match(readFileSync(new URL("../lib/llms-txt.ts", import.meta.url), "utf8"), /guides\/healthy-breakfast-nyc/)
-assert.match(readFileSync(new URL("../../src/app/sitemap.ts", import.meta.url), "utf8"), /guide\.updatedDate \?\? guide\.publishedDate/)
+assert.match(readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8"), /guideContentDate\(guide\)/)
 
 console.log("breakfast hours tests passed")

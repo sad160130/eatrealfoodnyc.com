@@ -30,3 +30,20 @@ export function freshnessAgrees(
   const right = calendarDay(dateModified)
   return left !== null && left === right
 }
+
+/**
+ * Later real calendar day. Used when a page's editorial date is older than
+ * a date the page already computed from its own data. Neither side is filled
+ * from the clock. A missing side returns the other side. A tie keeps the
+ * editorial day.
+ */
+export function laterDay(
+  editorial: string | Date | null | undefined,
+  data: string | Date | null | undefined
+): string | null {
+  const left = calendarDay(editorial)
+  const right = calendarDay(data)
+  if (!left) return right
+  if (!right) return left
+  return left >= right ? left : right
+}
