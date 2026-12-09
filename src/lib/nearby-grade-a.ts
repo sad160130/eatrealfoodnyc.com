@@ -1,12 +1,38 @@
 import { cache } from "react"
 import { prisma } from "@/lib/db"
+import { currentInspectionStatus } from "@/lib/current-inspection-status"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
+import { parseInspectionDate } from "@/lib/inspection-dates"
 import { parseDietaryTags } from "@/lib/utils"
 
 const KM_PER_DEG_LAT = 111
 const MILES_PER_KM = 0.621371
 const NEARBY_MAX = 6
 const NEARBY_MIN = 4
+
+function shownNearbyGrade(row: {
+  inspection_grade: string | null
+  inspection_score: number | null
+  inspection_date: string | null
+  inspection_camis?: string | null
+  latest_inspection_date?: string | null
+  latest_inspection_score?: number | null
+}) {
+  const current = currentInspectionStatus(row)
+  const storedIso = parseInspectionDate(row.inspection_date)?.toISOString().slice(0, 10) ?? null
+  const shifted = current.dateIso != null && current.dateIso !== storedIso
+  const grade = current.status === "A" || current.status === "B" || current.status === "C"
+    ? current.status
+    : current.status === "grade pending"
+      ? "Z"
+      : row.inspection_grade
+  return {
+    grade,
+    score: shifted && current.score != null ? current.score : row.inspection_score,
+    inspectionDate: shifted && current.dateIso ? current.dateIso : row.inspection_date,
+    gradeA: current.status === "A" ? 1 : 0,
+  }
+}
 
 function haversineMiles(aLat: number, aLng: number, bLat: number, bLng: number) {
   const dLat = ((bLat - aLat) * Math.PI) / 180
@@ -74,6 +100,9 @@ export const nearbyGradeA = cache(async function nearbyGradeA(input: {
         inspection_grade: true,
         inspection_score: true,
         inspection_date: true,
+        inspection_camis: true,
+        latest_inspection_date: true,
+        latest_inspection_score: true,
         dietary_tags: true,
         rating: true,
       },
@@ -82,19 +111,19 @@ export const nearbyGradeA = cache(async function nearbyGradeA(input: {
       .filter((row) => row.latitude != null && row.longitude != null)
       .map((row) => {
         const sharedTags = parseDietaryTags(row.dietary_tags).filter((tag) => tags.has(tag))
-        const letter = (row.inspection_grade ?? "").trim().toUpperCase()
+        const shown = shownNearbyGrade(row)
         return {
           slug: row.slug,
           name: row.name,
           miles: haversineMiles(input.latitude!, input.longitude!, row.latitude!, row.longitude!),
-          score: row.inspection_score,
-          inspectionDate: row.inspection_date,
+          score: shown.score,
+          inspectionDate: shown.inspectionDate,
           tags: sharedTags,
           rating: row.rating,
-          grade: row.inspection_grade,
+          grade: shown.grade,
           shared: sharedTags.length,
           sameNeighborhood: (row.neighborhood ?? "").trim().toLowerCase() === hood && hood ? 1 : 0,
-          gradeA: letter === "A" ? 1 : 0,
+          gradeA: shown.gradeA,
         }
       })
       .filter((row) => row.miles <= miles)
@@ -134,18 +163,24 @@ async function fallback(input: {
       inspection_grade: true,
       inspection_score: true,
       inspection_date: true,
+      inspection_camis: true,
+      latest_inspection_date: true,
+      latest_inspection_score: true,
       dietary_tags: true,
       rating: true,
     },
   })
-  return rows.map((row) => ({
-    slug: row.slug,
-    name: row.name,
-    miles: 0,
-    score: row.inspection_score,
-    inspectionDate: row.inspection_date,
-    tags: parseDietaryTags(row.dietary_tags).filter((tag) => tags.has(tag)).slice(0, 3),
-    rating: row.rating,
-    grade: row.inspection_grade,
-  }))
+  return rows.map((row) => {
+    const shown = shownNearbyGrade(row)
+    return {
+      slug: row.slug,
+      name: row.name,
+      miles: 0,
+      score: shown.score,
+      inspectionDate: shown.inspectionDate,
+      tags: parseDietaryTags(row.dietary_tags).filter((tag) => tags.has(tag)).slice(0, 3),
+      rating: row.rating,
+      grade: shown.grade,
+    }
+  })
 }

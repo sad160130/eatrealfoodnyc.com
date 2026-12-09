@@ -12,7 +12,6 @@ import AboutThisData from "@/components/about-this-data"
 import {
   GRADE_A_MIN,
   GRADE_A_PAGE_SIZE,
-  GRADE_A_WHERE,
   countGradeA,
   gradeABoroughCounts,
   gradeABoroughPath,
@@ -21,6 +20,9 @@ import {
   gradeAPageCount,
   latestGradeAMonth,
 } from "@/lib/grade-a"
+import { currentGradeAWhere } from "@/lib/current-grade-a-query"
+import { currentInspectionStatus, displayedGradeCode } from "@/lib/current-inspection-status"
+import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import { boroughToSlug, neighborhoodToSlug, spokenBorough } from "@/lib/utils"
 import { displayListingName } from "@/lib/listing-display-name"
 import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
@@ -110,7 +112,8 @@ export async function gradeAMetadata(scope: GradeAScope) {
 export async function GradeAHub({ scope }: { scope: GradeAScope }) {
   if (!Number.isInteger(scope.page) || scope.page < 1) notFound()
   const where = {
-    ...GRADE_A_WHERE,
+    ...PUBLISHED_LISTING_WHERE,
+    ...(await currentGradeAWhere()),
     ...(scope.boroughName ? { borough: scope.boroughName } : {}),
     ...(scope.neighborhoodName ? { neighborhood: scope.neighborhoodName } : {}),
   }
@@ -286,7 +289,8 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
             </thead>
             <tbody>
               {restaurants.map((restaurant) => {
-                const inspected = parseInspectionDate(restaurant.inspection_date)
+                const current = currentInspectionStatus(restaurant)
+                const inspected = current.date ?? parseInspectionDate(restaurant.inspection_date)
                 return (
                   <tr key={restaurant.slug} className="border-t" style={{ borderColor: "var(--hairline)" }}>
                     <td className="px-3 py-2">
@@ -312,6 +316,7 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
               restaurant={restaurant}
               displayName={displayListingName(restaurant.name, restaurant.address, nameCounts)}
               gradeLinkLabel="NYC DOHMH grade"
+              shownGrade={displayedGradeCode(restaurant)}
             />
           ))}
         </div>

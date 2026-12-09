@@ -1,7 +1,7 @@
 import type { RestaurantReview, ReviewsSummary } from "./reviews"
+import { currentInspectionStatus, type StatusVisit } from "@/lib/current-inspection-status"
 import { presentGrade } from "@/lib/grade-display"
 import { hostKitchenGradeValue, isHostKitchenPermit } from "@/lib/host-kitchen"
-import { pendingReinspection } from "@/lib/latest-city-inspection"
 import { officialGradeFacts } from "@/lib/official-grade"
 import { HEAVY_PLATE_PHOTO_CREDIT, HEAVY_PLATE_PHOTOS } from "@/lib/heavy-plate-photos"
 import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
@@ -171,26 +171,34 @@ export function buildRestaurantSchema(restaurant: {
   inspection_attribution?: string | null;
   latest_inspection_date?: string | null;
   latest_inspection_score?: number | null;
+  visits?: StatusVisit[] | null;
   photo?: string | null;
   working_hours?: string | null;
   updated_at: string | Date;
 }) {
-  const gradeView = presentGrade(restaurant.inspection_grade)
+  const current = currentInspectionStatus(restaurant)
+  const gradeView = presentGrade(
+    current.status === "A" || current.status === "B" || current.status === "C" ? current.status : restaurant.inspection_grade
+  )
   const hostPermit = isHostKitchenPermit(restaurant.inspection_attribution)
-  const pending = pendingReinspection({
-    gradeDate: restaurant.inspection_date,
-    latestDate: restaurant.latest_inspection_date,
-    latestScore: restaurant.latest_inspection_score,
-  })
-  const official = officialGradeFacts({
-    grade: restaurant.inspection_grade,
-    camis: restaurant.inspection_camis,
-    attribution: restaurant.inspection_attribution,
-    score: restaurant.inspection_score,
-    inspectionDate: restaurant.inspection_date,
-    latestInspectionDate: restaurant.latest_inspection_date,
-    latestInspectionScore: restaurant.latest_inspection_score,
-  })
+  const official = current.status === "A" || current.status === "B" || current.status === "C"
+    ? officialGradeFacts({
+        grade: current.status,
+        camis: restaurant.inspection_camis,
+        attribution: restaurant.inspection_attribution,
+        score: current.score,
+        inspectionDate: current.dateIso,
+      })
+    : null
+  const shownScore = current.score != null ? current.score : restaurant.inspection_score
+  const gradeValue = current.status === "grade pending"
+    ? "Grade pending"
+    : hostPermit
+      ? hostKitchenGradeValue(gradeView.title)
+      : gradeView.title
+  const lastLetter = current.pendingNewer && current.lastLetter
+    ? `Grade ${current.lastLetter.letter}${current.lastLetter.dateIso ? `, ${current.lastLetter.dateIso}` : ""}${current.lastLetter.score != null ? `, score ${current.lastLetter.score}` : ""}`
+    : null
   const hours = openingHoursSpecification(restaurant.working_hours)
   const street = restaurant.street?.trim()
   const zip = street ? postalCode(restaurant.address) : undefined
@@ -200,11 +208,15 @@ export function buildRestaurantSchema(restaurant: {
   const additionalProperty = [
     {
       "@type": "PropertyValue" as const,
-      name: official ? "Official NYC DOHMH inspection grade" : "NYC Health Inspection Grade",
-      value: hostPermit ? hostKitchenGradeValue(gradeView.title) : gradeView.title,
+      name: current.status === "grade pending"
+        ? "NYC Health Inspection Grade"
+        : official
+          ? "Official NYC DOHMH inspection grade"
+          : "NYC Health Inspection Grade",
+      value: gradeValue,
     },
-    ...(restaurant.inspection_score != null
-      ? [{ "@type": "PropertyValue" as const, name: "NYC Health Inspection Score", value: restaurant.inspection_score }]
+    ...(shownScore != null
+      ? [{ "@type": "PropertyValue" as const, name: "NYC Health Inspection Score", value: shownScore }]
       : []),
     ...(official
       ? [
@@ -212,8 +224,11 @@ export function buildRestaurantSchema(restaurant: {
           { "@type": "PropertyValue" as const, name: "NYC DOHMH inspection date", value: official.dateIso },
         ]
       : []),
-    ...(pending
-      ? [{ "@type": "PropertyValue" as const, name: "Latest NYC DOHMH inspection", value: pending.line }]
+    ...(current.pendingLine
+      ? [{ "@type": "PropertyValue" as const, name: "Latest NYC DOHMH inspection", value: current.pendingLine }]
+      : []),
+    ...(lastLetter
+      ? [{ "@type": "PropertyValue" as const, name: "Last letter on file", value: lastLetter }]
       : []),
     ...(hostPermit && restaurant.inspection_camis
       ? [{ "@type": "PropertyValue" as const, name: "Host kitchen permit CAMIS", value: restaurant.inspection_camis }]

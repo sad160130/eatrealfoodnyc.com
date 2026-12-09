@@ -199,7 +199,7 @@ assert.match(page, /BreadcrumbJsonLd/)
 assert.match(page, /HOLIDAY_CATERING_SOURCE/)
 assert.equal(page.split("<CateringForm").length - 1, 2)
 assert.equal(page.includes("$"), false)
-assert.match(page, /is_published: true|GRADE_A_WHERE/)
+assert.match(page, /is_published: true|GRADE_A_WHERE|PUBLISHED_LISTING_WHERE/)
 
 const cta = source("src/components/holiday-hero-cta.tsx")
 assert.match(cta, /track\("catering_hero_cta_click"\)/)

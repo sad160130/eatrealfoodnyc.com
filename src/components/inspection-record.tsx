@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db"
 import { softRead } from "@/lib/db-fallback"
+import { currentInspectionStatus, type StatusVisit } from "@/lib/current-inspection-status"
 import { presentGrade } from "@/lib/grade-display"
 import { hostKitchenNote, isHostKitchenPermit } from "@/lib/host-kitchen"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
@@ -22,6 +23,8 @@ interface InspectionRestaurant {
   inspection_camis?: string | null
   inspection_permit_dba?: string | null
   inspection_attribution?: string | null
+  latest_inspection_date?: string | null
+  latest_inspection_score?: number | null
 }
 
 function variantIndex(slug: string, count: number) {
@@ -97,17 +100,26 @@ async function queryPeerAverage(where: {
 export default async function InspectionRecord({
   restaurant,
   historyVisits = null,
+  visits,
 }: {
   restaurant: InspectionRestaurant
   historyVisits?: number | null
+  visits?: StatusVisit[] | null
 }) {
-  const gradeView = presentGrade(restaurant.inspection_grade)
-  const grade = gradeView.dataGrade || null
+  const current = currentInspectionStatus({ ...restaurant, visits })
+  const gradeView = presentGrade(
+    current.status === "grade pending"
+      ? "Z"
+      : current.status === "A" || current.status === "B" || current.status === "C"
+        ? current.status
+        : restaurant.inspection_grade
+  )
+  const grade = current.status === "A" || current.status === "B" || current.status === "C" ? current.status : gradeView.dataGrade || null
   if (isHostKitchenPermit(restaurant.inspection_attribution)) {
     return <HostKitchenRecord restaurant={restaurant} grade={grade} gradeTitle={gradeView.title} />
   }
-  const score = restaurant.inspection_score
-  const parsed = parseInspectionDate(restaurant.inspection_date)
+  const score = current.pendingNewer && current.score != null ? current.score : restaurant.inspection_score
+  const parsed = current.pendingNewer && current.date ? current.date : parseInspectionDate(restaurant.inspection_date)
   if (!grade && score == null && !parsed) return null
 
   const variant = variantIndex(restaurant.slug, 3)
@@ -131,14 +143,21 @@ export default async function InspectionRecord({
   const scoreBit = score != null ? `score ${score}` : null
   const recordBits = [gradeBit, scoreBit].filter(Boolean).join(", ")
 
-  const official = officialGradeFacts({
-    grade: restaurant.inspection_grade,
-    camis: restaurant.inspection_camis,
-    attribution: restaurant.inspection_attribution,
-    score,
-    inspectionDate: restaurant.inspection_date,
-  })
-  const openings = official
+  const official = current.pendingNewer
+    ? null
+    : officialGradeFacts({
+        grade,
+        camis: restaurant.inspection_camis,
+        attribution: restaurant.inspection_attribution,
+        score,
+        inspectionDate: current.dateIso ?? restaurant.inspection_date,
+      })
+  const pendingOpen = current.pendingNewer && current.pendingLine
+    ? `${current.pendingLine}${current.lastLetter ? ` The last letter on file is Grade ${current.lastLetter.letter}${current.lastLetter.dateLong ? ` from ${current.lastLetter.dateLong}` : ""}${current.lastLetter.score != null ? `, score ${current.lastLetter.score}` : ""}. It is not the current grade.` : ""}`
+    : null
+  const openings = pendingOpen
+    ? [pendingOpen]
+    : official
     ? [officialRecordSentence(restaurant.name, official)]
     : [
         `${restaurant.name}'s latest NYC DOHMH inspection on file${when} shows ${recordBits}. Lower scores are better.`,
@@ -181,7 +200,7 @@ export default async function InspectionRecord({
       <h2 className="h2-serif mt-2">Inspection record</h2>
       <div className="mt-4 space-y-3 text-base leading-relaxed" style={{ color: "var(--color-text)", maxWidth: "65ch" }}>
         <p>
-          {official ? openings[0] : openings[variant]}
+          {pendingOpen || official ? openings[0] : openings[variant]}
           {historyNote ? ` ${historyNote}` : ""}
         </p>
         {comparisons.map((sentence) => (

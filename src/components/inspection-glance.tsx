@@ -1,3 +1,4 @@
+import Link from "next/link"
 import OfficialGradeLink from "@/components/official-grade-link"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { violationCounts, type InspectionGlance, type ViolationLine } from "@/lib/inspection-glance"
@@ -59,6 +60,17 @@ export default function InspectionGlanceBlock({
       <p className="mt-4 text-base leading-relaxed" style={{ color: "var(--color-text)" }}>
         {glance.summary}
       </p>
+      {glance.statusLabel === "Grade pending" ? (
+        <p className="mt-3 text-sm">
+          <Link
+            href="/guides/what-does-grade-pending-mean"
+            className="underline underline-offset-4"
+            style={{ color: "var(--color-jade)" }}
+          >
+            What does Grade Pending mean?
+          </Link>
+        </p>
+      ) : null}
       {glance.latestViolations != null ? (
         <p className="mt-2 text-sm" style={{ color: "var(--color-text)" }}>
           Violations on that inspection:{" "}

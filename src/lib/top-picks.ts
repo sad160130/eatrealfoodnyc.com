@@ -1,4 +1,5 @@
 import { isExcludedFromRankedLists } from "@/config/listing-overrides"
+import { currentInspectionStatus } from "@/lib/current-inspection-status"
 import { hasPendingReinspection } from "@/lib/latest-city-inspection"
 
 /**
@@ -23,7 +24,11 @@ import { hasPendingReinspection } from "@/lib/latest-city-inspection"
 export interface TopPickListing {
   slug?: string | null
   inspection_grade?: string | null
+  inspection_score?: number | null
+  inspection_date?: string | null
+  inspection_camis?: string | null
   latest_inspection_date?: string | null
+  latest_inspection_score?: number | null
   rating?: number | null
   reviews?: number | null
 }
@@ -58,7 +63,9 @@ export function selectTopPicks<T extends TopPickListing>(
   for (const listing of listings) {
     if (isExcludedFromRankedLists(listing.slug)) continue
     if (hasPendingReinspection(listing.latest_inspection_date)) continue
-    if (letterGrade(listing.inspection_grade) === "C") continue
+    const storedLetter = letterGrade(listing.inspection_grade)
+    if (storedLetter && currentInspectionStatus(listing).status === "grade pending") continue
+    if (storedLetter === "C") continue
     if (isPreferred(listing)) preferred.push(listing)
     else fallback.push(listing)
   }

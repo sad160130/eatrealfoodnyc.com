@@ -9,7 +9,8 @@ import { getCanonicalUrl } from "@/config/seo"
 import { BOROUGH_MAP } from "@/config/boroughs"
 import { DIET_CONFIG, COMBO_MIN_RESTAURANTS } from "@/config/dietary-tags"
 import { gradeStatsFor } from "@/lib/hub-grade-stats"
-import { CURRENT_GRADE_A_WHERE } from "@/lib/latest-city-inspection"
+import { currentGradeAWhere } from "@/lib/current-grade-a-query"
+import { displayedGradeCode } from "@/lib/current-inspection-status"
 import { dietBoroughHubTitle, fitDescription, shortMonth } from "@/lib/seo-titles"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
@@ -129,7 +130,7 @@ export default async function DietBoroughPage({
       orderBy: [{ priorityRank: "desc" }, { rating: "desc" }, { reviews: "desc" }],
     }),
     prisma.restaurant.count({ where: baseWhere }),
-    prisma.restaurant.count({ where: { ...baseWhere, ...CURRENT_GRADE_A_WHERE } }),
+    prisma.restaurant.count({ where: { ...baseWhere, ...(await currentGradeAWhere()) } }),
     prisma.restaurant.aggregate({
       where: { ...baseWhere, rating: { gt: 0 } },
       _avg: { rating: true },
@@ -312,7 +313,7 @@ export default async function DietBoroughPage({
           </p>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {restaurants.map((r, i) => (
-              <RestaurantCard key={r.id} restaurant={r} displayName={displayListingName(r.name, r.address, nameCounts)} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" />
+              <RestaurantCard key={r.id} restaurant={r} displayName={displayListingName(r.name, r.address, nameCounts)} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" shownGrade={displayedGradeCode(r)} />
             ))}
           </div>
         </div>

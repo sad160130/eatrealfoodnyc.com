@@ -1,7 +1,7 @@
 import { cache } from "react"
 import { prisma } from "./db"
 import { formatMonthYear, latestInspectionDate } from "./inspection-dates"
-import { CURRENT_GRADE_A_WHERE } from "./latest-city-inspection"
+import { currentGradeAWhere } from "./current-grade-a-query"
 
 type GradeWhere = {
   borough?: string
@@ -22,9 +22,10 @@ async function queryGradeStats(where: GradeWhere) {
     is_published: true,
     business_status: "OPERATIONAL" as const,
   }
+  const gradeAWhere = await currentGradeAWhere()
   const [count, gradeA, gradeB, gradeC, dated] = await Promise.all([
     prisma.restaurant.count({ where: published }),
-    prisma.restaurant.count({ where: { ...published, ...CURRENT_GRADE_A_WHERE } }),
+    prisma.restaurant.count({ where: { ...published, ...gradeAWhere } }),
     prisma.restaurant.count({ where: { ...published, inspection_grade: "B" } }),
     prisma.restaurant.count({ where: { ...published, inspection_grade: "C" } }),
     // Stored as M/D/YYYY. String ORDER BY is not chronological

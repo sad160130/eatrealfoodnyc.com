@@ -16,6 +16,7 @@ import FAQSection from "@/components/faq-section"
 import TopicalBreadcrumb from "@/components/topical-breadcrumb"
 import AboutThisData from "@/components/about-this-data"
 import { formatMonthYear, latestInspectionDate } from "@/lib/inspection-dates"
+import { displayedGradeCode } from "@/lib/current-inspection-status"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { HubRecord } from "@/components/hub-record"
 import { hubStamp } from "@/lib/hub-record"
@@ -178,7 +179,7 @@ export async function NeighborhoodDietHub(input: {
       <section className="mx-auto max-w-7xl px-6 py-12">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {restaurants.slice(0, CARD_CAP).map((restaurant) => (
-            <RestaurantCard key={restaurant.slug} restaurant={restaurant} displayName={displayListingName(restaurant.name, restaurant.address, nameCounts)} gradeLinkLabel="NYC DOHMH grade" />
+            <RestaurantCard key={restaurant.slug} restaurant={restaurant} displayName={displayListingName(restaurant.name, restaurant.address, nameCounts)} gradeLinkLabel="NYC DOHMH grade" shownGrade={displayedGradeCode(restaurant)} />
           ))}
         </div>
         {restaurants.length > CARD_CAP && (

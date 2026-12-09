@@ -1,5 +1,5 @@
 import { BOROUGH_MAP } from "@/config/boroughs"
-import { hasPendingReinspection } from "@/lib/latest-city-inspection"
+import { hasPendingReinspection, isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { boroughToSlug, parseDietaryTags, parseTimeToMinutes } from "@/lib/utils"
 import { formatLongDate, latestInspectionDate } from "@/lib/inspection-dates"
 
@@ -40,7 +40,9 @@ export interface BreakfastSourceRow {
   rating: number | null
   reviews: number | null
   inspection_grade: string | null
+  inspection_camis?: string | null
   latest_inspection_date?: string | null
+  latest_inspection_score?: number | null
   inspection_score: number | null
   inspection_date: string | null
   working_hours: string | null
@@ -212,8 +214,18 @@ export function weekdayOpening(raw: string | null | undefined): WeekdayOpening |
   return { days, label: formatted.label, detail: formatted.detail }
 }
 
-function isGradeA(row: { inspection_grade: string | null; latest_inspection_date?: string | null }): boolean {
-  return (row.inspection_grade ?? "").trim().toUpperCase() === "A" && !hasPendingReinspection(row.latest_inspection_date)
+function isGradeA(row: {
+  inspection_grade: string | null
+  latest_inspection_date?: string | null
+  latest_inspection_score?: number | null
+  inspection_score?: number | null
+  inspection_date?: string | null
+  inspection_camis?: string | null
+}): boolean {
+  const raw = (row.inspection_grade ?? "").trim()
+  if (raw.toUpperCase() !== "A") return false
+  if (raw !== "A") return !hasPendingReinspection(row.latest_inspection_date)
+  return isCurrentGradeA(row)
 }
 
 function hasPreferredTag(tags: string | null): boolean {
