@@ -70,6 +70,7 @@ import { formatMonthYear, parseInspectionDate } from "@/lib/inspection-dates"
 import { CallLink, DirectionsLink, OutboundWebsiteLink } from "@/components/tracked-external-link"
 import { formatRestaurantPhone } from "@/lib/phone"
 import { isClosedSlug, pausedNotice } from "@/config/listing-overrides"
+import { OwnerLogoMark } from "@/components/owner-logo"
 
 export const revalidate = 86400
 export const dynamicParams = true
@@ -352,116 +353,119 @@ export default async function RestaurantPage({
 
         {/* Main row: title left, monumental plaque right */}
         <div className="mt-4 flex items-start justify-between gap-6">
-          <div className="min-w-0 flex-1">
-            <h1 className="display-1">
-              {shownName}
-              {restaurant.isVerified && (
-                <span className="ml-3 inline-flex align-middle" style={{ verticalAlign: "0.15em" }}>
-                  <VerifiedBadge />
-                </span>
-              )}
-              {isPartnerStatus(partnerStatus) && (
-                <span className="ml-3 inline-flex align-middle" style={{ verticalAlign: "0.2em" }}>
-                  <PartnerLabel kind={partnerStatus} />
-                </span>
-              )}
-            </h1>
-            {pauseNotice ? (
-              <p
-                className="mt-4 border px-4 py-3 text-base leading-relaxed"
-                style={{ maxWidth: "62ch", borderColor: "var(--hairline)", backgroundColor: "#fff", color: "var(--color-text)" }}
-                role="status"
-              >
-                {pauseNotice}
-              </p>
-            ) : null}
-
-            <p className="mt-4 text-base leading-relaxed" style={{ maxWidth: "62ch", color: "var(--color-text)" }}>
-              {restaurantCapsule({
-                name: restaurant.name,
-                neighborhood: restaurant.neighborhood,
-                borough: restaurant.borough,
-                grade: gradeView.dataGrade || null,
-                statusLabel: gradeView.dataGrade ? null : gradeView.shortLabel,
-                score: restaurant.inspection_score,
-                inspectionDate: restaurant.inspection_date,
-                tags: tags.map(formatDietaryTag),
-                address: restaurant.address,
-                type: restaurant.type,
-                inspectionAttribution: restaurant.inspection_attribution,
-                inspectionCamis: restaurant.inspection_camis,
-                inspectionPermitDba: restaurant.inspection_permit_dba,
-                latestInspectionDate: restaurant.latest_inspection_date,
-                latestInspectionScore: restaurant.latest_inspection_score,
-              })}
-            </p>
-            <p className="mt-2 text-sm" style={{ color: "var(--color-muted)" }}>
-              Data through{" "}
-              <Link href="/about/our-data" className="underline underline-offset-2" style={{ color: "var(--color-jade)" }}>
-                {dataThrough}
-              </Link>
-              .
-            </p>
-            <InspectionGlanceBlock
-              glance={glance}
-              name={restaurant.inspection_permit_dba || restaurant.name}
-              camis={restaurant.inspection_camis}
-              violationLines={series?.latestViolationLines ?? []}
-              recordDate={series?.recordDate ?? null}
-              historyTruncated={series?.truncated ?? false}
-            />
-            <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2" style={{ maxWidth: "62ch" }}>
-              <div>
-                <dt className="eyebrow">Grade</dt>
-                <dd>
-                  {gradeView.shortLabel}
-                  {gradeView.dataGrade && (
-                    <>
-                      {" "}
-                      <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} label={gradeFactLabel} />
-                    </>
-                  )}
-                  {gradeView.dataGrade !== "A" ? <span className="mt-1 block">{gradeView.explanation}</span> : null}
-                  {current.pendingLine ? <span className="mt-1 block">{current.pendingLine}</span> : null}
-                  {hostKitchen && (
-                    <span className="mt-1 block" style={{ color: "var(--color-muted)" }}>
-                      inspected under host kitchen permit
-                    </span>
-                  )}
-                </dd>
-              </div>
-              <div>
-                <dt className="eyebrow">Score</dt>
-                <dd>{scoreShown ?? "Not matched"}</dd>
-              </div>
-              <div>
-                <dt className="eyebrow">Inspection date</dt>
-                <dd>{(figuresMatch ? inspectionFact(restaurant.inspection_date) : current.dateIso) ?? "Not matched"}</dd>
-              </div>
-              <div>
-                <dt className="eyebrow">Address</dt>
-                <dd>{restaurant.address || "Not on file"}</dd>
-              </div>
-            </dl>
-
-            {/* Subtitle: neighborhood · borough · price */}
-            <p className="dek mt-3" style={{ color: "var(--color-text)" }}>
-              {[
-                restaurant.neighborhood,
-                restaurant.borough,
-                priceLabel || price,
-              ]
-                .filter(Boolean)
-                .map((piece, i, arr) => (
-                  <span key={`${piece}-${i}`}>
-                    {piece}
-                    {i < arr.length - 1 && (
-                      <span aria-hidden="true" className="mx-2" style={{ color: "var(--color-muted)" }}>·</span>
-                    )}
+          <div className="flex min-w-0 flex-1 items-start gap-4">
+            <OwnerLogoMark slug={restaurant.slug} priority />
+            <div className="min-w-0 flex-1">
+              <h1 className="display-1">
+                {shownName}
+                {restaurant.isVerified && (
+                  <span className="ml-3 inline-flex align-middle" style={{ verticalAlign: "0.15em" }}>
+                    <VerifiedBadge />
                   </span>
-                ))}
-            </p>
-            <PartnerDisclosure kind={partnerStatus} />
+                )}
+                {isPartnerStatus(partnerStatus) && (
+                  <span className="ml-3 inline-flex align-middle" style={{ verticalAlign: "0.2em" }}>
+                    <PartnerLabel kind={partnerStatus} />
+                  </span>
+                )}
+              </h1>
+              {pauseNotice ? (
+                <p
+                  className="mt-4 border px-4 py-3 text-base leading-relaxed"
+                  style={{ maxWidth: "62ch", borderColor: "var(--hairline)", backgroundColor: "#fff", color: "var(--color-text)" }}
+                  role="status"
+                >
+                  {pauseNotice}
+                </p>
+              ) : null}
+
+              <p className="mt-4 text-base leading-relaxed" style={{ maxWidth: "62ch", color: "var(--color-text)" }}>
+                {restaurantCapsule({
+                  name: restaurant.name,
+                  neighborhood: restaurant.neighborhood,
+                  borough: restaurant.borough,
+                  grade: gradeView.dataGrade || null,
+                  statusLabel: gradeView.dataGrade ? null : gradeView.shortLabel,
+                  score: restaurant.inspection_score,
+                  inspectionDate: restaurant.inspection_date,
+                  tags: tags.map(formatDietaryTag),
+                  address: restaurant.address,
+                  type: restaurant.type,
+                  inspectionAttribution: restaurant.inspection_attribution,
+                  inspectionCamis: restaurant.inspection_camis,
+                  inspectionPermitDba: restaurant.inspection_permit_dba,
+                  latestInspectionDate: restaurant.latest_inspection_date,
+                  latestInspectionScore: restaurant.latest_inspection_score,
+                })}
+              </p>
+              <p className="mt-2 text-sm" style={{ color: "var(--color-muted)" }}>
+                Data through{" "}
+                <Link href="/about/our-data" className="underline underline-offset-2" style={{ color: "var(--color-jade)" }}>
+                  {dataThrough}
+                </Link>
+                .
+              </p>
+              <InspectionGlanceBlock
+                glance={glance}
+                name={restaurant.inspection_permit_dba || restaurant.name}
+                camis={restaurant.inspection_camis}
+                violationLines={series?.latestViolationLines ?? []}
+                recordDate={series?.recordDate ?? null}
+                historyTruncated={series?.truncated ?? false}
+              />
+              <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2" style={{ maxWidth: "62ch" }}>
+                <div>
+                  <dt className="eyebrow">Grade</dt>
+                  <dd>
+                    {gradeView.shortLabel}
+                    {gradeView.dataGrade && (
+                      <>
+                        {" "}
+                        <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} label={gradeFactLabel} />
+                      </>
+                    )}
+                    {gradeView.dataGrade !== "A" ? <span className="mt-1 block">{gradeView.explanation}</span> : null}
+                    {current.pendingLine ? <span className="mt-1 block">{current.pendingLine}</span> : null}
+                    {hostKitchen && (
+                      <span className="mt-1 block" style={{ color: "var(--color-muted)" }}>
+                        inspected under host kitchen permit
+                      </span>
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="eyebrow">Score</dt>
+                  <dd>{scoreShown ?? "Not matched"}</dd>
+                </div>
+                <div>
+                  <dt className="eyebrow">Inspection date</dt>
+                  <dd>{(figuresMatch ? inspectionFact(restaurant.inspection_date) : current.dateIso) ?? "Not matched"}</dd>
+                </div>
+                <div>
+                  <dt className="eyebrow">Address</dt>
+                  <dd>{restaurant.address || "Not on file"}</dd>
+                </div>
+              </dl>
+
+              {/* Subtitle: neighborhood · borough · price */}
+              <p className="dek mt-3" style={{ color: "var(--color-text)" }}>
+                {[
+                  restaurant.neighborhood,
+                  restaurant.borough,
+                  priceLabel || price,
+                ]
+                  .filter(Boolean)
+                  .map((piece, i, arr) => (
+                    <span key={`${piece}-${i}`}>
+                      {piece}
+                      {i < arr.length - 1 && (
+                        <span aria-hidden="true" className="mx-2" style={{ color: "var(--color-muted)" }}>·</span>
+                      )}
+                    </span>
+                  ))}
+              </p>
+              <PartnerDisclosure kind={partnerStatus} />
+            </div>
           </div>
 
           {/* The subject anchor — monumental plaque echoing the DOHMH inspection placard */}

@@ -35,7 +35,29 @@ assert(!listed.includes(">Grade A<"), "neutral badge does not print Grade A")
 const snippet = badgeSnippet("dirt-candy", "grade-a")
 assert(snippet.includes('href="https://www.eatrealfoodnyc.com/restaurants/dirt-candy?ref=badge"'), "snippet links to the listing")
 assert(snippet.includes('src="https://www.eatrealfoodnyc.com/badge/dirt-candy.svg"'), "snippet loads the svg")
+assert(!snippet.includes("/logos/"), "a listing without a logo embed stays the badge only")
 assert(!snippet.includes("nofollow"), "snippet does not nofollow our own page")
+
+const withLogo = badgeSnippet("soom-soom-formerly-tamam", "grade-a", {
+  src: "/logos/soom-soom.jpg",
+  alt: "Soom Soom logo",
+})
+assert(withLogo.includes('src="https://www.eatrealfoodnyc.com/logos/soom-soom.jpg"'), "logo embed uses the absolute logo url")
+assert(withLogo.includes('alt="Soom Soom logo"'), "logo embed keeps the owner alt text")
+assert(withLogo.includes('width="64"') && withLogo.includes('height="64"'), "logo embed sets width and height")
+assert(withLogo.includes("border-radius:50%"), "logo embed is rounded")
+assert(withLogo.includes('src="https://www.eatrealfoodnyc.com/badge/soom-soom-formerly-tamam.svg"'), "logo embed still loads the badge svg")
+const quoted = badgeSnippet("dirt-candy", "listed", { src: "/logos/a.jpg", alt: 'Say "hi" & co' })
+assert(quoted.includes("Say &quot;hi&quot; &amp; co"), "logo alt is escaped")
+assert(badgeSnippet("dirt-candy", "listed", { src: "https://cdn.example.com/a.jpg", alt: "Mark" }).includes('src="https://cdn.example.com/a.jpg"'), "an absolute logo url is kept")
+
+const listingPage = readFileSync(new URL("../app/restaurants/[slug]/page.tsx", import.meta.url), "utf8")
+const badgePage = readFileSync(new URL("../app/restaurants/[slug]/badge/page.tsx", import.meta.url), "utf8")
+const mark = readFileSync(new URL("../components/owner-logo.tsx", import.meta.url), "utf8")
+assert(!listingPage.includes("soom-soom") && !badgePage.includes("soom-soom") && !mark.includes("soom-soom"), "logo components stay generic")
+assert(listingPage.includes("OwnerLogoMark"), "the listing renders an owner logo when one is on file")
+assert(badgePage.includes("OwnerLogoMark"), "the badge page previews an owner logo when one is on file")
+assert(badgePage.includes("badgeSnippet(restaurant.slug, kind, logo)"), "the badge embed receives the owner logo")
 
 assert(validateClaim({ restaurantSlug: "dirt-candy", name: "Ada", role: "Owner", email: "ada@example.com", phone: "2125550100" }) === null, "a complete claim is valid")
 assert(validateClaim({ restaurantSlug: "", name: "Ada", role: "Owner", email: "ada@example.com", phone: "2125550100" }) === "missing", "a claim needs a restaurant")
