@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { placeIntro, pluralVerb } from "../lib/hub-copy"
+import { placeFaqs, placeIntro, pluralVerb } from "../lib/hub-copy"
+import { ANCHOR_TEXT } from "../lib/internal-links"
 import { hubOpening } from "../lib/hub-record"
 
 assert.equal(pluralVerb(1, "holds", "hold"), "holds")
@@ -33,6 +34,33 @@ const oneEach = placeIntro({
 }).join(" ")
 assert.match(oneEach, /1 of 3 with an A, B, or C holds Grade A/)
 assert.match(oneEach, /1 holds Grade B and 1 holds Grade C/)
+
+const bronxIntro = placeIntro({
+  place: "Bronx",
+  count: 40,
+  gradeA: 30,
+  gradeB: 2,
+  gradeC: 1,
+  latestMonth: null,
+  diets: [],
+}).join(" ")
+assert.match(bronxIntro, /^the Bronx has 40/)
+assert.doesNotMatch(bronxIntro, /in Bronx\b/)
+const bronxFaqs = placeFaqs({
+  place: "Bronx",
+  count: 40,
+  gradeA: 30,
+  graded: 33,
+  topNeighborhood: { name: "Mott Haven", count: 8 },
+  diets: [{ label: "Vegan", count: 3 }],
+})
+const bronxFaqText = bronxFaqs.map((faq) => `${faq.question} ${faq.answer}`).join("\n")
+assert.match(bronxFaqText, /in the Bronx/)
+assert.doesNotMatch(bronxFaqText, /in Bronx\b/)
+assert.match(bronxFaqText, /Which Bronx neighborhood/)
+assert.doesNotMatch(bronxFaqText, /Which the Bronx/)
+assert.equal(ANCHOR_TEXT.boroughHub("Bronx"), "healthy restaurants in the Bronx")
+assert.equal(ANCHOR_TEXT.boroughHub("Brooklyn"), "healthy restaurants in Brooklyn")
 
 const directory = hubOpening({
   place: "Williamsburg, Brooklyn",

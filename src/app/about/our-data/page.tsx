@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return pageMeta({
     path: "/about/our-data",
     title: "Our Data — NYC Restaurant Health Inspection Grades",
-    description: `How Eat Real Food NYC sources, verifies, and scores ${restaurants.toLocaleString()} published restaurants using NYC Health Department data, Google Maps listings, and AI-assisted dietary tagging.`,
+    description: `How Eat Real Food NYC sources, verifies, and scores ${restaurants.toLocaleString()} published restaurants using NYC Health Department data and dietary tags.`,
   })
 }
 

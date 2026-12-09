@@ -83,14 +83,14 @@ export function gradePendingDateModified(recordDay: string | null, editorial = G
 }
 
 /** Dataset for the borough CSV. Counts stay out of the schema; they are computed at render. */
-export function gradePendingDatasetJsonLd(data: GradePendingOpenData, pageUrl: string) {
+export function gradePendingDatasetJsonLd(data: GradePendingOpenData, pageUrl: string, dateModified?: string) {
   return {
     "@context": "https://schema.org",
     "@type": "Dataset",
     name: "NYC restaurants with a grade Z row, by borough",
     description: `Distinct restaurants (CAMIS) with a grade Z row in NYC Open Data dataset ${data.datasetId}, by month and borough, for ${data.year}. Record date ${data.recordDateLabel}. The five boroughs add up to the citywide month count.`,
     url: pageUrl,
-    dateModified: gradePendingDateModified(data.recordDay),
+    dateModified: dateModified ?? gradePendingDateModified(data.recordDay),
     creator: { "@type": "Organization", name: "Eat Real Food NYC", url: "https://www.eatrealfoodnyc.com" },
     license: GRADE_PENDING_CC_BY_URL,
     isBasedOn: dohmhInspectionDataset(data.datasetId),

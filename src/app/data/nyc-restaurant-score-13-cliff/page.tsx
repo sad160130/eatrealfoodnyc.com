@@ -23,7 +23,7 @@ const PATH = "/data/nyc-restaurant-score-13-cliff"
 const CSV = SCORE_CLIFF_CSV_PATH
 const TITLE = SCORE_CLIFF_TITLE
 const at = (points: number) => score.histogram.find((row) => row.score === points)?.n ?? 0
-const DESCRIPTION = `Record date ${score.recordDateLabel}: ${score.n.toLocaleString("en-US")} unique 2026 initial inspections. ${at(12).toLocaleString("en-US")} scored 12, ${at(13).toLocaleString("en-US")} scored 13, ${at(14).toLocaleString("en-US")} scored 14, and ${at(15).toLocaleString("en-US")} scored 15. NYC Open Data ${score.datasetId}.`
+const DESCRIPTION = `Record date ${score.recordDateLabel}: ${score.n.toLocaleString("en-US")} unique 2026 initial inspections. ${at(12).toLocaleString("en-US")} scored 12, ${at(13).toLocaleString("en-US")} scored 13, ${at(14).toLocaleString("en-US")} scored 14, ${at(15).toLocaleString("en-US")} scored 15. NYC Open Data ${score.datasetId}.`
 
 export const metadata: Metadata = {
   title: "NYC inspection score 13 cliff",

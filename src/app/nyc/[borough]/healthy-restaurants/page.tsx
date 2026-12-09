@@ -77,7 +77,7 @@ export async function generateMetadata({
       description,
       url: canonicalUrl,
       type: "website",
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `Healthy Restaurants in ${name}, NYC` }],
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `Healthy Restaurants in ${spokenBorough(name)}, NYC` }],
     },
     robots: { index: true, follow: true },
   }
@@ -169,8 +169,8 @@ export default async function BoroughPage({
 
   const itemListJsonLd = {
     ...buildHubItemList({
-      name: `Healthy Restaurants in ${boroughName}, NYC`,
-      description: `${totalCount} healthy restaurants across ${scorecard.neighborhoods.length} neighborhoods in ${boroughName}, with NYC health inspection grades and dietary filters.`,
+      name: `Healthy Restaurants in ${spokenBorough(boroughName)}, NYC`,
+      description: `${totalCount} healthy restaurants across ${scorecard.neighborhoods.length} neighborhoods in ${spokenBorough(boroughName)}, with NYC health inspection grades and dietary filters.`,
       siteUrl,
       restaurants: restaurants.slice(0, 20),
     }),
@@ -184,8 +184,8 @@ export default async function BoroughPage({
   const datasetJsonLd = {
     "@context": "https://schema.org",
     "@type": "Dataset",
-    name: `Healthy Restaurants in ${boroughName}, NYC — Health Grade Data`,
-    description: `Health inspection grades, dietary certifications, and restaurant data for ${totalCount} healthy restaurants across ${scorecard.neighborhoods.length} neighborhoods in ${boroughName}, New York City. Sourced from NYC DOHMH Open Data.`,
+    name: `Healthy Restaurants in ${spokenBorough(boroughName)}, NYC — Health Grade Data`,
+    description: `Health inspection grades, dietary certifications, and restaurant data for ${totalCount} healthy restaurants across ${scorecard.neighborhoods.length} neighborhoods in ${spokenBorough(boroughName)}, New York City. Sourced from NYC DOHMH Open Data.`,
     url: `${siteUrl}/nyc/${boroughSlug}/healthy-restaurants`,
     creator: { "@type": "Organization", name: "Eat Real Food NYC", url: siteUrl },
     license: "https://creativecommons.org/licenses/by/4.0/",
@@ -284,7 +284,7 @@ export default async function BoroughPage({
                   color: "var(--color-text)",
                 }}
               >
-                {`${gradeARate}% of the ${totalCount.toLocaleString("en-US")} published listings in ${boroughName} hold Grade A. That share includes listings with no letter, which are not Grade A.`}
+                {`${gradeARate}% of the ${totalCount.toLocaleString("en-US")} published listings in ${spokenBorough(boroughName)} hold Grade A. That share includes listings with no letter, which are not Grade A.`}
               </p>
             </aside>
           )}
@@ -374,7 +374,7 @@ export default async function BoroughPage({
                       color: "var(--color-text)",
                     }}
                   >
-                    A note on order. Neighborhoods are sorted by restaurant count, not quality. Some of the best spots in {boroughName} are in smaller neighborhoods most guides skip entirely.
+                    A note on order. Neighborhoods are sorted by restaurant count, not quality. Some of the best spots in {spokenBorough(boroughName)} are in smaller neighborhoods most guides skip entirely.
                   </p>
                 </aside>
               )}
@@ -570,7 +570,7 @@ export default async function BoroughPage({
             maxWidth: "62ch",
           }}
         >
-          This page lists every published healthy restaurant in {boroughName} from our directory of {totalCount.toLocaleString()} verified NYC establishments. Each listing shows the official NYC Department of Health inspection grade, dietary certifications, and community ratings.
+          This page lists every published healthy restaurant in {spokenBorough(boroughName)} from our directory of {totalCount.toLocaleString()} verified NYC establishments. Each listing shows the official NYC Department of Health inspection grade, dietary certifications, and community ratings.
         </p>
         <p
           className="mb-4"
@@ -656,8 +656,8 @@ export default async function BoroughPage({
       {/* ─── FAQ ─── */}
       <FAQSection
         faqs={boroughFaqList}
-        heading={`Healthy restaurants in ${boroughName}`}
-        subheading={`Counts from the published ${boroughName} listings.`}
+        heading={`Healthy restaurants in ${spokenBorough(boroughName)}`}
+        subheading={`Counts from the published listings in ${spokenBorough(boroughName)}.`}
       />
 
       <div className="border-t px-6 py-16" style={{ borderTopColor: "var(--hairline)", backgroundColor: "var(--color-cream)" }}>

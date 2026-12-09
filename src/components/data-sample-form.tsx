@@ -8,7 +8,7 @@ import {
   DATA_SAMPLE_NOTE,
   type DataSampleSource,
 } from "@/lib/data-sample-copy"
-import { DATA_SAMPLE_HONEYPOT_FIELD } from "@/lib/form-trap"
+import { DATA_SAMPLE_HONEYPOT_FIELD, repairFormStartedAt } from "@/lib/form-trap"
 
 const fieldClass = "h-11 rounded-md border bg-white px-3 font-normal"
 
@@ -53,9 +53,17 @@ export default function DataSampleForm({
     setPhase("submitting")
     setError("")
     try {
+      const formData = new FormData(event.currentTarget)
+      const rawStarted = formData.get("started_at")
+      const current = typeof rawStarted === "string" ? rawStarted : ""
+      const repaired = repairFormStartedAt(current)
+      if (repaired !== current) {
+        formData.set("started_at", repaired)
+        setStartedAt(repaired)
+      }
       const response = await fetch("/api/data-sample", {
         method: "POST",
-        body: new FormData(event.currentTarget),
+        body: formData,
         headers: { Accept: "application/json" },
       })
       const payload = (await response.json().catch(() => null)) as { ok?: boolean; sample?: string; error?: string } | null

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { GUIDES } from "../config/guides"
+import bestRatedData from "../data/best-rated-restaurants"
 import { CITYWIDE_RESTAURANT_GRADES } from "../data/citywide-restaurant-grades"
 import { percentOneDecimal } from "../lib/citywide-grades"
 import { calorieMenuParts, lowCalorieNearMeFaqs, NYC_CALORIE_MENU_ANSWER } from "../lib/hub-copy"
@@ -172,8 +174,7 @@ for (const guide of GUIDES) {
   const description = GUIDE_DESCRIPTIONS[guide.slug]
   if (!description) continue
   assert.equal(guide.description, description, `${guide.slug} description drifted`)
-  const descriptionLimit = guide.slug === "how-to-choose-clean-eating-restaurants-manhattan" ? 163 : DESCRIPTION_MAX
-  assert.ok(description.length <= descriptionLimit, `${guide.slug} description ${description.length}`)
+  assert.ok(description.length <= DESCRIPTION_MAX, `${guide.slug} description ${description.length}`)
   assert.ok(!/every (restaurant|spot|listing) verified/i.test(description), description)
 }
 
@@ -694,6 +695,28 @@ const puraCounts = new Map([["Pura Vida Miami", 2]])
 assert.equal(displayListingName("Pura Vida Miami", "65 Bleecker St, New York, NY 10012", puraCounts), "Pura Vida Miami, 65 Bleecker St")
 assert.equal(displayListingName("Pura Vida Miami", "98 Kenmare St, New York, NY 10012", puraCounts), "Pura Vida Miami, 98 Kenmare St")
 assert.equal(displayListingName("Solo Cafe", "1 Main St, New York, NY 10001", puraCounts), "Solo Cafe")
+
+const bestTitle = `NYC's Best-Rated Healthy Restaurants 2026 — ${bestRatedData.summary.total} Spots`
+const bestDescription = `${bestRatedData.summary.total.toLocaleString("en-US")} restaurants in this ranking are rated ${bestRatedData.algorithm.qualifyingRating} or higher from community reviews. Not the directory size. Grade A is a food-safety grade, not a health claim.`
+const bestRatedPage = readFileSync(new URL("../app/data/best-rated-restaurants/page.tsx", import.meta.url), "utf8")
+assert.match(bestRatedPage, /const PAGE_TITLE = `NYC's Best-Rated Healthy Restaurants 2026 — \$\{bestRatedData\.summary\.total\} Spots`/)
+assert.match(bestRatedPage, /Not the directory size/)
+assert.ok(bestTitle.startsWith("NYC's Best-Rated Healthy Restaurants"))
+assert.ok(bestTitle.length <= TITLE_MAX, `${bestTitle.length}: ${bestTitle}`)
+assert.ok(bestDescription.startsWith(`${bestRatedData.summary.total.toLocaleString("en-US")} restaurants in this ranking are rated`))
+assert.ok(bestDescription.length <= DESCRIPTION_MAX, `${bestDescription.length}: ${bestDescription}`)
+
+const guidesPage = readFileSync(new URL("../app/guides/page.tsx", import.meta.url), "utf8")
+const guidesDescription = guidesPage.match(/In-depth guides for health-conscious diners in NYC\.[^"]+/)?.[0] ?? ""
+assert.ok(guidesDescription.startsWith("In-depth guides for health-conscious diners in NYC"))
+assert.ok(guidesDescription.length <= DESCRIPTION_MAX, `${guidesDescription.length}: ${guidesDescription}`)
+
+const ourData = readFileSync(new URL("../app/about/our-data/page.tsx", import.meta.url), "utf8")
+assert.match(ourData, /How Eat Real Food NYC sources, verifies, and scores/)
+for (const count of [2212, 9999]) {
+  const description = `How Eat Real Food NYC sources, verifies, and scores ${count.toLocaleString("en-US")} published restaurants using NYC Health Department data and dietary tags.`
+  assert.ok(description.length <= DESCRIPTION_MAX, `${description.length}: ${description}`)
+}
 
 console.log("seo title tests passed")
 for (const guide of GUIDES) {

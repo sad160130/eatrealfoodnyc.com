@@ -29,6 +29,7 @@ assert.match(text, /Not affiliated with Eat Real \(eatreal\.org\) or Eat Real Ha
 assert.match(text, /free for diners/)
 assert.match(text, /Payment never changes a restaurant's official NYC DOHMH grade/)
 assert.match(text, /data\/nyc-restaurant-pest-report/)
+assert.equal((text.match(/nyc-restaurant-pest-report/g) ?? []).length, 1)
 const withTracked = buildLlmsTxt({
   published: 2212,
   gradeA: 1227,

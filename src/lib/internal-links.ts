@@ -1,8 +1,8 @@
-import { boroughToSlug, neighborhoodToSlug, formatDietaryTag, parseDietaryTags } from "./utils"
+import { boroughToSlug, neighborhoodToSlug, formatDietaryTag, parseDietaryTags, spokenBorough } from "./utils"
 import { hasBuiltHub } from "./neighborhood-hubs"
 
 export const ANCHOR_TEXT = {
-  boroughHub: (borough: string) => `healthy restaurants in ${borough}`,
+  boroughHub: (borough: string) => `healthy restaurants in ${spokenBorough(borough)}`,
   neighborhoodHub: (neighborhood: string, borough: string) => `healthy restaurants in ${neighborhood}, ${borough}`,
   dietHub: (dietLabel: string) => `${dietLabel.toLowerCase()} restaurants in NYC`,
   healthGrades: "NYC restaurant health inspection grades",

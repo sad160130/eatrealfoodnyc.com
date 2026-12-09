@@ -1,4 +1,9 @@
 import { FOOD_SAFETY_SENTENCE } from "./nta-grade-share"
+import { spokenBorough } from "./utils"
+
+function spokenPlace(place: string, borough?: string): string {
+  return borough ? `${place}, ${spokenBorough(borough)}` : spokenBorough(place)
+}
 
 export type HubFaq = { question: string; answer: string }
 
@@ -27,7 +32,7 @@ export function placeIntro(input: {
   diets: Array<{ label: string; count: number }>
   neighborhoodCount?: number
 }): string[] {
-  const where = input.borough ? `${input.place}, ${input.borough}` : input.place
+  const where = spokenPlace(input.place, input.borough)
   const graded = input.gradeA + input.gradeB + input.gradeC
   const paragraphs: string[] = []
   const first: string[] = []
@@ -64,7 +69,7 @@ export function placeFaqs(input: {
   topNeighborhood?: { name: string; count: number } | null
   diets: Array<{ label: string; count: number }>
 }): HubFaq[] {
-  const where = input.borough ? `${input.place}, ${input.borough}` : input.place
+  const where = spokenPlace(input.place, input.borough)
   const faqs: HubFaq[] = [
     {
       question: `How many healthy restaurants are listed in ${where}?`,
@@ -74,20 +79,20 @@ export function placeFaqs(input: {
   if (input.graded > 0 && input.gradeA > 0) {
     const aShare = share(input.gradeA, input.graded)
     faqs.push({
-      question: `How many restaurants in ${input.place} hold Grade A?`,
+      question: `How many restaurants in ${where} hold Grade A?`,
       answer: `${n(input.gradeA)} of ${n(input.graded)} listings with an A, B, or C ${pluralVerb(input.gradeA, "holds", "hold")} Grade A${aShare ? ` (${aShare} of graded listings)` : ""}. Listings without a letter are not counted as Grade A.`,
     })
   }
   if (input.topNeighborhood && input.topNeighborhood.count > 0) {
     faqs.push({
       question: `Which ${input.place} neighborhood has the most published listings?`,
-      answer: `${input.topNeighborhood.name} has ${n(input.topNeighborhood.count)} published listings, the most of any neighborhood in ${input.place} in this directory.`,
+      answer: `${input.topNeighborhood.name} has ${n(input.topNeighborhood.count)} published listings, the most of any neighborhood in ${where} in this directory.`,
     })
   }
   for (const diet of input.diets.filter((diet) => diet.count > 0).slice(0, 3)) {
     faqs.push({
-      question: `How many ${diet.label.toLowerCase()} restaurants are listed in ${input.place}?`,
-      answer: `${n(diet.count)} published ${diet.count === 1 ? "listing carries" : "listings carry"} the ${diet.label.toLowerCase()} tag in ${input.place}.`,
+      question: `How many ${diet.label.toLowerCase()} restaurants are listed in ${where}?`,
+      answer: `${n(diet.count)} published ${diet.count === 1 ? "listing carries" : "listings carry"} the ${diet.label.toLowerCase()} tag in ${where}.`,
     })
   }
   return faqs

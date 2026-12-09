@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMeta({
   path: "/guides",
   title: "NYC Healthy Dining Guides",
   description:
-    "In-depth guides for health-conscious diners in NYC. Learn about health inspection grades, dietary options, neighborhood rankings, and how to find the best healthy restaurants.",
+    "In-depth guides for health-conscious diners in NYC. Health inspection grades, dietary options, and neighborhood rankings.",
 })
 
 export default async function GuidesPage() {
