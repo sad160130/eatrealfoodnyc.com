@@ -63,6 +63,13 @@ function articleFor(word: string): "a" | "an" {
   return /^[aeiou]/i.test(word) ? "an" : "a"
 }
 
+/** Cuisine from the listing type. A bare "restaurant" is not a cuisine. */
+function cuisineKind(type: string | null): string {
+  const trimmed = type?.trim() ?? ""
+  if (!trimmed || /^restaurants?$/i.test(trimmed)) return ""
+  return trimmed.replace(/\s+restaurants?$/i, "")
+}
+
 /**
  * Answer-first listing opening. Name, cuisine, street address, and
  * neighborhood come from the listing. The grade sentence uses the matched
@@ -75,7 +82,7 @@ export function officialListingOpening(input: {
   address: string | null
   facts: OfficialGradeFacts
 }): string {
-  const cuisine = input.type?.trim().replace(/\s+restaurant$/i, "") ?? ""
+  const cuisine = cuisineKind(input.type)
   const address = input.address?.trim() ?? ""
   const grade = `holds an official NYC DOHMH Grade ${input.facts.grade} (score ${input.facts.score}, inspected ${input.facts.dateLong})`
   if (cuisine && address) {

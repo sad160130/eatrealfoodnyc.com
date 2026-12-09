@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { CLAIM_DIET_TAGS, CLAIM_FIXES } from "@/lib/claim-submission"
-import { CLAIM_HONEYPOT_FIELD } from "@/lib/form-trap"
+import { CLAIM_HONEYPOT_FIELD, repairFormStartedAt } from "@/lib/form-trap"
 
 type Match = { slug: string; name: string; neighborhood: string | null }
 
@@ -37,6 +37,12 @@ export default function ClaimForm({
     setStatus("submitting")
     setErrorMsg("")
     const form = new FormData(event.currentTarget)
+    const rawStarted = String(form.get("started_at") ?? "")
+    const startedAtValue = repairFormStartedAt(rawStarted)
+    if (startedAtValue !== rawStarted) {
+      form.set("started_at", startedAtValue)
+      setStartedAt(startedAtValue)
+    }
     const fixes = CLAIM_FIXES.filter((fix) => form.get(`fix_${fix}`) === "yes")
     const dietTags = CLAIM_DIET_TAGS.filter((tag) => form.get(`diet_${tag}`) === "yes")
     const response = await fetch("/api/claim-listing", {
@@ -50,7 +56,7 @@ export default function ClaimForm({
         phone: String(form.get("phone") ?? ""),
         notes: String(form.get("notes") ?? ""),
         [CLAIM_HONEYPOT_FIELD]: String(form.get(CLAIM_HONEYPOT_FIELD) ?? ""),
-        started_at: String(form.get("started_at") ?? ""),
+        started_at: startedAtValue,
         fixes,
         dietTags,
       }),

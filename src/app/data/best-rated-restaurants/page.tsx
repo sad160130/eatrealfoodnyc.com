@@ -25,15 +25,16 @@ import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 import { DataSectionLink } from "@/components/data-section-link"
 
 const REPORT_URL = "https://www.eatrealfoodnyc.com/data/best-rated-restaurants"
-const PAGE_DESCRIPTION = `${bestRatedData.summary.total.toLocaleString("en-US")} restaurants in this ranking are rated ${bestRatedData.algorithm.qualifyingRating} or higher from community reviews. That ranking is not the size of the directory. Grade A is a food-safety grade, not a health claim.`
+const PAGE_TITLE = `NYC's Best-Rated Healthy Restaurants 2026 — ${bestRatedData.summary.total} Spots`
+const PAGE_DESCRIPTION = `${bestRatedData.summary.total.toLocaleString("en-US")} restaurants in this ranking are rated ${bestRatedData.algorithm.qualifyingRating} or higher from community reviews. Not the directory size. Grade A is a food-safety grade, not a health claim.`
 
 export const metadata: Metadata = {
-  title: `NYC's Best-Rated Healthy Restaurants 2026 — ${bestRatedData.summary.total} Top-Rated Spots`,
+  title: PAGE_TITLE,
   description: PAGE_DESCRIPTION,
   alternates: { canonical: getCanonicalUrl("/data/best-rated-restaurants") },
   robots: { index: true, follow: true },
   openGraph: {
-    title: `NYC's Best-Rated Healthy Restaurants 2026 — ${bestRatedData.summary.total} Top-Rated Spots`,
+    title: PAGE_TITLE,
     description: PAGE_DESCRIPTION,
     type: "article",
     url: REPORT_URL,
@@ -236,7 +237,7 @@ export default async function BestRatedRestaurantsPage() {
       },
       {
         "@type": "Article",
-        headline: `NYC's Best-Rated Healthy Restaurants 2026 — ${summary.total} Top-Rated Spots`,
+        headline: PAGE_TITLE,
         description: PAGE_DESCRIPTION,
         url: REPORT_URL,
         author: { "@type": "Organization", name: "Eat Real Food NYC" },

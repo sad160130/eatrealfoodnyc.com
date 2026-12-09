@@ -17,9 +17,12 @@ import {
   histogramWhere,
   methodologyQuery,
 } from "../lib/score-cliff-export"
-import { TITLE_MAX } from "../lib/seo-titles"
+import { DESCRIPTION_MAX, TITLE_MAX } from "../lib/seo-titles"
 import { extractJsonLd, validateJsonLd } from "../lib/validate-jsonld"
 
+assert.equal(typeof metadata.description, "string")
+assert.ok(String(metadata.description).startsWith("Record date "))
+assert.ok(String(metadata.description).length <= DESCRIPTION_MAX, String(metadata.description).length)
 assert.equal(score.n, 14731)
 assert.equal(score.computedOn, "2026-11-25")
 assert.equal(score.histogram.length, 31)

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import Link from "next/link"
-import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
+import { boroughToSlug, neighborhoodToSlug, spokenBorough } from "@/lib/utils"
 import {
   MIN_GRADED_LISTINGS_FOR_RATE_LEADER,
   type BoroughScorecard,
@@ -87,7 +87,7 @@ export default function NeighborhoodScorecard({
             {n(scorecard.neighborhoods.length)}
           </p>
           <p className="mt-2 text-xs" style={{ color: "var(--color-muted)" }}>
-            in {borough}
+            in {spokenBorough(borough)}
           </p>
         </StatTile>
 
@@ -182,7 +182,7 @@ export default function NeighborhoodScorecard({
                 —
               </p>
               <p className="mt-2 text-xs" style={{ color: "var(--color-muted)" }}>
-                No hidden gems in {borough}.
+                No hidden gems in {spokenBorough(borough)}.
               </p>
             </>
           )}

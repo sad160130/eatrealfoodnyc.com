@@ -17,8 +17,8 @@ assert.equal(guide.updatedDate, "2026-12-02")
 assert.equal(guide.title, "How to Choose a Clean-Eating Restaurant in Manhattan: Guide + Verified Grade A Reviews (2026)")
 assert.equal(CLEAN_EATING_MANHATTAN_GUIDE_TITLE.length, 59)
 assert.ok(CLEAN_EATING_MANHATTAN_GUIDE_TITLE.length <= TITLE_MAX)
-assert.equal(CLEAN_EATING_MANHATTAN_GUIDE_DESCRIPTION.length, 163)
-assert.ok(CLEAN_EATING_MANHATTAN_GUIDE_DESCRIPTION.length > DESCRIPTION_MAX)
+assert.ok(CLEAN_EATING_MANHATTAN_GUIDE_DESCRIPTION.startsWith("How to judge a Manhattan clean-eating restaurant"))
+assert.ok(CLEAN_EATING_MANHATTAN_GUIDE_DESCRIPTION.length <= DESCRIPTION_MAX, String(CLEAN_EATING_MANHATTAN_GUIDE_DESCRIPTION.length))
 
 const meta = pageMeta({
   path: `/guides/${SLUG}`,

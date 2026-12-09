@@ -28,7 +28,7 @@ import {
   type SampleSourceRow,
 } from "../lib/data-sample"
 import { dataSampleMessage, sendDataSampleEmail } from "../lib/data-sample-mail"
-import { DATA_SAMPLE_HONEYPOT_FIELD, FORM_MIN_SUBMIT_MS, honeypotFieldIsOpaque } from "../lib/form-trap"
+import { DATA_SAMPLE_HONEYPOT_FIELD, FORM_CLOCK_SKEW_MS, FORM_MAX_SUBMIT_MS, FORM_MIN_SUBMIT_MS, honeypotFieldIsOpaque, repairFormStartedAt } from "../lib/form-trap"
 
 function assert(condition: boolean, message: string) {
   if (!condition) throw new Error(message)
@@ -233,14 +233,65 @@ const honeypot = validateDataSampleRequest({
   now,
 })
 assert(!honeypot.ok && honeypot.reason === "honeypot", "a filled honeypot is rejected before the email check")
-const tooFast = validateDataSampleRequest({
+assert(FORM_MIN_SUBMIT_MS === 0, "a sample request has no minimum wait")
+assert(FORM_MAX_SUBMIT_MS === 7 * 24 * 60 * 60 * 1000, "a sample stamp stays valid for 7 days")
+assert(FORM_CLOCK_SKEW_MS === 60 * 60 * 1000, "a sample clock may be up to an hour ahead")
+const sameMs = validateDataSampleRequest({
   email: "ada@example.com",
   source: "data_page_top",
   honeypot: "",
-  startedAt: String(now - (FORM_MIN_SUBMIT_MS - 1)),
+  startedAt: String(now),
   now,
 })
-assert(!tooFast.ok && tooFast.reason === "too_fast" && tooFast.error === DATA_SAMPLE_MESSAGES.tooFast, "a submit inside the time trap is rejected")
+assert(sameMs.ok, "a same-millisecond sample submit is accepted")
+const twoDays = validateDataSampleRequest({
+  email: "ada@example.com",
+  source: "data_page_top",
+  honeypot: "",
+  startedAt: String(now - 2 * 24 * 60 * 60 * 1000),
+  now,
+})
+assert(twoDays.ok, "a 2-day-old sample stamp is accepted")
+const ahead = validateDataSampleRequest({
+  email: "ada@example.com",
+  source: "data_page_bottom",
+  honeypot: "",
+  startedAt: String(now + 30 * 60 * 1000),
+  now,
+})
+assert(ahead.ok, "a sample stamp 30 minutes ahead is accepted")
+const skewOk = validateDataSampleRequest({
+  email: "ada@example.com",
+  source: "grades_guide",
+  honeypot: "",
+  startedAt: String(now + FORM_CLOCK_SKEW_MS),
+  now,
+})
+assert(skewOk.ok, "a sample stamp one hour ahead is accepted")
+const future = validateDataSampleRequest({
+  email: "ada@example.com",
+  source: "data_page_top",
+  honeypot: "",
+  startedAt: String(now + FORM_CLOCK_SKEW_MS + 1),
+  now,
+})
+assert(!future.ok && future.reason === "invalid_trap", "a sample stamp more than one hour ahead is rejected")
+const weekOld = validateDataSampleRequest({
+  email: "ada@example.com",
+  source: "data_page_top",
+  honeypot: "",
+  startedAt: String(now - FORM_MAX_SUBMIT_MS),
+  now,
+})
+assert(weekOld.ok, "a sample stamp exactly 7 days old is accepted")
+const stale = validateDataSampleRequest({
+  email: "ada@example.com",
+  source: "data_page_top",
+  honeypot: "",
+  startedAt: String(now - FORM_MAX_SUBMIT_MS - 1),
+  now,
+})
+assert(!stale.ok && stale.reason === "invalid_trap", "a sample stamp older than 7 days is rejected")
 const missingClock = validateDataSampleRequest({
   email: "ada@example.com",
   source: "data_page_bottom",
@@ -248,7 +299,9 @@ const missingClock = validateDataSampleRequest({
   startedAt: "",
   now,
 })
-assert(!missingClock.ok && missingClock.reason === "invalid_trap" && missingClock.error === DATA_SAMPLE_MESSAGES.refresh, "a missing timestamp asks for a refresh")
+assert(!missingClock.ok && missingClock.reason === "invalid_trap" && missingClock.error === DATA_SAMPLE_MESSAGES.refresh, "a direct sample post without a stamp is rejected")
+assert(repairFormStartedAt("", now) === String(now), "an empty sample stamp is repaired to now")
+assert(repairFormStartedAt(String(now - 2 * 24 * 60 * 60 * 1000), now) === String(now - 2 * 24 * 60 * 60 * 1000), "a 2-day-old sample stamp is left unchanged")
 assert(honeypotFieldIsOpaque(DATA_SAMPLE_HONEYPOT_FIELD), "the sample honeypot name has no autofill token")
 assert(DATA_SAMPLE_HONEYPOT_FIELD === "ds_hp_field", "the sample honeypot field is ds_hp_field")
 const sentLog = dataSampleOutcomeLog("sent", "data_page_top")
@@ -279,6 +332,8 @@ assert(route.includes('sample: "ignored"'), "a sample honeypot returns ignored")
 assert(route.includes("dataSampleOutcomeLog"), "the sample route logs an outcome")
 assert(!route.includes("company_website"), "the sample route does not read a company field name")
 assert(!route.includes("maskEmail"), "the sample route does not log an email")
+assert(form.includes("repairFormStartedAt"), "the sample form repairs the stamp before posting")
+assert(!route.includes("repairFormStartedAt"), "the sample route does not repair a missing stamp")
 
 const badEmail = validateDataSampleRequest({ email: "ada@example", source: "data_page_bottom" })
 assert(!badEmail.ok && badEmail.reason === "email" && badEmail.error === DATA_SAMPLE_MESSAGES.invalid, "an email without a dot is rejected")

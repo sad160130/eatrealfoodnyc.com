@@ -140,7 +140,7 @@ export default async function GradePendingGuidePage() {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify(gradePendingDatasetJsonLd(openData, pageUrl)),
+            __html: JSON.stringify(gradePendingDatasetJsonLd(openData, pageUrl, dateModified)),
           }}
         />
       ) : null}

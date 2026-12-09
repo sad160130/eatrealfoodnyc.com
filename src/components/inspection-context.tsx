@@ -223,8 +223,9 @@ export async function NeighborhoodGradeContext({
       ) : null}
       {jacksonHeights ? (
         <p>
+          Our{" "}
           <Link href="/guides/pakistani-restaurants-nyc" className={linkClass} style={linkStyle}>
-            pakistani restaurants nyc
+            Pakistani restaurants guide
           </Link>
           {" includes Dera Restaurant and the other Pakistani establishments in the city inspection file."}
         </p>

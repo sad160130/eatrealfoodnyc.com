@@ -70,6 +70,30 @@ assert.match(lede, /vegetarian/)
 assert.match(lede, /86 Allen St/)
 assert.match(lede, /Grade A/)
 
+const genericType = officialListingOpening({
+  name: "Little Canal",
+  place: "Chinatown, Manhattan",
+  type: "Restaurant",
+  address: "26 Canal St",
+  facts: dirt,
+})
+assert.equal(
+  genericType,
+  "Little Canal at 26 Canal St in Chinatown, Manhattan holds an official NYC DOHMH Grade A (score 7, inspected November 12, 2025)."
+)
+assert.equal(genericType.includes("restaurant restaurant"), false)
+assert.match(
+  officialListingOpening({
+    name: "Little Canal",
+    place: "Chinatown, Manhattan",
+    type: "Chinese Restaurant",
+    address: "26 Canal St",
+    facts: dirt,
+  }),
+  /a chinese restaurant at 26 Canal St/
+)
+assert.match(genericType, /holds an official NYC DOHMH Grade A \(score 7, inspected November 12, 2025\)/)
+
 const pending = restaurantCapsule({
   name: "Pending Place",
   neighborhood: "Chelsea",

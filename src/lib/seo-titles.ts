@@ -698,7 +698,7 @@ export const DIETITIAN_GRADES_GUIDE_DESCRIPTION =
 export const CLEAN_EATING_MANHATTAN_GUIDE_TITLE = "How to Choose a Clean-Eating Restaurant in Manhattan (2026)"
 
 export const CLEAN_EATING_MANHATTAN_GUIDE_DESCRIPTION =
-  "How to judge a Manhattan clean-eating restaurant by its NYC DOHMH grade, score, inspection date, and menu, plus eight Grade A picks verified against NYC Open Data."
+  "How to judge a Manhattan clean-eating restaurant by its NYC DOHMH grade, score, inspection date, and menu, plus eight Grade A picks."
 
 export function healthGradesGuideDescription(): string {
   return HEALTH_GRADES_GUIDE_DESCRIPTION
