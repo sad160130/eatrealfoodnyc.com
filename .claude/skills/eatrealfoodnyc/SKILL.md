@@ -17,7 +17,7 @@ If the task is editorial without a publish, skip to the relevant section. If the
 
 ## 1. What This Site Is
 
-Eat Real Food NYC (eatrealfoodnyc.com) is NYC's healthy restaurant directory. 8,835 restaurants total, 1,300 currently published, +100 per week via a phased rollout. The moat is proprietary data: NYC DOHMH health inspection grades joined to dietary tagging across 12 canonical tags and 116 neighbourhoods, plus a hidden gem algorithm surfacing restaurants rated 4.5+ with under 200 reviews.
+Eat Real Food NYC (eatrealfoodnyc.com) is NYC's healthy restaurant directory. 8,836 restaurants are in the database and 2,212 listings are served as published (counted 8 December 2026; one closed row still has the published flag and is excluded from those queries). The last batch was 15 November 2026 (400 pages). Later batches are gated: 150 on Tue 22 Dec 2026, then 250, 300, 400, 400, and up to 500 through Tue 26 Jan 2027, and only when the previous batch is about 70% indexed. Do not publish on a Friday, and do not noindex, unpublish, or redirect a URL without an approved exact list. The moat is proprietary data: NYC DOHMH health inspection grades joined to dietary tagging across 12 canonical tags and 116 neighbourhoods, plus a hidden gem algorithm surfacing restaurants rated 4.5+ with under 200 reviews.
 
 Two co-founders: Snket Desai (Co-Founder & Editor-in-Chief), Rohan Kadam (Co-Founder & Marketing Lead).
 

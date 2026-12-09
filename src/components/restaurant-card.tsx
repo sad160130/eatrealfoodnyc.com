@@ -201,6 +201,9 @@ export default function RestaurantCard({ restaurant, priority = false, displayNa
             </span>
           )}
         </div>
+        <p className="mt-1 text-xs font-medium" style={{ color: "var(--color-forest)" }}>
+          {gradeView.shortLabel}
+        </p>
         {gradeView.dataGrade && (
           <p className="mt-1 text-xs">
             <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} label={gradeLinkLabel} />

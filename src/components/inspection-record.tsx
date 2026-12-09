@@ -3,6 +3,7 @@ import { softRead } from "@/lib/db-fallback"
 import { presentGrade } from "@/lib/grade-display"
 import { hostKitchenNote, isHostKitchenPermit } from "@/lib/host-kitchen"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
+import { inspectionHistoryNote } from "@/lib/inspection-glance"
 import { officialGradeFacts, officialRecordSentence } from "@/lib/official-grade"
 
 const MIN_PEERS = 5
@@ -89,11 +90,17 @@ async function queryPeerAverage(where: {
 }
 
 /**
- * One inspection record per restaurant is all the database stores.
- * Grade history and violation categories are omitted because those fields
- * are not in the joined data. Nothing here is inferred from the letter grade.
+ * The joined row stores one grade. When NYC Open Data history was read,
+ * earlier visits are on the glance above and this paragraph does not claim
+ * they are missing. Nothing here is inferred from the letter grade.
  */
-export default async function InspectionRecord({ restaurant }: { restaurant: InspectionRestaurant }) {
+export default async function InspectionRecord({
+  restaurant,
+  historyVisits = null,
+}: {
+  restaurant: InspectionRestaurant
+  historyVisits?: number | null
+}) {
   const gradeView = presentGrade(restaurant.inspection_grade)
   const grade = gradeView.dataGrade || null
   if (isHostKitchenPermit(restaurant.inspection_attribution)) {
@@ -141,6 +148,7 @@ export default async function InspectionRecord({ restaurant }: { restaurant: Ins
           : `The NYC DOHMH record we store for ${restaurant.name} is ${recordBits}. No inspection date is attached.`,
       ]
 
+  const historyNote = inspectionHistoryNote(historyVisits)
   const comparisons: string[] = []
   if (score != null && neighborhoodPeers && restaurant.neighborhood) {
     comparisons.push(
@@ -172,7 +180,10 @@ export default async function InspectionRecord({ restaurant }: { restaurant: Ins
       <p className="eyebrow">NYC DOHMH</p>
       <h2 className="h2-serif mt-2">Inspection record</h2>
       <div className="mt-4 space-y-3 text-base leading-relaxed" style={{ color: "var(--color-text)", maxWidth: "65ch" }}>
-        <p>{official ? openings[0] : openings[variant]} This is the most recent inspection we hold. We do not store earlier visits, so we cannot show a trend.</p>
+        <p>
+          {official ? openings[0] : openings[variant]}
+          {historyNote ? ` ${historyNote}` : ""}
+        </p>
         {comparisons.map((sentence) => (
           <p key={sentence}>{sentence}</p>
         ))}

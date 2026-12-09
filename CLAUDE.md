@@ -26,8 +26,9 @@ Founders: Snket Desai and Rohan Kadam (see /about + ORGANIZATION_SCHEMA
 
 ## Dataset
 - Source: data/NYC_Healthy_Restaurants_Final_v2.csv
-- 8,835 unique NYC restaurants across 5 boroughs, 116 neighbourhoods
-- ~1,500 currently published; weekly +100 cadence via src/scripts/weekly-publish.ts
+- 8,836 restaurant rows in the database (queried 8 December 2026). CLAUDE.md previously said 8,835.
+- 2,212 listings are served as published (published queries on 8 December 2026). 2,213 rows have `is_published` true; `jajaja-mexicana-lower` is closed and excluded from those queries. The last batch was 15 November 2026: 400 restaurants, PR #24.
+- Next batches, each only if the previous is about 70% indexed: 150 on Tue 22 Dec 2026, then 250, 300, 400, 400, and up to 500 through Tue 26 Jan 2027. Tuesday only. No Friday deploys. Grade C and Grade Pending may be included. Stale inspections and multi-location names stay out. Do not noindex, unpublish, or redirect a URL without an owner-approved exact list. See WEEKLY_PUBLISH.md.
 - Key columns: name, slug, type, borough, neighborhood, address, latitude, longitude,
   rating, reviews, dietary_tags (pipe-delimited), inspection_grade (A/B/C), inspection_date,
   inspection_score, description, phone, website, working_hours, photo, is_hidden_gem,
@@ -119,11 +120,17 @@ search + filter queries. /search is noindex — it's UI, not a destination.
   grades, FAQ answers must live in the initial HTML, not behind client hydration.
 
 ## Current state
-Live in production. ~1,500 of 8,835 restaurants published. Weekly +100 cadence
-on Sundays. Recent infra: GSC→BigQuery bulk export (data accruing), built the
-/nyc/[borough]/[diet-type]-restaurants combo pages, three design passes
-(v1 placard signature, v2 callout system + homepage, v3 chrome + every template)
-on `design/placard-elevate`.
+Live in production. 2,212 listings are served as published, out of 8,836 rows
+(database count, 8 December 2026). One more row still has `is_published` true
+and is excluded because the location is closed. The last batch was 15 November 2026 (400 pages, PR #24), not
+the 6 October batch of 100 and not a weekly Sunday +100. The approved cadence is
+a Tue 22 Dec 2026 pilot of 150, then 250, 300, 400, 400, and up to 500 through
+Tue 26 Jan 2027, each next batch only if the previous is about 70% indexed
+(checks at days 7, 14, 21, and 28). No Friday deploys. No noindex, unpublish,
+or redirect without an owner-approved exact URL list. Recent infra: GSC→BigQuery
+bulk export (data accruing), built the /nyc/[borough]/[diet-type]-restaurants
+combo pages, three design passes (v1 placard signature, v2 callout system +
+homepage, v3 chrome + every template) on `design/placard-elevate`.
 
 ## Deep workflows
 See `.claude/skills/eatrealfoodnyc/SKILL.md` for the weekly publish workflow,

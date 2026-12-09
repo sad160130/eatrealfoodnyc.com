@@ -379,7 +379,7 @@ export default async function RestaurantPage({
                 neighborhood: restaurant.neighborhood,
                 borough: restaurant.borough,
                 grade: gradeView.dataGrade || null,
-                statusLabel: gradeView.dataGrade ? null : gradeView.title,
+                statusLabel: gradeView.dataGrade ? null : gradeView.shortLabel,
                 score: restaurant.inspection_score,
                 inspectionDate: restaurant.inspection_date,
                 tags: tags.map(formatDietaryTag),
@@ -403,18 +403,22 @@ export default async function RestaurantPage({
               glance={glance}
               name={restaurant.inspection_permit_dba || restaurant.name}
               camis={restaurant.inspection_camis}
+              violationLines={series?.latestViolationLines ?? []}
+              recordDate={series?.recordDate ?? null}
+              historyTruncated={series?.truncated ?? false}
             />
             <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2" style={{ maxWidth: "62ch" }}>
               <div>
                 <dt className="eyebrow">Grade</dt>
                 <dd>
-                  {gradeView.title}
+                  {gradeView.shortLabel}
                   {gradeView.dataGrade && (
                     <>
                       {" "}
                       <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} label={gradeFactLabel} />
                     </>
                   )}
+                  {gradeView.dataGrade !== "A" ? <span className="mt-1 block">{gradeView.explanation}</span> : null}
                   {pending ? <span className="mt-1 block">{pending.line}</span> : null}
                   {hostKitchen && (
                     <span className="mt-1 block" style={{ color: "var(--color-muted)" }}>
@@ -469,7 +473,7 @@ export default async function RestaurantPage({
               {gradeView.plaque}
             </span>
             <span className="eyebrow" style={{ color: "var(--color-muted)" }}>
-              {gradeView.title}
+              {gradeView.shortLabel}
             </span>
             {gradeView.dataGrade && <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} label={gradeSourceLabel} />}
           </div>
@@ -683,7 +687,7 @@ export default async function RestaurantPage({
             <section>
                 <p className="eyebrow">Health inspection</p>
                 <h2 className="h2-serif mt-2" {...(official ? { id: "official-grade" } : {})}>
-                  {official ? `Official NYC DOHMH Grade ${official.grade}` : gradeView.title}
+                  {official ? `Official NYC DOHMH Grade ${official.grade}` : gradeView.shortLabel}
                 </h2>
                 {pending ? <p className="mt-2 text-sm">{pending.line}</p> : null}
                 {gradeView.dataGrade && (
@@ -756,7 +760,7 @@ export default async function RestaurantPage({
                 </div>
               </section>
 
-            <InspectionRecord restaurant={restaurant} />
+            <InspectionRecord restaurant={restaurant} historyVisits={series ? series.visits.length : null} />
             {isDeraInspectionListing(restaurant) ? (
               <DeraInspectionHistory
                 slug={restaurant.slug}

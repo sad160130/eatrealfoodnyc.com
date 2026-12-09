@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
         source: "/data/nyc-restaurant-closures/:borough.csv",
         destination: "/data/nyc-restaurant-closures/:borough/csv",
       },
+      {
+        source: "/sitemap-batch-:date.xml",
+        destination: "/sitemap-batch/:date",
+      },
     ]
   },
   async redirects() {

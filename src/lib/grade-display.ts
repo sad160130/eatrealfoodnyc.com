@@ -8,6 +8,8 @@ export interface GradePresentation {
   dataGrade: "" | "A" | "B" | "C"
   ariaLabel: string
   title: string
+  /** Words next to the placard. Grade C stays "Grade C". Pending and N say so in words. */
+  shortLabel: string
   explanation: string
 }
 
@@ -25,6 +27,7 @@ export function presentGrade(grade: string | null | undefined): GradePresentatio
       dataGrade: code,
       ariaLabel: `NYC Department of Health inspection grade ${code}`,
       title: `NYC DOHMH Grade ${code}`,
+      shortLabel: `Grade ${code}`,
       explanation: LETTERS[code],
     }
   }
@@ -34,6 +37,7 @@ export function presentGrade(grade: string | null | undefined): GradePresentatio
       dataGrade: "",
       ariaLabel: "NYC Department of Health grade pending",
       title: "Grade Pending",
+      shortLabel: "Grade Pending",
       explanation:
         code === "P"
           ? "Grade Pending means the letter for this inspection cycle is not final. The city dataset uses P for a Grade Pending card issued on re-opening after a closure. It is not a letter grade."
@@ -43,9 +47,10 @@ export function presentGrade(grade: string | null | undefined): GradePresentatio
   return {
     plaque: "–",
     dataGrade: "",
-    ariaLabel: "NYC Department of Health inspection not yet graded",
+    ariaLabel: "NYC Department of Health grade pending, not yet graded",
     title: "Not Yet Graded",
+    shortLabel: "Grade Pending — not yet graded",
     explanation:
-      "Not Yet Graded means the city has not posted an A, B, or C for this listing. A blank letter, or N in the city dataset, is not a passing grade.",
+      "Grade Pending — not yet graded means the city has not posted an A, B, or C for this listing. A blank letter, or N in the city dataset, is not a passing grade.",
   }
 }

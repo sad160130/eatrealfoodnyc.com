@@ -1,5 +1,6 @@
 import OfficialGradeLink from "@/components/official-grade-link"
-import type { InspectionGlance } from "@/lib/inspection-glance"
+import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
+import { violationCounts, type InspectionGlance, type ViolationLine } from "@/lib/inspection-glance"
 
 /**
  * Server-rendered answer block. Every figure comes from InspectionGlance,
@@ -10,11 +11,19 @@ export default function InspectionGlanceBlock({
   glance,
   name,
   camis,
+  violationLines = [],
+  recordDate = null,
+  historyTruncated = false,
 }: {
   glance: InspectionGlance
   name: string
   camis?: string | null
+  violationLines?: ViolationLine[]
+  recordDate?: string | null
+  historyTruncated?: boolean
 }) {
+  const counts = violationCounts(violationLines)
+  const shownLines = violationLines.slice(0, 25)
   return (
     <section
       className="mt-8 border-t pt-6"
@@ -54,18 +63,74 @@ export default function InspectionGlanceBlock({
         <p className="mt-2 text-sm" style={{ color: "var(--color-text)" }}>
           Violations on that inspection:{" "}
           <span className="tabular font-semibold">{glance.latestViolations}</span>.
+          {counts.total > 0 ? (
+            <>
+              {" "}
+              The city file lists {counts.critical} critical and {counts.notCritical} not critical
+              {counts.other > 0 ? `, plus ${counts.other} other` : ""}.
+            </>
+          ) : null}
         </p>
+      ) : null}
+      {shownLines.length > 0 ? (
+        <div className="mt-4">
+          <h3 className="text-base" style={{ fontFamily: "Georgia, serif", color: "var(--color-forest)" }}>
+            Violation categories on the latest inspection
+          </h3>
+          <ul className="mt-2 list-disc space-y-2 pl-5 text-sm" style={{ color: "var(--color-text)" }}>
+            {shownLines.map((line, index) => (
+              <li key={`${line.code}-${index}`}>
+                <span className="tabular">{line.code}</span> {line.critical}
+                {line.summary ? ` — ${line.summary}` : ""}
+              </li>
+            ))}
+          </ul>
+          {violationLines.length > shownLines.length ? (
+            <p className="mt-2 text-sm" style={{ color: "var(--color-text)" }}>
+              The city file lists {violationLines.length} violation rows on that visit. The first {shownLines.length} are above.
+            </p>
+          ) : null}
+          <p className="mt-2 text-sm" style={{ color: "var(--color-muted)" }}>
+            Source: NYC Open Data 43nn-pn8j{recordDate ? `, record date ${recordDate}` : ""}.
+          </p>
+        </div>
       ) : null}
       {glance.history.length > 0 ? (
         <div className="mt-5">
           <h3 className="text-base" style={{ fontFamily: "Georgia, serif", color: "var(--color-forest)" }}>
             Grade history
           </h3>
-          <ol className="mt-2 space-y-1 text-sm" style={{ color: "var(--color-text)" }}>
-            {glance.history.map((row) => (
-              <li key={row.dateIso}>{row.line}</li>
-            ))}
-          </ol>
+          <table className="mt-2 w-full text-sm" style={{ color: "var(--color-text)" }}>
+            <caption className="sr-only">Every inspection date on file for this CAMIS</caption>
+            <thead>
+              <tr className="text-left">
+                <th className="py-1 pr-3 font-medium">Date</th>
+                <th className="py-1 pr-3 font-medium">Score</th>
+                <th className="py-1 pr-3 font-medium">Grade</th>
+                <th className="py-1 font-medium">Violations</th>
+              </tr>
+            </thead>
+            <tbody>
+              {glance.history.map((row) => {
+                const parsed = parseInspectionDate(row.dateIso)
+                return (
+                  <tr key={row.dateIso} className="border-t" style={{ borderColor: "var(--hairline)" }}>
+                    <td className="py-1 pr-3 tabular">
+                      <time dateTime={row.dateIso}>{parsed ? formatLongDate(parsed) : row.dateIso}</time>
+                    </td>
+                    <td className="py-1 pr-3 tabular">{row.score ?? "—"}</td>
+                    <td className="py-1 pr-3">{row.gradeLabel}</td>
+                    <td className="py-1 tabular">{row.violations}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+          {historyTruncated ? (
+            <p className="mt-2 text-sm" style={{ color: "var(--color-text)" }}>
+              The city file has more inspection dates than this table shows.
+            </p>
+          ) : null}
         </div>
       ) : null}
       <p className="mt-4 text-sm">

@@ -516,6 +516,39 @@ export default async function DietTypePage({
           </div>
         </div>
 
+        {partnerRows.length > restaurants.length && (
+          <section className="mt-16 border-t pt-10" style={{ borderTopColor: "var(--hairline)" }}>
+            <p className="eyebrow">Full directory</p>
+            <h2 className="h2-serif mt-2">
+              All {partnerRows.length.toLocaleString("en-US")} published {config.label.toLowerCase()} restaurants
+            </h2>
+            <p className="dek mt-2" style={{ fontSize: "0.95rem" }}>
+              Every published listing with this tag, including the {restaurants.length} featured above.
+            </p>
+            <ul
+              className="mt-6"
+              style={{ columnWidth: "260px", columnGap: "2rem", listStyle: "none", padding: 0, margin: 0 }}
+            >
+              {partnerRows.map((row) => (
+                <li key={row.id} style={{ breakInside: "avoid", padding: "0.4rem 0" }}>
+                  <a
+                    href={`/restaurants/${row.slug}`}
+                    style={{
+                      fontFamily: "var(--font-body)",
+                      fontSize: "0.9375rem",
+                      lineHeight: 1.45,
+                      color: "var(--color-forest)",
+                      textDecoration: "none",
+                    }}
+                  >
+                    {displayListingName(row.name, row.address, nameCounts)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {/* ─── Borough breakdown ─── */}
         <section
           className="mt-16 border-t pt-10"

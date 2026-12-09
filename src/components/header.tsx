@@ -266,7 +266,7 @@ export default function Header({ diets }: { diets: DietLink[] }) {
 
           {/* Browse — quiet eyebrow link, replaces the marketing "Explore" pill */}
           <Link
-            href="/search"
+            href="/healthy-restaurants"
             className="eyebrow hidden items-center gap-1.5 transition-colors sm:inline-flex"
             style={{ color: "var(--color-forest)" }}
           >
@@ -296,9 +296,9 @@ export default function Header({ diets }: { diets: DietLink[] }) {
       </div>
 
       {/* ─── Mobile menu ─── */}
-      {mobileMenuOpen && (
-        <div
-          className="absolute left-0 right-0 top-16 z-50 max-h-[80vh] overflow-y-auto border-b"
+      <div
+        hidden={!mobileMenuOpen}
+        className="absolute left-0 right-0 top-16 z-50 max-h-[80vh] overflow-y-auto border-b"
           style={{
             backgroundColor: "var(--color-cream)",
             borderBottomColor: "var(--hairline)",
@@ -363,7 +363,7 @@ export default function Header({ diets }: { diets: DietLink[] }) {
 
           <div className="px-6 py-6">
             <Link
-              href="/search"
+              href="/healthy-restaurants"
               onClick={closeMobile}
               className="block w-full border py-3.5 text-center"
               style={{
@@ -377,11 +377,10 @@ export default function Header({ diets }: { diets: DietLink[] }) {
                 letterSpacing: "0.04em",
               }}
             >
-              Browse all restaurants  →
+              Browse by diet  →
             </Link>
           </div>
         </div>
-      )}
     </header>
   )
 }
@@ -427,20 +426,19 @@ function NavTrigger({
           ▾
         </span>
       </button>
-      {isOpen && (
-        <div
-          className={`absolute left-1/2 top-full z-50 mt-4 ${width} -translate-x-1/2 border`}
-          style={{
-            backgroundColor: "#FFFFFF",
-            borderColor: "var(--hairline)",
-            borderRadius: "4px",
-            boxShadow: "0 12px 28px -8px rgba(27, 58, 45, 0.14)",
-            padding: "0.5rem",
-          }}
-        >
-          {children}
-        </div>
-      )}
+      <div
+        hidden={!isOpen}
+        className={`absolute left-1/2 top-full z-50 mt-4 ${width} -translate-x-1/2 border`}
+        style={{
+          backgroundColor: "#FFFFFF",
+          borderColor: "var(--hairline)",
+          borderRadius: "4px",
+          boxShadow: "0 12px 28px -8px rgba(27, 58, 45, 0.14)",
+          padding: "0.5rem",
+        }}
+      >
+        {children}
+      </div>
     </div>
   )
 }

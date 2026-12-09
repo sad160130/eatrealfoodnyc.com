@@ -1,0 +1,9 @@
+{
+  "note": "Empty batches are not linked from robots.txt. lastmod is the publish date or the date of a significant content change. Do not set lastmod to the build clock. Do not add slugs until that batch is approved and is_published is already true.",
+  "batches": [
+    {
+      "date": "2026-12-22",
+      "urls": []
+    }
+  ]
+}

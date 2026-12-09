@@ -28,6 +28,8 @@ data/*.json
 !data/noindex-2026-11-15.json
 !data/noindex-2026-11-15b.json
 !data/published-batch-*.json
+!data/tiers-2026-12-08.json
+!data/sitemap-batches.json
 data/*.xlsx
 
 # Logs
@@ -84,6 +86,7 @@ public/robots.txt
 *.docx
 *.csv
 !src/**/*.csv
+!data/tiers-2026-12-08.csv
 !public/data/nyc-inspection-fall-2026.csv
 !public/data/nyc-restaurant-score-13-cliff.csv
 !public/data/not-yet-inspected-restaurants-nyc.csv

@@ -220,6 +220,13 @@ export default async function HomePage() {
                 { href: "/guides/best-italian-restaurants-nyc", label: "Best Italian, 2026" },
                 { href: "/guides/best-pizza-restaurants-nyc", label: "Best pizza, 2026" },
                 { href: "/guides/ethiopian-restaurants-nyc", label: "Ethiopian restaurants NYC" },
+                { href: "/healthy-restaurants/grade-a", label: "Grade A restaurants" },
+                { href: "/healthy-restaurants", label: "Restaurants by diet" },
+                { href: "/nyc/manhattan/healthy-restaurants", label: "Manhattan" },
+                { href: "/nyc/brooklyn/healthy-restaurants", label: "Brooklyn" },
+                { href: "/nyc/queens/healthy-restaurants", label: "Queens" },
+                { href: "/nyc/bronx/healthy-restaurants", label: "The Bronx" },
+                { href: "/nyc/staten-island/healthy-restaurants", label: "Staten Island" },
                 { href: "/guides/grade-a-restaurants-by-borough-nyc", label: "Grade A by borough" },
                 { href: "/catering", label: "Request catering" },
               ].map((item) => (

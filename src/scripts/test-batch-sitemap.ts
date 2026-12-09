@@ -1,0 +1,29 @@
+import assert from "node:assert/strict"
+import {
+  batchDateFromXmlPath,
+  batchSitemapPath,
+  batchSitemapXml,
+  publishedBatchSitemapPaths,
+} from "../lib/batch-sitemap"
+import manifest from "../../data/sitemap-batches.json"
+
+const xml = batchSitemapXml("https://www.eatrealfoodnyc.com", [
+  { path: "/restaurants/bite-soho", lastmod: "2026-12-22" },
+])
+assert.match(xml, /<loc>https:\/\/www\.eatrealfoodnyc\.com\/restaurants\/bite-soho<\/loc>/)
+assert.match(xml, /<lastmod>2026-12-22<\/lastmod>/)
+assert.doesNotMatch(xml, /2026-12-09/)
+assert.equal(batchSitemapPath("2026-12-22"), "/sitemap-batch-2026-12-22.xml")
+assert.equal(batchDateFromXmlPath("/sitemap-batch-2026-12-22.xml"), "2026-12-22")
+assert.equal(publishedBatchSitemapPaths(manifest).length, 0)
+assert.deepEqual(
+  publishedBatchSitemapPaths({
+    batches: [{ date: "2026-12-22", urls: [{ path: "/restaurants/bite-soho", lastmod: "2026-12-22" }] }],
+  }),
+  ["/sitemap-batch-2026-12-22.xml"]
+)
+assert.throws(() => batchSitemapXml("https://www.eatrealfoodnyc.com", [
+  { path: "/restaurants/bite-soho", lastmod: "today" },
+]))
+
+console.log("batch sitemap tests passed")
