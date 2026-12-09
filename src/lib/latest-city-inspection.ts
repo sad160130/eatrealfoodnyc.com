@@ -1,3 +1,4 @@
+import { currentInspectionStatus } from "./current-inspection-status"
 import { isGradedCode, toStoredDate } from "./dohmh-grade"
 import { parseInspectionDate } from "./inspection-dates"
 
@@ -52,12 +53,27 @@ export function hasPendingReinspection(latestDate: string | null | undefined): b
   return Boolean(latestDate?.trim())
 }
 
-/** Grade A counts and best-of lists skip a listing once a newer ungraded visit is stored. */
+/**
+ * Grade A counts and best-of lists skip a listing once a newer ungraded
+ * visit is known, either in the pending columns or only in the history snapshot.
+ */
 export function isCurrentGradeA(row: {
   inspection_grade?: string | null
   latest_inspection_date?: string | null
+  latest_inspection_score?: number | null
+  inspection_score?: number | null
+  inspection_date?: string | null
+  inspection_camis?: string | null
 }): boolean {
-  return row.inspection_grade === "A" && !hasPendingReinspection(row.latest_inspection_date)
+  if (row.inspection_grade !== "A") return false
+  const status = currentInspectionStatus(row)
+  if (status.status !== "A") return false
+  // A pending date with no score is still not a current A. The helper cannot
+  // build a visit from a date alone, and the column already says the letter is stale.
+  if (hasPendingReinspection(row.latest_inspection_date) && row.latest_inspection_score == null && !status.pendingNewer) {
+    return false
+  }
+  return true
 }
 
 export function formatInspectionDay(date: Date): string {

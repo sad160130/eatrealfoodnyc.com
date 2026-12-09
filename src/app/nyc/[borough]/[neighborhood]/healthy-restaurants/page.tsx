@@ -12,7 +12,9 @@ import TopicalBreadcrumb from "@/components/topical-breadcrumb"
 import ContextualLinks from "@/components/contextual-links"
 import { getNeighborhoodContextualLinks } from "@/lib/internal-links"
 import { NEIGHBORHOOD_HUB_MIN_RESTAURANTS, getBuiltNeighborhoodHubs } from "@/lib/neighborhood-hubs"
-import { CURRENT_GRADE_A_WHERE, isCurrentGradeA } from "@/lib/latest-city-inspection"
+import { currentGradeAWhere } from "@/lib/current-grade-a-query"
+import { displayedGradeCode } from "@/lib/current-inspection-status"
+import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { COMBO_MIN_RESTAURANTS } from "@/config/dietary-tags"
 import { NEIGHBORHOOD_DIET_TAGS, neighborhoodDietPath } from "@/lib/neighborhood-diet"
 import AboutThisData from "@/components/about-this-data"
@@ -147,7 +149,7 @@ export default async function NeighborhoodPage({
       _avg: { rating: true },
     }),
     prisma.restaurant.count({
-      where: { ...listedWhere, ...CURRENT_GRADE_A_WHERE },
+      where: { ...listedWhere, ...(await currentGradeAWhere()) },
     }),
     getDirectorySnapshot(),
     getSharedDisplayNameCounts(),
@@ -334,7 +336,7 @@ export default async function NeighborhoodPage({
           </p>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {picks.map((r, i) => (
-              <RestaurantCard key={r.id} restaurant={r} displayName={displayListingName(r.name, r.address, nameCounts)} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" />
+              <RestaurantCard key={r.id} restaurant={r} displayName={displayListingName(r.name, r.address, nameCounts)} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" shownGrade={displayedGradeCode(r)} />
             ))}
           </div>
         </div>

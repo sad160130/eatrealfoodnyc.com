@@ -1,7 +1,7 @@
 import { formatInspectionMonth } from "./seo-titles"
 import { parseInspectionDate } from "./inspection-dates"
 import { isHostKitchenPermit } from "./host-kitchen"
-import { pendingReinspection } from "./latest-city-inspection"
+import { currentInspectionStatus } from "./current-inspection-status"
 import { officialGradeFacts, officialListingOpening } from "./official-grade"
 
 export function wordCount(text: string) {
@@ -45,17 +45,24 @@ export function restaurantCapsule(input: {
   latestInspectionScore?: number | null
 }) {
   const place = [input.neighborhood, input.borough].filter(Boolean).join(", ") || "New York City"
-  const month = formatInspectionMonth(input.inspectionDate)
-  const grade = input.grade?.trim() || null
-  const pending = pendingReinspection({
-    gradeDate: input.inspectionDate,
-    latestDate: input.latestInspectionDate,
-    latestScore: input.latestInspectionScore,
+  const current = currentInspectionStatus({
+    inspection_grade: input.grade,
+    inspection_score: input.score,
+    inspection_date: input.inspectionDate,
+    inspection_camis: input.inspectionCamis,
+    latest_inspection_date: input.latestInspectionDate,
+    latest_inspection_score: input.latestInspectionScore,
   })
-  if (pending) {
+  const month = current.status === "A" || current.status === "B" || current.status === "C"
+    ? formatInspectionMonth(current.dateIso)
+    : formatInspectionMonth(input.inspectionDate)
+  const grade = current.status === "A" || current.status === "B" || current.status === "C"
+    ? current.status
+    : input.grade?.trim() || null
+  if (current.pendingNewer && current.dateLabel && current.score != null) {
     const cuisine = input.type?.trim().replace(/\s+restaurant$/i, "") ?? ""
     const address = input.address?.trim() ?? ""
-    const status = `has a newer city inspection: ${pending.date}, ${pending.score} points, grade pending re-inspection`
+    const status = `has a newer city inspection: ${current.dateLabel}, ${current.score} points, grade pending re-inspection`
     if (cuisine && address) {
       const article = /^[aeiou]/i.test(cuisine) ? "an" : "a"
       return `${input.name}, ${article} ${cuisine.toLowerCase()} restaurant at ${address} in ${place}, ${status}.`
@@ -67,13 +74,15 @@ export function restaurantCapsule(input: {
     if (address) return `${input.name} at ${address} in ${place} ${status}.`
     return fitCapsule(`${input.name} in ${place} ${status}`, [])
   }
-  const official = officialGradeFacts({
-    grade: input.grade,
-    camis: input.inspectionCamis,
-    attribution: input.inspectionAttribution,
-    score: input.score,
-    inspectionDate: input.inspectionDate,
-  })
+  const official = current.status === "A" || current.status === "B" || current.status === "C"
+    ? officialGradeFacts({
+        grade: current.status,
+        camis: input.inspectionCamis,
+        attribution: input.inspectionAttribution,
+        score: current.score,
+        inspectionDate: current.dateIso,
+      })
+    : null
   if (official) {
     return officialListingOpening({
       name: input.name,
@@ -83,9 +92,10 @@ export function restaurantCapsule(input: {
       facts: official,
     })
   }
+  const shownScore = current.status === "A" || current.status === "B" || current.status === "C" ? current.score : input.score
   if (isHostKitchenPermit(input.inspectionAttribution) && grade && input.inspectionCamis) {
     const dba = input.inspectionPermitDba?.trim() || "the host kitchen"
-    const score = input.score != null ? `, score ${input.score}` : ""
+    const score = shownScore != null ? `, score ${shownScore}` : ""
     const dated = month ? `, ${month}` : ""
     return fitCapsule(
       `${input.name} in ${place} is inspected under ${dba}'s host kitchen permit, CAMIS ${input.inspectionCamis}, which holds NYC DOHMH Grade ${grade}${score}${dated}`,
@@ -93,12 +103,12 @@ export function restaurantCapsule(input: {
     )
   }
   let required: string
-  if (grade && input.score != null && month) {
-    required = `${input.name} in ${place} holds NYC DOHMH Grade ${grade} (score ${input.score}, inspected ${month})`
+  if (grade && shownScore != null && month) {
+    required = `${input.name} in ${place} holds NYC DOHMH Grade ${grade} (score ${shownScore}, inspected ${month})`
   } else if (grade && month) {
     required = `${input.name} in ${place} holds NYC DOHMH Grade ${grade}, inspected ${month}`
-  } else if (grade && input.score != null) {
-    required = `${input.name} in ${place} holds NYC DOHMH Grade ${grade}, score ${input.score}`
+  } else if (grade && shownScore != null) {
+    required = `${input.name} in ${place} holds NYC DOHMH Grade ${grade}, score ${shownScore}`
   } else if (grade) {
     required = `${input.name} in ${place} holds NYC DOHMH Grade ${grade}`
   } else if (input.statusLabel) {

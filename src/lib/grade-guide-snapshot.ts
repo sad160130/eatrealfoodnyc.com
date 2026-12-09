@@ -1,5 +1,5 @@
 import { formatLongDate, latestInspectionDate } from "@/lib/inspection-dates"
-import { hasPendingReinspection } from "@/lib/latest-city-inspection"
+import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 
 /**
  * Counts for the health-grades guide. Every input row is already a published
@@ -24,7 +24,14 @@ export interface PublishedGradeSnapshot {
 }
 
 export function summarizePublishedGrades(
-  rows: Array<{ inspection_grade: string | null; inspection_date?: string | null; latest_inspection_date?: string | null }>,
+  rows: Array<{
+    inspection_grade: string | null
+    inspection_date?: string | null
+    latest_inspection_date?: string | null
+    latest_inspection_score?: number | null
+    inspection_score?: number | null
+    inspection_camis?: string | null
+  }>,
 ): PublishedGradeSnapshot {
   let A = 0
   let B = 0
@@ -35,8 +42,10 @@ export function summarizePublishedGrades(
   const dates: Array<string | null | undefined> = []
 
   for (const row of rows) {
-    const code = (row.inspection_grade ?? "").trim().toUpperCase()
-    if (code === "A" && hasPendingReinspection(row.latest_inspection_date)) pendingReinspection += 1
+    const raw = (row.inspection_grade ?? "").trim()
+    const code = raw.toUpperCase()
+    // " a " still counts as A. A canonical A with a newer ungraded visit does not.
+    if (raw === "A" && !isCurrentGradeA(row)) pendingReinspection += 1
     else if (code === "A") A += 1
     else if (code === "B") B += 1
     else if (code === "C") C += 1

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next"
 import { prisma } from "@/lib/db"
-import { CURRENT_GRADE_A_WHERE } from "@/lib/latest-city-inspection"
+import { currentGradeAWhere } from "@/lib/current-grade-a-query"
 import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
 import { COMBO_MIN_RESTAURANTS, DIET_CONFIG } from "@/config/dietary-tags"
 import { GUIDES } from "@/config/guides"
@@ -323,7 +323,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
 
   const gradeARows = await prisma.restaurant.findMany({
-    where: { is_published: true, ...CURRENT_GRADE_A_WHERE, inspection_date: { not: null } },
+    where: { is_published: true, ...(await currentGradeAWhere()), inspection_date: { not: null } },
     select: {
       name: true,
       slug: true,

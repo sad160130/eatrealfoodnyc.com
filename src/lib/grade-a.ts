@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
+import { currentGradeAWhere } from "@/lib/current-grade-a-query"
 import { CURRENT_GRADE_A_WHERE } from "@/lib/latest-city-inspection"
 import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
 import { BOROUGH_MAP } from "@/config/boroughs"
@@ -38,7 +39,8 @@ export function boroughNameFromSlug(slug: string) {
 export async function countGradeA(where: { borough?: string; neighborhood?: string }) {
   return prisma.restaurant.count({
     where: {
-      ...GRADE_A_WHERE,
+      ...PUBLISHED_LISTING_WHERE,
+      ...(await currentGradeAWhere()),
       ...(where.borough ? { borough: where.borough } : {}),
       ...(where.neighborhood ? { neighborhood: where.neighborhood } : {}),
     },
@@ -51,7 +53,8 @@ export async function latestGradeAMonth(where: { borough?: string; neighborhood?
   // first page of that sort can hide the real newest day.
   const dated = await prisma.restaurant.findMany({
     where: {
-      ...GRADE_A_WHERE,
+      ...PUBLISHED_LISTING_WHERE,
+      ...(await currentGradeAWhere()),
       ...(where.borough ? { borough: where.borough } : {}),
       ...(where.neighborhood ? { neighborhood: where.neighborhood } : {}),
       inspection_date: { not: null },
@@ -66,7 +69,7 @@ export async function latestGradeAMonth(where: { borough?: string; neighborhood?
 export async function gradeABoroughCounts() {
   const rows = await prisma.restaurant.groupBy({
     by: ["borough"],
-    where: { ...GRADE_A_WHERE, borough: { not: null } },
+    where: { ...PUBLISHED_LISTING_WHERE, ...(await currentGradeAWhere()), borough: { not: null } },
     _count: { id: true },
   })
   return rows
@@ -77,7 +80,7 @@ export async function gradeABoroughCounts() {
 export async function gradeANeighborhoodCounts() {
   const rows = await prisma.restaurant.groupBy({
     by: ["borough", "neighborhood"],
-    where: { ...GRADE_A_WHERE, borough: { not: null }, neighborhood: { not: null } },
+    where: { ...PUBLISHED_LISTING_WHERE, ...(await currentGradeAWhere()), borough: { not: null }, neighborhood: { not: null } },
     _count: { id: true },
     having: { id: { _count: { gte: GRADE_A_MIN } } },
   })

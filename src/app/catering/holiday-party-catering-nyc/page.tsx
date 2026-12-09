@@ -1,7 +1,8 @@
 import Link from "next/link"
 import { prisma } from "@/lib/db"
 import { pageMeta } from "@/lib/page-meta"
-import { GRADE_A_WHERE } from "@/lib/grade-a"
+import { currentGradeAWhere } from "@/lib/current-grade-a-query"
+import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { isDirectoryEligible } from "@/config/publishable-types"
 import {
@@ -34,7 +35,7 @@ export const metadata = pageMeta({
 
 async function loadGradeARestaurants(): Promise<HolidayCateringRestaurant[]> {
   const rows = await prisma.restaurant.findMany({
-    where: GRADE_A_WHERE,
+    where: { ...PUBLISHED_LISTING_WHERE, ...(await currentGradeAWhere()) },
     select: {
       name: true,
       slug: true,

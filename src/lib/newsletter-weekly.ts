@@ -1,6 +1,6 @@
 import { cache } from "react"
 import { prisma } from "@/lib/db"
-import { CURRENT_GRADE_A_WHERE } from "@/lib/latest-city-inspection"
+import { currentGradeAWhere } from "@/lib/current-grade-a-query"
 import { deliverNewsletterIssue, type NewsletterIssueResult } from "@/lib/newsletter-mail"
 import {
   buildNewsletterIssue,
@@ -46,7 +46,7 @@ export async function loadNewsletterRestaurants(): Promise<NewsletterSourceRow[]
   return prisma.restaurant.findMany({
     where: {
       is_published: true,
-      ...CURRENT_GRADE_A_WHERE,
+      ...(await currentGradeAWhere()),
       inspection_date: { not: null },
     },
     select: ROW_SELECT,

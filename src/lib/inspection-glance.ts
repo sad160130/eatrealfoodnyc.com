@@ -1,6 +1,6 @@
+import { currentInspectionStatus } from "@/lib/current-inspection-status"
 import { parseInspectionDate } from "@/lib/inspection-dates"
-import { formatInspectionDay, pendingReinspection } from "@/lib/latest-city-inspection"
-import { letterGrade } from "@/lib/seo-titles"
+import { formatInspectionDay } from "@/lib/latest-city-inspection"
 
 /**
  * One row per inspection date from NYC Open Data dataset 43nn-pn8j.
@@ -159,40 +159,31 @@ export function buildInspectionGlance(input: {
   hostPermit?: boolean
 }): InspectionGlance {
   const hostPermit = Boolean(input.hostPermit)
-  const pending = pendingReinspection({
-    gradeDate: input.inspectionDate,
-    latestDate: input.latestInspectionDate,
-    latestScore: input.latestInspectionScore,
+  const current = currentInspectionStatus({
+    inspection_grade: input.grade,
+    inspection_score: input.score,
+    inspection_date: input.inspectionDate,
+    latest_inspection_date: input.latestInspectionDate,
+    latest_inspection_score: input.latestInspectionScore,
+    visits: input.visits,
   })
-  let letter = pending ? null : letterGrade(input.grade)
+  const letter = current.status === "A" || current.status === "B" || current.status === "C" ? current.status : null
   const code = input.grade?.trim().toUpperCase() || ""
-  let score = pending ? pending.score : input.score
-  const parsed = pending
-    ? parseInspectionDate(input.latestInspectionDate)
-    : parseInspectionDate(input.inspectionDate)
-  let dateLabel = pending ? pending.date : parsed ? formatInspectionDay(parsed) : null
-  let dateIso = parsed ? parsed.toISOString().slice(0, 10) : null
+  const score = current.score
+  const dateLabel = current.dateLabel
+  const dateIso = current.dateIso
   let statusLabel = "No grade on file"
   if (letter) statusLabel = `Grade ${letter}`
-  else if (pending || code === "Z" || code === "P" || score != null) statusLabel = "Grade pending"
+  else if (current.status === "grade pending") statusLabel = "Grade pending"
   else if (code === "N") statusLabel = "Not yet graded"
 
   const visits = input.visits
     ? [...input.visits].sort((a, b) => (a.dateIso < b.dateIso ? 1 : a.dateIso > b.dateIso ? -1 : 0))
     : null
-  const newest = visits?.[0] ?? null
-  if (newest && newest.score != null && (!dateIso || newest.dateIso > dateIso)) {
-    score = newest.score
-    dateIso = newest.dateIso
-    const parsedNewest = parseInspectionDate(newest.dateIso)
-    dateLabel = parsedNewest ? formatInspectionDay(parsedNewest) : newest.dateIso
-    letter = newest.letter
-    statusLabel = newest.letter ? `Grade ${newest.letter}` : "Grade pending"
-  }
 
   const priorVisit = previousScoredVisit(visits, dateIso)
   let previousScore = priorVisit?.score ?? null
-  if (previousScore == null && pending && input.score != null && visits == null) {
+  if (previousScore == null && current.pendingNewer && input.score != null && visits == null) {
     previousScore = input.score
   }
   const trend = score != null && previousScore != null ? compareScores(score, previousScore) : null

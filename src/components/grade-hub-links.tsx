@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db"
 import { DIET_CONFIG, COMBO_MIN_RESTAURANTS } from "@/config/dietary-tags"
 import { boroughToSlug, formatDietaryTag, neighborhoodToSlug } from "@/lib/utils"
 import { getBuiltNeighborhoodHubs, hasBuiltHub } from "@/lib/neighborhood-hubs"
-import { CURRENT_GRADE_A_WHERE } from "@/lib/latest-city-inspection"
+import { currentGradeAWhere } from "@/lib/current-grade-a-query"
 
 const BOROUGH_HUBS = [
   { label: "Healthy restaurants in Manhattan", href: "/nyc/manhattan/healthy-restaurants" },
@@ -19,13 +19,14 @@ const BOROUGH_HUBS = [
  * Counts are queried from published rows. Neighborhoods without a hub are skipped.
  */
 export default async function GradeHubLinks() {
+  const gradeAWhere = await currentGradeAWhere()
   const [groups, hubs, diets] = await Promise.all([
     prisma.restaurant.groupBy({
       by: ["borough", "neighborhood"],
       where: {
         is_published: true,
         business_status: "OPERATIONAL",
-        ...CURRENT_GRADE_A_WHERE,
+        ...gradeAWhere,
         borough: { not: null },
         neighborhood: { not: null },
       },

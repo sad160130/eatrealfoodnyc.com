@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import { NEIGHBORHOOD_HUB_MIN_RESTAURANTS } from "@/lib/neighborhood-hubs"
 import { roundAverage } from "@/lib/ratings"
-import { CURRENT_GRADE_A_WHERE } from "@/lib/latest-city-inspection"
+import { currentGradeAWhere } from "@/lib/current-grade-a-query"
 
 export async function GET() {
   try {
@@ -45,7 +45,7 @@ export async function GET() {
                 borough: n.borough,
                 business_status: "OPERATIONAL",
                 is_published: true,
-                ...CURRENT_GRADE_A_WHERE,
+                ...(await currentGradeAWhere()),
               },
             }),
             prisma.restaurant.count({

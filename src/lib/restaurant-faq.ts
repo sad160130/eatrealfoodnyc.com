@@ -1,3 +1,4 @@
+import { currentInspectionStatus, type StatusVisit } from "@/lib/current-inspection-status"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { hostKitchenFaqs, isHostKitchenPermit } from "@/lib/host-kitchen"
 import {
@@ -5,7 +6,6 @@ import {
   cleanInspectionAnswer,
   type InspectionGlance,
 } from "@/lib/inspection-glance"
-import { pendingReinspection } from "@/lib/latest-city-inspection"
 import { officialFaqGradeAnswer, officialGradeFacts } from "@/lib/official-grade"
 import { letterGrade } from "@/lib/seo-titles"
 import { parseDietaryTags, parseWorkingHours } from "@/lib/utils"
@@ -32,6 +32,8 @@ export function restaurantFaqs(input: {
   latestInspectionScore?: number | null
   menuUrl?: string | null
   instagramUrl?: string | null
+  /** When the page already loaded history, the FAQ uses those visits. */
+  visits?: StatusVisit[] | null
   /** When the page already built a glance, the FAQ repeats that sentence. */
   inspectionGlance?: InspectionGlance
 }): Array<{ question: string; answer: string }> {
@@ -63,40 +65,47 @@ export function restaurantFaqs(input: {
     }), clean]
   }
   const faqs: Array<{ question: string; answer: string }> = []
+  const current = currentInspectionStatus({
+    inspection_grade: input.grade,
+    inspection_score: input.score,
+    inspection_date: input.inspectionDate,
+    inspection_camis: input.inspectionCamis,
+    latest_inspection_date: input.latestInspectionDate,
+    latest_inspection_score: input.latestInspectionScore,
+    visits: input.visits,
+  })
   const grade = letterGrade(input.grade)
   const parsed = parseInspectionDate(input.inspectionDate)
   const when = parsed ? formatLongDate(parsed) : null
-  const pending = pendingReinspection({
-    gradeDate: input.inspectionDate,
-    latestDate: input.latestInspectionDate,
-    latestScore: input.latestInspectionScore,
-  })
-  const official = officialGradeFacts({
-    grade: input.grade,
-    camis: input.inspectionCamis,
-    attribution: input.inspectionAttribution,
-    score: input.score,
-    inspectionDate: input.inspectionDate,
-    latestInspectionDate: input.latestInspectionDate,
-    latestInspectionScore: input.latestInspectionScore,
-  })
-  const letterOnFile = grade
-    ? `The last letter on file is Grade ${grade}${when ? ` from ${when}` : ""}${input.score != null ? ` (score ${input.score})` : ""}.`
-    : ""
+  const official = current.status === "A" || current.status === "B" || current.status === "C"
+    ? officialGradeFacts({
+        grade: current.status,
+        camis: input.inspectionCamis,
+        attribution: input.inspectionAttribution,
+        score: current.score,
+        inspectionDate: current.dateIso,
+      })
+    : null
+  const last = current.lastLetter
+  const letterOnFile = last
+    ? `The last letter on file is Grade ${last.letter}${last.dateLong ? ` from ${last.dateLong}` : ""}${last.score != null ? ` (score ${last.score})` : ""}.`
+    : grade
+      ? `The last letter on file is Grade ${grade}${when ? ` from ${when}` : ""}${input.score != null ? ` (score ${input.score})` : ""}.`
+      : ""
   faqs.push({
     question: `What is ${input.name}'s NYC health inspection grade?`,
-    answer: pending
-      ? `${letterOnFile} ${pending.line}`.trim()
+    answer: current.pendingNewer && current.pendingLine
+      ? `${letterOnFile} ${current.pendingLine}`.trim()
       : official
         ? officialFaqGradeAnswer(official)
         : grade
           ? `Grade ${grade}${when ? `, from its ${when} NYC DOHMH inspection` : ""}${input.score != null ? ` (score ${input.score})` : ""}.`
           : `No letter grade is matched to this listing as of ${input.dataMonth}.`,
   })
-  if (pending) {
+  if (current.pendingNewer && current.pendingLine && current.dateLabel) {
     faqs.push({
       question: `When was ${input.name} last inspected?`,
-      answer: `${pending.date}. ${pending.line} The letter on file is from an earlier inspection.`,
+      answer: `${current.dateLabel}. ${current.pendingLine} The letter on file is from an earlier inspection.`,
     })
   } else if (when) {
     faqs.push({
@@ -104,11 +113,12 @@ export function restaurantFaqs(input: {
       answer: `${when}. That is the latest inspection we hold.`,
     })
   }
-  if (input.score != null) {
-    const band = input.score <= 13 ? "A" : input.score <= 27 ? "B" : "C"
+  const scoreForBand = current.pendingNewer && current.score != null ? current.score : input.score
+  if (scoreForBand != null) {
+    const band = scoreForBand <= 13 ? "A" : scoreForBand <= 27 ? "B" : "C"
     faqs.push({
-      question: `What does a score of ${input.score} mean?`,
-      answer: `${input.score} is in the ${band} band. A covers 0–13 points, B 14–27, and C 28 or more.`,
+      question: `What does a score of ${scoreForBand} mean?`,
+      answer: `${scoreForBand} is in the ${band} band. A covers 0–13 points, B 14–27, and C 28 or more.`,
     })
   }
   for (const tag of parseDietaryTags(input.dietaryTags).slice(0, 3)) {

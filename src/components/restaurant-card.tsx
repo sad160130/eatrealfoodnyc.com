@@ -29,6 +29,8 @@ interface RestaurantCardProps {
   displayName?: string
   /** Hub grids pass a shorter label so a page of cards does not repeat "Official". */
   gradeLinkLabel?: string
+  /** Current grade from the server helper. Omitted on client lists that only have the stored letter. */
+  shownGrade?: string | null
 }
 
 /**
@@ -49,7 +51,7 @@ interface RestaurantCardProps {
  *     (amber's only role on the site)
  *   - Top-rated badge removed: the rating numerals already say it
  */
-export default function RestaurantCard({ restaurant, priority = false, displayName, gradeLinkLabel }: RestaurantCardProps) {
+export default function RestaurantCard({ restaurant, priority = false, displayName, gradeLinkLabel, shownGrade }: RestaurantCardProps) {
   const [imageError, setImageError] = useState(false)
   const name = displayName?.trim() || restaurant.name
   const price = formatPriceRange(restaurant.price_range)
@@ -57,7 +59,7 @@ export default function RestaurantCard({ restaurant, priority = false, displayNa
   const restaurantUrl = `/restaurants/${restaurant.slug}`
   const locationLabel = [restaurant.neighborhood, restaurant.borough].filter(Boolean).join(" · ")
   const cardLabel = `${name} — healthy restaurant${locationLabel ? ` in ${locationLabel}` : " in New York City"}`
-  const gradeView = presentGrade(restaurant.inspection_grade)
+  const gradeView = presentGrade(shownGrade !== undefined ? shownGrade : restaurant.inspection_grade)
 
   return (
     <article

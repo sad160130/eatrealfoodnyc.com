@@ -15,7 +15,7 @@ import GuideReportNote from "@/components/guide-report-note"
 import DataCallout from "@/components/data-callout"
 import { prisma } from "@/lib/db"
 import { getPublishedDirectoryCounts, PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
-import { CURRENT_GRADE_A_WHERE } from "@/lib/latest-city-inspection"
+import { currentGradeAWhere } from "@/lib/current-grade-a-query"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
 const guide = getGuideBySlug("hidden-gem-restaurants-nyc")!
@@ -60,7 +60,7 @@ export default async function HiddenGemsGuide() {
       where: { ...gemWhere, borough: { not: null } },
       _count: { id: true },
     }),
-    prisma.restaurant.count({ where: { ...gemWhere, ...CURRENT_GRADE_A_WHERE } }),
+    prisma.restaurant.count({ where: { ...gemWhere, ...(await currentGradeAWhere()) } }),
     prisma.restaurant.groupBy({
       by: ["borough", "neighborhood"],
       where: { ...gemWhere, borough: { not: null }, neighborhood: { not: null } },

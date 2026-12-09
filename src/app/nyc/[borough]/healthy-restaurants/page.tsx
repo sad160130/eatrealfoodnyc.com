@@ -8,6 +8,7 @@ import { selectTopPicks } from "@/lib/top-picks"
 import { getCanonicalUrl } from "@/config/seo"
 import { BOROUGH_MAP } from "@/config/boroughs"
 import { gradeStatsFor } from "@/lib/hub-grade-stats"
+import { displayedGradeCode } from "@/lib/current-inspection-status"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { boroughHubTitle, fitDescription, shortMonth } from "@/lib/seo-titles"
 import { placeFaqs, placeIntro } from "@/lib/hub-copy"
@@ -436,6 +437,7 @@ export default async function BoroughPage({
                               displayName={displayListingName(restaurant.name, restaurant.address, nameCounts)}
                               priority={neighborhoodIndex === 0 && index < 4}
                               gradeLinkLabel="NYC DOHMH grade"
+                              shownGrade={displayedGradeCode(restaurant)}
                             />
                           ))}
                         </div>
@@ -450,8 +452,8 @@ export default async function BoroughPage({
                                 style={{ color: "var(--color-forest)" }}
                               >
                                 {restaurant.name}
-                                {restaurant.inspection_grade
-                                  ? ` (${presentGrade(restaurant.inspection_grade).title}${isHostKitchenPermit(restaurant.inspection_attribution) ? ", inspected under host kitchen permit" : ""})`
+                                {displayedGradeCode(restaurant)
+                                  ? ` (${presentGrade(displayedGradeCode(restaurant)).title}${isHostKitchenPermit(restaurant.inspection_attribution) ? ", inspected under host kitchen permit" : ""})`
                                   : ""}
                               </a>
                             </li>

@@ -386,8 +386,8 @@ assert.equal(refresh.restaurantsUpdated, 1)
 }
 
 const page = readFileSync(new URL("../app/restaurants/[slug]/page.tsx", import.meta.url), "utf8")
-assert.match(page, /pending\.line/)
-assert.match(page, /grade: pending \? null : restaurant\.inspection_grade/)
+assert.match(page, /current\.pendingLine/)
+assert.match(page, /titleGrade = current\.status === "A" \|\| current\.status === "B" \|\| current\.status === "C" \? current\.status : null/)
 assert.match(page, /gradeFactLinkLabel/)
 assert.match(page, /Official NYC DOHMH Grade \$\{official\.grade\}/)
 const migration = readFileSync(

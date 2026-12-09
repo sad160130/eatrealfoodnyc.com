@@ -8,6 +8,7 @@ import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
 import { getCanonicalUrl } from "@/config/seo"
 import { DIET_CONFIG, COMBO_MIN_RESTAURANTS } from "@/config/dietary-tags"
 import RestaurantCard from "@/components/restaurant-card"
+import { displayedGradeCode } from "@/lib/current-inspection-status"
 import FAQSection from "@/components/faq-section"
 import ContextualLinks from "@/components/contextual-links"
 import TopicalBreadcrumb from "@/components/topical-breadcrumb"
@@ -511,7 +512,7 @@ export default async function DietTypePage({
           </p>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {restaurants.map((r, i) => (
-              <RestaurantCard key={r.id} restaurant={r} displayName={displayListingName(r.name, r.address, nameCounts)} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" />
+              <RestaurantCard key={r.id} restaurant={r} displayName={displayListingName(r.name, r.address, nameCounts)} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" shownGrade={displayedGradeCode(r)} />
             ))}
           </div>
         </div>

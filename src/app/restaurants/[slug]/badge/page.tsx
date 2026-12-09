@@ -5,8 +5,8 @@ import { buildPipeTitle } from "@/lib/seo-titles"
 import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 import BadgeSnippet from "@/components/badge-snippet"
 import { badgeKind, badgeSnippet, inspectionLabel } from "@/lib/badge"
+import { currentInspectionStatus } from "@/lib/current-inspection-status"
 import { officialBadgeLead, officialGradeFacts } from "@/lib/official-grade"
-import { pendingReinspection } from "@/lib/latest-city-inspection"
 
 export const revalidate = 86400
 
@@ -14,15 +14,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params
   const restaurant = await prisma.restaurant.findFirst({
     where: { slug, is_published: true },
-    select: { name: true, inspection_grade: true, inspection_date: true, latest_inspection_date: true, latest_inspection_score: true },
+    select: {
+      name: true,
+      inspection_grade: true,
+      inspection_date: true,
+      inspection_score: true,
+      inspection_camis: true,
+      latest_inspection_date: true,
+      latest_inspection_score: true,
+    },
   })
   if (!restaurant) return {}
-  const pending = pendingReinspection({
-    gradeDate: restaurant.inspection_date,
-    latestDate: restaurant.latest_inspection_date,
-    latestScore: restaurant.latest_inspection_score,
-  })
-  const kind = badgeKind(pending ? null : restaurant.inspection_grade)
+  const current = currentInspectionStatus(restaurant)
+  const kind = current.status === "A" ? "grade-a" : badgeKind(null)
   const title = buildPipeTitle(kind === "grade-a" ? `Grade A badge for ${restaurant.name}` : `Listing badge for ${restaurant.name}`, null)
   return pageMeta({
     path: `/restaurants/${slug}`,
@@ -50,22 +54,18 @@ export default async function BadgePage({ params }: { params: Promise<{ slug: st
     },
   })
   if (!restaurant) notFound()
-  const pending = pendingReinspection({
-    gradeDate: restaurant.inspection_date,
-    latestDate: restaurant.latest_inspection_date,
-    latestScore: restaurant.latest_inspection_score,
-  })
-  const kind = badgeKind(pending ? null : restaurant.inspection_grade)
-  const official = officialGradeFacts({
-    grade: restaurant.inspection_grade,
-    camis: restaurant.inspection_camis,
-    attribution: restaurant.inspection_attribution,
-    score: restaurant.inspection_score,
-    inspectionDate: restaurant.inspection_date,
-    latestInspectionDate: restaurant.latest_inspection_date,
-    latestInspectionScore: restaurant.latest_inspection_score,
-  })
-  const inspected = kind === "grade-a" ? inspectionLabel(restaurant.inspection_date) : null
+  const current = currentInspectionStatus(restaurant)
+  const kind = current.status === "A" ? "grade-a" : badgeKind(null)
+  const official = current.status === "A" || current.status === "B" || current.status === "C"
+    ? officialGradeFacts({
+        grade: current.status,
+        camis: restaurant.inspection_camis,
+        attribution: restaurant.inspection_attribution,
+        score: current.score,
+        inspectionDate: current.dateIso,
+      })
+    : null
+  const inspected = kind === "grade-a" ? inspectionLabel(current.dateIso ?? restaurant.inspection_date) : null
   const snippet = badgeSnippet(restaurant.slug, kind)
 
   return (
@@ -76,11 +76,13 @@ export default async function BadgePage({ params }: { params: Promise<{ slug: st
           <p className="eyebrow">Free badge</p>
           <h1 className="display-2 mt-3">{kind === "grade-a" ? `Grade A badge for ${restaurant.name}` : `Listing badge for ${restaurant.name}`}</h1>
           <p className="dek mt-4">
-            {official
-              ? officialBadgeLead(restaurant.name, official)
-              : kind === "grade-a"
-                ? "This restaurant currently holds a Grade A. The badge is free. It reflects the official NYC grade and updates when the grade does."
-                : "This restaurant is listed here, and it does not currently hold a Grade A. The badge below does not claim a grade."}
+            {current.pendingNewer && current.dateLabel && current.score != null
+              ? `${restaurant.name} has a newer city inspection: ${current.dateLabel}, ${current.score} points, grade pending re-inspection. The badge below does not claim a Grade A.`
+              : official
+                ? officialBadgeLead(restaurant.name, official)
+                : kind === "grade-a"
+                  ? "This restaurant currently holds a Grade A. The badge is free. It reflects the official NYC grade and updates when the grade does."
+                  : "This restaurant is listed here, and it does not currently hold a Grade A. The badge below does not claim a grade."}
           </p>
         </div>
       </header>

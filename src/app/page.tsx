@@ -9,6 +9,7 @@ import { getCanonicalUrl } from "@/config/seo"
 import EatForYourGoal from "@/components/eat-for-your-goal"
 import SavedPreview from "@/components/saved-preview"
 import RestaurantCard from "@/components/restaurant-card"
+import { displayedGradeCode } from "@/lib/current-inspection-status"
 import { withPartnerStatus } from "@/lib/partner-status-db"
 import { isDirectoryEligible } from "@/config/publishable-types"
 import { DIET_CONFIG } from "@/config/dietary-tags"
@@ -548,7 +549,7 @@ export default async function HomePage() {
           <div className="scrollbar-hide mt-10 -mx-6 flex gap-5 overflow-x-auto px-6 pb-4">
             {journalPicks.map((r) => (
               <div key={r.id} className="w-80 shrink-0 sm:w-72">
-                <RestaurantCard restaurant={r} displayName={displayListingName(r.name, r.address, nameCounts)} priority={false} />
+                <RestaurantCard restaurant={r} displayName={displayListingName(r.name, r.address, nameCounts)} priority={false} shownGrade={displayedGradeCode(r)} />
               </div>
             ))}
           </div>

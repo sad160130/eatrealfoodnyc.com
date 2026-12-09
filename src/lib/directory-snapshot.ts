@@ -3,7 +3,7 @@ import { prisma } from "@/lib/db"
 import { DIET_CONFIG } from "@/config/dietary-tags"
 import { DIRECTORY_SHARED_TTL_MS } from "@/lib/directory-stats"
 import { formatMonthYear } from "@/lib/inspection-dates"
-import { CURRENT_GRADE_A_WHERE } from "@/lib/latest-city-inspection"
+import { currentGradeAWhere } from "@/lib/current-grade-a-query"
 import { loadLiveSiteStats } from "@/lib/site-stats"
 import { memoizeSuccess } from "@/lib/success-memo"
 
@@ -35,7 +35,7 @@ export interface DirectorySnapshot {
 async function queryDirectorySnapshot(): Promise<DirectorySnapshot> {
   const [stats, gradeAAll, lastPublish] = await Promise.all([
     loadLiveSiteStats(),
-    prisma.restaurant.count({ where: { ...CURRENT_GRADE_A_WHERE } }),
+    prisma.restaurant.count({ where: { ...(await currentGradeAWhere()) } }),
     prisma.restaurant.aggregate({
       where: { is_published: true },
       _max: { updated_at: true },
