@@ -1,8 +1,33 @@
 # Weekly publish
 
-Eat Real Food NYC publishes restaurants in reviewed batches of about 100. The cadence is manual. The last batch committed on main was 6 October 2026 (`publish: batch 2026-10-06`). The site must not claim a new batch went out unless this process actually ran.
+The last batch committed on main was **15 November 2026: 400 restaurants** (PR #24, commit `0e6efb8`, rollback `data/published-batch-2026-11-15-1.json`). An earlier batch on 6 October 2026 published 100 restaurants. October 6 is not the last batch. The site must not claim a new batch went out unless this process actually ran.
+
+The December 2026 prep does not publish restaurants. `publish-batch.ts` and `classify-publish-tiers.ts` are dry runs unless `--apply` is passed, and the tier script refuses `--apply`. Do not pass `--apply` until a Tuesday batch is approved.
 
 Deploys happen only by pushing `main`. Vercel builds that branch. Do not run `vercel --prod`. Do not deploy on Fridays.
+
+## Cadence approved 8 December 2026
+
+Publish on Tuesday. Each next batch runs only if the previous batch is about 70% indexed. Checks are at days 7, 14, 21, and 28. If a check is under that line, do not start the next batch.
+
+| Date | Size |
+| --- | --- |
+| Tue 22 Dec 2026 | 150 pilot |
+| Tue 29 Dec 2026 | 250 |
+| Tue 5 Jan 2027 | 300 |
+| Tue 12 Jan 2027 | 400 |
+| Tue 19 Jan 2027 | 400 |
+| Tue 26 Jan 2027 | up to 500 |
+
+Grade C and Grade Pending (city codes Z, P, and N, plus a blank letter) may be included. Order by data quality: Grade A with a recent inspection and coordinates, then Grade B, then Grade C, then Grade Pending. Tiers are in `data/tiers-2026-12-08.json`. Stale inspections stay out. An inspection is stale when the parsed date is before 2025-06-08 (18 months before 8 December 2026) or the date cannot be parsed. Multi-location names stay out, including a second location of a name that has no published sibling yet.
+
+Do not noindex, unpublish, or redirect a live URL unless Snket Desai has approved that exact URL. A proposal lists the URLs. It does not change them.
+
+`publish-batch.ts` is the quality gate for these batches. `weekly-publish.ts` and `list-next-publish-batch.ts` are the older priority-rank path. They are not the gate for this cadence.
+
+### Per-batch sitemap
+
+`data/sitemap-batches.json` lists one child sitemap per batch, for example `/sitemap-batch-2026-12-22.xml`. `lastmod` on each URL is the publish date, or the date the inspection data or the visible body actually changed. The generator does not use the build clock. An empty batch is not linked from `robots.txt` and its route returns 404, so the 22 December file submits nothing until that batch is live. Do not add a slug until `is_published` is already true.
 
 ## 1. Clean tree
 

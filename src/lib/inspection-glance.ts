@@ -15,9 +15,19 @@ export interface InspectionVisit {
   violations: number
 }
 
+export interface ViolationLine {
+  code: string
+  critical: string
+  summary: string
+}
+
 export interface InspectionSeries {
   visits: InspectionVisit[]
   truncated: boolean
+  /** Violation rows on the newest inspection date. Absent when the pull was grouped. */
+  latestViolationLines?: ViolationLine[]
+  /** Newest record_date in the city file for this CAMIS, YYYY-MM-DD. */
+  recordDate?: string | null
 }
 
 export type InspectionTrend = "better" | "worse" | "same"
@@ -25,6 +35,9 @@ export type InspectionTrend = "better" | "worse" | "same"
 export interface InspectionHistoryLine {
   dateIso: string
   line: string
+  score: number | null
+  gradeLabel: string
+  violations: number
 }
 
 export interface InspectionGlance {
@@ -190,7 +203,7 @@ export function buildInspectionGlance(input: {
     : null
   const latestViolations = displayedVisit ? displayedVisit.violations : null
 
-  const history = (visits ?? []).slice(0, 6).map((visit) => {
+  const history = (visits ?? []).map((visit) => {
     const current = visit.dateIso === dateIso
     const shown = current
       ? {
@@ -200,7 +213,13 @@ export function buildInspectionGlance(input: {
           gradePending: !letter && statusLabel === "Grade pending",
         }
       : visit
-    return { dateIso: visit.dateIso, line: historyLine(shown) }
+    return {
+      dateIso: visit.dateIso,
+      line: historyLine(shown),
+      score: shown.score,
+      gradeLabel: visitStatus(shown),
+      violations: visit.violations,
+    }
   })
 
   let trendLabel = "No earlier scored inspection to compare"
@@ -258,6 +277,75 @@ export function buildInspectionGlance(input: {
     history,
     hostPermit,
   }
+}
+
+export function violationCounts(lines: ViolationLine[]): {
+  critical: number
+  notCritical: number
+  other: number
+  total: number
+} {
+  let critical = 0
+  let notCritical = 0
+  let other = 0
+  for (const line of lines) {
+    const flag = line.critical.trim().toLowerCase()
+    if (flag === "critical") critical += 1
+    else if (flag === "not critical") notCritical += 1
+    else other += 1
+  }
+  return { critical, notCritical, other, total: lines.length }
+}
+
+/**
+ * Sentence after the latest-inspection paragraph.
+ * Null means the city file has earlier visits, so the page must not claim
+ * those visits are missing.
+ */
+export function inspectionHistoryNote(historyVisits: number | null): string | null {
+  if (historyVisits == null) {
+    return "This is the most recent inspection we hold. We do not store earlier visits, so we cannot show a trend."
+  }
+  if (historyVisits > 1) return null
+  if (historyVisits === 1) return "This is the only inspection date in the NYC Open Data file for this CAMIS."
+  return "NYC Open Data did not return another inspection date for this CAMIS."
+}
+
+const SUMMARY_CAP = 240
+
+function violationSummary(value: string | null): string {
+  const text = (value ?? "").replace(/\s+/g, " ").trim()
+  if (text.length <= SUMMARY_CAP) return text
+  return `${text.slice(0, SUMMARY_CAP - 1).trimEnd()}…`
+}
+
+/** Violation rows on the newest inspection date in a 43nn-pn8j pull. */
+export function latestViolationLines(rows: unknown[]): { lines: ViolationLine[]; recordDate: string | null } {
+  let newest = ""
+  let recordDate: string | null = null
+  const dated: Array<{ iso: string; line: ViolationLine }> = []
+  for (const row of rows) {
+    if (!row || typeof row !== "object") continue
+    const record = row as Record<string, unknown>
+    const iso = textField(record.inspection_date)?.slice(0, 10) ?? ""
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) continue
+    if (iso > newest) newest = iso
+    const recorded = textField(record.record_date)?.slice(0, 10) ?? ""
+    if (/^\d{4}-\d{2}-\d{2}$/.test(recorded) && (!recordDate || recorded > recordDate)) recordDate = recorded
+    const code = textField(record.violation_code)
+    if (!code) continue
+    dated.push({
+      iso,
+      line: {
+        code,
+        critical: textField(record.critical_flag) ?? "Not Applicable",
+        summary: violationSummary(textField(record.violation_description)),
+      },
+    })
+  }
+  const lines = dated.filter((row) => row.iso === newest).map((row) => row.line)
+  lines.sort((a, b) => a.code.localeCompare(b.code) || a.summary.localeCompare(b.summary))
+  return { lines, recordDate }
 }
 
 /** Grade phrase for the meta description, using the same inspection the glance shows. */

@@ -255,7 +255,7 @@ export default async function Footer() {
               letterSpacing: "-0.005em",
             }}
           >
-            New listings each week, on Sundays.
+            New listings are added in reviewed batches.
           </p>
         </div>
       </div>

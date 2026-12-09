@@ -1,4 +1,6 @@
 import type { MetadataRoute } from "next"
+import manifest from "../../data/sitemap-batches.json"
+import { publishedBatchSitemapPaths, type BatchSitemapManifest } from "@/lib/batch-sitemap"
 
 const DISALLOW = ["/search", "/near-me", "/compare", "/saved", "/api/"]
 
@@ -28,6 +30,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: DISALLOW,
       })),
     ],
-    sitemap: `${siteUrl}/sitemap.xml`,
+    sitemap: [`${siteUrl}/sitemap.xml`, ...publishedBatchSitemapPaths(manifest as BatchSitemapManifest).map((path) => `${siteUrl}${path}`)],
   }
 }

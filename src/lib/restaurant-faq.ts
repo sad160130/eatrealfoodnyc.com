@@ -137,9 +137,13 @@ export function restaurantFaqs(input: {
     })
   }
   if (input.nearby.length >= 2) {
+    const gradeA = input.nearby.filter((row) => (row.grade ?? "").trim().toUpperCase() === "A")
+    const listed = gradeA.length >= 2 ? gradeA : input.nearby
     faqs.push({
-      question: `Which Grade A restaurants are near ${input.name}?`,
-      answer: input.nearby
+      question: gradeA.length >= 2
+        ? `Which Grade A restaurants are near ${input.name}?`
+        : `Which restaurants are near ${input.name}?`,
+      answer: listed
         .slice(0, 3)
         .map((row) => `${row.name}${row.miles > 0 ? ` (${row.miles.toFixed(1)} mi)` : ""}`)
         .join(", ") + ".",
