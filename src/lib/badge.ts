@@ -67,10 +67,27 @@ export function renderBadgeSvg(input: {
 </svg>`
 }
 
-export function badgeSnippet(slug: string, kind: BadgeKind) {
+/** Shown beside the 60px-tall badge. Listing headers use a larger size. */
+export const BADGE_LOGO_PX = 64
+
+const BADGE_ORIGIN = "https://www.eatrealfoodnyc.com"
+
+function badgeAssetUrl(src: string) {
+  if (src.startsWith("https://") || src.startsWith("http://")) return src
+  return `${BADGE_ORIGIN}${src.startsWith("/") ? src : `/${src}`}`
+}
+
+export function badgeSnippet(
+  slug: string,
+  kind: BadgeKind,
+  logo?: { src: string; alt: string } | null,
+) {
   const alt = kind === "grade-a" ? "Grade A on Eat Real Food NYC" : "Listed on Eat Real Food NYC"
-  return `<a href="https://www.eatrealfoodnyc.com/restaurants/${slug}?ref=badge">
-  <img src="https://www.eatrealfoodnyc.com/badge/${slug}.svg"
+  const logoTag = logo
+    ? `\n  <img src="${escapeXml(badgeAssetUrl(logo.src))}" alt="${escapeXml(logo.alt)}" width="${BADGE_LOGO_PX}" height="${BADGE_LOGO_PX}" style="border-radius:50%;object-fit:cover;border:1px solid rgba(27,58,45,0.14)">`
+    : ""
+  return `<a href="${BADGE_ORIGIN}/restaurants/${slug}?ref=badge">${logoTag}
+  <img src="${BADGE_ORIGIN}/badge/${slug}.svg"
        alt="${alt}" width="180" height="60">
 </a>`
 }

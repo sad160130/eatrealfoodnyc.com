@@ -5,6 +5,7 @@ import {
   closedListingRedirects,
   isClosedSlug,
   isExcludedFromRankedLists,
+  ownerLogo,
   pausedNotice,
 } from "../config/listing-overrides"
 import { isPublicListingWhere, withClosedListingsExcluded } from "../lib/listing-overrides"
@@ -14,6 +15,10 @@ assert.deepEqual(CLOSED_LISTINGS.map((row) => row.slug), ["jajaja-mexicana-lower
 assert.equal(CLOSED_LISTINGS[0].redirectTo, "/nyc/manhattan/lower-east-side/healthy-restaurants")
 assert.equal(CLOSED_LISTINGS[0].closedOn, "2026-08-30")
 assert.equal(PAUSED_LISTINGS[0].notice, "Temporarily paused per the owner (Oct 2026).")
+assert.equal(ownerLogo("soom-soom-formerly-tamam")?.src, "/logos/soom-soom.jpg")
+assert.equal(ownerLogo("soom-soom-formerly-tamam")?.alt, "Soom Soom logo")
+assert.equal(ownerLogo("soom-soom-formerly-tamam")?.width, 150)
+assert.equal(ownerLogo("dirt-candy"), null)
 assert.equal(pausedNotice("divyas-kitchen"), "Temporarily paused per the owner (Oct 2026).")
 assert.equal(pausedNotice("jajaja-mexicana-lower"), null)
 assert.equal(isClosedSlug("jajaja-mexicana-lower"), true)

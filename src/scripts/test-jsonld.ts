@@ -44,6 +44,32 @@ assert.equal(restaurant.telephone, "+12125550100")
 assert.equal(restaurant.address.streetAddress, "7 Carmine St")
 assert.equal(restaurant.address.addressRegion, "NY")
 assert.equal(restaurant.image, "https://example.com/photo.jpg")
+assert.equal("logo" in restaurant, false)
+const branded = buildRestaurantSchema({
+  name: "Soom Soom",
+  slug: "soom-soom-formerly-tamam",
+  address: "1108 Lexington Ave",
+  city: "New York",
+  state: "NY",
+  latitude: 40.77,
+  longitude: -73.96,
+  phone: null,
+  website: null,
+  type: null,
+  rating: null,
+  reviews: null,
+  inspection_grade: "A",
+  updated_at: "2026-12-09T00:00:00.000Z",
+  photo: "https://example.com/storefront.jpg",
+})
+const brandedLogo = branded.logo as { url: string; caption: string; width: number; height: number }
+assert.equal(brandedLogo.caption, "Soom Soom logo")
+assert.match(brandedLogo.url, /\/logos\/soom-soom\.jpg$/)
+assert.equal(brandedLogo.width, 150)
+assert.equal(brandedLogo.height, 150)
+const brandedImages = branded.image as [string, { url: string }]
+assert.equal(brandedImages[0], "https://example.com/storefront.jpg")
+assert.match(brandedImages[1].url, /\/logos\/soom-soom\.jpg$/)
 assert.equal(restaurant.openingHoursSpecification?.[0]?.opens, "08:00")
 assert.equal(restaurant.openingHoursSpecification?.[0]?.closes, "23:00")
 assert.equal("aggregateRating" in restaurant, false)

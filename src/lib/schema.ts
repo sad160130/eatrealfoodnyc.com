@@ -5,6 +5,7 @@ import { hostKitchenGradeValue, isHostKitchenPermit } from "@/lib/host-kitchen"
 import { officialGradeFacts } from "@/lib/official-grade"
 import { HEAVY_PLATE_PHOTO_CREDIT, HEAVY_PLATE_PHOTOS } from "@/lib/heavy-plate-photos"
 import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
+import { ownerLogo } from "@/config/listing-overrides"
 import { founderPersons, guideAuthors } from "@/lib/founders"
 import { listingStamp } from "@/lib/listing-stamp"
 import { restaurantTelephone } from "@/lib/phone"
@@ -127,6 +128,28 @@ function postalCode(address: string | null | undefined): string | undefined {
 function absoluteAsset(path: string): string {
   if (path.startsWith("http://") || path.startsWith("https://")) return path
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`
+}
+
+function ownerLogoImage(slug: string) {
+  const logo = ownerLogo(slug)
+  if (!logo) return null
+  return {
+    "@type": "ImageObject" as const,
+    url: absoluteAsset(logo.src),
+    width: logo.width,
+    height: logo.height,
+    caption: logo.alt,
+  }
+}
+
+function restaurantMedia(restaurant: { slug: string; photo?: string | null }) {
+  if (restaurant.slug === "the-heavy-plate-midtown-east") return heavyPlateImages()
+  const mark = ownerLogoImage(restaurant.slug)
+  const photo = restaurant.photo?.trim() || null
+  if (mark && photo) return { image: [photo, mark], logo: mark }
+  if (mark) return { image: mark, logo: mark }
+  if (photo) return { image: photo }
+  return {}
 }
 
 function heavyPlateImages() {
@@ -253,11 +276,7 @@ export function buildRestaurantSchema(restaurant: {
       ...(zip ? { postalCode: zip } : {}),
       addressCountry: "US",
     },
-    ...(restaurant.slug === "the-heavy-plate-midtown-east"
-      ? heavyPlateImages()
-      : restaurant.photo
-        ? { image: restaurant.photo }
-        : {}),
+    ...restaurantMedia(restaurant),
     ...(restaurant.latitude && restaurant.longitude && { geo: { "@type": "GeoCoordinates", latitude: restaurant.latitude, longitude: restaurant.longitude } }),
     ...(restaurant.phone && { telephone: restaurantTelephone(restaurant.phone) }),
     ...(sameAs.length === 1 ? { sameAs: sameAs[0] } : sameAs.length > 1 ? { sameAs } : {}),

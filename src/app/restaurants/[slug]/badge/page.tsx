@@ -4,7 +4,9 @@ import { pageMeta } from "@/lib/page-meta"
 import { buildPipeTitle } from "@/lib/seo-titles"
 import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 import BadgeSnippet from "@/components/badge-snippet"
-import { badgeKind, badgeSnippet, inspectionLabel } from "@/lib/badge"
+import { BADGE_LOGO_PX, badgeKind, badgeSnippet, inspectionLabel } from "@/lib/badge"
+import { ownerLogo } from "@/config/listing-overrides"
+import { OwnerLogoMark } from "@/components/owner-logo"
 import { currentInspectionStatus } from "@/lib/current-inspection-status"
 import { officialBadgeLead, officialGradeFacts } from "@/lib/official-grade"
 
@@ -66,7 +68,8 @@ export default async function BadgePage({ params }: { params: Promise<{ slug: st
       })
     : null
   const inspected = kind === "grade-a" ? inspectionLabel(current.dateIso ?? restaurant.inspection_date) : null
-  const snippet = badgeSnippet(restaurant.slug, kind)
+  const logo = ownerLogo(restaurant.slug)
+  const snippet = badgeSnippet(restaurant.slug, kind, logo)
 
   return (
     <div style={{ backgroundColor: "var(--color-cream)" }}>
@@ -88,6 +91,12 @@ export default async function BadgePage({ params }: { params: Promise<{ slug: st
       </header>
       <div className="mx-auto max-w-3xl px-6 py-10">
         <div className="flex flex-wrap items-end gap-6">
+          {logo ? (
+            <figure>
+              <OwnerLogoMark slug={restaurant.slug} size={BADGE_LOGO_PX} />
+              <figcaption className="mt-2 text-xs" style={{ color: "var(--color-muted)" }}>Logo</figcaption>
+            </figure>
+          ) : null}
           <figure>
             <img src={`/badge/${restaurant.slug}.svg`} alt={kind === "grade-a" ? "Grade A on Eat Real Food NYC" : "Listed on Eat Real Food NYC"} width={180} height={60} />
             <figcaption className="mt-2 text-xs" style={{ color: "var(--color-muted)" }}>Light{inspected ? ` · ${inspected}` : ""}</figcaption>

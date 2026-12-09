@@ -17,6 +17,16 @@ export interface PausedListing {
   notice: string
 }
 
+/** Owner-supplied mark, with permission to publish. Keyed by listing slug. */
+export interface OwnerLogo {
+  slug: string
+  /** Public path under /public, or an absolute URL. */
+  src: string
+  alt: string
+  width: number
+  height: number
+}
+
 export const CLOSED_LISTINGS: readonly ClosedListing[] = [
   {
     slug: "jajaja-mexicana-lower",
@@ -34,6 +44,16 @@ export const PAUSED_LISTINGS: readonly PausedListing[] = [
   },
 ]
 
+export const OWNER_LOGOS: readonly OwnerLogo[] = [
+  {
+    slug: "soom-soom-formerly-tamam",
+    src: "/logos/soom-soom.jpg",
+    alt: "Soom Soom logo",
+    width: 150,
+    height: 150,
+  },
+]
+
 export function closedSlugs(): string[] {
   return CLOSED_LISTINGS.map((row) => row.slug)
 }
@@ -48,6 +68,10 @@ export function isClosedSlug(slug: string): boolean {
 
 export function pausedNotice(slug: string): string | null {
   return PAUSED_LISTINGS.find((row) => row.slug === slug)?.notice ?? null
+}
+
+export function ownerLogo(slug: string): OwnerLogo | null {
+  return OWNER_LOGOS.find((row) => row.slug === slug) ?? null
 }
 
 /** Best-of cards and rating-ranked modules. The listing page stays live. */
