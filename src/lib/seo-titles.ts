@@ -545,12 +545,49 @@ export function dietCtrTitle(label: string, gradeA: number, count: number): stri
   )
 }
 
-export function breakfastGuideDescription(input: { earlyOpeners: number; gradeA: number }): string {
+/**
+ * Snippet for "healthy breakfast near me". The title already carries the
+ * Grade A count. The description adds the borough and neighborhood leaders
+ * the page computed, then the reason to click. A long neighborhood name
+ * drops off before the sentence is cut mid-thought. Counts are the caller's.
+ */
+export function breakfastGuideDescription(input: {
+  earlyOpeners: number
+  gradeA: number
+  boroughName?: string | null
+  boroughGradeA?: number | null
+  neighborhoodName?: string | null
+  neighborhoodGradeA?: number | null
+}): string {
   const spot = input.gradeA === 1 ? "spot opens" : "spots open"
   const listing = input.earlyOpeners === 1 ? "listing opens" : "listings open"
-  return fitCtrBand(
-    `Healthy Breakfast Near Me (NYC): ${formatCount(input.gradeA)} Grade A ${spot} by 8 AM. ${formatCount(input.earlyOpeners)} published ${listing} that early. The letter is the official NYC DOHMH grade.`,
-  )
+  const lead = `Healthy breakfast near me in NYC: ${formatCount(input.gradeA)} Grade A ${spot} by 8 AM on weekdays.`
+  const early = `${formatCount(input.earlyOpeners)} published ${listing} that early.`
+  const borough = input.boroughName && (input.boroughGradeA ?? 0) > 0
+    ? `${input.boroughName} has ${formatCount(input.boroughGradeA!)} Grade A.`
+    : ""
+  const boroughShort = input.boroughName && (input.boroughGradeA ?? 0) > 0
+    ? `${input.boroughName} has ${formatCount(input.boroughGradeA!)}.`
+    : ""
+  const neighborhood = input.neighborhoodName && (input.neighborhoodGradeA ?? 0) > 0
+    ? `${input.neighborhoodName} has ${formatCount(input.neighborhoodGradeA!)}.`
+    : ""
+  const pick = "Pick a borough or neighborhood."
+  const trust = "The letter is the official NYC DOHMH grade."
+  const candidates = [
+    [lead, borough, neighborhood, pick],
+    [lead, boroughShort, neighborhood, pick],
+    [lead, borough, pick],
+    [lead, neighborhood, pick],
+    [lead, pick],
+    [lead, early, trust],
+    [lead, trust],
+    [lead],
+  ].map((parts) => parts.filter(Boolean).join(" "))
+  for (const text of candidates) {
+    if (text.length <= CTR_DESCRIPTION_MAX) return text
+  }
+  return fitCtrBand(candidates[0])
 }
 
 export function lateNightGuideLede(input: { openLate: number; gradeA: number }): string {
@@ -893,5 +930,5 @@ export const GUIDE_DESCRIPTIONS: Record<string, string> = {
   "seafood-healthy-restaurants-nyc":
     "Seafood-focused listings in the NYC directory, with the matched NYC DOHMH grade shown when we have one.",
   "healthy-breakfast-nyc":
-    "Healthy breakfast near me in NYC: published restaurants open by 8 AM on weekdays, and how many of them hold a Grade A from the NYC Health Department.",
+    "Healthy breakfast near me in NYC: published Grade A restaurants open by 8 AM on weekdays, listed by borough and neighborhood.",
 }

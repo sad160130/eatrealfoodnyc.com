@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { guideContentDate } from "@/lib/content-date"
+import { guideContentDate, laterDay } from "@/lib/content-date"
 import type { ReactNode } from "react"
 import Link from "next/link"
 import FAQSchema from "@/components/faq-schema"
@@ -11,6 +11,7 @@ import GuideTOC from "@/components/guide-toc"
 import AboutThisData from "@/components/about-this-data"
 import GuideReportNote from "@/components/guide-report-note"
 import { BREAKFAST_NEIGHBORHOOD_TABLE_LIMIT, getBreakfastGuideData, type BreakfastBorough, type BreakfastGuideData, type BreakfastNeighborhood } from "@/lib/breakfast-guide"
+import { breakfastSnippetPlaces } from "@/lib/breakfast-hours"
 import { pageMeta } from "@/lib/page-meta"
 import { breakfastGuideDescription, breakfastGuideTitle } from "@/lib/seo-titles"
 import { buildArticleSchema, buildHubItemList } from "@/lib/schema"
@@ -47,12 +48,28 @@ function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`
 }
 
-function lede(data: BreakfastGuideData): string {
-  const first = `${countPhrase(data.earlyOpeners, "listing opens", "listings open")} by 8 AM on weekdays; ${countPhrase(data.gradeA, "holds", "hold")} a current Grade A from the NYC Health Department.`
-  const second = data.newestInspectionLabel
+function nearMeLede(data: BreakfastGuideData): string {
+  const open = `${countPhrase(data.gradeA, "Grade A restaurant in NYC opens", "Grade A restaurants in NYC open")} by 8 AM on weekdays, out of ${countPhrase(data.earlyOpeners, "published listing", "published listings")} open that early.`
+  const places = breakfastSnippetPlaces(data)
+  const borough = places.boroughName && places.boroughGradeA != null && places.boroughEarly != null
+    ? `${places.boroughName} has the most: ${places.boroughGradeA.toLocaleString("en-US")} Grade A, out of ${places.boroughEarly.toLocaleString("en-US")} open by 8 AM.`
+    : mostBoroughAnswer(data.boroughs)
+  const neighborhoodWhere = places.neighborhoodName && places.neighborhoodBorough
+    ? `${places.neighborhoodName} in ${boroughIn(places.neighborhoodBorough)}`
+    : places.neighborhoodName
+  const neighborhood = neighborhoodWhere && places.neighborhoodGradeA != null && places.neighborhoodEarly != null
+    ? `${neighborhoodWhere} has the most of any neighborhood: ${places.neighborhoodGradeA.toLocaleString("en-US")} Grade A, out of ${places.neighborhoodEarly.toLocaleString("en-US")} open by 8 AM.`
+    : topNeighborhoodAnswer(data.neighborhoods)
+  const dated = data.newestInspectionLabel
     ? `Newest inspection on file: ${data.newestInspectionLabel}.`
     : "No inspection date is stored for these listings."
-  return `${first} ${second}`
+  return `${open} ${borough} ${neighborhood} ${dated}`
+}
+
+/** Editorial date when it is newer; otherwise the newest inspection already on this page. */
+function visibleUpdatedNote(data: BreakfastGuideData): string | null {
+  const day = laterDay(guide.updatedDate ?? guide.publishedDate, data.newestInspection)
+  return day ? `Updated ${formatLongDate(new Date(`${day}T00:00:00Z`))}.` : null
 }
 
 function mostBoroughAnswer(boroughs: BreakfastBorough[]): string {
@@ -102,12 +119,24 @@ function newestStat(date: Date | null): { stat: string; label: string } {
   }
 }
 
+function breakfastMetaDescription(data: BreakfastGuideData): string {
+  const places = breakfastSnippetPlaces(data)
+  return breakfastGuideDescription({
+    earlyOpeners: data.earlyOpeners,
+    gradeA: data.gradeA,
+    boroughName: places.boroughName,
+    boroughGradeA: places.boroughGradeA,
+    neighborhoodName: places.neighborhoodName,
+    neighborhoodGradeA: places.neighborhoodGradeA,
+  })
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const data = await getBreakfastGuideData()
   return pageMeta({
     path: `/guides/${guide.slug}`,
     title: breakfastGuideTitle(data.gradeA),
-    description: breakfastGuideDescription({ earlyOpeners: data.earlyOpeners, gradeA: data.gradeA }),
+    description: breakfastMetaDescription(data),
     type: "article",
     brand: false,
   })
@@ -123,7 +152,7 @@ export default async function HealthyBreakfastGuide() {
     getSiteStats(),
   ])
   const spotName = (spot: { name: string; address: string | null }) => displayListingName(spot.name, spot.address, nameCounts)
-  const description = breakfastGuideDescription({ earlyOpeners: data.earlyOpeners, gradeA: data.gradeA })
+  const description = breakfastMetaDescription(data)
   const gradedNeighborhoods = data.neighborhoods.filter((row) => row.gradeA > 0)
   const neighborhoodRows = gradedNeighborhoods.slice(0, BREAKFAST_NEIGHBORHOOD_TABLE_LIMIT)
   const gradeExplanation = presentGrade("A").explanation
@@ -207,8 +236,13 @@ export default async function HealthyBreakfastGuide() {
       <GuideHero
         guide={guide}
         heading={guide.title}
-        subtitle={lede(data)}
-        note={guide.updatedDate ? `Updated ${formatLongDate(new Date(`${guide.updatedDate}T00:00:00Z`))}.` : null}
+        ledeStyle="answer"
+        subtitle={nearMeLede(data)}
+        note={visibleUpdatedNote(data)}
+        jumps={[
+          { href: "#which-borough", label: "By borough: open by 8 AM and Grade A" },
+          { href: "#by-neighborhood", label: "By neighborhood: Grade A open by 8 AM" },
+        ]}
         stats={[
           { stat: data.earlyOpeners.toLocaleString("en-US"), label: "Open by 8 AM on weekdays" },
           { stat: data.gradeA.toLocaleString("en-US"), label: "Grade A among them" },
@@ -220,8 +254,9 @@ export default async function HealthyBreakfastGuide() {
       <div className="mx-auto max-w-4xl px-6 py-16">
         <GuideTOC
           items={[
-            { href: "#by-neighborhood", label: "Grade A places by neighborhood" },
-            { href: "#by-borough", label: "Grade A breakfast spots by borough" },
+            { href: "#which-borough", label: "By borough: open by 8 AM and Grade A" },
+            { href: "#by-neighborhood", label: "By neighborhood: Grade A open by 8 AM" },
+            { href: "#by-borough", label: "Grade A restaurants by borough" },
             { href: "#what-to-look-for", label: "What to look for" },
             { href: "#faq", label: "Frequently asked questions" },
           ]}

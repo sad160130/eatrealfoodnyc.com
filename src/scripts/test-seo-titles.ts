@@ -200,18 +200,45 @@ for (const gradeA of counts) {
     const breakfastDescription = breakfastGuideDescription({ earlyOpeners, gradeA })
     assert.ok(breakfastTitle.startsWith("Healthy Breakfast Near Me (NYC)"), breakfastTitle)
     assert.ok(breakfastTitle.length <= TITLE_CAP, `${breakfastTitle.length}: ${breakfastTitle}`)
+    assert.ok(breakfastDescription.length <= 155, `${breakfastDescription.length}: ${breakfastDescription}`)
+    assert.ok(!breakfastDescription.includes("…"), breakfastDescription)
+    assert.match(breakfastDescription, /healthy breakfast near me/i)
+    assert.match(breakfastDescription, /NYC/)
+    assert.match(breakfastDescription, /8 AM/)
     if (gradeA > 0 && earlyOpeners > 0) {
-      assert.ok(breakfastDescription.length >= 140 && breakfastDescription.length <= 155, `${breakfastDescription.length}: ${breakfastDescription}`)
-      assert.match(breakfastDescription, /official NYC DOHMH/i)
-      assert.ok(!breakfastDescription.includes("…"), breakfastDescription)
-      assert.match(breakfastDescription, /^Healthy Breakfast Near Me \(NYC\)/)
+      assert.match(breakfastDescription, /Grade A/)
+      assert.match(breakfastDescription, /borough or neighborhood/i)
       assert.match(breakfastTitle, /Grade A/)
       assert.match(breakfastTitle, /Open by 8 AM/)
-    } else {
-      assert.ok(breakfastDescription.length <= 155, breakfastDescription)
     }
   }
 }
+const nearMeSnippet = breakfastGuideDescription({
+  earlyOpeners: 442,
+  gradeA: 281,
+  boroughName: "Manhattan",
+  boroughGradeA: 160,
+  neighborhoodName: "Midtown",
+  neighborhoodGradeA: 26,
+})
+assert.equal(
+  nearMeSnippet,
+  "Healthy breakfast near me in NYC: 281 Grade A spots open by 8 AM on weekdays. Manhattan has 160 Grade A. Midtown has 26. Pick a borough or neighborhood.",
+)
+assert.ok(nearMeSnippet.length >= 140 && nearMeSnippet.length <= 155, String(nearMeSnippet.length))
+const longNeighborhood = breakfastGuideDescription({
+  earlyOpeners: 442,
+  gradeA: 281,
+  boroughName: "Staten Island",
+  boroughGradeA: 5,
+  neighborhoodName: "A Very Long Neighborhood Name That Will Not Fit In The Snippet",
+  neighborhoodGradeA: 3,
+})
+assert.ok(longNeighborhood.length <= 155, `${longNeighborhood.length}: ${longNeighborhood}`)
+assert.match(longNeighborhood, /Staten Island/)
+assert.doesNotMatch(longNeighborhood, /Very Long Neighborhood/)
+assert.match(breakfastGuideDescription({ earlyOpeners: 1, gradeA: 1 }), /1 Grade A spot opens/)
+
 for (const neighborhoods of hoods) {
   for (const restaurants of counts) {
     const lateTitle = lateNightGuideTitle(neighborhoods)

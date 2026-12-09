@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { getGuideBySlug, GUIDES } from "../config/guides"
-import { calendarDay, freshnessAgrees, guideContentDate } from "../lib/content-date"
+import { calendarDay, freshnessAgrees, guideContentDate, laterDay } from "../lib/content-date"
 import { hubStamp, isoDay } from "../lib/hub-record"
 import { latestStamp, listingStamp } from "../lib/listing-stamp"
 import { articleSchema as bagelArticle } from "../data/best-bagels-nyc"
@@ -99,5 +99,10 @@ const stamp = listingStamp(listing)
 assert.ok(stamp)
 assert.equal(calendarDay(stamp), calendarDay((listingStamp(listing) ?? new Date(listing.updated_at)).toISOString()))
 assert.equal(calendarDay(stamp), "2026-11-17")
+assert.equal(laterDay("2026-11-30", new Date(Date.UTC(2026, 11, 4))), "2026-12-04")
+assert.equal(laterDay("2026-12-09", new Date(Date.UTC(2026, 11, 4))), "2026-12-09")
+assert.equal(laterDay("2026-12-04", new Date(Date.UTC(2026, 11, 4))), "2026-12-04")
+assert.equal(laterDay("2026-11-30", null), "2026-11-30")
+assert.equal(laterDay(null, null), null)
 
 console.log("freshness agreement tests passed")

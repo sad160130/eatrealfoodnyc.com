@@ -322,3 +322,36 @@ export function buildBreakfastGuideData(rows: BreakfastSourceRow[]): BreakfastGu
     listed: boroughs.flatMap((borough) => borough.shown),
   }
 }
+
+function soleLeader<T>(rows: T[], count: (row: T) => number): T | null {
+  let max = 0
+  for (const row of rows) max = Math.max(max, count(row))
+  if (max <= 0) return null
+  const leaders = rows.filter((row) => count(row) === max)
+  return leaders.length === 1 ? leaders[0] : null
+}
+
+export interface BreakfastSnippetPlaces {
+  boroughName: string | null
+  boroughGradeA: number | null
+  boroughEarly: number | null
+  neighborhoodName: string | null
+  neighborhoodBorough: string | null
+  neighborhoodGradeA: number | null
+  neighborhoodEarly: number | null
+}
+
+/** Sole Grade A leader in each list. A tie returns null so the snippet does not pick a winner. */
+export function breakfastSnippetPlaces(data: BreakfastGuideData): BreakfastSnippetPlaces {
+  const borough = soleLeader(data.boroughs, (row) => row.gradeA)
+  const neighborhood = soleLeader(data.neighborhoods, (row) => row.gradeA)
+  return {
+    boroughName: borough ? (borough.borough === "Bronx" ? "The Bronx" : borough.borough) : null,
+    boroughGradeA: borough ? borough.gradeA : null,
+    boroughEarly: borough ? borough.earlyOpeners : null,
+    neighborhoodName: neighborhood ? neighborhood.neighborhood : null,
+    neighborhoodBorough: neighborhood ? neighborhood.borough : null,
+    neighborhoodGradeA: neighborhood ? neighborhood.gradeA : null,
+    neighborhoodEarly: neighborhood ? neighborhood.earlyOpeners : null,
+  }
+}
