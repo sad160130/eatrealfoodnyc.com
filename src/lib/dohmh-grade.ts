@@ -1,3 +1,4 @@
+import { correctionRejectsCamis } from "./inspection-correction"
 import { parseInspectionDate } from "./inspection-dates"
 
 /**
@@ -38,6 +39,7 @@ export interface GradeSnapshot {
 
 export interface RestaurantGradeTarget {
   id: number
+  slug?: string | null
   name: string
   borough: string | null
   address: string | null
@@ -434,7 +436,7 @@ export function planInspectionUpdates(
 
   for (const restaurant of restaurants) {
     const chosen = chooseSnapshot(restaurant, indexes, options)
-    if (!chosen) {
+    if (!chosen || correctionRejectsCamis(restaurant.slug, chosen.snapshot.camis)) {
       unmatched += 1
       continue
     }

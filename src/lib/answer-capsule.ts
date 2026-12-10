@@ -2,6 +2,7 @@ import { formatInspectionMonth } from "./seo-titles"
 import { parseInspectionDate } from "./inspection-dates"
 import { isHostKitchenPermit } from "./host-kitchen"
 import { currentInspectionStatus } from "./current-inspection-status"
+import { inspectionCorrectionFor, notYetInspectedStatus } from "./inspection-correction"
 import { officialGradeFacts, officialListingOpening } from "./official-grade"
 
 export function wordCount(text: string) {
@@ -38,6 +39,7 @@ export function restaurantCapsule(input: {
   tags: string[]
   address: string | null
   type: string | null
+  slug?: string | null
   inspectionAttribution?: string | null
   inspectionCamis?: string | null
   inspectionPermitDba?: string | null
@@ -45,6 +47,8 @@ export function restaurantCapsule(input: {
   latestInspectionScore?: number | null
 }) {
   const place = [input.neighborhood, input.borough].filter(Boolean).join(", ") || "New York City"
+  const correction = inspectionCorrectionFor(input.slug)
+  if (correction?.notYetInspected) return notYetInspectedStatus(input.name, correction.camis)
   const current = currentInspectionStatus({
     inspection_grade: input.grade,
     inspection_score: input.score,

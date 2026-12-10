@@ -1,4 +1,5 @@
 import { currentInspectionStatus, type StatusVisit } from "@/lib/current-inspection-status"
+import { inspectionCorrectionFor, notYetInspectedStatus } from "@/lib/inspection-correction"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { hostKitchenFaqs, isHostKitchenPermit } from "@/lib/host-kitchen"
 import {
@@ -13,6 +14,7 @@ import type { NearbyGradeA } from "@/lib/nearby-grade-a"
 
 export function restaurantFaqs(input: {
   name: string
+  slug?: string | null
   grade: string | null
   score: number | null
   inspectionDate: string | null
@@ -47,10 +49,16 @@ export function restaurantFaqs(input: {
     inspectionCount: null,
     hostPermit: isHostKitchenPermit(input.inspectionAttribution),
   })
-  const clean = {
-    question: `Is ${input.name} clean?`,
-    answer: cleanInspectionAnswer(input.name, glance.summary, glance.hostPermit),
-  }
+  const correction = inspectionCorrectionFor(input.slug)
+  const clean = correction?.notYetInspected
+    ? {
+        question: `Is ${input.name} clean?`,
+        answer: `${notYetInspectedStatus(input.name, correction.camis)} There is no inspection score on this CAMIS. It is not a verdict that the restaurant is clean.`,
+      }
+    : {
+        question: `Is ${input.name} clean?`,
+        answer: cleanInspectionAnswer(input.name, glance.summary, glance.hostPermit),
+      }
   if (isHostKitchenPermit(input.inspectionAttribution)) {
     return [...hostKitchenFaqs({
       name: input.name,
@@ -66,6 +74,7 @@ export function restaurantFaqs(input: {
   }
   const faqs: Array<{ question: string; answer: string }> = []
   const current = currentInspectionStatus({
+    slug: input.slug,
     inspection_grade: input.grade,
     inspection_score: input.score,
     inspection_date: input.inspectionDate,
@@ -94,7 +103,9 @@ export function restaurantFaqs(input: {
       : ""
   faqs.push({
     question: `What is ${input.name}'s NYC health inspection grade?`,
-    answer: current.pendingNewer && current.pendingLine
+    answer: correction?.notYetInspected
+      ? notYetInspectedStatus(input.name, correction.camis)
+      : current.pendingNewer && current.pendingLine
       ? `${letterOnFile} ${current.pendingLine}`.trim()
       : official
         ? officialFaqGradeAnswer(official)
@@ -107,13 +118,17 @@ export function restaurantFaqs(input: {
       question: `When was ${input.name} last inspected?`,
       answer: `${current.dateLabel}. ${current.pendingLine} The letter on file is from an earlier inspection.`,
     })
-  } else if (when) {
+  } else if (when && !correction?.notYetInspected) {
     faqs.push({
       question: `When was ${input.name} last inspected?`,
       answer: `${when}. That is the latest inspection we hold.`,
     })
   }
-  const scoreForBand = current.pendingNewer && current.score != null ? current.score : input.score
+  const scoreForBand = correction?.notYetInspected
+    ? null
+    : current.pendingNewer && current.score != null
+      ? current.score
+      : input.score
   if (scoreForBand != null) {
     const band = scoreForBand <= 13 ? "A" : scoreForBand <= 27 ? "B" : "C"
     faqs.push({

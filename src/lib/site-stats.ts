@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db"
 import { shortenRevalidate } from "@/lib/db-fallback"
 import { formatLongDate, latestInspectionDate } from "@/lib/inspection-dates"
 import { currentGradeAWhere } from "@/lib/current-grade-a-query"
+import { correctionSlugs } from "@/lib/inspection-correction"
 import { memoizeSuccess } from "@/lib/success-memo"
 
 /**
@@ -74,7 +75,13 @@ async function querySiteStats(): Promise<SiteStats> {
       prisma.restaurant.count({ where }),
       prisma.restaurant.count(),
       prisma.restaurant.count({ where: { ...where, ...(await currentGradeAWhere()) } }),
-      prisma.restaurant.count({ where: { ...where, inspection_grade: { in: ["A", "B", "C"] } } }),
+      prisma.restaurant.count({
+        where: {
+          ...where,
+          inspection_grade: { in: ["A", "B", "C"] },
+          ...(correctionSlugs().length > 0 ? { slug: { notIn: correctionSlugs() } } : {}),
+        },
+      }),
       prisma.restaurant.count({ where: { ...where, is_hidden_gem: true } }),
       prisma.restaurant.groupBy({
         by: ["borough", "neighborhood"],

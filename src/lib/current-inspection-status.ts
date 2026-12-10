@@ -1,3 +1,4 @@
+import { inspectionCorrectionFor } from "@/lib/inspection-correction"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { storedInspection } from "@/lib/inspection-history-store"
 import { formatInspectionDay, pendingReinspection } from "@/lib/latest-city-inspection"
@@ -18,6 +19,7 @@ export interface StatusVisit {
 }
 
 export interface InspectionStatusInput {
+  slug?: string | null
   inspection_grade?: string | null
   inspection_score?: number | null
   inspection_date?: string | null
@@ -91,6 +93,7 @@ function letterOnFile(letter: "A" | "B" | "C", score: number | null, date: Date 
  * read the snapshot when a CAMIS is present.
  */
 export function displayedGradeCode(input: InspectionStatusInput): string | null {
+  if (inspectionCorrectionFor(input.slug)?.notYetInspected) return null
   const status = currentInspectionStatus(input).status
   if (status === "A" || status === "B" || status === "C") return status
   if (status === "grade pending") {
@@ -101,6 +104,19 @@ export function displayedGradeCode(input: InspectionStatusInput): string | null 
 }
 
 export function currentInspectionStatus(input: InspectionStatusInput): CurrentInspectionStatus {
+  const correction = inspectionCorrectionFor(input.slug)
+  if (correction?.notYetInspected) {
+    input = {
+      ...input,
+      inspection_grade: null,
+      inspection_score: null,
+      inspection_date: null,
+      latest_inspection_date: null,
+      latest_inspection_score: null,
+      inspection_camis: correction.camis,
+      visits: null,
+    }
+  }
   const visits = resolveVisits(input)
   const pending = pendingReinspection({
     gradeDate: input.inspection_date,

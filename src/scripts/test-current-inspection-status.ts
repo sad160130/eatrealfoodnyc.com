@@ -185,4 +185,51 @@ for (const borough of ["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Islan
   assert.ok(links.some(([anchor, href]) => anchor === "What does Grade Pending mean?" && href === "/guides/what-does-grade-pending-mean"), borough)
 }
 
+const bonyStored = {
+  slug: "bonys-fidi-deli",
+  inspection_grade: "A",
+  inspection_score: 8,
+  inspection_date: "12/10/2024",
+  inspection_camis: "50102700",
+  visits: [{ dateIso: "2024-12-10", score: 8, letter: "A" as const }],
+}
+const bonyStatus = currentInspectionStatus(bonyStored)
+assert.equal(bonyStatus.status, "none")
+assert.equal(bonyStatus.score, null)
+assert.equal(bonyStatus.dateIso, null)
+assert.equal(bonyStatus.lastLetter, null)
+assert.equal(displayedGradeCode(bonyStored), null)
+assert.equal(isCurrentGradeA(bonyStored), false)
+
+const bonySchema = buildRestaurantSchema({
+  name: "BONY\u2019s fidi deli",
+  slug: "bonys-fidi-deli",
+  address: "40 Exchange Pl, New York, NY 10005",
+  city: "New York",
+  state: "NY",
+  latitude: 40.7,
+  longitude: -74.0,
+  phone: null,
+  website: null,
+  type: "Deli",
+  rating: 4.7,
+  reviews: 44,
+  inspection_grade: "A",
+  inspection_score: 8,
+  inspection_date: "12/10/2024",
+  inspection_camis: "50102700",
+  visits: bonyStored.visits,
+  updated_at: "2026-12-10T00:00:00.000Z",
+})
+assert.equal("aggregateRating" in bonySchema, false)
+assert.equal("review" in bonySchema, false)
+const bonyGrade = bonySchema.additionalProperty.find((row) => row.name === "NYC DOHMH inspection status")
+assert.ok(bonyGrade)
+assert.match(String(bonyGrade?.value), /No NYC DOHMH inspection on file yet for BONY\u2019s fidi deli \(CAMIS 50189225\)/)
+assert.match(String(bonyGrade?.value), /not yet been inspected/)
+assert.equal(bonySchema.additionalProperty.some((row) => row.name === "NYC DOHMH CAMIS" && row.value === "50189225"), true)
+assert.equal(bonySchema.additionalProperty.some((row) => String(row.value).includes("Grade A")), false)
+assert.equal(bonySchema.additionalProperty.some((row) => row.name === "NYC Health Inspection Score"), false)
+assert.equal(bonySchema.additionalProperty.some((row) => row.value === "50102700"), false)
+
 console.log("current inspection status tests passed")

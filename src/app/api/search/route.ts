@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { isRestaurantOpenNow, getDistanceMiles } from "@/lib/utils";
 import { withPartnerStatus } from "@/lib/partner-status-db";
 import { closedSlugs } from "@/config/listing-overrides";
+import { applyInspectionCorrection, correctionSlugs } from "@/lib/inspection-correction";
 
 const EXCLUDED_FIELDS = [
   "email",
@@ -172,6 +173,12 @@ async function handleFullTextSearch(params: SearchParams) {
     conditions.push(`inspection_grade = $${paramIndex}`);
     values.push(grade);
     paramIndex++;
+    const skip = correctionSlugs();
+    if (skip.length > 0 && (grade === "A" || grade === "B" || grade === "C")) {
+      conditions.push(`NOT (slug = ANY($${paramIndex}::text[]))`);
+      values.push(skip);
+      paramIndex++;
+    }
   }
 
   if (hiddenGem) {
@@ -218,7 +225,7 @@ async function handleFullTextSearch(params: SearchParams) {
     const filteredTotal = filtered.length;
     const paged = filtered.slice(offset, offset + limit);
     return NextResponse.json({
-      restaurants: await withPartnerStatus(paged as Array<{ slug: string }>),
+      restaurants: await correctedResults(paged as Array<{ slug: string }>),
       total: filteredTotal,
       page,
       totalPages: Math.ceil(filteredTotal / limit),
@@ -233,7 +240,7 @@ async function handleFullTextSearch(params: SearchParams) {
   const total = Number(countResult[0].count);
 
   return NextResponse.json({
-    restaurants: await withPartnerStatus(serializeRows(restaurants) as Array<{ slug: string }>),
+    restaurants: await correctedResults(serializeRows(restaurants) as Array<{ slug: string }>),
     total,
     page,
     totalPages: Math.ceil(total / limit),
@@ -252,6 +259,10 @@ async function handleFilterSearch(params: SearchParams) {
   if (neighborhood) where.neighborhood = neighborhood;
   if (grade) where.inspection_grade = grade;
   if (hiddenGem) where.is_hidden_gem = true;
+  const skipCorrected = correctionSlugs();
+  if (grade && skipCorrected.length > 0 && (grade === "A" || grade === "B" || grade === "C")) {
+    where.slug = { notIn: skipCorrected };
+  }
 
   if (dietParams.length > 0) {
     where.AND = dietParams.map((diet) => ({
@@ -274,7 +285,7 @@ async function handleFilterSearch(params: SearchParams) {
     const filteredTotal = filtered.length;
     const paged = filtered.slice(offset, offset + limit);
     return NextResponse.json({
-      restaurants: await withPartnerStatus(paged),
+      restaurants: await correctedResults(paged),
       total: filteredTotal,
       page,
       totalPages: Math.ceil(filteredTotal / limit),
@@ -294,7 +305,7 @@ async function handleFilterSearch(params: SearchParams) {
   ]);
 
   return NextResponse.json({
-    restaurants: await withPartnerStatus(restaurants),
+    restaurants: await correctedResults(restaurants),
     total,
     page,
     totalPages: Math.ceil(total / limit),
@@ -314,6 +325,10 @@ async function handleGeoSearch(params: SearchParams & { lat: number; lng: number
   if (borough) where.borough = borough;
   if (grade) where.inspection_grade = grade;
   if (hiddenGem) where.is_hidden_gem = true;
+  const skipCorrected = correctionSlugs();
+  if (grade && skipCorrected.length > 0 && (grade === "A" || grade === "B" || grade === "C")) {
+    where.slug = { notIn: skipCorrected };
+  }
 
   if (dietParams.length > 0) {
     where.AND = dietParams.map((diet) => ({
@@ -343,7 +358,7 @@ async function handleGeoSearch(params: SearchParams & { lat: number; lng: number
   const results = withDistance.slice(offset, offset + limit);
 
   return NextResponse.json({
-    restaurants: await withPartnerStatus(results.map((r) => ({
+    restaurants: await correctedResults(results.map((r) => ({
       ...r,
       distance: Math.round(r.distance * 100) / 100,
     }))),
@@ -352,6 +367,11 @@ async function handleGeoSearch(params: SearchParams & { lat: number; lng: number
     totalPages: Math.ceil(total / limit),
     userLocation: { lat, lng },
   });
+}
+
+async function correctedResults<T extends { slug: string }>(rows: T[]) {
+  const withStatus = await withPartnerStatus(rows);
+  return withStatus.map((row) => applyInspectionCorrection(row));
 }
 
 function serializeRows(rows: Record<string, unknown>[]) {

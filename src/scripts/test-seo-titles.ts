@@ -45,6 +45,8 @@ import {
   boroughHubTitle,
   restaurantListingDescription,
   restaurantListingTitle,
+  uninspectedReviewsDescription,
+  uninspectedReviewsTitle,
   restaurantTitle,
   withBrand,
 } from "../lib/seo-titles"
@@ -527,6 +529,34 @@ const pendingTitle = restaurantListingTitle({
 })
 assert.equal(pendingTitle, "Pending Place Reviews & Health Grade (Chelsea)")
 assert.doesNotMatch(pendingTitle, /Grade [ABCZ]/)
+
+const bonyName = "BONY\u2019s fidi deli"
+const bonyTitle = uninspectedReviewsTitle({
+  name: bonyName,
+  neighborhood: "Financial District",
+  rating: 4.7,
+  reviews: 44,
+})
+assert.equal(bonyTitle, "BONY\u2019s fidi deli Reviews: 4.7 Stars (44 Reviews)")
+assert.ok(bonyTitle.length <= TITLE_MAX, bonyTitle)
+assert.match(bonyTitle, /Reviews/)
+assert.doesNotMatch(bonyTitle, /Grade/)
+assert.doesNotMatch(bonyTitle, /Financial District/)
+const bonyDescription = uninspectedReviewsDescription({
+  name: bonyName,
+  neighborhood: "Financial District",
+  borough: "Manhattan",
+  rating: 4.7,
+  reviews: 44,
+  camis: "50189225",
+})
+assert.equal(
+  bonyDescription,
+  "BONY\u2019s fidi deli in Financial District: 4.7 stars from 44 Google reviews. No NYC DOHMH inspection on file yet (CAMIS 50189225)."
+)
+assert.ok(bonyDescription.length <= 155, `${bonyDescription.length}: ${bonyDescription}`)
+assert.doesNotMatch(bonyDescription, /Grade A/)
+assert.doesNotMatch(bonyDescription, /50102700/)
 
 const listingDescription = {
   name: "Annapurna Bhavan",

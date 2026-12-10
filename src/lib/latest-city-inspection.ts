@@ -1,4 +1,5 @@
 import { currentInspectionStatus } from "./current-inspection-status"
+import { inspectionCorrectionFor } from "./inspection-correction"
 import { isGradedCode, toStoredDate } from "./dohmh-grade"
 import { parseInspectionDate } from "./inspection-dates"
 
@@ -58,6 +59,7 @@ export function hasPendingReinspection(latestDate: string | null | undefined): b
  * visit is known, either in the pending columns or only in the history snapshot.
  */
 export function isCurrentGradeA(row: {
+  slug?: string | null
   inspection_grade?: string | null
   latest_inspection_date?: string | null
   latest_inspection_score?: number | null
@@ -65,6 +67,7 @@ export function isCurrentGradeA(row: {
   inspection_date?: string | null
   inspection_camis?: string | null
 }): boolean {
+  if (inspectionCorrectionFor(row.slug)?.notYetInspected) return false
   if (row.inspection_grade !== "A") return false
   const status = currentInspectionStatus(row)
   if (status.status !== "A") return false
