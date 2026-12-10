@@ -38,9 +38,6 @@ export const PARTNER_TITLE = fitTitle(
   { allowBrand: false, max: TITLE_MAX, cap: TITLE_MAX }
 )
 
-export const CATERING_INTRO =
-  "A catering request on Eat Real Food NYC is free. The form does not take payment and it does not list prices. You send the date, the headcount, the neighborhood, and any dietary needs. We save the request and may share it with restaurants. A restaurant decides whether it caters."
-
 /** Wording stays aligned with the holiday catering FAQ. Nothing here is a price or a booking. */
 export const CATERING_FAQS: FaqEntry[] = [
   {
