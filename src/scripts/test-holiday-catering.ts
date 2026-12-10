@@ -208,8 +208,9 @@ assert.equal(HOLIDAY_HERO_FORM_ID, "holiday-catering-request")
 
 const catering = source("src/app/catering/page.tsx")
 assert.match(catering, /HolidayCateringBanner/)
-assert.match(catering, /dek mt-4 hidden md:block/)
-assert.match(catering, /dek mt-8 md:hidden/)
+assert.match(catering, /cateringHeroCopy/)
+assert.equal(catering.includes("dek mt-4 hidden md:block"), false)
+assert.equal(catering.includes("dek mt-8 md:hidden"), false)
 
 const form = source("src/components/catering-form.tsx")
 assert.match(form, /track\("catering_lead_submit", \{/)
