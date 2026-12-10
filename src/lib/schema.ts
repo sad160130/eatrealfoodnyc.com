@@ -1,6 +1,7 @@
 import type { RestaurantReview, ReviewsSummary } from "./reviews"
 import { currentInspectionStatus, type StatusVisit } from "@/lib/current-inspection-status"
 import { presentGrade } from "@/lib/grade-display"
+import { inspectionCorrectionFor, notYetInspectedPresentation, notYetInspectedStatus } from "@/lib/inspection-correction"
 import { hostKitchenGradeValue, isHostKitchenPermit } from "@/lib/host-kitchen"
 import { officialGradeFacts } from "@/lib/official-grade"
 import { HEAVY_PLATE_PHOTO_CREDIT, HEAVY_PLATE_PHOTOS } from "@/lib/heavy-plate-photos"
@@ -199,10 +200,14 @@ export function buildRestaurantSchema(restaurant: {
   working_hours?: string | null;
   updated_at: string | Date;
 }) {
+  const correction = inspectionCorrectionFor(restaurant.slug)
+  const notYet = correction?.notYetInspected === true
   const current = currentInspectionStatus(restaurant)
-  const gradeView = presentGrade(
-    current.status === "A" || current.status === "B" || current.status === "C" ? current.status : restaurant.inspection_grade
-  )
+  const gradeView = notYet && correction
+    ? notYetInspectedPresentation(restaurant.name, correction.camis)
+    : presentGrade(
+        current.status === "A" || current.status === "B" || current.status === "C" ? current.status : restaurant.inspection_grade
+      )
   const hostPermit = isHostKitchenPermit(restaurant.inspection_attribution)
   const official = current.status === "A" || current.status === "B" || current.status === "C"
     ? officialGradeFacts({
@@ -213,12 +218,14 @@ export function buildRestaurantSchema(restaurant: {
         inspectionDate: current.dateIso,
       })
     : null
-  const shownScore = current.score != null ? current.score : restaurant.inspection_score
-  const gradeValue = current.status === "grade pending"
-    ? "Grade pending"
-    : hostPermit
-      ? hostKitchenGradeValue(gradeView.title)
-      : gradeView.title
+  const shownScore = notYet ? null : current.score != null ? current.score : restaurant.inspection_score
+  const gradeValue = notYet && correction
+    ? notYetInspectedStatus(restaurant.name, correction.camis)
+    : current.status === "grade pending"
+      ? "Grade pending"
+      : hostPermit
+        ? hostKitchenGradeValue(gradeView.title)
+        : gradeView.title
   const lastLetter = current.pendingNewer && current.lastLetter
     ? `Grade ${current.lastLetter.letter}${current.lastLetter.dateIso ? `, ${current.lastLetter.dateIso}` : ""}${current.lastLetter.score != null ? `, score ${current.lastLetter.score}` : ""}`
     : null
@@ -231,13 +238,18 @@ export function buildRestaurantSchema(restaurant: {
   const additionalProperty = [
     {
       "@type": "PropertyValue" as const,
-      name: current.status === "grade pending"
-        ? "NYC Health Inspection Grade"
-        : official
-          ? "Official NYC DOHMH inspection grade"
-          : "NYC Health Inspection Grade",
+      name: notYet
+        ? "NYC DOHMH inspection status"
+        : current.status === "grade pending"
+          ? "NYC Health Inspection Grade"
+          : official
+            ? "Official NYC DOHMH inspection grade"
+            : "NYC Health Inspection Grade",
       value: gradeValue,
     },
+    ...(notYet && correction
+      ? [{ "@type": "PropertyValue" as const, name: "NYC DOHMH CAMIS", value: correction.camis }]
+      : []),
     ...(shownScore != null
       ? [{ "@type": "PropertyValue" as const, name: "NYC Health Inspection Score", value: shownScore }]
       : []),

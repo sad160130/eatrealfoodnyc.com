@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db"
 import { currentInspectionStatus } from "@/lib/current-inspection-status"
+import { correctionSlugs } from "@/lib/inspection-correction"
 import { CURRENT_GRADE_A_WHERE } from "@/lib/latest-city-inspection"
 import { memoizeSuccess } from "@/lib/success-memo"
 
@@ -39,10 +40,13 @@ export function camisExcludedFromCurrentGradeA(): Promise<string[]> {
 /** Column Grade A filter, plus snapshot CAMIS that are no longer current Grade A. */
 export async function currentGradeAWhere() {
   const excluded = await camisExcludedFromCurrentGradeA()
-  if (excluded.length === 0) return CURRENT_GRADE_A_WHERE
+  const slugs = correctionSlugs()
+  const slugClause = slugs.length > 0 ? { slug: { notIn: slugs } } : {}
+  if (excluded.length === 0) return { ...CURRENT_GRADE_A_WHERE, ...slugClause }
   // NOT IN drops NULL camis. Listings with no CAMIS keep the stored letter.
   return {
     ...CURRENT_GRADE_A_WHERE,
+    ...slugClause,
     OR: [
       { inspection_camis: null },
       { inspection_camis: { notIn: excluded } },

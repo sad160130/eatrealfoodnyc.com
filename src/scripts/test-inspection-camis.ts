@@ -146,4 +146,31 @@ const ambiguousOregano = planInspectionUpdates([oregano], [oreganoCity, secondPe
 assert.equal(ambiguousOregano.writes.length, 0)
 assert.equal(ambiguousOregano.unmatched, 1)
 
+const bonyKey = addressKeyFromListing("40 Exchange Pl, New York, NY 10005")
+const bonyPlan = planInspectionUpdates(
+  [listing({
+    id: 540,
+    name: "BONY's fidi deli",
+    slug: "bonys-fidi-deli",
+    borough: "Manhattan",
+    address: "40 Exchange Pl, New York, NY 10005",
+    inspection_grade: "A",
+    inspection_score: 8,
+    inspection_date: "12/10/2024",
+    inspection_camis: "50102700",
+  })],
+  [snap({
+    camis: "50102700",
+    name: "SPLIT EIGHTS",
+    borough: "manhattan",
+    grade: "A",
+    score: 9,
+    inspectionDate: "2026-11-01",
+    addressKey: bonyKey,
+  })],
+  { replaceOlder: true }
+)
+assert.equal(bonyPlan.writes.length, 0)
+assert.equal(bonyPlan.unmatched, 1)
+
 console.log("inspection camis tests passed")

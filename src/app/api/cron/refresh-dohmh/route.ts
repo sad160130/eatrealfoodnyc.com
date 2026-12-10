@@ -27,6 +27,7 @@ export const maxDuration = 300
 
 const RESTAURANT_SELECT = {
   id: true,
+  slug: true,
   name: true,
   borough: true,
   address: true,

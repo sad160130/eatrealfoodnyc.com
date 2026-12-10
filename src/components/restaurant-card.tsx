@@ -17,6 +17,7 @@ import VerifiedBadge from "@/components/VerifiedBadge"
 import PartnerLabel from "@/components/partner-label"
 import { isPartnerStatus } from "@/lib/partner-status"
 import { presentGrade } from "@/lib/grade-display"
+import { inspectionCorrectionFor, notYetInspectedPresentation } from "@/lib/inspection-correction"
 import { HOST_KITCHEN_CARD_NOTE, isHostKitchenPermit } from "@/lib/host-kitchen"
 import { HEAVY_PLATE_PHOTOS } from "@/lib/heavy-plate-photos"
 import OfficialGradeLink from "@/components/official-grade-link"
@@ -59,7 +60,10 @@ export default function RestaurantCard({ restaurant, priority = false, displayNa
   const restaurantUrl = `/restaurants/${restaurant.slug}`
   const locationLabel = [restaurant.neighborhood, restaurant.borough].filter(Boolean).join(" · ")
   const cardLabel = `${name} — healthy restaurant${locationLabel ? ` in ${locationLabel}` : " in New York City"}`
-  const gradeView = presentGrade(shownGrade !== undefined ? shownGrade : restaurant.inspection_grade)
+  const correction = inspectionCorrectionFor(restaurant.slug)
+  const gradeView = correction?.notYetInspected
+    ? notYetInspectedPresentation(name, correction.camis)
+    : presentGrade(shownGrade !== undefined ? shownGrade : restaurant.inspection_grade)
 
   return (
     <article

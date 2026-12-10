@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import { badgeKind, badgeSize, inspectionLabel, renderBadgeSvg } from "@/lib/badge"
 import { currentInspectionStatus } from "@/lib/current-inspection-status"
+import { applyInspectionCorrection } from "@/lib/inspection-correction"
 
 export async function GET(
   request: NextRequest,
@@ -12,6 +13,7 @@ export async function GET(
   const restaurant = await prisma.restaurant.findFirst({
     where: { slug, is_published: true },
     select: {
+      slug: true,
       inspection_grade: true,
       inspection_date: true,
       inspection_score: true,
@@ -25,7 +27,7 @@ export async function GET(
   }
   const size = badgeSize(request.nextUrl.searchParams.get("size"))
   const theme = request.nextUrl.searchParams.get("theme") === "dark" ? "dark" : "light"
-  const current = currentInspectionStatus(restaurant)
+  const current = currentInspectionStatus(applyInspectionCorrection(restaurant))
   const kind = current.status === "A" ? "grade-a" : badgeKind(null)
   const svg = renderBadgeSvg({
     kind,

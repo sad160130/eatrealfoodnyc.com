@@ -1,6 +1,7 @@
 import { cache } from "react"
 import { prisma } from "@/lib/db"
 import { currentInspectionStatus } from "@/lib/current-inspection-status"
+import { inspectionCorrectionFor } from "@/lib/inspection-correction"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import { parseInspectionDate } from "@/lib/inspection-dates"
 import { parseDietaryTags } from "@/lib/utils"
@@ -11,6 +12,7 @@ const NEARBY_MAX = 6
 const NEARBY_MIN = 4
 
 function shownNearbyGrade(row: {
+  slug?: string | null
   inspection_grade: string | null
   inspection_score: number | null
   inspection_date: string | null
@@ -18,6 +20,9 @@ function shownNearbyGrade(row: {
   latest_inspection_date?: string | null
   latest_inspection_score?: number | null
 }) {
+  if (inspectionCorrectionFor(row.slug)?.notYetInspected) {
+    return { grade: null, score: null, inspectionDate: null, gradeA: 0 }
+  }
   const current = currentInspectionStatus(row)
   const storedIso = parseInspectionDate(row.inspection_date)?.toISOString().slice(0, 10) ?? null
   const shifted = current.dateIso != null && current.dateIso !== storedIso

@@ -15,8 +15,14 @@ import {
   parseWorkingHours,
   getRestaurantImageAlt,
 } from "@/lib/utils"
-import { restaurantListingDescription, restaurantListingTitle } from "@/lib/seo-titles"
+import { restaurantListingDescription, restaurantListingTitle, uninspectedReviewsDescription, uninspectedReviewsTitle } from "@/lib/seo-titles"
 import { buildInspectionGlance, descriptionFacts } from "@/lib/inspection-glance"
+import {
+  inspectionCorrectionFor,
+  notYetInspectedGlanceFields,
+  notYetInspectedPresentation,
+  priorEstablishmentNote,
+} from "@/lib/inspection-correction"
 import { loadInspectionSeries } from "@/lib/inspection-series"
 import InspectionGlanceBlock from "@/components/inspection-glance"
 import { displayListingName } from "@/lib/listing-display-name"
@@ -138,7 +144,16 @@ export async function generateMetadata({
   const metaSeries = await loadInspectionSeries(restaurant.inspection_camis)
   const current = currentInspectionStatus({ ...restaurant, visits: metaSeries?.visits })
   const titleGrade = current.status === "A" || current.status === "B" || current.status === "C" ? current.status : null
-  const title = restaurantListingTitle({
+  const correction = inspectionCorrectionFor(restaurant.slug)
+  const reviewTitle = correction?.notYetInspected && restaurant.rating != null && restaurant.rating > 0 && (restaurant.reviews ?? 0) > 0
+    ? uninspectedReviewsTitle({
+        name: shownName,
+        neighborhood: restaurant.neighborhood,
+        rating: restaurant.rating,
+        reviews: restaurant.reviews ?? 0,
+      })
+    : null
+  const title = reviewTitle ?? restaurantListingTitle({
     name: shownName,
     neighborhood: restaurant.neighborhood,
     borough: restaurant.borough,
@@ -160,7 +175,16 @@ export async function generateMetadata({
     inspectionCount: metaSeries && !metaSeries.truncated ? metaSeries.visits.length : null,
     hostPermit,
   })
-  const description = restaurantListingDescription({
+  const description = reviewTitle && correction
+    ? uninspectedReviewsDescription({
+        name: shownName,
+        neighborhood: restaurant.neighborhood,
+        borough: restaurant.borough,
+        rating: restaurant.rating ?? 0,
+        reviews: restaurant.reviews ?? 0,
+        camis: correction.camis,
+      })
+    : restaurantListingDescription({
     name: shownName,
     type: restaurant.type,
     address: restaurant.address,
@@ -257,14 +281,18 @@ export default async function RestaurantPage({
   const snapshot = await listingSnapshot()
   const shownName = displayListingName(restaurant.name, restaurant.address, await getSharedDisplayNameCounts())
   const series = await seriesPromise
-  const current = currentInspectionStatus({ ...restaurant, visits: series?.visits })
-  const gradeView = presentGrade(
-    current.status === "grade pending"
-      ? ((restaurant.inspection_grade ?? "").trim().toUpperCase() === "P" ? "P" : "Z")
-      : current.status === "A" || current.status === "B" || current.status === "C"
-        ? current.status
-        : restaurant.inspection_grade
-  )
+  const correction = inspectionCorrectionFor(restaurant.slug)
+  const seriesVisits = correction ? null : series?.visits
+  const current = currentInspectionStatus({ ...restaurant, visits: seriesVisits })
+  const gradeView = correction?.notYetInspected
+    ? notYetInspectedPresentation(shownName, correction.camis)
+    : presentGrade(
+        current.status === "grade pending"
+          ? ((restaurant.inspection_grade ?? "").trim().toUpperCase() === "P" ? "P" : "Z")
+          : current.status === "A" || current.status === "B" || current.status === "C"
+            ? current.status
+            : restaurant.inspection_grade
+      )
   const official = current.status === "A" || current.status === "B" || current.status === "C"
     ? officialGradeFacts({
         grade: current.status,
@@ -284,16 +312,19 @@ export default async function RestaurantPage({
   const dataThrough = parsedInspection
     ? formatMonthYear(parsedInspection)
     : snapshot.lastPublishLabel ?? "the latest directory update"
-  const glance = buildInspectionGlance({
-    grade: restaurant.inspection_grade,
-    score: restaurant.inspection_score,
-    inspectionDate: restaurant.inspection_date,
-    latestInspectionDate: restaurant.latest_inspection_date,
-    latestInspectionScore: restaurant.latest_inspection_score,
-    visits: series?.visits ?? null,
-    inspectionCount: series && !series.truncated ? series.visits.length : null,
+  const glanceBase = buildInspectionGlance({
+    grade: correction ? null : restaurant.inspection_grade,
+    score: correction ? null : restaurant.inspection_score,
+    inspectionDate: correction ? null : restaurant.inspection_date,
+    latestInspectionDate: correction ? null : restaurant.latest_inspection_date,
+    latestInspectionScore: correction ? null : restaurant.latest_inspection_score,
+    visits: seriesVisits ?? null,
+    inspectionCount: correction ? 0 : series && !series.truncated ? series.visits.length : null,
     hostPermit: hostKitchen,
   })
+  const glance = correction?.notYetInspected
+    ? { ...glanceBase, ...notYetInspectedGlanceFields(shownName, correction.camis) }
+    : glanceBase
   const gradeANeighborhoodTotal = restaurant.borough && restaurant.neighborhood
     ? await countGradeA({ borough: restaurant.borough, neighborhood: restaurant.neighborhood })
     : 0
@@ -382,6 +413,7 @@ export default async function RestaurantPage({
               <p className="mt-4 text-base leading-relaxed" style={{ maxWidth: "62ch", color: "var(--color-text)" }}>
                 {restaurantCapsule({
                   name: restaurant.name,
+                  slug: restaurant.slug,
                   neighborhood: restaurant.neighborhood,
                   borough: restaurant.borough,
                   grade: gradeView.dataGrade || null,
@@ -407,9 +439,9 @@ export default async function RestaurantPage({
               </p>
               <InspectionGlanceBlock
                 glance={glance}
-                name={restaurant.inspection_permit_dba || restaurant.name}
-                camis={restaurant.inspection_camis}
-                violationLines={series?.latestViolationLines ?? []}
+                name={correction ? shownName : restaurant.inspection_permit_dba || restaurant.name}
+                camis={correction ? correction.camis : restaurant.inspection_camis}
+                violationLines={correction ? [] : series?.latestViolationLines ?? []}
                 recordDate={series?.recordDate ?? null}
                 historyTruncated={series?.truncated ?? false}
               />
@@ -418,12 +450,17 @@ export default async function RestaurantPage({
                   <dt className="eyebrow">Grade</dt>
                   <dd>
                     {gradeView.shortLabel}
-                    {gradeView.dataGrade && (
+                    {correction ? (
+                      <>
+                        {" "}
+                        <OfficialGradeLink name={shownName} camis={correction.camis} label={sourceRecordLabel(correction.camis)} />
+                      </>
+                    ) : gradeView.dataGrade ? (
                       <>
                         {" "}
                         <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} label={gradeFactLabel} />
                       </>
-                    )}
+                    ) : null}
                     {gradeView.dataGrade !== "A" ? <span className="mt-1 block">{gradeView.explanation}</span> : null}
                     {current.pendingLine ? <span className="mt-1 block">{current.pendingLine}</span> : null}
                     {hostKitchen && (
@@ -435,11 +472,11 @@ export default async function RestaurantPage({
                 </div>
                 <div>
                   <dt className="eyebrow">Score</dt>
-                  <dd>{scoreShown ?? "Not matched"}</dd>
+                  <dd>{scoreShown ?? (correction ? "Not on file" : "Not matched")}</dd>
                 </div>
                 <div>
                   <dt className="eyebrow">Inspection date</dt>
-                  <dd>{(figuresMatch ? inspectionFact(restaurant.inspection_date) : current.dateIso) ?? "Not matched"}</dd>
+                  <dd>{(figuresMatch ? inspectionFact(restaurant.inspection_date) : current.dateIso) ?? (correction ? "Not on file" : "Not matched")}</dd>
                 </div>
                 <div>
                   <dt className="eyebrow">Address</dt>
@@ -482,7 +519,11 @@ export default async function RestaurantPage({
             <span className="eyebrow" style={{ color: "var(--color-muted)" }}>
               {gradeView.shortLabel}
             </span>
-            {gradeView.dataGrade && <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} label={gradeSourceLabel} />}
+            {correction ? (
+              <OfficialGradeLink name={shownName} camis={correction.camis} label={sourceRecordLabel(correction.camis)} />
+            ) : gradeView.dataGrade ? (
+              <OfficialGradeLink name={restaurant.inspection_permit_dba || restaurant.name} camis={restaurant.inspection_camis} label={gradeSourceLabel} />
+            ) : null}
           </div>
         </div>
 
@@ -696,6 +737,11 @@ export default async function RestaurantPage({
                 <h2 className="h2-serif mt-2" {...(official ? { id: "official-grade" } : {})}>
                   {official ? `Official NYC DOHMH Grade ${official.grade}` : gradeView.shortLabel}
                 </h2>
+                {correction ? (
+                  <p className="mt-3 text-sm leading-relaxed" style={{ maxWidth: "52ch" }}>
+                    {priorEstablishmentNote(correction)}
+                  </p>
+                ) : null}
                 {current.pendingLine ? <p className="mt-2 text-sm">{current.pendingLine}</p> : null}
                 {current.pendingNewer && current.lastLetter ? (
                   <p className="mt-2 text-sm" style={{ maxWidth: "52ch" }}>
@@ -774,7 +820,7 @@ export default async function RestaurantPage({
                 </div>
               </section>
 
-            <InspectionRecord restaurant={restaurant} historyVisits={series ? series.visits.length : null} visits={series?.visits} />
+            <InspectionRecord restaurant={restaurant} historyVisits={correction ? 0 : series ? series.visits.length : null} visits={seriesVisits} />
             {isDeraInspectionListing(restaurant) ? (
               <DeraInspectionHistory
                 slug={restaurant.slug}
@@ -790,7 +836,7 @@ export default async function RestaurantPage({
               />
             )}
             <NearbyGradeASection restaurant={restaurant} />
-            <RestaurantFaq restaurant={restaurant} glance={glance} visits={series?.visits} />
+            <RestaurantFaq restaurant={restaurant} glance={glance} visits={seriesVisits} />
 
             {/* Community Rating */}
             <CommunityRating
@@ -1139,6 +1185,7 @@ async function RestaurantFaq({
   visits?: StatusVisit[] | null
   restaurant: {
     name: string
+    slug?: string | null
     inspection_grade: string | null
     inspection_score: number | null
     inspection_date: string | null
@@ -1172,6 +1219,7 @@ async function RestaurantFaq({
   })
   const faqs = restaurantFaqs({
     name: restaurant.name,
+    slug: restaurant.slug,
     grade: restaurant.inspection_grade,
     score: restaurant.inspection_score,
     inspectionDate: restaurant.inspection_date,

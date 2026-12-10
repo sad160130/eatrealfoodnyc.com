@@ -355,6 +355,61 @@ export function restaurantListingTitle(input: {
   return clipListingTitle(titled)
 }
 
+/**
+ * Reviews-led title for one listing that has a stored rating and no
+ * inspection of its own. The layout does not append a brand suffix.
+ * A neighborhood is included only when the whole title stays within TITLE_MAX.
+ */
+export function uninspectedReviewsTitle(input: {
+  name: string
+  neighborhood: string | null
+  rating: number
+  reviews: number
+}): string {
+  const name = input.name.replace(/\s+/g, " ").trim()
+  const rating = input.rating.toFixed(1)
+  const reviews = input.reviews.toLocaleString("en-US")
+  const place = input.neighborhood?.trim() || null
+  const titled = fitTitle(
+    [
+      `${name} Reviews: ${rating} Stars (${reviews} Reviews)`,
+      `${name} Reviews: ${rating} Stars (${reviews})`,
+      place ? `${name} Reviews, ${place}` : null,
+      `${name} Reviews`,
+      clipListingTitle(name),
+    ],
+    { allowBrand: false, max: TITLE_MAX, cap: TITLE_MAX }
+  )
+  return clipListingTitle(titled)
+}
+
+/** Meta description for that same listing. Google is the rating source shown on the page. */
+export function uninspectedReviewsDescription(input: {
+  name: string
+  neighborhood: string | null
+  borough: string | null
+  rating: number
+  reviews: number
+  camis: string
+}): string {
+  const name = input.name.replace(/\s+/g, " ").trim()
+  const place = input.neighborhood?.trim() || input.borough?.trim() || null
+  const rating = input.rating.toFixed(1)
+  const reviews = input.reviews.toLocaleString("en-US")
+  const noun = input.reviews === 1 ? "Google review" : "Google reviews"
+  const where = place ? ` in ${place}` : ""
+  const candidates = [
+    `${name}${where}: ${rating} stars from ${reviews} ${noun}. No NYC DOHMH inspection on file yet (CAMIS ${input.camis}).`,
+    `${name}: ${rating} stars from ${reviews} ${noun}. No NYC DOHMH inspection on file yet (CAMIS ${input.camis}).`,
+    `${name}${where}: ${rating} stars from ${reviews} ${noun}. Not yet inspected.`,
+    `${name}: ${rating} stars from ${reviews} ${noun}.`,
+  ]
+  for (const text of candidates) {
+    if (text.length <= LISTING_DESCRIPTION_MAX) return text
+  }
+  return clipText(candidates[candidates.length - 1], LISTING_DESCRIPTION_MAX)
+}
+
 function clipListingName(name: string, max: number): string {
   const cleaned = name.replace(/\s+/g, " ").trim()
   if (cleaned.length <= max) return cleaned

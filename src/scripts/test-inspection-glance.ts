@@ -324,4 +324,30 @@ assert.equal(page.includes("AggregateRating"), false)
 assert.equal(page.includes("buildReviewSchema"), false)
 assert.equal(page.includes("buildReviewAggregateRating"), false)
 
+const bonyFaqs = restaurantFaqs({
+  name: "BONY\u2019s fidi deli",
+  slug: "bonys-fidi-deli",
+  grade: "A",
+  score: 8,
+  inspectionDate: "12/10/2024",
+  address: "40 Exchange Pl, New York, NY 10005",
+  neighborhood: "Financial District",
+  borough: "Manhattan",
+  dietaryTags: null,
+  workingHours: null,
+  rating: 4.7,
+  reviews: 44,
+  dataMonth: "December 2026",
+  nearby: [],
+  inspectionCamis: "50102700",
+  visits: [{ dateIso: "2024-12-10", score: 8, letter: "A" }],
+})
+const bonyGradeFaq = bonyFaqs.find((faq) => faq.question.startsWith("What is"))
+assert.match(bonyGradeFaq?.answer ?? "", /No NYC DOHMH inspection on file yet/)
+assert.match(bonyGradeFaq?.answer ?? "", /CAMIS 50189225/)
+assert.doesNotMatch(bonyGradeFaq?.answer ?? "", /Grade A/)
+assert.equal(bonyFaqs.some((faq) => faq.question.startsWith("When was")), false)
+assert.equal(bonyFaqs.some((faq) => faq.question.startsWith("What does a score")), false)
+assert.match(bonyFaqs.find((faq) => faq.question.startsWith("How is"))?.answer ?? "", /4\.7\/5 from 44 Google reviews/)
+
 console.log("inspection glance tests passed")
