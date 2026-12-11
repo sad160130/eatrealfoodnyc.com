@@ -15,7 +15,7 @@ import {
   parseWorkingHours,
   getRestaurantImageAlt,
 } from "@/lib/utils"
-import { restaurantListingDescription, restaurantListingTitle, uninspectedReviewsDescription, uninspectedReviewsTitle } from "@/lib/seo-titles"
+import { restaurantListingDescription, restaurantListingTitle, reviewsIntentDescription, reviewsIntentSnippet, reviewsIntentTitle, uninspectedReviewsDescription, uninspectedReviewsTitle } from "@/lib/seo-titles"
 import { buildInspectionGlance, descriptionFacts } from "@/lib/inspection-glance"
 import {
   inspectionCorrectionFor,
@@ -145,7 +145,19 @@ export async function generateMetadata({
   const current = currentInspectionStatus({ ...restaurant, visits: metaSeries?.visits })
   const titleGrade = current.status === "A" || current.status === "B" || current.status === "C" ? current.status : null
   const correction = inspectionCorrectionFor(restaurant.slug)
-  const reviewTitle = correction?.notYetInspected && restaurant.rating != null && restaurant.rating > 0 && (restaurant.reviews ?? 0) > 0
+  const metaGlance = buildInspectionGlance({
+    grade: restaurant.inspection_grade,
+    score: restaurant.inspection_score,
+    inspectionDate: restaurant.inspection_date,
+    latestInspectionDate: restaurant.latest_inspection_date,
+    latestInspectionScore: restaurant.latest_inspection_score,
+    visits: metaSeries?.visits ?? null,
+    inspectionCount: metaSeries && !metaSeries.truncated ? metaSeries.visits.length : null,
+    hostPermit,
+  })
+  const glanceFacts = descriptionFacts(metaGlance)
+  const reviewsIntent = reviewsIntentSnippet(restaurant.slug, restaurant.rating, restaurant.reviews)
+  const reviewTitle = !reviewsIntent && correction?.notYetInspected && restaurant.rating != null && restaurant.rating > 0 && (restaurant.reviews ?? 0) > 0
     ? uninspectedReviewsTitle({
         name: shownName,
         neighborhood: restaurant.neighborhood,
@@ -153,7 +165,14 @@ export async function generateMetadata({
         reviews: restaurant.reviews ?? 0,
       })
     : null
-  const title = reviewTitle ?? restaurantListingTitle({
+  const title = reviewsIntent
+    ? reviewsIntentTitle({
+        name: shownName,
+        neighborhood: restaurant.neighborhood,
+        rating: restaurant.rating ?? 0,
+        reviews: restaurant.reviews ?? 0,
+      })
+    : reviewTitle ?? restaurantListingTitle({
     name: shownName,
     neighborhood: restaurant.neighborhood,
     borough: restaurant.borough,
@@ -165,17 +184,18 @@ export async function generateMetadata({
     reviews: restaurant.reviews,
     hostPermit,
   })
-  const metaGlance = buildInspectionGlance({
-    grade: restaurant.inspection_grade,
-    score: restaurant.inspection_score,
-    inspectionDate: restaurant.inspection_date,
-    latestInspectionDate: restaurant.latest_inspection_date,
-    latestInspectionScore: restaurant.latest_inspection_score,
-    visits: metaSeries?.visits ?? null,
-    inspectionCount: metaSeries && !metaSeries.truncated ? metaSeries.visits.length : null,
-    hostPermit,
-  })
-  const description = reviewTitle && correction
+  const description = reviewsIntent
+    ? reviewsIntentDescription({
+        name: shownName,
+        neighborhood: restaurant.neighborhood,
+        borough: restaurant.borough,
+        rating: restaurant.rating ?? 0,
+        reviews: restaurant.reviews ?? 0,
+        inspectedOn: glanceFacts.dateLabel,
+        score: glanceFacts.score,
+        gradeBit: glanceFacts.gradeBit,
+      })
+    : reviewTitle && correction
     ? uninspectedReviewsDescription({
         name: shownName,
         neighborhood: restaurant.neighborhood,
@@ -202,7 +222,7 @@ export async function generateMetadata({
     hostPermit: hostPermit && restaurant.inspection_camis
       ? { camis: restaurant.inspection_camis, dba: restaurant.inspection_permit_dba || "host kitchen" }
       : null,
-    shown: descriptionFacts(metaGlance),
+    shown: glanceFacts,
   })
 
   const canonicalUrl = getCanonicalUrl(`/restaurants/${restaurant.slug}`)
