@@ -270,7 +270,15 @@ export const BAGEL_DESCRIPTION = `${formatCount(BAGEL_ESTABLISHMENT_COUNT)} NYC 
 
 export const BAGEL_LINKED = BAGEL_SHOPS.filter((shop): shop is BagelShop & { slug: string } => Boolean(shop.slug))
 
+export const BAGEL_BEST_QUESTION = "Best bagels in NYC"
+export const BAGEL_DATASET_LINK_LABEL = `NYC Open Data dataset ${DOHMH_DATASET_ID}`
+export const BAGEL_BEST_ANSWER = `${BAGEL_ANSWER} Grade A is a food-safety letter, not a taste ranking. Source: ${BAGEL_DATASET_LINK_LABEL}.`
+
 export const BAGEL_FAQS: Array<{ question: string; answer: string }> = [
+  {
+    question: BAGEL_BEST_QUESTION,
+    answer: BAGEL_BEST_ANSWER,
+  },
   {
     question: "How many bagel shops are in the NYC inspection file?",
     answer: `The NYC Open Data restaurant inspection file, dataset ${DOHMH_DATASET_ID}, lists ${formatCount(BAGEL_ESTABLISHMENT_COUNT)} distinct CAMIS values with cuisine description Bagels/Pretzels or a DBA containing bagel. ${formatCount(BAGEL_CUISINE_COUNT)} use the cuisine Bagels/Pretzels. ${formatCount(BAGEL_NAME_ONLY_COUNT)} have bagel in the name and a different cuisine. The dataset record_date is ${DOHMH_RECORD_DATE_LABEL} (${DOHMH_RECORD_DATE}). The newest inspection_date in the file is ${DOHMH_NEWEST_INSPECTION_LABEL}.`,

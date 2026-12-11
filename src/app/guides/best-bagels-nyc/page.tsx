@@ -61,6 +61,21 @@ function countPhrase(count: number, singular: string, plural: string): string {
   return `${count.toLocaleString("en-US")} ${count === 1 ? singular : plural}`
 }
 
+function faqAnswer(answer: string) {
+  const label = `NYC Open Data dataset ${DOHMH_DATASET_ID}`
+  const at = answer.indexOf(label)
+  if (at < 0) return answer
+  return (
+    <>
+      {answer.slice(0, at)}
+      <a href={DOHMH_DATASET_URL} className="font-semibold text-jade hover:text-forest">
+        {label}
+      </a>
+      {answer.slice(at + label.length)}
+    </>
+  )
+}
+
 export default function BestBagelsNyc() {
   return (
     <GuideLayout guide={guide}>
@@ -252,7 +267,7 @@ export default function BestBagelsNyc() {
               <FAQItem
                 key={faq.question}
                 question={faq.question}
-                answer={faq.answer}
+                answer={faqAnswer(faq.answer)}
                 isLast={index === BAGEL_FAQS.length - 1}
               />
             ))}
