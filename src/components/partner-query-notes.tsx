@@ -1,18 +1,20 @@
 "use client"
 
 import { useSearchParams } from "next/navigation"
+import { partnerPurchaseNotice } from "@/config/partner-tiers"
 import { neighborhoodNameFromRef, partnerReferralLine } from "@/lib/partner-entry"
 
 export function PartnerPurchaseNotice() {
-  const status = useSearchParams().get("status")
-  if (status !== "success") return null
+  const params = useSearchParams()
+  const message = partnerPurchaseNotice(params.get("status"), params.get("tier"))
+  if (!message) return null
   return (
     <p
       role="status"
       className="mb-10 rounded-md border bg-white px-5 py-4 text-base leading-relaxed"
       style={{ borderColor: "var(--color-jade)", color: "var(--color-forest)" }}
     >
-      Thanks! Your placement is confirmed. We&apos;ll email you within 1 business day to set it up.
+      {message}
     </p>
   )
 }

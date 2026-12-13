@@ -14,9 +14,12 @@ import {
   FIRST_TEN_FAQ,
   GROUP_AND_AGENCY_PLANS,
   PARTNER_INQUIRY_OFFERS,
+  PARTNER_PURCHASE_SUCCESS,
   PARTNER_TIERS,
   groupPlanFinePrint,
   partnerInquiryHref,
+  partnerPlanFromCheckoutTier,
+  partnerPurchaseNotice,
   partnerTierCta,
   partnerTierHref,
   partnerTierPrice,
@@ -289,28 +292,35 @@ assert(GROUP_AND_AGENCY_PLANS.map((plan) => plan.id).join("|") === "group-pack-6
 assert(partnerTierPrice(GROUP_AND_AGENCY_PLANS[0]) === "$249/month", "group pack 6 price is one text string")
 assert(partnerTierPrice(GROUP_AND_AGENCY_PLANS[1]) === "$449/month", "group pack 12 price is one text string")
 assert(partnerTierPrice(GROUP_AND_AGENCY_PLANS[2]) === "$49/month per client listing", "agency price is one text string")
-assert(GROUP_AND_AGENCY_PLANS.every((plan) => plan.stripePaymentLink === null), "new plans wait for payment links")
+assert(
+  GROUP_AND_AGENCY_PLANS[0].stripePaymentLink === "https://buy.stripe.com/5kQ9AT54Ld2MfYW91zcV208" &&
+    GROUP_AND_AGENCY_PLANS[1].stripePaymentLink === "https://buy.stripe.com/cNidR9ap5geYcMK2DbcV209" &&
+    GROUP_AND_AGENCY_PLANS[2].stripePaymentLink === "https://buy.stripe.com/fZu9AT68Pd2MdQO91zcV20a",
+  "group and agency Stripe Payment Links"
+)
 assert(GROUP_AND_AGENCY_PLANS[2].priceMonthlyUsd === PARTNER_TIERS[0].priceMonthlyUsd, "agency price matches Featured, no discount")
 for (const plan of GROUP_AND_AGENCY_PLANS) {
-  assert(partnerTierHref(plan).startsWith("mailto:partner@eatrealfoodnyc.com?subject="), "null payment link falls back to the partner inbox: " + plan.id)
-  assert(partnerTierCta(plan) === `Request ${plan.name}`, "null payment link asks instead of opening checkout: " + plan.id)
-  assert(!groupPlanFinePrint(plan).includes("Opens a Stripe Payment Link"), "null link does not claim a Stripe checkout")
+  assert(partnerTierHref(plan) === plan.stripePaymentLink, "payment link is the checkout href: " + plan.id)
+  assert(partnerTierCta(plan) === plan.checkoutCta, "payment button uses the checkout label: " + plan.id)
+  assert(groupPlanFinePrint(plan).startsWith("Opens a Stripe Payment Link."), "fine print names Stripe: " + plan.id)
   assert(groupPlanFinePrint(plan).includes("Month to month."), "group cards say month to month")
   assert(groupPlanFinePrint(plan).includes("first 10 paying accounts"), "group cards repeat the first-10 note")
   const copy = [plan.name, plan.summary, ...plan.includes, groupPlanFinePrint(plan)].join(" ")
   assert(!copy.includes("\u2014"), "group plan copy has no em dash: " + plan.id)
 }
-const linked = { ...GROUP_AND_AGENCY_PLANS[0], stripePaymentLink: "https://buy.stripe.com/example" }
-assert(partnerTierCta(linked) === "Continue to payment for Group Pack (6 locations)", "payment button label is ready for the Stripe link")
-assert(groupPlanFinePrint(linked).startsWith("Opens a Stripe Payment Link."), "fine print names Stripe once the link exists")
+const unlinked = { ...GROUP_AND_AGENCY_PLANS[0], stripePaymentLink: null }
+assert(partnerTierHref(unlinked).startsWith("mailto:partner@eatrealfoodnyc.com?subject="), "a missing payment link still falls back to the partner inbox")
+assert(partnerTierCta(unlinked) === `Request ${unlinked.name}`, "a missing payment link asks instead of opening checkout")
 
 const groupHtml = renderToStaticMarkup(createElement(GroupAgencyPlanCards))
 assert(groupHtml.includes(">$249/month<"), "group pack 6 price is one text node")
 assert(groupHtml.includes(">$449/month<"), "group pack 12 price is one text node")
 assert(groupHtml.includes(">$49/month per client listing<"), "agency price is one text node")
 assert(groupHtml.includes('href="/agency-terms"'), "agency card links to agency terms")
-assert(groupHtml.includes("mailto:partner@eatrealfoodnyc.com"), "group cards use the inquiry fallback")
-assert(!groupHtml.includes("buy.stripe.com"), "group cards do not point at a missing Stripe link")
+assert(groupHtml.includes("https://buy.stripe.com/5kQ9AT54Ld2MfYW91zcV208"), "group pack 6 card opens its Stripe link")
+assert(groupHtml.includes("https://buy.stripe.com/cNidR9ap5geYcMK2DbcV209"), "group pack 12 card opens its Stripe link")
+assert(groupHtml.includes("https://buy.stripe.com/fZu9AT68Pd2MdQO91zcV20a"), "agency card opens its Stripe link")
+assert(!groupHtml.includes("mailto:"), "group cards no longer use the inquiry fallback")
 assert(!groupHtml.includes("\u2014"), "group card html has no em dash")
 assert(groupHtml.includes(FIRST_TEN_FAQ.answer) === false, "card small print is the short note, not the full FAQ")
 
@@ -327,6 +337,32 @@ assert(!agencyPage.includes("\u2014"), "agency terms source has no em dash")
 assert(!agencyPage.includes("PAYMENT_LINK_"), "agency terms has no payment-link placeholder")
 const sitemap = sourceFile("../app/sitemap.ts")
 assert(sitemap.includes('"/agency-terms": "2026-12-13"'), "agency terms is a static sitemap entry")
+
+const successTiers: Array<[string, string]> = [
+  ["featured", "featured"],
+  ["spotlight", "spotlight"],
+  ["neighborhood_sponsor", "neighborhood-sponsor"],
+  ["neighborhood-sponsor", "neighborhood-sponsor"],
+  ["group_pack_6", "group-pack-6"],
+  ["group-pack-6", "group-pack-6"],
+  ["group_pack_12", "group-pack-12"],
+  ["group-pack-12", "group-pack-12"],
+  ["agency", "agency"],
+]
+for (const [query, id] of successTiers) {
+  assert(partnerPlanFromCheckoutTier(query)?.id === id, "checkout tier maps: " + query)
+  assert(
+    partnerPurchaseNotice("success", query) === PARTNER_PURCHASE_SUCCESS,
+    "success message shows for " + query,
+  )
+}
+assert(partnerPurchaseNotice("success", null) === PARTNER_PURCHASE_SUCCESS, "success with no tier still confirms")
+assert(partnerPurchaseNotice("success", "  GROUP_PACK_6 ") === PARTNER_PURCHASE_SUCCESS, "checkout tier ignores case and space")
+assert(partnerPurchaseNotice("success", "not-a-plan") === null, "unknown tier does not confirm")
+assert(partnerPurchaseNotice("cancel", "group_pack_6") === null, "a non-success status does not confirm")
+assert(!PARTNER_PURCHASE_SUCCESS.includes("\u2014"), "success message has no em dash")
+const purchaseNotice = sourceFile("../components/partner-query-notes.tsx")
+assert(purchaseNotice.includes("partnerPurchaseNotice"), "partner page success state uses the tier map")
 
 if (process.exitCode) {
   console.error("\nPartner-status tests failed")
