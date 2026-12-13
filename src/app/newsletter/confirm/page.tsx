@@ -2,8 +2,8 @@ import Link from "next/link"
 import { pageMeta } from "@/lib/page-meta"
 import { BOROUGH_MAP } from "@/config/boroughs"
 import { gradeABoroughPath, gradeACityPath } from "@/lib/grade-a"
-import { confirmNewsletterSubscriber } from "@/lib/newsletter-subscribers"
-import { verifyNewsletterToken } from "@/lib/newsletter-token"
+import { confirmNewsletterAction } from "@/app/newsletter/confirm/actions"
+import { loadNewsletterConfirmView } from "@/lib/newsletter-subscribers"
 import NewsletterStatus from "@/components/newsletter-status"
 
 export const dynamic = "force-dynamic"
@@ -28,10 +28,9 @@ export default async function ConfirmNewsletterPage({
   searchParams: Promise<{ token?: string | string[] }>
 }) {
   const query = await searchParams
-  const verified = verifyNewsletterToken(oneToken(query.token), { purpose: "confirm" })
-  const state = verified.ok ? await confirmNewsletterSubscriber(verified.email) : verified.reason
+  const view = await loadNewsletterConfirmView(oneToken(query.token))
 
-  if (state === "confirmed") {
+  if (view.kind === "confirmed") {
     return (
       <NewsletterStatus eyebrow="Weekly email" title="You're confirmed">
         <p>
@@ -56,7 +55,25 @@ export default async function ConfirmNewsletterPage({
     )
   }
 
-  if (state === "expired") {
+  if (view.kind === "pending") {
+    return (
+      <NewsletterStatus eyebrow="Weekly email" title="Confirm your subscription">
+        <p>This confirms the address you signed up with. The weekly email starts after this step.</p>
+        <form action={confirmNewsletterAction}>
+          <input type="hidden" name="token" value={view.token} />
+          <button
+            type="submit"
+            className="h-11 rounded-md px-5 text-sm font-semibold"
+            style={{ backgroundColor: "var(--color-forest)", color: "var(--color-cream)" }}
+          >
+            Confirm my email
+          </button>
+        </form>
+      </NewsletterStatus>
+    )
+  }
+
+  if (view.kind === "expired") {
     return (
       <NewsletterStatus eyebrow="Weekly email" title="That confirmation link has expired">
         <p>
@@ -70,7 +87,7 @@ export default async function ConfirmNewsletterPage({
     )
   }
 
-  if (state === "missing") {
+  if (view.kind === "missing") {
     return (
       <NewsletterStatus eyebrow="Weekly email" title="We could not find that signup">
         <p>
@@ -84,7 +101,7 @@ export default async function ConfirmNewsletterPage({
     )
   }
 
-  if (state === "error") {
+  if (view.kind === "error") {
     return (
       <NewsletterStatus eyebrow="Weekly email" title="We could not confirm that signup">
         <p>Please try the link again in a few minutes.</p>

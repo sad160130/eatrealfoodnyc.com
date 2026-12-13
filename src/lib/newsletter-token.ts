@@ -5,7 +5,7 @@ export const NEWSLETTER_CONFIRM_TTL_SECONDS = 7 * 24 * 60 * 60
 /** Clock skew allowed when a token's issued-at is slightly ahead of this server. */
 export const NEWSLETTER_TOKEN_SKEW_SECONDS = 5 * 60
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const LOOSE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MAX_TOKEN_LENGTH = 2000
 
 export type NewsletterPurpose = "confirm" | "unsubscribe"
@@ -20,8 +20,38 @@ type Payload = {
   iat: number
 }
 
+/**
+ * Loose check used only to sign and verify tokens. A stored address that
+ * fails the strict signup rule must still open an old confirm or unsubscribe
+ * link. Callers trim and lowercase before this, as they do for signup.
+ */
+export function isNewsletterTokenEmail(value: string): boolean {
+  return value.length > 0 && value.length <= 254 && LOOSE_EMAIL.test(value)
+}
+
+/**
+ * Signup check. Rejects "..", a leading or trailing dot in the local part,
+ * a dot beside "@", empty domain labels, labels that start or end with a
+ * hyphen, and a top-level label shorter than 2 characters. Keeps the 254
+ * character limit and the whitespace and "@" checks.
+ */
 export function isNewsletterEmail(value: string): boolean {
-  return value.length > 0 && value.length <= 254 && EMAIL.test(value)
+  if (!isNewsletterTokenEmail(value)) return false
+  if (value.includes("..")) return false
+  const at = value.indexOf("@")
+  const local = value.slice(0, at)
+  const domain = value.slice(at + 1)
+  if (local.startsWith(".") || local.endsWith(".")) return false
+  if (domain.startsWith(".") || domain.endsWith(".")) return false
+  const labels = domain.split(".")
+  if (labels.length < 2) return false
+  const tld = labels[labels.length - 1] ?? ""
+  if (tld.length < 2) return false
+  for (const label of labels) {
+    if (label.length === 0) return false
+    if (label.startsWith("-") || label.endsWith("-")) return false
+  }
+  return true
 }
 
 function signingSecret(secret: string | undefined): string | null {
@@ -54,7 +84,7 @@ function readPayload(body: string): Payload | null {
     const parsed: unknown = JSON.parse(Buffer.from(body, "base64url").toString("utf8"))
     if (!parsed || typeof parsed !== "object") return null
     const record = parsed as Record<string, unknown>
-    if (typeof record.email !== "string" || !isNewsletterEmail(record.email)) return null
+    if (typeof record.email !== "string" || !isNewsletterTokenEmail(record.email)) return null
     if (record.purpose !== "confirm" && record.purpose !== "unsubscribe") return null
     if (typeof record.iat !== "number" || !Number.isInteger(record.iat) || record.iat < 0) return null
     return { email: record.email, purpose: record.purpose, iat: record.iat }
@@ -76,7 +106,7 @@ export function signNewsletterToken(input: {
 }): string | null {
   const secret = signingSecret(input.secret)
   const email = input.email.trim().toLowerCase()
-  if (!secret || !isNewsletterEmail(email)) return null
+  if (!secret || !isNewsletterTokenEmail(email)) return null
   const issuedAt = input.issuedAt ?? Date.now()
   if (!Number.isFinite(issuedAt) || issuedAt < 0) return null
   const payload: Payload = {

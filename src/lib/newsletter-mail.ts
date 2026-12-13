@@ -1,6 +1,6 @@
 import { GENERAL_CONTACT_EMAIL } from "@/config/contact"
 import { getCanonicalUrl } from "@/config/seo"
-import { prisma } from "@/lib/db"
+import { loadMailingNewsletterEmails } from "@/lib/newsletter-subscribers"
 import {
   NEWSLETTER_BATCH_LIMIT,
   NEWSLETTER_DAILY_LIMIT,
@@ -18,8 +18,12 @@ const FROM = `Eat Real Food NYC <${GENERAL_CONTACT_EMAIL}>`
 const CONFIRM_SUBJECT = "Confirm your Grade A Eats This Week email"
 const CONFIRM_TIMEOUT_MS = 8_000
 const ISSUE_TIMEOUT_MS = 15_000
+/** At most 4 Resend calls per second. */
+export const NEWSLETTER_SEND_GAP_MS = 250
+/** One retry after a 429 that is not the daily quota. */
+export const NEWSLETTER_RATE_LIMIT_WAIT_MS = 1_000
 
-export type ConfirmSendResult = "sent" | "skipped" | "failed"
+export type ConfirmSendResult = "sent" | "skipped" | "failed" | "rate_limited"
 
 export type ResendPost = {
   status: number | null
@@ -211,6 +215,7 @@ export async function sendNewsletterConfirmation(email: string): Promise<Confirm
     errorName: posted.errorName ?? null,
     errorMessage: posted.errorMessage ?? null,
   }))
+  if (posted.status === 429 && !posted.dailyExceeded) return "rate_limited"
   return "failed"
 }
 
@@ -235,18 +240,36 @@ function accepted(status: number | null): boolean {
   return status !== null && status >= 200 && status < 300
 }
 
+function pause(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+async function postIssueOnce(
+  batch: Array<Record<string, unknown>>,
+  post: NewsletterBatchPoster
+): Promise<ResendPost> {
+  try {
+    const posted = await post("/emails/batch", batch)
+    applyResendQuota(posted)
+    return posted
+  } catch {
+    return { status: null, dailyUsed: null, dailyExceeded: false }
+  }
+}
+
 async function postIssueBatch(
   batch: Array<Record<string, unknown>>,
   post: NewsletterBatchPoster
 ): Promise<{ sent: number; failed: number }> {
-  let posted: ResendPost
-  try {
-    posted = await post("/emails/batch", batch)
-  } catch {
-    posted = { status: null, dailyUsed: null, dailyExceeded: false }
-  }
-  applyResendQuota(posted)
+  let posted = await postIssueOnce(batch, post)
   if (accepted(posted.status)) return { sent: batch.length, failed: 0 }
+
+  // One recipient at a time can hit Resend's 10 requests per second cap.
+  if (posted.status === 429 && !posted.dailyExceeded && batch.length === 1) {
+    await pause(NEWSLETTER_RATE_LIMIT_WAIT_MS)
+    posted = await postIssueOnce(batch, post)
+    if (accepted(posted.status)) return { sent: 1, failed: 0 }
+  }
 
   const splittable = (posted.status === 400 || posted.status === 422) && batch.length > 1
   if (!splittable) {
@@ -263,7 +286,10 @@ async function postIssueBatch(
 
   let sent = 0
   let failed = 0
+  let paced = false
   for (const one of batch) {
+    if (paced) await pause(NEWSLETTER_SEND_GAP_MS)
+    paced = true
     const single = await postIssueBatch([one], post)
     sent += single.sent
     failed += single.failed
@@ -360,13 +386,9 @@ export async function deliverNewsletterIssue(input: {
 /** Send the issue to every confirmed subscriber. Never throws. */
 export async function sendNewsletterIssue(subject: string, html: string, text: string): Promise<NewsletterIssueResult> {
   try {
-    const subscribers = await prisma.newsletterSubscriber.findMany({
-      where: { confirmed: true },
-      select: { email: true },
-      orderBy: { created_at: "asc" },
-    })
+    const emails = await loadMailingNewsletterEmails("created_at")
     return deliverNewsletterIssue({
-      emails: subscribers.map((row) => row.email),
+      emails,
       subject,
       html,
       text,

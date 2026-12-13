@@ -2,7 +2,6 @@
 
 import { headers } from "next/headers"
 import { Prisma } from "@prisma/client"
-import { prisma } from "@/lib/db"
 import { sendNewsletterConfirmation } from "@/lib/newsletter-mail"
 import { allowNewsletterConfirmResend, allowNewsletterSignup, releaseNewsletterConfirmResend } from "@/lib/newsletter-rate-limit"
 import {
@@ -11,8 +10,10 @@ import {
   type NewsletterResult,
   type NewsletterSignupOutcome,
 } from "@/lib/newsletter-signup"
+import { insertNewsletterSubscriber, readNewsletterSubscriber } from "@/lib/newsletter-subscribers"
 import { NEWSLETTER_HONEYPOT_FIELD, inspectNewsletterTrap, normalizeNewsletterSource, type NewsletterTrapDetail } from "@/lib/newsletter-trap"
 import { isNewsletterEmail } from "@/lib/newsletter-token"
+import { newsletterClientIp, verifyNewsletterTurnstile } from "@/lib/newsletter-turnstile"
 
 function text(formData: FormData, name: string): string {
   const value = formData.get(name)
@@ -74,53 +75,36 @@ async function subscribeNewsletterInner(formData: FormData): Promise<NewsletterR
   if (!trap.ok && trap.reason === "honeypot") return finish("honeypot")
   if (!consent) return finish("no_consent")
   if (!isNewsletterEmail(email)) return finish("invalid_email")
-  // The form replaces an empty or stale stamp before posting. A direct post that
-  // skips that step still lands here, with a visible error and a detail on the log line.
+  // too_fast only for a present, well formed stamp younger than the minimum.
+  // An empty stamp is suspicious and continues. Malformed, future, and stale still stop here.
   if (!trap.ok) return finish(trap.reason === "too_fast" ? "too_fast" : "invalid_trap", trap.reason === "invalid" ? trap.detail : null)
   if (!source) return finish("invalid_trap")
 
   const headerList = await headers()
-  const ip = headerList.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown"
-  if (!allowNewsletterSignup(ip)) return finish("rate_limited")
+  const forwarded = headerList.get("x-forwarded-for")
+  const turnstile = await verifyNewsletterTurnstile({
+    token: text(formData, "cf-turnstile-response"),
+    remoteIp: newsletterClientIp(forwarded),
+  })
+  if (turnstile === "failed") return finish("turnstile_failed")
 
-  try {
-    await prisma.newsletterSubscriber.create({
-      data: {
-        email,
-        source_path: source,
-        confirmed: false,
-      },
-    })
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      try {
-        const existing = await prisma.newsletterSubscriber.findUnique({
-          where: { email },
-          select: { confirmed: true },
-        })
-        if (existing?.confirmed) return finish("already_confirmed")
-        if (!allowNewsletterConfirmResend(email)) return finish("duplicate_resend_limited")
-        const sent = await deliverConfirmation(email, true)
-        return finish(sent === "sent" ? "duplicate_resent" : "created_send_failed")
-      } catch (lookupError) {
-        console.error(JSON.stringify({
-          event: "newsletter_duplicate_lookup_failed",
-          errorName: lookupError instanceof Error ? lookupError.name : "Error",
-        }))
-        return finish("insert_failed")
-      }
-    }
-    // Vercel runs `prisma generate && next build` and does not apply migrations.
-    // A missing newsletter_subscribers table, or any other write failure, returns
-    // this message instead of throwing out of the server action.
-    console.error(JSON.stringify({
-      event: "newsletter_signup_failed",
-      errorName: error instanceof Error ? error.name : "Error",
-      code: error instanceof Prisma.PrismaClientKnownRequestError ? error.code : null,
-    }))
-    return finish("insert_failed")
+  const emptyDetail: NewsletterTrapDetail | null = trap.detail === "empty" ? "empty" : null
+  const ip = newsletterClientIp(forwarded) || "unknown"
+  if (!allowNewsletterSignup(ip)) return finish("rate_limited", emptyDetail)
+
+  const inserted = await insertNewsletterSubscriber({ email, sourcePath: source })
+  if (inserted === "failed") return finish("insert_failed", emptyDetail)
+  if (inserted === "duplicate") {
+    const existing = await readNewsletterSubscriber(email)
+    if (existing.status !== "row") return finish("insert_failed", emptyDetail)
+    // An unsubscribed address is not silently turned back on. A new confirmation
+    // email is the only path, and the confirm POST is what clears unsubscribed_at.
+    if (existing.confirmed && existing.unsubscribedAt == null) return finish("already_confirmed", emptyDetail)
+    if (!allowNewsletterConfirmResend(email)) return finish("duplicate_resend_limited", emptyDetail)
+    const sent = await deliverConfirmation(email, true)
+    return finish(sent === "sent" ? "duplicate_resent" : "created_send_failed", emptyDetail)
   }
 
   const sent = await deliverConfirmation(email, false)
-  return finish(sent === "sent" ? "created_sent" : "created_send_failed")
+  return finish(sent === "sent" ? "created_sent" : "created_send_failed", emptyDetail)
 }

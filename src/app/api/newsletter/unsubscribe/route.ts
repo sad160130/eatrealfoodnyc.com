@@ -19,7 +19,7 @@ export async function GET(request: Request) {
 
 /**
  * One-click unsubscribe (RFC 8058). The body is `List-Unsubscribe=One-Click`.
- * The token in the query identifies the address. Sets confirmed to false.
+ * The token in the query identifies the address. Sets unsubscribed_at and leaves confirmed unchanged.
  */
 export async function POST(request: Request) {
   const verified = verifyNewsletterToken(tokenFrom(request), { purpose: "unsubscribe" })

@@ -2,6 +2,7 @@ import { cache } from "react"
 import { prisma } from "@/lib/db"
 import { currentGradeAWhere } from "@/lib/current-grade-a-query"
 import { deliverNewsletterIssue, type NewsletterIssueResult } from "@/lib/newsletter-mail"
+import { loadMailingNewsletterEmails } from "@/lib/newsletter-subscribers"
 import {
   buildNewsletterIssue,
   currentIssueDate,
@@ -54,12 +55,7 @@ export async function loadNewsletterRestaurants(): Promise<NewsletterSourceRow[]
 }
 
 export async function loadConfirmedNewsletterEmails(): Promise<string[]> {
-  const rows = await prisma.newsletterSubscriber.findMany({
-    where: { confirmed: true },
-    select: { email: true },
-    orderBy: { id: "asc" },
-  })
-  return rows.map((row) => row.email)
+  return loadMailingNewsletterEmails("id")
 }
 
 async function loadNewsletterIssueUncached(date: string, now = new Date()): Promise<NewsletterIssue | null> {
