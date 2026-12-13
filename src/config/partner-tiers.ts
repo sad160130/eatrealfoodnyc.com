@@ -17,6 +17,8 @@ interface PaidPlanFields {
   stripePaymentLink: string | null
   /** Button label once stripePaymentLink is set. */
   checkoutCta?: string
+  /** Button label when stripePaymentLink is null. */
+  inquiryCta?: string
   summary: string
   includes: string[]
 }
@@ -30,6 +32,10 @@ export interface GroupAgencyPlan extends PaidPlanFields {
   termsPath?: string
   termsLabel?: string
 }
+
+/** Shown instead of a checkout button. No larger placement is built yet. */
+export const SPOTLIGHT_INQUIRY_LINE =
+  "Spotlight is by inquiry while we build a larger placement."
 
 export const PARTNER_TIERS: PartnerTier[] = [
   {
@@ -48,11 +54,13 @@ export const PARTNER_TIERS: PartnerTier[] = [
     id: "spotlight",
     name: "Spotlight",
     priceMonthlyUsd: 149,
-    stripePaymentLink: "https://buy.stripe.com/14A28r40H8Mw7sqelTcV201",
-    summary: "The same Partner label as Featured. The site does not show a separate or larger unit.",
+    stripePaymentLink: null,
+    inquiryCta: "Ask about Spotlight",
+    summary: `${SPOTLIGHT_INQUIRY_LINE} The site shows the same Partner label as Featured.`,
     includes: [
       "The same Partner label beside the name as Featured, in the heading, lists, search, and the map",
       "The same paid-advertising disclosure under the heading",
+      "No larger placement is on the site yet",
       "No change to the official grade, score, date, dietary tags, or ranking",
     ],
   },
@@ -87,9 +95,11 @@ export function partnerTierHref(tier: Pick<PaidPlanFields, "name" | "stripePayme
   return `mailto:${PARTNER_INQUIRY_EMAIL}?subject=${subject}`
 }
 
-export function partnerTierCta(tier: Pick<PaidPlanFields, "name" | "stripePaymentLink" | "checkoutCta">): string {
+export function partnerTierCta(
+  tier: Pick<PaidPlanFields, "name" | "stripePaymentLink" | "checkoutCta" | "inquiryCta">,
+): string {
   if (tier.stripePaymentLink) return tier.checkoutCta ?? `Continue to payment for ${tier.name}`
-  return `Request ${tier.name}`
+  return tier.inquiryCta ?? `Request ${tier.name}`
 }
 
 function perLocationComparison(priceMonthlyUsd: number, locations: 6 | 12): string {
