@@ -45,6 +45,10 @@ import {
   boroughHubTitle,
   restaurantListingDescription,
   restaurantListingTitle,
+  REVIEWS_INTENT_SLUGS,
+  reviewsIntentDescription,
+  reviewsIntentSnippet,
+  reviewsIntentTitle,
   uninspectedReviewsDescription,
   uninspectedReviewsTitle,
   restaurantTitle,
@@ -557,6 +561,59 @@ assert.equal(
 assert.ok(bonyDescription.length <= 155, `${bonyDescription.length}: ${bonyDescription}`)
 assert.doesNotMatch(bonyDescription, /Grade A/)
 assert.doesNotMatch(bonyDescription, /50102700/)
+
+assert.deepEqual([...REVIEWS_INTENT_SLUGS], ["annapurna-bhavan"])
+assert.equal(reviewsIntentSnippet("annapurna-bhavan", 4.9, 928), true)
+assert.equal(reviewsIntentSnippet("annapurna-bhavan", null, 928), false)
+assert.equal(reviewsIntentSnippet("annapurna-bhavan", 4.9, 0), false)
+assert.equal(reviewsIntentSnippet("bonys-fidi-deli", 4.7, 44), false)
+assert.equal(reviewsIntentSnippet("dirt-candy", 4.6, 2200), false)
+const annapurnaIntentTitle = reviewsIntentTitle({
+  name: "Annapurna Bhavan",
+  neighborhood: "Hell's Kitchen",
+  rating: 4.9,
+  reviews: 928,
+})
+assert.equal(annapurnaIntentTitle, "Annapurna Bhavan Reviews: 4.9 Stars (928 Reviews)")
+assert.ok(annapurnaIntentTitle.length <= TITLE_MAX, `${annapurnaIntentTitle.length}: ${annapurnaIntentTitle}`)
+assert.doesNotMatch(annapurnaIntentTitle, /Grade/)
+assert.equal(annapurnaIntentTitle.includes("\u2014"), false)
+assert.equal(annapurnaIntentTitle.includes(" -- "), false)
+const annapurnaIntentDescription = reviewsIntentDescription({
+  name: "Annapurna Bhavan",
+  neighborhood: "Hell's Kitchen",
+  borough: "Manhattan",
+  rating: 4.9,
+  reviews: 928,
+  inspectedOn: "Aug 25, 2026",
+  score: 5,
+  gradeBit: "grade pending",
+})
+assert.equal(
+  annapurnaIntentDescription,
+  "Annapurna Bhavan reviews: 4.9 stars from 928 Google reviews in Hell's Kitchen. Last inspected Aug 25, 2026, score 5 (grade pending)."
+)
+assert.ok(annapurnaIntentDescription.length <= 155, `${annapurnaIntentDescription.length}: ${annapurnaIntentDescription}`)
+assert.match(annapurnaIntentDescription, /^Annapurna Bhavan reviews:/)
+assert.match(annapurnaIntentDescription, /grade pending/)
+assert.doesNotMatch(annapurnaIntentDescription, /Grade [ABC]/)
+assert.equal(annapurnaIntentDescription.includes("\u2014"), false)
+assert.equal(annapurnaIntentDescription.includes(" -- "), false)
+const letterOmitted = reviewsIntentDescription({
+  name: "Annapurna Bhavan",
+  neighborhood: "Hell's Kitchen",
+  borough: "Manhattan",
+  rating: 4.9,
+  reviews: 928,
+  inspectedOn: "Aug 25, 2026",
+  score: 5,
+  gradeBit: "Grade A",
+})
+assert.doesNotMatch(letterOmitted, /Grade A/)
+assert.doesNotMatch(letterOmitted, /grade pending/i)
+const listingPage = readFileSync(new URL("../app/restaurants/[slug]/page.tsx", import.meta.url), "utf8")
+assert.match(listingPage, /reviewsIntentSnippet\(restaurant\.slug/)
+assert.equal(listingPage.includes("buildReviewSchema"), false)
 
 const listingDescription = {
   name: "Annapurna Bhavan",

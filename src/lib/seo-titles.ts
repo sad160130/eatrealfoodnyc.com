@@ -383,6 +383,98 @@ export function uninspectedReviewsTitle(input: {
   return clipListingTitle(titled)
 }
 
+/** One listing whose Search Console query is the reviews intent. Other listings stay on the inspection title. */
+export const REVIEWS_INTENT_SLUGS = ["annapurna-bhavan"] as const
+
+export function reviewsIntentSnippet(
+  slug: string | null | undefined,
+  rating: number | null | undefined,
+  reviews: number | null | undefined,
+): boolean {
+  if (!slug || !(REVIEWS_INTENT_SLUGS as readonly string[]).includes(slug)) return false
+  return rating != null && rating > 0 && (reviews ?? 0) > 0
+}
+
+/**
+ * Same title formula as the uninspected reviews snippet. The listing still
+ * has an inspection, so that fact stays in the description. The title answers
+ * the reviews query and does not name a letter grade.
+ */
+export function reviewsIntentTitle(input: {
+  name: string
+  neighborhood: string | null
+  rating: number
+  reviews: number
+}): string {
+  return withoutCopyDash(uninspectedReviewsTitle(input))
+}
+
+function withoutCopyDash(text: string): string {
+  return text.replace(/\u2014/g, ", ").replace(/ -- /g, ", ").replace(/\s+/g, " ").trim()
+}
+
+function reviewsInspectionSentence(input: {
+  inspectedOn: string | null
+  score: number | null
+  gradePending: boolean
+}): string | null {
+  const when = input.inspectedOn
+  const score = input.score
+  if (when && score != null && input.gradePending) return `Last inspected ${when}, score ${score} (grade pending).`
+  if (when && score != null) return `Last inspected ${when}, score ${score}.`
+  if (when && input.gradePending) return `Last inspected ${when} (grade pending).`
+  if (score != null && input.gradePending) return `Score ${score} (grade pending).`
+  if (when) return `Last inspected ${when}.`
+  if (input.gradePending) return "Grade pending."
+  return null
+}
+
+/**
+ * Reviews query first, then the inspection the page already shows.
+ * A letter grade is never written here. Grade pending is included only
+ * when that is the status on the glance.
+ */
+export function reviewsIntentDescription(input: {
+  name: string
+  neighborhood: string | null
+  borough: string | null
+  rating: number
+  reviews: number
+  inspectedOn: string | null
+  score: number | null
+  gradeBit: string | null
+}): string {
+  const name = input.name.replace(/\s+/g, " ").trim()
+  const place = input.neighborhood?.trim() || input.borough?.trim() || null
+  const rating = input.rating.toFixed(1)
+  const reviews = input.reviews.toLocaleString("en-US")
+  const noun = input.reviews === 1 ? "Google review" : "Google reviews"
+  const gradePending = (input.gradeBit ?? "").replace(/\s+/g, " ").trim().toLowerCase() === "grade pending"
+  const leads = [
+    place ? `${name} reviews: ${rating} stars from ${reviews} ${noun} in ${place}.` : null,
+    `${name} reviews: ${rating} stars from ${reviews} ${noun}.`,
+  ].filter((line): line is string => Boolean(line))
+  const inspection = reviewsInspectionSentence({
+    inspectedOn: input.inspectedOn?.replace(/\s+/g, " ").trim() || null,
+    score: input.score,
+    gradePending,
+  })
+  const tail = "See violations and grade history."
+  const candidates: string[] = []
+  for (const lead of leads) {
+    if (inspection) {
+      candidates.push(`${lead} ${inspection} ${tail}`)
+      candidates.push(`${lead} ${inspection}`)
+    }
+    candidates.push(lead)
+  }
+  for (const text of candidates) {
+    const plain = withoutCopyDash(text)
+    if (plain.length <= LISTING_DESCRIPTION_MAX) return plain
+  }
+  return clipText(withoutCopyDash(leads[leads.length - 1] ?? ""), LISTING_DESCRIPTION_MAX)
+}
+
 /** Meta description for that same listing. Google is the rating source shown on the page. */
 export function uninspectedReviewsDescription(input: {
   name: string
