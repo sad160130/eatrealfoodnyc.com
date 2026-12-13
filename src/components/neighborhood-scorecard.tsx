@@ -16,6 +16,10 @@ interface NeighborhoodScorecardProps {
    * boundary and an array is unambiguous if this ever becomes client-side.
    */
   validHubSlugs: string[]
+  /** Listings on this page with a parsed inspection date. Omit when the page cannot count them. */
+  inspected?: number | null
+  /** The inspection date already printed on this page. Omit when the page has none. */
+  dataDate?: string | null
 }
 
 function n(value: number) {
@@ -23,13 +27,15 @@ function n(value: number) {
 }
 
 function rateLabel(rate: number | null) {
-  return rate == null ? "—" : `${rate}%`
+  return rate == null ? "None" : `${rate}%`
 }
 
 export default function NeighborhoodScorecard({
   borough,
   scorecard,
   validHubSlugs,
+  inspected = null,
+  dataDate = null,
 }: NeighborhoodScorecardProps) {
   if (scorecard.neighborhoods.length === 0) return null
 
@@ -135,7 +141,7 @@ export default function NeighborhoodScorecard({
                   color: "var(--color-forest)",
                 }}
               >
-                —
+                None
               </p>
               <p className="mt-2 text-xs" style={{ color: "var(--color-muted)" }}>
                 No neighborhood has {minGraded} graded listings.
@@ -179,7 +185,7 @@ export default function NeighborhoodScorecard({
                   color: "var(--color-forest)",
                 }}
               >
-                —
+                None
               </p>
               <p className="mt-2 text-xs" style={{ color: "var(--color-muted)" }}>
                 No hidden gems in {spokenBorough(borough)}.
@@ -207,6 +213,37 @@ export default function NeighborhoodScorecard({
               : "No listings with an A, B, or C."}
           </p>
         </StatTile>
+
+        <StatTile label="Published listings">
+          <FactNumber value={n(scorecard.totalRestaurants)} detail={`in ${spokenBorough(borough)}`} />
+        </StatTile>
+        <StatTile label="Grade B">
+          <FactNumber value={n(scorecard.gradeB)} detail="matched letter" />
+        </StatTile>
+        <StatTile label="Grade C">
+          <FactNumber value={n(scorecard.gradeC)} detail="matched letter" />
+        </StatTile>
+        {inspected != null ? (
+          <StatTile label="Inspected">
+            <FactNumber value={n(inspected)} detail="with a matched inspection date" />
+          </StatTile>
+        ) : null}
+        {dataDate ? (
+          <StatTile label="Newest inspection">
+            <p
+              className="mt-2"
+              style={{
+                fontFamily: "var(--font-display)",
+                fontWeight: 700,
+                fontSize: "1.25rem",
+                lineHeight: 1.2,
+                color: "var(--color-forest)",
+              }}
+            >
+              {dataDate}
+            </p>
+          </StatTile>
+        ) : null}
       </dl>
 
       <div
@@ -223,7 +260,7 @@ export default function NeighborhoodScorecard({
             style={{ captionSide: "bottom", color: "var(--color-muted)" }}
           >
             {borough} neighborhoods ranked by published listing count. Grade A rate is Grade A divided
-            by listings with an A, B, or C — the same ratio as the introduction on this page. A dash
+            by listings with an A, B, or C, the same ratio as the introduction on this page. None
             means that neighborhood has no graded listings. Highest Grade A rate includes only
             neighborhoods with at least {minGraded} graded listings. Hidden gems are published listings
             rated 4.5 or higher with fewer than 200 reviews. Top diet is the canonical tag on the most
@@ -294,6 +331,30 @@ export default function NeighborhoodScorecard({
   )
 }
 
+function FactNumber({ value, detail }: { value: string; detail?: string }) {
+  return (
+    <>
+      <p
+        className="tabular mt-2"
+        style={{
+          fontFamily: "var(--font-display)",
+          fontWeight: 700,
+          fontSize: "1.75rem",
+          lineHeight: 1,
+          color: "var(--color-forest)",
+        }}
+      >
+        {value}
+      </p>
+      {detail ? (
+        <p className="mt-2 text-xs" style={{ color: "var(--color-muted)" }}>
+          {detail}
+        </p>
+      ) : null}
+    </>
+  )
+}
+
 function StatTile({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div
@@ -309,6 +370,78 @@ function StatTile({ label, children }: { label: string; children: ReactNode }) {
       </dt>
       <dd className="m-0">{children}</dd>
     </div>
+  )
+}
+
+export function LocalInspectionFacts({
+  place,
+  published,
+  gradeA,
+  gradeB,
+  gradeC,
+  graded,
+  inspected,
+  dataDate,
+}: {
+  place: string
+  published: number
+  gradeA: number
+  gradeB: number
+  gradeC: number
+  /** Letter-graded listings on this page. The Grade A share uses this denominator. */
+  graded: number
+  inspected: number | null
+  dataDate: string | null
+}) {
+  const share = graded > 0 ? Math.round((gradeA / graded) * 100) : null
+  const headingId = `quick-facts-${place.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`
+  return (
+    <section className="mt-8" aria-labelledby={headingId}>
+      <p className="eyebrow" style={{ color: "var(--color-muted)" }}>
+        NYC DOHMH
+      </p>
+      <h2 id={headingId} className="h2-serif mt-2">
+        {place} quick facts
+      </h2>
+      <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <StatTile label="Published listings">
+          <FactNumber value={n(published)} detail="on this page" />
+        </StatTile>
+        <StatTile label="Grade A">
+          <FactNumber
+            value={n(gradeA)}
+            detail={share == null ? "No graded listings" : `${share}% of ${n(graded)} graded`}
+          />
+        </StatTile>
+        <StatTile label="Grade B">
+          <FactNumber value={n(gradeB)} detail="matched letter" />
+        </StatTile>
+        <StatTile label="Grade C">
+          <FactNumber value={n(gradeC)} detail="matched letter" />
+        </StatTile>
+        {inspected != null ? (
+          <StatTile label="Inspected">
+            <FactNumber value={n(inspected)} detail="with a matched inspection date" />
+          </StatTile>
+        ) : null}
+        {dataDate ? (
+          <StatTile label="Newest inspection">
+            <p
+              className="mt-2"
+              style={{
+                fontFamily: "var(--font-display)",
+                fontWeight: 700,
+                fontSize: "1.25rem",
+                lineHeight: 1.2,
+                color: "var(--color-forest)",
+              }}
+            >
+              {dataDate}
+            </p>
+          </StatTile>
+        ) : null}
+      </dl>
+    </section>
   )
 }
 
@@ -354,7 +487,7 @@ function ScorecardRow({
       </td>
       <td className="px-3 py-3 text-right">
         {row.gradeARate == null ? (
-          <span aria-label={`${row.neighborhood}: no graded listings`}>—</span>
+          <span aria-label={`${row.neighborhood}: no graded listings`}>None</span>
         ) : (
           <span aria-label={`${row.neighborhood}: ${rateText}`}>
             <span className="tabular font-semibold" style={{ color: "var(--color-forest)" }}>
@@ -377,7 +510,7 @@ function ScorecardRow({
             {n(row.hiddenGems)}
           </span>
         ) : (
-          <span aria-label={`No hidden gems in ${row.neighborhood}`}>—</span>
+          <span aria-label={`No hidden gems in ${row.neighborhood}`}>None</span>
         )}
       </td>
       <td className="px-3 py-3 text-left">
@@ -391,7 +524,7 @@ function ScorecardRow({
             {row.topDietaryLabel}
           </Link>
         ) : (
-          <span aria-label={`No dietary tag in ${row.neighborhood}`}>—</span>
+          <span aria-label={`No dietary tag in ${row.neighborhood}`}>None</span>
         )}
       </td>
     </tr>

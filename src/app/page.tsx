@@ -26,7 +26,9 @@ import { buildBreadcrumbList } from "@/lib/schema"
 import { skipImageOptimizer } from "@/lib/photo-src"
 import HolidayCateringBanner from "@/components/holiday-catering-banner"
 import { UpdatedWebPage } from "@/components/updated-webpage"
-import { pausedSlugs } from "@/config/listing-overrides"
+import { CLOSED_LISTINGS, pausedSlugs } from "@/config/listing-overrides"
+import { IMPRESSION_404_RESTAURANT_SLUGS } from "@/lib/impression-404-redirects"
+import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 
 export async function generateMetadata(): Promise<Metadata> {
   const stats = await getSiteStats()
@@ -58,7 +60,7 @@ export async function generateMetadata(): Promise<Metadata> {
     type: "website",
     url: "https://www.eatrealfoodnyc.com",
     siteName: "Eat Real Food NYC",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Eat Real Food NYC — Healthy Restaurant Directory" }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Eat Real Food NYC: Healthy Restaurant Directory" }],
   },
   // The root layout's Twitter description still says every listing is
   // verified. Override it here so the homepage card matches the Grade A count.
@@ -89,6 +91,23 @@ export async function generateMetadata(): Promise<Metadata> {
 // deploy" for "stale at most 1 hour" with no TTFB change.
 export const revalidate = 3600
 
+const STRIKING_DISTANCE_SLUGS = [
+  "power-bowls",
+  "little-collins",
+  "cava-gramercy",
+  "la-sova",
+  "the-common",
+  "787-coffee-mott",
+  "marthas-country-bakery-astoria",
+  "gan-hoo-bbq",
+  "bloom-cafe",
+] as const
+
+const DO_NOT_LINK_SLUGS = new Set<string>([
+  ...IMPRESSION_404_RESTAURANT_SLUGS,
+  ...CLOSED_LISTINGS.map((row) => row.slug),
+])
+
 const ALL_DIETS = [
   { tag: "vegan",       label: "Vegan",       emoji: "🌱" },
   { tag: "vegetarian",  label: "Vegetarian",  emoji: "🥦" },
@@ -105,7 +124,7 @@ const ALL_DIETS = [
 ]
 
 export default async function HomePage() {
-  const [stats, editorPickRows, hiddenGemRows, indexableDiets, neighborhoodGroups, nameCounts] = await Promise.all([
+  const [stats, editorPickRows, hiddenGemRows, indexableDiets, neighborhoodGroups, nameCounts, strikingRows] = await Promise.all([
     getSiteStats(),
     prisma.restaurant.findMany({
       where: {
@@ -136,6 +155,26 @@ export default async function HomePage() {
       _count: { id: true },
     }),
     getSharedDisplayNameCounts(),
+    prisma.restaurant.findMany({
+      where: {
+        slug: { in: [...STRIKING_DISTANCE_SLUGS] },
+        is_published: true,
+        business_status: "OPERATIONAL",
+      },
+      select: {
+        slug: true,
+        name: true,
+        address: true,
+        neighborhood: true,
+        borough: true,
+        inspection_grade: true,
+        inspection_score: true,
+        inspection_date: true,
+        inspection_camis: true,
+        latest_inspection_date: true,
+        latest_inspection_score: true,
+      },
+    }),
   ])
   const topNeighborhoods = neighborhoodGroups
     .filter((row) => row.borough && row.neighborhood && row._count.id >= 3)
@@ -161,6 +200,8 @@ export default async function HomePage() {
   const faqs = homeFaqs()
   const journalPicks = editorsPicks.filter((restaurant) => isDirectoryEligible(restaurant)).slice(0, 8)
   const featuredGem = hiddenGems.filter((restaurant) => isDirectoryEligible(restaurant))[0] ?? journalPicks[1] ?? null
+  const inBodyListings = pickInBodyRows(strikingRows, featuredGem?.slug ?? null)
+  const inBodyGradeA = inBodyListings.length > 0 && inBodyListings.every((row) => isCurrentGradeA(row))
 
   return (
     <>
@@ -327,7 +368,7 @@ export default async function HomePage() {
                 {featuredGem.photo ? (
                   <Image
                     src={featuredGem.photo}
-                    alt={`${featuredGem.name} — ${featuredGem.neighborhood ?? featuredGem.borough ?? "NYC"} hidden gem restaurant`}
+                    alt={`${featuredGem.name}, ${featuredGem.neighborhood ?? featuredGem.borough ?? "NYC"} hidden gem restaurant`}
                     fill
                     className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                     sizes="(max-width: 1024px) 100vw, 25vw"
@@ -540,7 +581,7 @@ export default async function HomePage() {
               className="mt-4 text-base leading-relaxed"
               style={{ color: "var(--color-muted)" }}
             >
-              Hand-selected additions from our directory — the kind of healthy
+              Hand-selected additions from our directory, the kind of healthy
               restaurants that locals quietly keep returning to.
             </p>
           </div>
@@ -585,6 +626,12 @@ export default async function HomePage() {
                 {cityRecordsScreenedPhrase(stats.restaurantsTracked, stats.publishedListings)}.{" "}
                 {dataAsOfSentence(stats.dataAsOfLabel)}
               </p>
+              {inBodyListings.length >= 3 ? (
+                <p className="mt-5 text-base leading-relaxed" style={{ maxWidth: "62ch", color: "var(--color-text)" }}>
+                  {inBodyGradeA ? "Published Grade A listings include " : "Published listings include "}
+                  <InBodyRestaurantLinks rows={inBodyListings} nameCounts={nameCounts} />.
+                </p>
+              ) : null}
 
               <dl className="mt-12 grid grid-cols-2 gap-x-10 gap-y-10 sm:grid-cols-3">
                 <Stat number={stats.publishedListings.toLocaleString()} label="Published listings" />
@@ -685,7 +732,7 @@ export default async function HomePage() {
               },
               {
                 slug: "vegan-nyc-borough-guide",
-                title: "Vegan NYC — Borough by Borough",
+                title: "Vegan NYC: Borough by Borough",
                 desc: "The definitive guide to plant-based dining across all five NYC boroughs.",
                 category: "Dietary guides",
               },
@@ -794,6 +841,47 @@ export default async function HomePage() {
 }
 
 /* ─── Internal pieces ─── */
+
+function pickInBodyRows<T extends { slug: string }>(rows: T[], skipSlug: string | null): T[] {
+  const bySlug = new Map(
+    rows.filter((row) => !DO_NOT_LINK_SLUGS.has(row.slug) && row.slug !== skipSlug).map((row) => [row.slug, row])
+  )
+  const picked: T[] = []
+  for (const slug of STRIKING_DISTANCE_SLUGS) {
+    const row = bySlug.get(slug)
+    if (!row) continue
+    picked.push(row)
+    if (picked.length === 6) break
+  }
+  return picked
+}
+
+function InBodyRestaurantLinks({
+  rows,
+  nameCounts,
+}: {
+  rows: Array<{ slug: string; name: string; address: string | null; neighborhood: string | null; borough: string | null }>
+  nameCounts: ReadonlyMap<string, number>
+}) {
+  return rows.map((row, index) => {
+    const name = displayListingName(row.name, row.address, nameCounts)
+    const where = row.neighborhood ?? row.borough
+    const label = where ? `${name} in ${where}` : name
+    const link = (
+      <Link href={`/restaurants/${row.slug}`} className="font-semibold underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+        {label}
+      </Link>
+    )
+    if (index === 0) return <span key={row.slug}>{link}</span>
+    const separator = index === rows.length - 1 ? (rows.length === 2 ? " and " : ", and ") : ", "
+    return (
+      <span key={row.slug}>
+        {separator}
+        {link}
+      </span>
+    )
+  })
+}
 
 function LinkedAnswer({ text }: { text: string }) {
   const parts = text.split(/(\/guides\/[a-z0-9-]+|\/about\/[a-z0-9-]+)/)

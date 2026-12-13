@@ -49,8 +49,8 @@ export function presentGrade(grade: string | null | undefined): GradePresentatio
     dataGrade: "",
     ariaLabel: "NYC Department of Health grade pending, not yet graded",
     title: "Not Yet Graded",
-    shortLabel: "Grade Pending — not yet graded",
+    shortLabel: "Grade Pending, not yet graded",
     explanation:
-      "Grade Pending — not yet graded means the city has not posted an A, B, or C for this listing. A blank letter, or N in the city dataset, is not a passing grade.",
+      "Grade Pending, not yet graded, means the city has not posted an A, B, or C for this listing. A blank letter, or N in the city dataset, is not a passing grade.",
   }
 }

@@ -24,7 +24,7 @@ export default function SavedPreview() {
               className="text-xl font-bold text-forest"
               style={{ fontFamily: "Georgia, serif" }}
             >
-              Continue exploring — {saved.length} saved{" "}
+              Continue exploring: {saved.length} saved{" "}
               {saved.length === 1 ? "restaurant" : "restaurants"}
             </h2>
           </div>
@@ -47,7 +47,7 @@ export default function SavedPreview() {
                 {restaurant.photo ? (
                   <Image
                     src={restaurant.photo}
-                    alt={`${restaurant.name} — ${restaurant.neighborhood ?? "NYC"}`}
+                    alt={`${restaurant.name}, ${restaurant.neighborhood ?? "NYC"}`}
                     fill
                     className="object-cover"
                     unoptimized

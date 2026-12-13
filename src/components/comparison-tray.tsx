@@ -18,7 +18,7 @@ export default function ComparisonTray() {
   return (
     <aside
       role="complementary"
-      aria-label={`Compare restaurants — ${count} of 3 selected`}
+      aria-label={`Compare restaurants, ${count} of 3 selected`}
       className="pointer-events-none fixed bottom-0 left-0 right-0 z-50 p-4"
     >
       <p className="sr-only" aria-live="polite">

@@ -34,7 +34,9 @@ import NewsletterSignup from "@/components/newsletter-signup"
 import { BoroughGradeContext } from "@/components/inspection-context"
 import { HubRecord } from "@/components/hub-record"
 import { hubStamp } from "@/lib/hub-record"
-import { formatLongDate } from "@/lib/inspection-dates"
+import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
+import { CLOSED_LISTINGS } from "@/config/listing-overrides"
+import { IMPRESSION_404_RESTAURANT_SLUGS } from "@/lib/impression-404-redirects"
 import { closureBoroughPath } from "@/lib/restaurant-closures"
 import { displayListingName } from "@/lib/listing-display-name"
 import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
@@ -49,6 +51,23 @@ export const revalidate = 86400
 
 /** Top Manhattan neighborhood hubs by published listing count. */
 const MANHATTAN_NEIGHBORHOOD_HUB_LINKS = 4
+
+const STRIKING_DISTANCE_SLUGS = [
+  "power-bowls",
+  "little-collins",
+  "cava-gramercy",
+  "la-sova",
+  "the-common",
+  "787-coffee-mott",
+  "marthas-country-bakery-astoria",
+  "gan-hoo-bbq",
+  "bloom-cafe",
+] as const
+
+const DO_NOT_LINK_SLUGS = new Set<string>([
+  ...IMPRESSION_404_RESTAURANT_SLUGS,
+  ...CLOSED_LISTINGS.map((row) => row.slug),
+])
 
 export async function generateMetadata({
   params,
@@ -161,6 +180,9 @@ export default async function BoroughPage({
   // should render) but must not be linked — those hub URLs are never built.
   const validHubs = await getBuiltNeighborhoodHubs()
   const hubExists = (hood: string) => validHubs.has(hubKey(boroughName, hood))
+  const manhattanLinks = boroughName === "Manhattan" ? pickManhattanLinks(restaurants) : []
+  const manhattanLinksGradeA = manhattanLinks.length > 0 && manhattanLinks.every((row) => isCurrentGradeA(row))
+
   const linkedNeighborhoods = boroughName === "Manhattan"
     ? neighborhoodsSorted
         .filter(([hood]) => hood !== UNASSIGNED_NEIGHBORHOOD && hubExists(hood))
@@ -185,7 +207,7 @@ export default async function BoroughPage({
   const datasetJsonLd = {
     "@context": "https://schema.org",
     "@type": "Dataset",
-    name: `Healthy Restaurants in ${spokenBorough(boroughName)}, NYC — Health Grade Data`,
+    name: `Healthy Restaurants in ${spokenBorough(boroughName)}, NYC: Health Grade Data`,
     description: `Health inspection grades, dietary certifications, and restaurant data for ${totalCount} healthy restaurants across ${scorecard.neighborhoods.length} neighborhoods in ${spokenBorough(boroughName)}, New York City. Sourced from NYC DOHMH Open Data.`,
     url: `${siteUrl}/nyc/${boroughSlug}/healthy-restaurants`,
     creator: { "@type": "Organization", name: "Eat Real Food NYC", url: siteUrl },
@@ -248,6 +270,12 @@ export default async function BoroughPage({
           {linkedNeighborhoods.length > 0 && (
             <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
               The neighborhood hubs with the most published listings are <NeighborhoodList boroughSlug={boroughSlug} names={linkedNeighborhoods} />.
+            </p>
+          )}
+          {manhattanLinks.length >= 3 && (
+            <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
+              {manhattanLinksGradeA ? "Published Grade A listings include " : "Published listings include "}
+              <InBodyRestaurantLinks rows={manhattanLinks} nameCounts={nameCounts} />.
             </p>
           )}
           <BoroughGradeContext borough={boroughName} />
@@ -640,6 +668,8 @@ export default async function BoroughPage({
             borough={boroughName}
             scorecard={scorecard}
             validHubSlugs={[...validHubs]}
+            inspected={restaurants.filter((row) => parseInspectionDate(row.inspection_date) != null).length}
+            dataDate={updated ? formatLongDate(updated) : null}
           />
         </div>
       )}
@@ -674,6 +704,61 @@ export default async function BoroughPage({
 }
 
 /* ─── Internal pieces ─── */
+
+function pickManhattanLinks<T extends { slug: string; borough: string | null; neighborhood: string | null; inspection_grade: string | null }>(
+  rows: T[]
+): T[] {
+  const pool = rows.filter((row) => row.borough === "Manhattan" && !DO_NOT_LINK_SLUGS.has(row.slug))
+  const bySlug = new Map(pool.map((row) => [row.slug, row]))
+  const picked: T[] = []
+  const seen = new Set<string>()
+  for (const slug of STRIKING_DISTANCE_SLUGS) {
+    const row = bySlug.get(slug)
+    if (!row) continue
+    picked.push(row)
+    seen.add(row.slug)
+    if (picked.length === 6) return picked
+  }
+  if (picked.length >= 3) return picked
+  for (const row of pool) {
+    if (seen.has(row.slug) || !row.neighborhood || !isCurrentGradeA(row)) continue
+    picked.push(row)
+    seen.add(row.slug)
+    if (picked.length === 6) break
+  }
+  return picked
+}
+
+function InBodyRestaurantLinks({
+  rows,
+  nameCounts,
+}: {
+  rows: Array<{ slug: string; name: string; address: string | null; neighborhood: string | null; borough: string | null }>
+  nameCounts: ReadonlyMap<string, number>
+}) {
+  return rows.map((row, index) => {
+    const name = displayListingName(row.name, row.address, nameCounts)
+    const where = row.neighborhood ?? row.borough
+    const label = where ? `${name} in ${where}` : name
+    const link = (
+      <Link
+        href={`/restaurants/${row.slug}`}
+        className="underline underline-offset-4"
+        style={{ color: "var(--color-jade)" }}
+      >
+        {label}
+      </Link>
+    )
+    if (index === 0) return <span key={row.slug}>{link}</span>
+    const separator = index === rows.length - 1 ? (rows.length === 2 ? " and " : ", and ") : ", "
+    return (
+      <span key={row.slug}>
+        {separator}
+        {link}
+      </span>
+    )
+  })
+}
 
 function NeighborhoodList({ boroughSlug, names }: { boroughSlug: string; names: string[] }) {
   return names.map((name, index) => (

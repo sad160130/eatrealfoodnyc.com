@@ -17,8 +17,7 @@ export default function HolidayCateringBanner({ variant = "card" }: { variant?: 
           Holiday party catering in NYC
         </Link>
         <span style={{ color: "var(--color-muted)" }}>
-          {" "}
-          — Grade A restaurants for group orders. The request is free.
+          . Grade A restaurants for group orders. The request is free.
         </span>
       </p>
     )

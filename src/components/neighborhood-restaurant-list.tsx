@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import Link from "next/link"
 import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 import { HubRecord } from "@/components/hub-record"
@@ -18,6 +19,7 @@ export default function NeighborhoodRestaurantList({
   gradeC,
   updated,
   listings,
+  afterRecord,
 }: {
   borough: string
   neighborhood: string
@@ -30,6 +32,7 @@ export default function NeighborhoodRestaurantList({
   gradeC: number
   updated: Date | null
   listings: HubListingLine[]
+  afterRecord?: ReactNode
 }) {
   const boroughSlug = boroughToSlug(borough)
   const pageLinks = Array.from({ length: pages }, (_, index) => index + 1)
@@ -72,6 +75,7 @@ export default function NeighborhoodRestaurantList({
             mode="all"
             listings={listings}
           />
+          {afterRecord}
           <p className="dek mt-4">
             {total.toLocaleString("en-US")} published {total === 1 ? "listing" : "listings"}.
             {pages > 1 ? ` Page ${page} of ${pages}.` : ""}

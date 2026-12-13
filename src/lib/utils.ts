@@ -311,7 +311,7 @@ export function getRestaurantImageAlt(restaurant: {
   if (restaurant.neighborhood) parts.push(`in ${restaurant.neighborhood}`)
   if (restaurant.borough) parts.push(restaurant.borough)
   parts.push("NYC")
-  return parts.join(" — ")
+  return parts.join(", ")
 }
 
 export function getHubImageAlt(
@@ -322,5 +322,5 @@ export function getHubImageAlt(
   if (context === "borough") return `Healthy restaurants in ${name}, New York City`
   if (context === "neighborhood") return `Healthy restaurants in ${name}${borough ? `, ${borough}` : ""}, NYC`
   if (context === "diet") return `${name} restaurants in New York City`
-  return `Eat Real Food NYC — ${name}`
+  return `Eat Real Food NYC: ${name}`
 }

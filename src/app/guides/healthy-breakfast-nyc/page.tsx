@@ -144,6 +144,27 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const linkClass = "font-medium text-jade underline underline-offset-2 hover:text-forest"
 
+function BreakfastBoroughPicker({ boroughs }: { boroughs: BreakfastBorough[] }) {
+  const links = boroughs.slice(0, 5)
+  if (links.length < 3) return null
+  return (
+    <nav className="mb-12" aria-label="Grade A restaurants open by 8 AM, by borough">
+      <h2 className="h2-serif">Grade A open by 8 AM, by borough</h2>
+      <ul className="mt-4 flex flex-col gap-2">
+        {links.map((borough) => (
+          <li key={borough.borough}>
+            <Link href={borough.href} className={linkClass}>
+              {borough.borough === "Bronx" ? "The Bronx" : borough.borough}
+              {": "}
+              {borough.gradeA.toLocaleString("en-US")} Grade A open by 8 AM
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
 export default async function HealthyBreakfastGuide() {
   const [data, hubs, nameCounts, siteStats] = await Promise.all([
     getBreakfastGuideData(),
@@ -252,6 +273,7 @@ export default async function HealthyBreakfastGuide() {
       />
 
       <div className="mx-auto max-w-4xl px-6 py-16">
+        <BreakfastBoroughPicker boroughs={data.boroughs} />
         <GuideTOC
           items={[
             { href: "#which-borough", label: "By borough: open by 8 AM and Grade A" },

@@ -56,7 +56,7 @@ export default function RestaurantPhotoGallery({ photo, name, alt, neighborhood,
             {showSecondary ? (
               <Image
                 src={photo}
-                alt={`${name} interior — ${neighborhood ?? "NYC"}`}
+                alt={`${name} interior, ${neighborhood ?? "NYC"}`}
                 fill
                 className="object-cover object-top"
                 unoptimized
