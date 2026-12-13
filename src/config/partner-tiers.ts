@@ -4,8 +4,9 @@ import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
  * Paid advertising tiers. A Stripe Payment Link replaces the mailto.
  * After checkout, Stripe returns the buyer to
  * /partner-with-us?status=success&tier=<featured|spotlight|neighborhood_sponsor|group_pack_6|group_pack_12|agency>.
+ * Plan ids use hyphens (group-pack-6, neighborhood-sponsor). The return query uses underscores.
+ * partnerPlanFromCheckoutTier() accepts both, so the success message still shows.
  * Payment never changes a grade, a Health Score, a dietary tag, or organic rank.
- * Group Pack and Agency links stay null until the buy.stripe.com URLs exist.
  * A null link uses the mailto inquiry fallback in partnerTierHref().
  */
 interface PaidPlanFields {
@@ -102,15 +103,14 @@ function perLocationComparison(priceMonthlyUsd: number, locations: 6 | 12): stri
 
 /**
  * Multi-location and agency plans. Kept out of PARTNER_TIERS so the
- * single-listing grid stays three columns. stripePaymentLink is null until
- * the Payment Links exist. partnerTierHref() then opens the partner inbox.
+ * single-listing grid stays three columns.
  */
 export const GROUP_AND_AGENCY_PLANS: GroupAgencyPlan[] = [
   {
     id: "group-pack-6",
     name: "Group Pack, up to 6 locations",
     priceMonthlyUsd: 249,
-    stripePaymentLink: null,
+    stripePaymentLink: "https://buy.stripe.com/5kQ9AT54Ld2MfYW91zcV208",
     checkoutCta: "Continue to payment for Group Pack (6 locations)",
     summary: perLocationComparison(249, 6),
     includes: [
@@ -124,7 +124,7 @@ export const GROUP_AND_AGENCY_PLANS: GroupAgencyPlan[] = [
     id: "group-pack-12",
     name: "Group Pack, up to 12 locations",
     priceMonthlyUsd: 449,
-    stripePaymentLink: null,
+    stripePaymentLink: "https://buy.stripe.com/cNidR9ap5geYcMK2DbcV209",
     checkoutCta: "Continue to payment for Group Pack (12 locations)",
     summary: perLocationComparison(449, 12),
     includes: [
@@ -139,7 +139,7 @@ export const GROUP_AND_AGENCY_PLANS: GroupAgencyPlan[] = [
     name: "Agency plan",
     priceMonthlyUsd: 49,
     priceQualifier: "per client listing",
-    stripePaymentLink: null,
+    stripePaymentLink: "https://buy.stripe.com/fZu9AT68Pd2MdQO91zcV20a",
     checkoutCta: "Continue to payment for Agency plan",
     termsPath: "/agency-terms",
     termsLabel: "Agency terms",
@@ -151,6 +151,52 @@ export const GROUP_AND_AGENCY_PLANS: GroupAgencyPlan[] = [
     ],
   },
 ]
+
+/**
+ * Stripe's return query uses underscores. Plan ids use hyphens.
+ * neighborhood_sponsor and neighborhood-sponsor are the same plan.
+ * group_pack_6 and group-pack-6 are the same plan.
+ */
+const CHECKOUT_TIER_TO_PLAN_ID: Record<string, PartnerTier["id"] | GroupAgencyPlan["id"]> = {
+  featured: "featured",
+  spotlight: "spotlight",
+  neighborhood_sponsor: "neighborhood-sponsor",
+  group_pack_6: "group-pack-6",
+  group_pack_12: "group-pack-12",
+  agency: "agency",
+}
+
+export function partnerPlanFromCheckoutTier(
+  tier: string | null | undefined,
+): PartnerTier | GroupAgencyPlan | null {
+  if (!tier) return null
+  const key = tier.trim().toLowerCase().replace(/-/g, "_")
+  const id = CHECKOUT_TIER_TO_PLAN_ID[key]
+  if (!id) return null
+  return (
+    PARTNER_TIERS.find((plan) => plan.id === id) ??
+    GROUP_AND_AGENCY_PLANS.find((plan) => plan.id === id) ??
+    null
+  )
+}
+
+export const PARTNER_PURCHASE_SUCCESS =
+  "Thanks! Your placement is confirmed. We'll email you within 1 business day to set it up."
+
+/**
+ * Banner for /partner-with-us?status=success&tier=...
+ * A blank tier still confirms, for a return URL that only sends status.
+ * A tier that is present has to map. Hyphen ids and underscore query values both map.
+ */
+export function partnerPurchaseNotice(
+  status: string | null | undefined,
+  tier: string | null | undefined,
+): string | null {
+  if (status !== "success") return null
+  const trimmed = tier?.trim() ?? ""
+  if (trimmed && !partnerPlanFromCheckoutTier(trimmed)) return null
+  return PARTNER_PURCHASE_SUCCESS
+}
 
 /**
  * Group Pack and Agency prices, in the same voice as partnerTierPriceSentence().
