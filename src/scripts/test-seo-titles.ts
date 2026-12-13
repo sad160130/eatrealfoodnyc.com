@@ -43,6 +43,11 @@ import {
   gradeAPageDescription,
   gradeAPagedTitle,
   boroughHubTitle,
+  CTR_LISTING_PREFERENCE,
+  ctrListingDescription,
+  ctrListingPreference,
+  ctrListingTitle,
+  manhattanHubDescription,
   restaurantListingDescription,
   restaurantListingTitle,
   REVIEWS_INTENT_SLUGS,
@@ -205,16 +210,16 @@ for (const gradeA of counts) {
   for (const earlyOpeners of counts) {
     const breakfastTitle = breakfastGuideTitle(gradeA)
     const breakfastDescription = breakfastGuideDescription({ earlyOpeners, gradeA })
-    assert.ok(breakfastTitle.startsWith("Healthy Breakfast Near Me (NYC)"), breakfastTitle)
-    assert.ok(breakfastTitle.length <= TITLE_CAP, `${breakfastTitle.length}: ${breakfastTitle}`)
+    assert.ok(breakfastTitle.startsWith("Healthy Breakfast Near Me"), breakfastTitle)
+    assert.match(breakfastTitle, /NYC/)
+    assert.ok(breakfastTitle.length <= TITLE_MAX, `${breakfastTitle.length}: ${breakfastTitle}`)
     assert.ok(breakfastDescription.length <= 155, `${breakfastDescription.length}: ${breakfastDescription}`)
     assert.ok(!breakfastDescription.includes("…"), breakfastDescription)
-    assert.match(breakfastDescription, /healthy breakfast near me/i)
-    assert.match(breakfastDescription, /NYC/)
+    assert.equal(breakfastDescription.includes("\u2014"), false)
     assert.match(breakfastDescription, /8 AM/)
+    assert.match(breakfastDescription, /neighborhood/i)
     if (gradeA > 0 && earlyOpeners > 0) {
       assert.match(breakfastDescription, /Grade A/)
-      assert.match(breakfastDescription, /borough or neighborhood/i)
       assert.match(breakfastTitle, /Grade A/)
       assert.match(breakfastTitle, /Open by 8 AM/)
     }
@@ -230,9 +235,26 @@ const nearMeSnippet = breakfastGuideDescription({
 })
 assert.equal(
   nearMeSnippet,
-  "Healthy breakfast near me in NYC: 281 Grade A spots open by 8 AM on weekdays. Manhattan has 160 Grade A. Midtown has 26. Pick a borough or neighborhood.",
+  "281 Grade A breakfast spots open by 8 AM on weekdays. Pick Manhattan (160), Brooklyn, Queens or your neighborhood.",
 )
-assert.ok(nearMeSnippet.length >= 140 && nearMeSnippet.length <= 155, String(nearMeSnippet.length))
+assert.ok(nearMeSnippet.length <= 155, String(nearMeSnippet.length))
+assert.equal(
+  breakfastGuideTitle(276),
+  "Healthy Breakfast Near Me in NYC: 276 Grade A Open by 8 AM",
+)
+assert.equal(breakfastGuideTitle(276).length <= TITLE_MAX, true)
+const datedBreakfast = breakfastGuideDescription({
+  earlyOpeners: 442,
+  gradeA: 276,
+  boroughName: "Manhattan",
+  boroughGradeA: 156,
+  updatedLabel: "Updated December 4, 2026.",
+})
+assert.equal(
+  datedBreakfast,
+  "276 Grade A breakfast spots open by 8 AM on weekdays. Pick Manhattan (156), Brooklyn, Queens or your neighborhood. Updated December 4, 2026.",
+)
+assert.ok(datedBreakfast.length <= 155, String(datedBreakfast.length))
 const longNeighborhood = breakfastGuideDescription({
   earlyOpeners: 442,
   gradeA: 281,
@@ -244,7 +266,7 @@ const longNeighborhood = breakfastGuideDescription({
 assert.ok(longNeighborhood.length <= 155, `${longNeighborhood.length}: ${longNeighborhood}`)
 assert.match(longNeighborhood, /Staten Island/)
 assert.doesNotMatch(longNeighborhood, /Very Long Neighborhood/)
-assert.match(breakfastGuideDescription({ earlyOpeners: 1, gradeA: 1 }), /1 Grade A spot opens/)
+assert.match(breakfastGuideDescription({ earlyOpeners: 1, gradeA: 1 }), /1 Grade A breakfast spot open/)
 
 for (const neighborhoods of hoods) {
   for (const restaurants of counts) {
@@ -263,22 +285,25 @@ const gradesTitle = healthGradesGuideTitle()
 const gradesDescription = healthGradesGuideDescription()
 const cityGradeAShare = percentOneDecimal(CITYWIDE_RESTAURANT_GRADES.a, CITYWIDE_RESTAURANT_GRADES.letterGraded)
 assert.equal(gradesTitle, HEALTH_GRADES_GUIDE_TITLE)
-assert.ok(gradesTitle.startsWith("NYC Restaurant Grades"), gradesTitle)
-assert.match(gradesTitle, /A, B, C, and Grade Pending/)
-assert.match(gradesTitle, new RegExp(cityGradeAShare.replace(".", "\\.")))
+assert.equal(gradesTitle, "What Does an NYC Grade Mean? A, B, C and Grade Pending")
+assert.match(gradesTitle, /A, B, C and Grade Pending/)
+assert.doesNotMatch(gradesTitle, new RegExp(cityGradeAShare.replace(".", "\\.")))
 assert.ok(gradesTitle.length <= TITLE_MAX, `${gradesTitle.length}: ${gradesTitle}`)
 assert.equal(gradesDescription, HEALTH_GRADES_GUIDE_DESCRIPTION)
-assert.ok(gradesDescription.startsWith("NYC Restaurant Grades"), gradesDescription)
-assert.match(gradesDescription, /0–13/)
-assert.match(gradesDescription, /14–27/)
+assert.match(gradesDescription, /0-13 points/)
+assert.match(gradesDescription, /14-27/)
+assert.doesNotMatch(gradesDescription, /0\u201313/)
+assert.doesNotMatch(gradesDescription, /14\u201327/)
 assert.match(gradesDescription, /28 or more/)
-assert.match(gradesDescription, /Grade Pending/)
-assert.match(gradesDescription, /official NYC DOHMH/)
+assert.match(gradesDescription, /Grade Pending is not a letter/)
+assert.match(gradesDescription, /DOHMH/)
 assert.match(gradesDescription, new RegExp(cityGradeAShare.replace(".", "\\.")))
 assert.match(gradesDescription, new RegExp(CITYWIDE_RESTAURANT_GRADES.letterGraded.toLocaleString("en-US")))
-assert.match(gradesDescription, new RegExp(CITYWIDE_RESTAURANT_GRADES.pulledOnLabel))
+assert.match(gradesDescription, /Nov 25, 2026/)
 assert.ok(gradesDescription.length <= 160, `${gradesDescription.length}: ${gradesDescription}`)
 assert.doesNotMatch(gradesDescription, /…/)
+assert.equal(gradesDescription.includes("\u2014"), false)
+assert.equal(gradesTitle.includes("\u2014"), false)
 for (const label of ["Gluten-Free", "Vegetarian"]) {
   for (const count of counts) {
     for (const gradeA of counts) {
@@ -556,11 +581,17 @@ const bonyDescription = uninspectedReviewsDescription({
 })
 assert.equal(
   bonyDescription,
-  "BONY\u2019s fidi deli in Financial District: 4.7 stars from 44 Google reviews. No NYC DOHMH inspection on file yet (CAMIS 50189225)."
+  "4.7 stars from 44 Google reviews for BONY\u2019s fidi deli in Financial District. Hours, address and NYC health inspection status."
 )
 assert.ok(bonyDescription.length <= 155, `${bonyDescription.length}: ${bonyDescription}`)
 assert.doesNotMatch(bonyDescription, /Grade A/)
 assert.doesNotMatch(bonyDescription, /50102700/)
+assert.doesNotMatch(bonyDescription, /50189225/)
+assert.doesNotMatch(bonyDescription, /CAMIS/)
+assert.doesNotMatch(bonyDescription, /not yet inspected/i)
+assert.doesNotMatch(bonyDescription, /Nov 2026/)
+assert.equal(bonyDescription.includes("\u2014"), false)
+assert.equal(bonyDescription.includes([" ", "--", " "].join("")), false)
 
 assert.deepEqual([...REVIEWS_INTENT_SLUGS], ["annapurna-bhavan"])
 assert.equal(reviewsIntentSnippet("annapurna-bhavan", 4.9, 928), true)
@@ -613,7 +644,164 @@ assert.doesNotMatch(letterOmitted, /Grade A/)
 assert.doesNotMatch(letterOmitted, /grade pending/i)
 const listingPage = readFileSync(new URL("../app/restaurants/[slug]/page.tsx", import.meta.url), "utf8")
 assert.match(listingPage, /reviewsIntentSnippet\(restaurant\.slug/)
+assert.match(listingPage, /ctrListingTitle\(/)
+assert.match(listingPage, /ctrListingDescription\(/)
 assert.equal(listingPage.includes("buildReviewSchema"), false)
+
+assert.deepEqual(Object.keys(CTR_LISTING_PREFERENCE), [
+  "charcoal-grill-modern-buffet",
+  "overthrow-hospitality",
+  "akino",
+  "tonys-di-napoli",
+  "nomad",
+])
+assert.equal(ctrListingPreference("annapurna-bhavan"), null)
+assert.equal(ctrListingPreference("bonys-fidi-deli"), null)
+assert.equal(ctrListingPreference("chelsea-square-diner"), null)
+const charcoalTitle = ctrListingTitle({
+  slug: "charcoal-grill-modern-buffet",
+  name: "Charcoal Grill & Modern Buffet",
+  hasHours: true,
+  gradeBit: "Grade C",
+  rating: 4.7,
+  reviews: 593,
+  inspectedOn: "Aug 17, 2026",
+  score: 41,
+})
+assert.equal(charcoalTitle, null)
+const overthrowTitle = ctrListingTitle({
+  slug: "overthrow-hospitality",
+  name: "Overthrow Hospitality",
+  hasHours: false,
+  gradeBit: null,
+  rating: 5,
+  reviews: 8,
+  inspectedOn: null,
+  score: null,
+})
+assert.equal(overthrowTitle, null)
+assert.equal(
+  ctrListingTitle({
+    slug: "akino",
+    name: "Akino",
+    hasHours: true,
+    gradeBit: "grade pending",
+    rating: 4.3,
+    reviews: 1627,
+    inspectedOn: "Mar 5, 2026",
+    score: 20,
+  }),
+  "Akino: Health Inspection Record and Reviews",
+)
+assert.equal(
+  ctrListingTitle({
+    slug: "tonys-di-napoli",
+    name: "Tony's Di Napoli",
+    hasHours: true,
+    gradeBit: "Grade A",
+    rating: 4.6,
+    reviews: 3160,
+    inspectedOn: "Sep 21, 2026",
+    score: 13,
+  }),
+  "Tony's Di Napoli Reviews, Hours and Health Grade",
+)
+assert.equal(
+  ctrListingTitle({
+    slug: "nomad",
+    name: "NOMAD",
+    hasHours: true,
+    gradeBit: "Grade A",
+    rating: 4.9,
+    reviews: 365,
+    inspectedOn: "Sep 30, 2026",
+    score: 11,
+  }),
+  "NOMAD: Health Inspection Record and Reviews",
+)
+assert.equal(
+  ctrListingDescription({
+    name: "Charcoal Grill & Modern Buffet",
+    neighborhood: "Ozone Park",
+    borough: "Queens",
+    rating: 4.7,
+    reviews: 593,
+    inspectedOn: "Aug 17, 2026",
+    score: 41,
+    gradeBit: "Grade C",
+  }),
+  "4.7 stars from 593 Google reviews for Charcoal Grill & Modern Buffet in Ozone Park. Last inspected Aug 17, 2026, score 41 (Grade C).",
+)
+assert.equal(
+  ctrListingDescription({
+    name: "Overthrow Hospitality",
+    neighborhood: "East Village",
+    borough: "Manhattan",
+    rating: 5,
+    reviews: 8,
+    inspectedOn: null,
+    score: null,
+    gradeBit: null,
+  }),
+  "5.0 stars from 8 Google reviews for Overthrow Hospitality in East Village. No inspection date or score is on file.",
+)
+assert.equal(
+  ctrListingDescription({
+    name: "Akino",
+    neighborhood: "Elmhurst",
+    borough: "Queens",
+    rating: 4.3,
+    reviews: 1627,
+    inspectedOn: "Mar 5, 2026",
+    score: 20,
+    gradeBit: "grade pending",
+  }),
+  "4.3 stars from 1,627 Google reviews for Akino in Elmhurst. Last inspected Mar 5, 2026, score 20 (grade pending).",
+)
+assert.equal(
+  ctrListingDescription({
+    name: "Tony's Di Napoli",
+    neighborhood: "Upper East Side",
+    borough: "Manhattan",
+    rating: 4.6,
+    reviews: 3160,
+    inspectedOn: "Sep 21, 2026",
+    score: 13,
+    gradeBit: "Grade A",
+  }),
+  "4.6 stars from 3,160 Google reviews for Tony's Di Napoli in Upper East Side. Last inspected Sep 21, 2026, score 13 (Grade A).",
+)
+assert.equal(
+  ctrListingDescription({
+    name: "NOMAD",
+    neighborhood: "Tribeca",
+    borough: "Manhattan",
+    rating: 4.9,
+    reviews: 365,
+    inspectedOn: "Sep 30, 2026",
+    score: 11,
+    gradeBit: "Grade A",
+  }),
+  "4.9 stars from 365 Google reviews for NOMAD in Tribeca. Last inspected Sep 30, 2026, score 11 (Grade A).",
+)
+for (const text of [
+  ctrListingDescription({
+    name: "Akino",
+    neighborhood: "Elmhurst",
+    borough: "Queens",
+    rating: 4.3,
+    reviews: 1627,
+    inspectedOn: "Mar 5, 2026",
+    score: 20,
+    gradeBit: "grade pending",
+  }),
+  "Tony's Di Napoli Reviews, Hours and Health Grade",
+  "NOMAD: Health Inspection Record and Reviews",
+]) {
+  assert.equal(text.includes("\u2014"), false, text)
+  assert.equal(text.includes([" ", "--", " "].join("")), false, text)
+  assert.ok(text.length <= 155, text)
+}
 
 const listingDescription = {
   name: "Annapurna Bhavan",
@@ -633,13 +821,14 @@ const reviewedDescription = restaurantListingDescription({
   reviews: 1515,
 })
 assert.ok(reviewedDescription.startsWith("Annapurna Bhavan in Murray Hill: NYC health inspection review"), reviewedDescription)
-assert.ok(reviewedDescription.includes("last inspected Nov 15, 2025"), reviewedDescription)
+assert.ok(reviewedDescription.includes("Last inspected Nov 15, 2025"), reviewedDescription)
 assert.ok(reviewedDescription.includes("score 9"), reviewedDescription)
 assert.ok(reviewedDescription.includes("(Grade A)"), reviewedDescription)
 assert.equal(
   reviewedDescription,
-  "Annapurna Bhavan in Murray Hill: NYC health inspection review — last inspected Nov 15, 2025, score 9 (Grade A). See violations and grade history."
+  "Annapurna Bhavan in Murray Hill: NYC health inspection review. Last inspected Nov 15, 2025, score 9 (Grade A). See violations and grade history."
 )
+assert.equal(reviewedDescription.includes("\u2014"), false)
 assert.ok(reviewedDescription.length <= 155, `${reviewedDescription.length}: ${reviewedDescription}`)
 const shortNameDescription = restaurantListingDescription({
   ...listingDescription,
@@ -650,8 +839,9 @@ const shortNameDescription = restaurantListingDescription({
 })
 assert.equal(
   shortNameDescription,
-  "Atla in Murray Hill: NYC health inspection review — last inspected Nov 15, 2025, score 9 (Grade A). See violations, grade history and nearby Grade A spots."
+  "Atla in Murray Hill: NYC health inspection review. Last inspected Nov 15, 2025, score 9 (Grade A). See violations, grade history and nearby Grade A spots."
 )
+assert.equal(shortNameDescription.includes("\u2014"), false)
 assert.ok(shortNameDescription.length <= 155, `${shortNameDescription.length}: ${shortNameDescription}`)
 assert.ok(!reviewedDescription.toLowerCase().includes("google"), reviewedDescription)
 assert.ok(!reviewedDescription.includes("stars"), reviewedDescription)
@@ -691,18 +881,44 @@ const pendingDescription = restaurantListingDescription({
   rating: null,
   reviews: 0,
 })
-assert.match(pendingDescription, /last inspected Sep 22, 2026, score 25 \(grade pending\)/)
+assert.match(pendingDescription, /Last inspected Sep 22, 2026, score 25 \(grade pending\)/)
+assert.equal(pendingDescription.includes("\u2014"), false)
 assert.doesNotMatch(pendingDescription, /Grade A/)
 assert.ok(pendingDescription.length <= 155, `${pendingDescription.length}: ${pendingDescription}`)
 
 assert.ok(missingInspection.includes("No inspection date or score is on file."), missingInspection)
 assert.ok(missingInspection.length <= 155, `${missingInspection.length}: ${missingInspection}`)
 assert.doesNotMatch(missingInspection, /Grade [ABC]/)
+for (const text of [reviewedDescription, shortNameDescription, plainDescription, oneReview, missingInspection, pendingDescription]) {
+  assert.equal(text.includes("\u2014"), false, text)
+}
+const listingSentence = readFileSync(new URL("../lib/seo-titles.ts", import.meta.url), "utf8")
+const sentenceStart = listingSentence.indexOf("function listingDescriptionSentence")
+const sentenceEnd = listingSentence.indexOf("export function restaurantListingDescription")
+assert.ok(sentenceStart > 0 && sentenceEnd > sentenceStart)
+assert.equal(listingSentence.slice(sentenceStart, sentenceEnd).includes("\u2014"), false)
 
 assert.equal(
   boroughHubTitle("Manhattan", 400, 2026),
   "Healthy Restaurants in Manhattan 2026 | 400 Grade A"
 )
+assert.equal(
+  boroughHubTitle("Manhattan", 686, 2026, 1103, "Dec 2026"),
+  "Healthy Restaurants in Manhattan: 686 Grade A of 1,103",
+)
+assert.equal(
+  boroughHubTitle("Manhattan", 1, 2026, 2, "Dec 2026"),
+  "Healthy Restaurants in Manhattan: 1 Grade A of 2 (Dec 2026)",
+)
+assert.equal(
+  boroughHubTitle("Brooklyn", 200, 2026, 400, "Dec 2026"),
+  "Healthy Restaurants in Brooklyn 2026 | 200 Grade A",
+)
+assert.equal(
+  manhattanHubDescription(1103, 686),
+  "Browse 1,103 Manhattan restaurants by official NYC Grade A, diet and neighborhood. 686 hold Grade A.",
+)
+assert.ok(manhattanHubDescription(1103, 686).length <= DESCRIPTION_MAX)
 assert.equal(
   boroughHubTitle("Manhattan", 1, 2026),
   "Healthy Restaurants in Manhattan 2026 | 1 Grade A"
