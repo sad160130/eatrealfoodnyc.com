@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { Prisma } from "@prisma/client"
 import { prisma } from "@/lib/db"
 import { claimContent, claimOutcomeLog, claimTrapError, inspectClaimTrap, validateClaim, type ClaimOutcome } from "@/lib/claim-submission"
+import { normalizeClaimRef } from "@/lib/claim-ref"
 import { CLAIM_HONEYPOT_FIELD } from "@/lib/form-trap"
 import { allowNewsletterSignup } from "@/lib/newsletter-rate-limit"
 import { notifyClaim } from "@/lib/claim-notify"
@@ -73,6 +74,7 @@ export async function POST(request: NextRequest) {
     fixes: list(record, "fixes"),
     dietTags: list(record, "dietTags"),
     notes: text(record, "notes"),
+    ref: normalizeClaimRef(text(record, "ref")),
   }
   const problem = validateClaim(fields)
   if (problem === "email") {
@@ -97,12 +99,13 @@ export async function POST(request: NextRequest) {
       logClaim("error", "not_found")
       return NextResponse.json({ error: "This listing cannot be claimed." }, { status: 404 })
     }
+    const content = claimContent(fields)
     await prisma.userSubmission.create({
       data: {
         restaurant_slug: restaurant.slug,
         restaurant_name: restaurant.name,
         submission_type: "claim",
-        content: claimContent(fields),
+        content,
         status: "pending",
       },
     })
@@ -110,7 +113,8 @@ export async function POST(request: NextRequest) {
       await notifyClaim({
         restaurantName: restaurant.name,
         restaurantSlug: restaurant.slug,
-        content: claimContent(fields),
+        content,
+        ref: fields.ref,
       })
     } catch {
       console.error("claim notification failed")

@@ -28,6 +28,8 @@ import { dietCapsule } from "@/lib/answer-capsule"
 import { selectTopPicks, TOP_PICKS_EXPLAINER } from "@/lib/top-picks"
 import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
 import NewsletterSignup from "@/components/newsletter-signup"
+import { ClaimListingCta } from "@/components/product-ctas"
+import { LIST_CLAIM_LABEL } from "@/lib/partner-entry"
 
 const THIN_DIET_DATA_DATE = new Set(["keto", "paleo", "raw-food"])
 
@@ -311,6 +313,9 @@ export default async function DietTypePage({
               : tag === "kosher"
                 ? kosherHealthGradesDescription({ count: totalCount, gradeA: gradeSplit.gradeA, graded: gradeSplit.graded })
                 : capsule}
+          </p>
+          <p className="mt-4 text-sm" style={{ maxWidth: "62ch" }}>
+            <ClaimListingCta source="diet_hub">{LIST_CLAIM_LABEL}</ClaimListingCta>
           </p>
           {tag === "low-calorie" ? (
             <section className="mt-8" aria-labelledby="low-calorie-near">

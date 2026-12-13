@@ -1,10 +1,12 @@
 import Link from "next/link"
 import { unstable_rethrow } from "next/navigation"
 import NewsletterSignup from "@/components/newsletter-signup"
+import { PartnerCta } from "@/components/tracked-external-link"
 import { getSiteStats } from "@/lib/site-stats"
 import { loadNavDietTags } from "@/lib/diet-hub-index"
 import { shortenRevalidate } from "@/lib/db-fallback"
 import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
+import { FOOTER_PARTNER_TRACK } from "@/lib/partner-entry"
 
 const BOROUGHS = ["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"]
 
@@ -206,7 +208,7 @@ export default async function Footer() {
 
           <FooterCol label="Company">
             {COMPANY.map((c) => (
-              <FooterLink key={c.href} href={c.href}>
+              <FooterLink key={c.label} href={c.href}>
                 {c.label}
               </FooterLink>
             ))}
@@ -343,18 +345,28 @@ function FooterLink({
   href: string
   children: React.ReactNode
 }) {
+  const className = "footer-link"
+  const style = {
+    fontFamily: "var(--font-body)",
+    fontSize: "0.875rem",
+  } as const
   return (
     <li>
-      <Link
-        href={href}
-        className="footer-link"
-        style={{
-          fontFamily: "var(--font-body)",
-          fontSize: "0.875rem",
-        }}
-      >
-        {children}
-      </Link>
+      {href === "/partner-with-us" ? (
+        <PartnerCta
+          tier={FOOTER_PARTNER_TRACK.tier}
+          source={FOOTER_PARTNER_TRACK.source}
+          href={href}
+          className={className}
+          style={style}
+        >
+          {children}
+        </PartnerCta>
+      ) : (
+        <Link href={href} className={className} style={style}>
+          {children}
+        </Link>
+      )}
     </li>
   )
 }

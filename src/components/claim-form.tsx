@@ -1,7 +1,10 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { track } from "@vercel/analytics"
 import { CLAIM_DIET_TAGS, CLAIM_FIXES } from "@/lib/claim-submission"
+import { normalizeClaimRef } from "@/lib/claim-ref"
+import { persistClaimRef, readClaimRef } from "@/lib/claim-ref-browser"
 import { CLAIM_HONEYPOT_FIELD, repairFormStartedAt } from "@/lib/form-trap"
 
 type Match = { slug: string; name: string; neighborhood: string | null }
@@ -9,9 +12,11 @@ type Match = { slug: string; name: string; neighborhood: string | null }
 export default function ClaimForm({
   restaurantSlug = "",
   restaurantName = "",
+  claimRef = null,
 }: {
   restaurantSlug?: string
   restaurantName?: string
+  claimRef?: string | null
 }) {
   const [slug, setSlug] = useState(restaurantSlug)
   const [pickedName, setPickedName] = useState(restaurantName)
@@ -23,6 +28,12 @@ export default function ClaimForm({
   useEffect(() => {
     setStartedAt(String(Date.now()))
   }, [])
+  useEffect(() => {
+    const incoming = normalizeClaimRef(claimRef)
+    if (!incoming) return
+    persistClaimRef(incoming)
+    track("claim_ref_visit", { ref: incoming })
+  }, [claimRef])
 
   async function search(event: React.FormEvent) {
     event.preventDefault()
@@ -45,6 +56,9 @@ export default function ClaimForm({
     }
     const fixes = CLAIM_FIXES.filter((fix) => form.get(`fix_${fix}`) === "yes")
     const dietTags = CLAIM_DIET_TAGS.filter((tag) => form.get(`diet_${tag}`) === "yes")
+    const incomingRef = normalizeClaimRef(claimRef)
+    if (incomingRef) persistClaimRef(incomingRef)
+    const ref = incomingRef ?? readClaimRef()
     const response = await fetch("/api/claim-listing", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -59,6 +73,7 @@ export default function ClaimForm({
         started_at: startedAtValue,
         fixes,
         dietTags,
+        ...(ref ? { ref } : {}),
       }),
     })
     const data = (await response.json().catch(() => null)) as { success?: boolean; ignored?: boolean; accepted?: boolean; error?: string } | null
@@ -67,8 +82,7 @@ export default function ClaimForm({
       setStatus("error")
       return
     }
-    // A filled honeypot looks received. Claim has no submit analytics event, so this
-    // return is what keeps an ignored response from being treated as a stored claim.
+    // A filled honeypot looks received. claim_submitted fires only after an accepted claim.
     if (data.ignored === true) {
       setStatus("success")
       return
@@ -78,6 +92,8 @@ export default function ClaimForm({
       setStatus("error")
       return
     }
+    if (ref) track("claim_submitted", { ref })
+    else track("claim_submitted")
     setStatus("success")
   }
 

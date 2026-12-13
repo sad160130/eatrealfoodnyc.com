@@ -13,12 +13,30 @@ export const LISTING_OWNER_TRACK = {
   source: "listing_owner_box",
 } as const
 
+/** Header and footer partner links. Tier is inquiry. The source says where it was clicked. */
+export const HEADER_PARTNER_TRACK = {
+  tier: "inquiry",
+  source: "header",
+} as const
+
+export const FOOTER_PARTNER_TRACK = {
+  tier: "inquiry",
+  source: "footer",
+} as const
+
+export const GRADES_GUIDE_PARTNER_TRACK = {
+  tier: "inquiry",
+  source: "grades_guide",
+} as const
+
 export const SPONSOR_SLOT_TITLE = "Sponsor this neighborhood page"
 export const SPONSOR_SLOT_LEAD = "This page has one sponsor slot. It is open."
 export const SPONSOR_SLOT_CTA = "See sponsor details"
-export const OWNER_BOX_TITLE = "Own this restaurant?"
-export const CLAIM_LISTING_LABEL = "Claim this listing"
+export const CLAIM_BAND_LEAD = "Is this your restaurant?"
+export const CLAIM_BAND_LINK = "Claim it free and get your Grade A badge"
+export const LIST_CLAIM_LABEL = "Own a restaurant on this list? Claim it free"
 export const GRADE_A_BADGE_LABEL = "Get the free Grade A badge"
+export const LISTING_CLAIM_SOURCE = "listing"
 
 const REF_PREFIX = "nbhd-"
 

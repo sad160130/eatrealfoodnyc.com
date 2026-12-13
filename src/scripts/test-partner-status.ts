@@ -1,4 +1,5 @@
 import { createElement } from "react"
+import { readFileSync } from "node:fs"
 import { renderToStaticMarkup } from "react-dom/server"
 import { computeHealthScore } from "../lib/utils"
 import NeighborhoodSponsorSlot from "../components/neighborhood-sponsor-slot"
@@ -17,8 +18,14 @@ import {
   partnerTierPrice,
 } from "../config/partner-tiers"
 import {
-  CLAIM_LISTING_LABEL,
+  CLAIM_BAND_LEAD,
+  CLAIM_BAND_LINK,
+  FOOTER_PARTNER_TRACK,
   GRADE_A_BADGE_LABEL,
+  GRADES_GUIDE_PARTNER_TRACK,
+  HEADER_PARTNER_TRACK,
+  LIST_CLAIM_LABEL,
+  LISTING_CLAIM_SOURCE,
   LISTING_OWNER_TRACK,
   NEIGHBORHOOD_SLOT_TRACK,
   SPONSOR_SLOT_CTA,
@@ -178,6 +185,13 @@ assert(
 )
 assert(NEIGHBORHOOD_SLOT_TRACK.tier === "neighborhood_sponsor" && NEIGHBORHOOD_SLOT_TRACK.source === "neighborhood_slot", "neighborhood slot tracking")
 assert(LISTING_OWNER_TRACK.tier === "featured" && LISTING_OWNER_TRACK.source === "listing_owner_box", "listing owner tracking")
+assert(HEADER_PARTNER_TRACK.tier === "inquiry" && HEADER_PARTNER_TRACK.source === "header", "header partner tracking")
+assert(FOOTER_PARTNER_TRACK.tier === "inquiry" && FOOTER_PARTNER_TRACK.source === "footer", "footer partner tracking")
+assert(GRADES_GUIDE_PARTNER_TRACK.tier === "inquiry" && GRADES_GUIDE_PARTNER_TRACK.source === "grades_guide", "grades guide partner tracking")
+assert(LISTING_CLAIM_SOURCE === "listing", "listing claim source")
+for (const line of [CLAIM_BAND_LEAD, CLAIM_BAND_LINK, LIST_CLAIM_LABEL]) {
+  assert(!line.includes("\u2014") && !line.includes(" -- "), "claim copy has no em dash: " + line)
+}
 
 const neighborhoodNames = ["Harlem", "Kips Bay", "Hell's Kitchen"]
 assert(neighborhoodNameFromRef("nbhd-kips-bay", neighborhoodNames) === "Kips Bay", "kips bay ref maps to the neighborhood")
@@ -200,22 +214,66 @@ assert(!slotHtml.includes("ld+json"), "sponsor slot is not json-ld")
 const ownerHtml = renderToStaticMarkup(
   createElement(ClaimListing, { restaurantSlug: "dirt-candy", restaurantName: "Dirt Candy", showBadge: true }),
 )
-assert(ownerHtml.includes("Own this restaurant?"), "owner box heading")
-assert(ownerHtml.includes(CLAIM_LISTING_LABEL), "claim link text")
+assert(ownerHtml.includes(CLAIM_BAND_LEAD), "claim band lead")
+assert(ownerHtml.includes(CLAIM_BAND_LINK), "claim band link text")
 assert(ownerHtml.includes(GRADE_A_BADGE_LABEL), "grade a badge link text")
 assert(ownerHtml.includes(listingOwnerPartnerLabel()), "paid step text")
-assert(ownerHtml.indexOf(CLAIM_LISTING_LABEL) < ownerHtml.indexOf(GRADE_A_BADGE_LABEL), "claim comes before the badge")
-assert(ownerHtml.indexOf(GRADE_A_BADGE_LABEL) < ownerHtml.indexOf(listingOwnerPartnerLabel()), "badge comes before the paid step")
+assert(ownerHtml.indexOf(CLAIM_BAND_LINK) < ownerHtml.indexOf(listingOwnerPartnerLabel()), "paid step is the second step after the claim")
+assert(ownerHtml.indexOf(listingOwnerPartnerLabel()) < ownerHtml.indexOf(GRADE_A_BADGE_LABEL), "badge link follows the paid step")
 assert(ownerHtml.includes('href="/claim?r=dirt-candy"'), "claim href")
 assert(ownerHtml.includes('href="/restaurants/dirt-candy/badge"'), "badge href")
 assert(ownerHtml.includes('href="/partner-with-us?ref=listing#featured"'), "paid step href")
 assert(!ownerHtml.includes("nofollow"), "owner box links are not nofollow")
+assert(!ownerHtml.includes("\u2014") && !ownerHtml.includes(" -- "), "owner box has no em dash")
 
 const noBadgeHtml = renderToStaticMarkup(
   createElement(ClaimListing, { restaurantSlug: "dirt-candy", restaurantName: "Dirt Candy" }),
 )
 assert(!noBadgeHtml.includes(GRADE_A_BADGE_LABEL), "badge step is omitted without a Grade A")
-assert(noBadgeHtml.indexOf(CLAIM_LISTING_LABEL) < noBadgeHtml.indexOf(listingOwnerPartnerLabel()), "paid step stays last without a badge")
+assert(noBadgeHtml.indexOf(CLAIM_BAND_LINK) < noBadgeHtml.indexOf(listingOwnerPartnerLabel()), "paid step stays after the claim without a badge")
+
+const tracked = readFileSync(new URL("../components/tracked-external-link.tsx", import.meta.url), "utf8")
+assert(tracked.includes('track(name, { tier: tierValue, source })') || tracked.includes("partner_cta_click"), "PartnerCta fires partner_cta_click")
+const header = readFileSync(new URL("../components/header.tsx", import.meta.url), "utf8")
+const footer = readFileSync(new URL("../components/footer.tsx", import.meta.url), "utf8")
+assert(header.includes("HEADER_PARTNER_TRACK"), "header partner links use the header source")
+assert(header.includes("PartnerCta"), "header partner links go through PartnerCta")
+assert((header.match(/<PartnerCta/g) ?? []).length === 2, "desktop and mobile header partner links are tracked")
+assert(footer.includes("FOOTER_PARTNER_TRACK"), "footer partner links use the footer source")
+assert(footer.includes("PartnerCta"), "footer partner links go through PartnerCta")
+assert(!header.includes('rel="nofollow"') && !footer.includes('rel="nofollow"'), "header and footer partner links are not nofollow")
+
+function sourceFile(path: string): string {
+  return readFileSync(new URL(path, import.meta.url), "utf8")
+}
+const claimPages: Array<[string, string]> = [
+  ["../app/page.tsx", 'source="homepage"'],
+  ["../app/nyc/[borough]/healthy-restaurants/page.tsx", 'source="borough_hub"'],
+  ["../app/nyc/[borough]/[neighborhood]/healthy-restaurants/page.tsx", 'source="neighborhood_hub"'],
+  ["../app/healthy-restaurants/[diet-type]/page.tsx", 'source="diet_hub"'],
+]
+for (const [path, source] of claimPages) {
+  const page = sourceFile(path)
+  assert(page.includes("ClaimListingCta"), path + " uses ClaimListingCta")
+  assert(page.includes(source), path + " sets " + source)
+  assert(page.includes("LIST_CLAIM_LABEL"), path + " uses the claim label")
+}
+const listingPage = sourceFile("../app/restaurants/[slug]/page.tsx")
+const claimAt = listingPage.indexOf("<ClaimListing")
+const summaryAt = listingPage.indexOf("restaurantCapsule")
+const cateringAt = listingPage.indexOf("Request catering")
+assert(claimAt > summaryAt && claimAt < cateringAt, "the claim band sits under the summary and above catering")
+assert(listingPage.split("<ClaimListing").length - 1 === 1, "the listing has one claim band")
+const grades = sourceFile("../app/guides/nyc-health-grades-explained/page.tsx")
+const gradesClaim = grades.indexOf("ClaimListingCta")
+const gradesNumbers = grades.indexOf('id="grades-by-the-numbers"')
+assert(grades.includes("afterAnswer"), "grades guide passes a claim line under the first answer")
+assert(gradesClaim !== -1 && gradesClaim < gradesNumbers, "the grades claim line is above the later sections")
+assert(grades.includes("GRADES_GUIDE_PARTNER_TRACK"), "the grades guide partner link is tracked")
+assert(!grades.includes("\u2014"), "grades guide source has no em dash")
+const claimComponent = sourceFile("../components/claim-listing.tsx")
+assert(claimComponent.includes('track("claim_listing_click"'), "the owner box tracks claim_listing_click")
+assert(claimComponent.includes("LISTING_CLAIM_SOURCE"), "the owner box sets a claim source")
 
 const tierHtml = renderToStaticMarkup(createElement(PartnerTierCards))
 assert(tierHtml.includes('id="featured"'), "featured card anchor")

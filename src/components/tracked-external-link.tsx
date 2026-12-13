@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import type { AnchorHTMLAttributes, ReactNode } from "react"
+import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react"
 import { track } from "@vercel/analytics"
 
 type PartnerTier = string
@@ -74,26 +74,31 @@ export function CallLink({
 export function PartnerCta({
   tier,
   href,
-  className,
   source,
   children,
+  onClick,
+  ...rest
 }: {
   tier: string
   href: string
-  className?: string
   source?: string
   children: ReactNode
-}) {
+  onClick?: (event: MouseEvent<HTMLAnchorElement>) => void
+} & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "onClick" | "children">) {
   const trackClick = onTrack("partner_cta_click", tier, source)
+  const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.(event)
+    trackClick()
+  }
   if (href.startsWith("/")) {
     return (
-      <Link href={href} className={className} onClick={trackClick}>
+      <Link href={href} {...rest} onClick={handleClick}>
         {children}
       </Link>
     )
   }
   return (
-    <a href={href} className={className} onClick={trackClick}>
+    <a href={href} {...rest} onClick={handleClick}>
       {children}
     </a>
   )
