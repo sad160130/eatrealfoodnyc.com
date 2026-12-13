@@ -3,16 +3,31 @@ import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
 /**
  * Paid advertising tiers. A Stripe Payment Link replaces the mailto.
  * After checkout, Stripe returns the buyer to
- * /partner-with-us?status=success&tier=<featured|spotlight|neighborhood_sponsor>.
+ * /partner-with-us?status=success&tier=<featured|spotlight|neighborhood_sponsor|group_pack_6|group_pack_12|agency>.
  * Payment never changes a grade, a Health Score, a dietary tag, or organic rank.
+ * Group Pack and Agency links stay null until the buy.stripe.com URLs exist.
+ * A null link uses the mailto inquiry fallback in partnerTierHref().
  */
-export interface PartnerTier {
-  id: "featured" | "spotlight" | "neighborhood-sponsor"
+interface PaidPlanFields {
   name: string
   priceMonthlyUsd: number
+  /** Extra words after `$49/month`, kept in the same text node. */
+  priceQualifier?: string
   stripePaymentLink: string | null
+  /** Button label once stripePaymentLink is set. */
+  checkoutCta?: string
   summary: string
   includes: string[]
+}
+
+export interface PartnerTier extends PaidPlanFields {
+  id: "featured" | "spotlight" | "neighborhood-sponsor"
+}
+
+export interface GroupAgencyPlan extends PaidPlanFields {
+  id: "group-pack-6" | "group-pack-12" | "agency"
+  termsPath?: string
+  termsLabel?: string
 }
 
 export const PARTNER_TIERS: PartnerTier[] = [
@@ -55,8 +70,9 @@ export const PARTNER_TIERS: PartnerTier[] = [
 ]
 
 /** One text node, so the rendered price is `$49/month` and not `$` plus a split number. */
-export function partnerTierPrice(tier: PartnerTier): string {
-  return `$${tier.priceMonthlyUsd}/month`
+export function partnerTierPrice(tier: Pick<PaidPlanFields, "priceMonthlyUsd" | "priceQualifier">): string {
+  const amount = `$${tier.priceMonthlyUsd}/month`
+  return tier.priceQualifier ? `${amount} ${tier.priceQualifier}` : amount
 }
 
 export function partnerTierPriceSentence(): string {
@@ -64,15 +80,113 @@ export function partnerTierPriceSentence(): string {
   return `${featured.name} is $${featured.priceMonthlyUsd} a month, ${spotlight.name} is $${spotlight.priceMonthlyUsd} a month, and ${neighborhood.name} is $${neighborhood.priceMonthlyUsd} a month`
 }
 
-export function partnerTierHref(tier: PartnerTier): string {
+export function partnerTierHref(tier: Pick<PaidPlanFields, "name" | "stripePaymentLink">): string {
   if (tier.stripePaymentLink) return tier.stripePaymentLink
   const subject = encodeURIComponent(`${tier.name} partnership`)
   return `mailto:${PARTNER_INQUIRY_EMAIL}?subject=${subject}`
 }
 
-export function partnerTierCta(tier: PartnerTier): string {
-  if (tier.stripePaymentLink) return `Continue to payment for ${tier.name}`
+export function partnerTierCta(tier: Pick<PaidPlanFields, "name" | "stripePaymentLink" | "checkoutCta">): string {
+  if (tier.stripePaymentLink) return tier.checkoutCta ?? `Continue to payment for ${tier.name}`
   return `Request ${tier.name}`
+}
+
+function perLocationComparison(priceMonthlyUsd: number, locations: 6 | 12): string {
+  const featured = PARTNER_TIERS.find((tier) => tier.id === "featured")
+  if (!featured) throw new Error("featured tier missing")
+  const per = (priceMonthlyUsd / locations).toFixed(2)
+  const countWord = locations === 6 ? "six" : "twelve"
+  const single = featured.priceMonthlyUsd * locations
+  return `That is $${per} per location a month, against $${featured.priceMonthlyUsd} each for ${countWord} single Featured listings ($${single}).`
+}
+
+/**
+ * Multi-location and agency plans. Kept out of PARTNER_TIERS so the
+ * single-listing grid stays three columns. stripePaymentLink is null until
+ * the Payment Links exist. partnerTierHref() then opens the partner inbox.
+ */
+export const GROUP_AND_AGENCY_PLANS: GroupAgencyPlan[] = [
+  {
+    id: "group-pack-6",
+    name: "Group Pack, up to 6 locations",
+    priceMonthlyUsd: 249,
+    stripePaymentLink: null,
+    checkoutCta: "Continue to payment for Group Pack (6 locations)",
+    summary: perLocationComparison(249, 6),
+    includes: [
+      "A labeled Partner placement for each of up to 6 locations",
+      "Locations must be eligible: a current Grade A, or no current grade and no current violations",
+      "One monthly bill instead of six",
+      "Official grades, scores, dates and dietary tags stay exactly as published",
+    ],
+  },
+  {
+    id: "group-pack-12",
+    name: "Group Pack, up to 12 locations",
+    priceMonthlyUsd: 449,
+    stripePaymentLink: null,
+    checkoutCta: "Continue to payment for Group Pack (12 locations)",
+    summary: perLocationComparison(449, 12),
+    includes: [
+      "A labeled Partner placement for each of up to 12 locations",
+      "Locations must be eligible: a current Grade A, or no current grade and no current violations",
+      "One monthly bill instead of twelve",
+      "Official grades, scores, dates and dietary tags stay exactly as published",
+    ],
+  },
+  {
+    id: "agency",
+    name: "Agency plan",
+    priceMonthlyUsd: 49,
+    priceQualifier: "per client listing",
+    stripePaymentLink: null,
+    checkoutCta: "Continue to payment for Agency plan",
+    termsPath: "/agency-terms",
+    termsLabel: "Agency terms",
+    summary: "For agencies, consultants and marketers who manage listings for clients. Same labeled Partner placement as Featured, billed to you.",
+    includes: [
+      `Pick the number of client listings at checkout. Change the quantity any time by emailing ${PARTNER_INQUIRY_EMAIL}`,
+      "Each client listing must meet the same eligibility rules as any other listing",
+      "Prefer to be paid instead of paying? See the 20% referral option in the agency terms",
+    ],
+  },
+]
+
+/**
+ * Group Pack and Agency prices, in the same voice as partnerTierPriceSentence().
+ * The three single-listing prices stay in that sentence.
+ */
+export function groupAndAgencyPriceSentence(): string {
+  const [six, twelve, agency] = GROUP_AND_AGENCY_PLANS
+  return `${six.name} is $${six.priceMonthlyUsd} a month, ${twelve.name} is $${twelve.priceMonthlyUsd} a month, and ${agency.name} is $${agency.priceMonthlyUsd} a month per client listing`
+}
+
+export const FIRST_TEN_HEADING = "First 10 paying accounts"
+
+export const FIRST_TEN_BODY =
+  "The first 10 accounts that start a paid placement get two things: your first month is refundable on request, and your monthly price is locked for 12 months. This applies to Featured, Spotlight, Neighborhood Sponsor, Group Pack and Agency plan. Nothing else changes: prices stay as listed and there are no discounts."
+
+export const FIRST_TEN_LINES = [
+  `Refund: email ${PARTNER_INQUIRY_EMAIL} within 30 days of your first payment and we refund that first month. Your placement comes off when we refund.`,
+  "Price lock: your monthly price will not go up for 12 months from your first payment.",
+  "Count: we count paying accounts, one per customer. When the 10th account has paid we remove this offer from the site.",
+] as const
+
+/** Repeated under each Group Pack and Agency card. */
+export const FIRST_TEN_CARD_NOTE =
+  "The first 10 paying accounts get a refundable first month and a monthly price locked for 12 months."
+
+export const FIRST_TEN_FAQ = {
+  question: "What is the first-10 offer?",
+  answer:
+    "The first 10 paying accounts get a refundable first month (ask within 30 days of the first payment) and a monthly price locked for 12 months. Prices are the same as listed and there are no discounts.",
+} as const
+
+export function groupPlanFinePrint(plan: Pick<PaidPlanFields, "name" | "stripePaymentLink">): string {
+  const opening = plan.stripePaymentLink
+    ? "Opens a Stripe Payment Link."
+    : `Email ${PARTNER_INQUIRY_EMAIL}. The subject line is "${plan.name} partnership".`
+  return `${opening} Month to month. ${FIRST_TEN_CARD_NOTE}`
 }
 
 /**

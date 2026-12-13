@@ -1,6 +1,6 @@
 import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
 import { DATA_PRODUCT, DOHMH_DATASET } from "@/config/data-product"
-import { PARTNER_TIERS } from "@/config/partner-tiers"
+import { FIRST_TEN_FAQ, groupAndAgencyPriceSentence, PARTNER_TIERS } from "@/config/partner-tiers"
 import { DATA_SAMPLE_LIMIT } from "@/lib/data-sample"
 import { dohmhRefreshSentence } from "@/lib/dohmh-cadence"
 import { HIGH_SCORE } from "@/lib/compliance-csv"
@@ -102,7 +102,7 @@ export function partnerFaqs(): FaqEntry[] {
     },
     {
       question: "What do the paid placements cost?",
-      answer: `${featured.name} is $${featured.priceMonthlyUsd}/mo, ${spotlight.name} is $${spotlight.priceMonthlyUsd}/mo, and ${neighborhood.name} is $${neighborhood.priceMonthlyUsd}/mo. Payment never changes a grade, a score, a dietary tag, or a ranking.`,
+      answer: `${featured.name} is $${featured.priceMonthlyUsd}/mo, ${spotlight.name} is $${spotlight.priceMonthlyUsd}/mo, and ${neighborhood.name} is $${neighborhood.priceMonthlyUsd}/mo. ${groupAndAgencyPriceSentence().replaceAll(" a month", "/mo")}. Payment never changes a grade, a score, a dietary tag, or a ranking.`,
     },
     {
       question: "Can I pay to be listed or to raise a grade?",
@@ -119,6 +119,7 @@ export function partnerFaqs(): FaqEntry[] {
       answer:
         "Yes. Paid placements are labeled Partner or Sponsored. The official grade, score, and date stay as the Health Department published them, and the organic list order does not change.",
     },
+    FIRST_TEN_FAQ,
   ]
 }
 

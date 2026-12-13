@@ -1,6 +1,11 @@
 import Link from "next/link"
 import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
 import {
+  FIRST_TEN_BODY,
+  FIRST_TEN_HEADING,
+  FIRST_TEN_LINES,
+  GROUP_AND_AGENCY_PLANS,
+  groupPlanFinePrint,
   partnerInquiryCta,
   partnerInquiryHref,
   partnerTierCta,
@@ -47,6 +52,66 @@ export default function PartnerTierCards() {
                 ? "Opens a Stripe Payment Link."
                 : `Email ${PARTNER_INQUIRY_EMAIL}. The subject line is “${tier.name} partnership”.`}
             </p>
+          </article>
+        )
+      })}
+    </div>
+  )
+}
+
+export function FirstTenOffer() {
+  return (
+    <div id="first-10-paying-accounts" className="mb-6 scroll-mt-24 rounded-2xl border border-gray-100 bg-white p-8 shadow-sm">
+      <h3 className="text-2xl font-bold text-forest" style={headingStyle}>
+        {FIRST_TEN_HEADING}
+      </h3>
+      <p className="mt-4 text-base leading-relaxed text-gray-700">{FIRST_TEN_BODY}</p>
+      <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-700">
+        {FIRST_TEN_LINES.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+export function GroupAgencyPlanCards() {
+  return (
+    <div className="grid gap-4 lg:grid-cols-3">
+      {GROUP_AND_AGENCY_PLANS.map((plan) => {
+        const price = partnerTierPrice(plan)
+        return (
+          <article key={plan.id} id={plan.id} className={`${cardClass} scroll-mt-24`} style={cardStyle}>
+            <p className="eyebrow">Paid</p>
+            <h3 className="mt-3 text-3xl font-bold" style={headingStyle}>
+              {plan.name}
+            </h3>
+            <p className="mt-4 text-3xl font-bold leading-tight tabular" style={headingStyle}>
+              {price}
+            </p>
+            <p className="mt-4 text-sm leading-relaxed text-gray-700">{plan.summary}</p>
+            <ul className="mt-4 space-y-2 text-sm leading-relaxed text-gray-700">
+              {plan.includes.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+            <PartnerCta
+              tier={plan.name}
+              href={partnerTierHref(plan)}
+              className="mt-8 inline-flex h-12 items-center justify-center rounded-md bg-forest px-5 text-center text-sm font-semibold text-cream transition-colors hover:bg-jade"
+            >
+              {partnerTierCta(plan)}
+            </PartnerCta>
+            <p className="mt-3 text-xs leading-relaxed" style={{ color: "var(--color-muted)" }}>
+              {groupPlanFinePrint(plan)}
+            </p>
+            {plan.termsPath && plan.termsLabel ? (
+              <p className="mt-3 text-sm leading-relaxed">
+                <Link href={plan.termsPath} className="font-semibold text-jade hover:text-forest">
+                  {plan.termsLabel}
+                </Link>
+              </p>
+            ) : null}
           </article>
         )
       })}
