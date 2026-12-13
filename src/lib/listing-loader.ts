@@ -3,6 +3,7 @@ import { DEGRADED_REVALIDATE_SECONDS, errorLabel, restSelect } from "@/lib/db-fa
 import { isTransientConnectionError } from "@/lib/connection-retry"
 import { correctCityIslandListing } from "@/lib/city-island"
 import { applyInspectionCorrection } from "@/lib/inspection-correction"
+import { clearedOfficialWebsite } from "@/lib/official-website"
 import { correctRosebankListing } from "@/lib/rosebank"
 import { RESTAURANT_REST_COLUMNS } from "@/lib/rest-snapshot"
 
@@ -37,6 +38,12 @@ export function listingRestQuery(slug: string): string {
   return `restaurants?select=${REST_COLUMNS.join(",")}&slug=eq.${encodeURIComponent(slug)}&limit=1`
 }
 
+function applyListingCorrections(row: ListingRestaurant): ListingRestaurant {
+  const website = clearedOfficialWebsite(row.slug, row.website)
+  const next = website === row.website ? row : { ...row, website }
+  return applyInspectionCorrection(correctCityIslandListing(correctRosebankListing(next)))
+}
+
 /**
  * Listing row by slug. Prisma (with connection retries) first; if the pooler
  * is still out of connections, the same row comes from Supabase's HTTP Data
@@ -56,11 +63,11 @@ export async function loadListingBySlug(
     ((value: string) => restSelect<RestRow>(listingRestQuery(value), { revalidate: DEGRADED_REVALIDATE_SECONDS }))
   try {
     const row = await primary(slug)
-    return row ? applyInspectionCorrection(correctCityIslandListing(correctRosebankListing(row))) : null
+    return row ? applyListingCorrections(row) : null
   } catch (error) {
     if (!isTransientConnectionError(error)) throw error
     console.error(`[db-degraded] listing ${slug} read via Supabase REST (${errorLabel(error)})`)
     const rows = await rest(slug)
-    return rows[0] ? applyInspectionCorrection(correctCityIslandListing(correctRosebankListing(restRowToListing(rows[0])))) : null
+    return rows[0] ? applyListingCorrections(restRowToListing(rows[0])) : null
   }
 }

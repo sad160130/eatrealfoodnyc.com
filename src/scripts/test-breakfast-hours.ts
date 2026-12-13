@@ -9,6 +9,8 @@ import {
   weekdayOpening,
   type BreakfastSourceRow,
 } from "../lib/breakfast-hours"
+import { guideContentDate } from "../lib/content-date"
+import { formatLongDate } from "../lib/inspection-dates"
 import { breakfastGuideTitle } from "../lib/seo-titles"
 
 function week(weekdayRanges: string[], weekendRanges: string[] = ["10AM-6PM"]): string {
@@ -182,7 +184,9 @@ assert.equal(breakfastSnippetPlaces(data).neighborhoodEarly, 12)
 assert.equal(getGuideBySlug("healthy-breakfast-nyc")?.title, "Healthy breakfast near me in NYC")
 assert.ok(getGuideBySlug("healthy-breakfast-nyc")?.title.toLowerCase().includes(GUIDE_KEYWORDS["healthy-breakfast-nyc"]))
 assert.deepEqual(getGuideBySlug("healthy-breakfast-nyc")?.keywords, ["healthy breakfast near me"])
-assert.equal(getGuideBySlug("healthy-breakfast-nyc")?.updatedDate, "2026-11-30")
+assert.equal(getGuideBySlug("healthy-breakfast-nyc")?.updatedDate, "2026-12-13")
+assert.equal(guideContentDate(getGuideBySlug("healthy-breakfast-nyc")!), "2026-12-13")
+assert.equal(formatLongDate(new Date("2026-12-13T00:00:00Z")), "December 13, 2026")
 assert.equal(breakfastGuideTitle(239), "Healthy Breakfast Near Me in NYC: 239 Grade A Open by 8 AM")
 assert.equal(breakfastGuideTitle(1), "Healthy Breakfast Near Me in NYC: 1 Grade A Open by 8 AM")
 assert.ok(breakfastGuideTitle(8835).length <= 60)
@@ -202,7 +206,9 @@ assert.match(page, /#which-borough/)
 assert.match(page, /By borough: open by 8 AM and Grade A/)
 assert.match(page, /By neighborhood: Grade A open by 8 AM/)
 assert.match(page, /ledeStyle="answer"/)
-assert.match(page, /laterDay\(/)
+assert.match(page, /guideContentDate\(guide\)/)
+assert.match(page, /dateModified: guideContentDate\(guide\)/)
+assert.doesNotMatch(page, /laterDay\(/)
 assert.match(page, /breakfastSnippetPlaces/)
 assert.doesNotMatch(page, /guide\.updatedDate\}T00:00:00Z/)
 assert.doesNotMatch(page, /Why healthy breakfast matters|organic ingredients/i)

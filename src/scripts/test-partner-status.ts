@@ -13,9 +13,11 @@ import {
 import {
   FIRST_TEN_FAQ,
   GROUP_AND_AGENCY_PLANS,
+  PARTNER_CANCEL_SENTENCE,
   PARTNER_INQUIRY_OFFERS,
   PARTNER_PURCHASE_SUCCESS,
   PARTNER_TIERS,
+  groupPackSavingsNote,
   groupPlanFinePrint,
   partnerInquiryHref,
   partnerPlanFromCheckoutTier,
@@ -327,6 +329,28 @@ assert(groupHtml.includes(FIRST_TEN_FAQ.answer) === false, "card small print is 
 const partnerPage = sourceFile("../app/partner-with-us/page.tsx")
 assert(partnerPage.includes("For the first 10 paying accounts, the first month is refundable on request"), "when it starts names the refund")
 assert(partnerPage.includes("The first 10 paying accounts can also ask for a refund of their first month within 30 days."), "cancel answer names the refund")
+assert(partnerPage.includes("PARTNER_CANCEL_SENTENCE"), "cancel sentence is the shared line")
+assert(partnerPage.includes("groupPackSavingsNote"), "group pack note is the shared savings line")
+assert(partnerPage.includes("Nov 13 to Dec 11, 2026"), "traffic window is Nov 13 to Dec 11, 2026")
+assert(partnerPage.includes("impressions: 116038"), "traffic impressions are the whole-site count")
+assert(partnerPage.includes("clicks: 638"), "traffic clicks are the whole-site count")
+assert(partnerPage.includes("not traffic for one listing, and not a promise"), "traffic line is not a per-listing promise")
+assert(!partnerPage.includes("98251"), "stale impression count is gone")
+assert(!/partner module/i.test(partnerPage), "partner page does not claim a partner module")
+assert(PARTNER_CANCEL_SENTENCE === "To cancel, reply to any billing email or write to partner@eatrealfoodnyc.com and the label comes off when your paid period ends.", "cancel sentence")
+assert(
+  groupPackSavingsNote() === "The Group Pack ($249/mo for up to 6 locations) costs less than single Featured listings ($49 each) starting at 6 locations, and the 12-location pack ($449) costs less than singles from 10 locations.",
+  "group pack savings note",
+)
+assert(5 * 49 < 249 && 6 * 49 > 249, "the 6-location pack costs less only from 6 Featured listings")
+assert(9 * 49 < 449 && 10 * 49 > 449, "the 12-location pack costs less only from 10 Featured listings")
+const tierSource = sourceFile("../config/partner-tiers.ts")
+assert(!/partner module/i.test(tierSource), "tier copy does not claim a partner module")
+assert(!tierSource.includes("larger unit inside"), "spotlight does not claim a larger unit inside a module")
+for (const tier of PARTNER_TIERS) {
+  const copy = [tier.name, tier.summary, ...tier.includes].join("\n")
+  assert(!copy.includes("\u2014") && !copy.includes("\u2013"), "tier copy has no em or en dash: " + tier.id)
+}
 assert(partnerPage.includes('href="/agency-terms"'), "partner page links to agency terms")
 assert(!partnerPage.includes("PAYMENT_LINK_"), "partner page has no payment-link placeholder")
 const agencyPage = sourceFile("../app/agency-terms/page.tsx")

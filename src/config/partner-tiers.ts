@@ -39,9 +39,9 @@ export const PARTNER_TIERS: PartnerTier[] = [
     stripePaymentLink: "https://buy.stripe.com/4gM4gzgNt7Is3cab9HcV200",
     summary: "A labeled Partner listing for one restaurant.",
     includes: [
-      "A Partner label on the listing page",
-      "Placement in labeled Partner modules, not in the unlabeled organic list",
-      "The official grade, score, date, and dietary tags stay as published",
+      "A Partner label beside the restaurant name in the page heading, with a paid-advertising disclosure line under it",
+      "The same Partner label beside the name in lists, search, and the map",
+      "The official grade, score, date, dietary tags, and ranking stay as published",
     ],
   },
   {
@@ -49,11 +49,11 @@ export const PARTNER_TIERS: PartnerTier[] = [
     name: "Spotlight",
     priceMonthlyUsd: 149,
     stripePaymentLink: "https://buy.stripe.com/14A28r40H8Mw7sqelTcV201",
-    summary: "The Featured listing, plus a larger labeled module.",
+    summary: "The same Partner label as Featured. The site does not show a separate or larger unit.",
     includes: [
-      "Everything in Featured",
-      "A larger unit inside a labeled Partner module",
-      "No change to organic sort order on neighborhood or diet pages",
+      "The same Partner label beside the name as Featured, in the heading, lists, search, and the map",
+      "The same paid-advertising disclosure under the heading",
+      "No change to the official grade, score, date, dietary tags, or ranking",
     ],
   },
   {
@@ -205,6 +205,22 @@ export function partnerPurchaseNotice(
 export function groupAndAgencyPriceSentence(): string {
   const [six, twelve, agency] = GROUP_AND_AGENCY_PLANS
   return `${six.name} is $${six.priceMonthlyUsd} a month, ${twelve.name} is $${twelve.priceMonthlyUsd} a month, and ${agency.name} is $${agency.priceMonthlyUsd} a month per client listing`
+}
+
+export const PARTNER_CANCEL_SENTENCE =
+  `To cancel, reply to any billing email or write to ${PARTNER_INQUIRY_EMAIL} and the label comes off when your paid period ends.`
+
+/**
+ * True only at the stated location counts. Five Featured listings are $245,
+ * which is less than the $249 pack. Nine Featured listings are $441, which
+ * is less than the $449 pack.
+ */
+export function groupPackSavingsNote(): string {
+  const featured = PARTNER_TIERS.find((tier) => tier.id === "featured")
+  const six = GROUP_AND_AGENCY_PLANS.find((plan) => plan.id === "group-pack-6")
+  const twelve = GROUP_AND_AGENCY_PLANS.find((plan) => plan.id === "group-pack-12")
+  if (!featured || !six || !twelve) throw new Error("group pack prices missing")
+  return `The Group Pack ($${six.priceMonthlyUsd}/mo for up to 6 locations) costs less than single Featured listings ($${featured.priceMonthlyUsd} each) starting at 6 locations, and the 12-location pack ($${twelve.priceMonthlyUsd}) costs less than singles from 10 locations.`
 }
 
 export const FIRST_TEN_HEADING = "First 10 paying accounts"

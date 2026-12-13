@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs"
 import { attachDatabasePool } from "@vercel/functions"
 import pg from "pg"
 import {
@@ -16,6 +17,7 @@ import {
 import { memoizeSuccess, type SuccessMemoStore } from "../lib/success-memo"
 import { softRead } from "../lib/db-fallback"
 import { listingRestQuery, loadListingBySlug, restRowToListing } from "../lib/listing-loader"
+import { clearedOfficialWebsite } from "../lib/official-website"
 
 function assert(condition: boolean, message: string) {
   if (!condition) throw new Error(message)
@@ -27,6 +29,17 @@ function store(): SuccessMemoStore {
 }
 
 async function main() {
+  assert(clearedOfficialWebsite("eggs-in-business", "https://www.eggsinbusinessnyc.com/") === null, "the dead Eggs In Business site is removed")
+  assert(clearedOfficialWebsite("eggs-in-business", "http://eggsinbusinessnyc.com") === null, "http without www is the same dead site")
+  assert(clearedOfficialWebsite("eggs-in-business", "https://example.com") === "https://example.com", "a working site on that listing would stay")
+  assert(
+    clearedOfficialWebsite("other-slug", "https://www.eggsinbusinessnyc.com/") === "https://www.eggsinbusinessnyc.com/",
+    "the clear applies only to eggs-in-business",
+  )
+  const loader = readFileSync(new URL("../lib/listing-loader.ts", import.meta.url), "utf8")
+  const ingest = readFileSync(new URL("./ingest.ts", import.meta.url), "utf8")
+  assert(loader.includes("clearedOfficialWebsite"), "listing reads clear the dead official site")
+  assert(ingest.includes("clearedOfficialWebsite"), "ingest clears the dead official site before upsert")
   assert(DB_POOL_MAX >= 1 && DB_POOL_MAX <= 3, "the runtime pool max stays between 1 and 3")
   assert(DB_POOL_IDLE_MS >= 5_000 && DB_POOL_IDLE_MS <= 10_000, "idle clients close within 5 to 10 seconds")
   assert(DB_POOL_CONNECT_MS > 0 && DB_POOL_CONNECT_MS <= 10_000, "waiting for a pool slot fails fast")
@@ -241,6 +254,12 @@ async function main() {
     },
   })
   assert(healthy?.id === 7 && restCalls === 0, "a healthy Postgres read never touches the REST fallback")
+  const eggs = restRowToListing({ ...restRow, slug: "eggs-in-business", website: "https://www.eggsinbusinessnyc.com/" })
+  const clearedListing = await loadListingBySlug("eggs-in-business", {
+    primary: async () => eggs,
+    rest: async () => [],
+  })
+  assert(clearedListing?.website === null && clearedListing.slug === "eggs-in-business", "a listing read drops the dead Eggs In Business site")
 
   console.log("\nDB connection tests passed")
 }

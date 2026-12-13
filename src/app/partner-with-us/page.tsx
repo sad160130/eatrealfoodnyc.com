@@ -9,7 +9,7 @@ import FAQSchema from "@/components/faq-schema"
 import { PARTNER_INQUIRY_EMAIL, PARTNER_INQUIRY_PATH } from "@/config/contact"
 import PartnerLabel from "@/components/partner-label"
 import PartnerTierCards, { FirstTenOffer, GroupAgencyPlanCards, PartnerInquiryCards } from "@/components/partner-tier-cards"
-import { groupAndAgencyPriceSentence, partnerTierPriceSentence } from "@/config/partner-tiers"
+import { groupAndAgencyPriceSentence, groupPackSavingsNote, PARTNER_CANCEL_SENTENCE, partnerTierPriceSentence } from "@/config/partner-tiers"
 import { ClaimListingCta } from "@/components/product-ctas"
 import { PartnerCta } from "@/components/tracked-external-link"
 import { PartnerPurchaseNotice, PartnerReferralLine } from "@/components/partner-query-notes"
@@ -31,9 +31,9 @@ export const revalidate = 3600
  * newer export is the one we show. Do not add figures from anywhere else.
  */
 const GOOGLE_SEARCH_AUDIENCE = {
-  label: "Google Search, Nov 6 - Dec 3, 2026",
-  impressions: 98251,
-  clicks: 583,
+  label: "Google Search, whole site, Nov 13 to Dec 11, 2026",
+  impressions: 116038,
+  clicks: 638,
 } as const
 
 const FAQ = [
@@ -71,7 +71,7 @@ const FAQ = [
   },
   {
     q: "Can I cancel?",
-    a: "Yes. Partner Listings are month to month and billed from day one. There is no free first month. Exclusive page sponsorships may have a minimum term. Cancel before the next bill and the label comes off when the paid period ends. The first 10 paying accounts can also ask for a refund of their first month within 30 days.",
+    a: `Yes. Partner Listings are month to month and billed from day one. There is no free first month. Exclusive page sponsorships may have a minimum term. Cancel before the next bill and the label comes off when the paid period ends. ${PARTNER_CANCEL_SENTENCE} The first 10 paying accounts can also ask for a refund of their first month within 30 days.`,
   },
   {
     q: "What if you decline or end the partnership?",
@@ -152,15 +152,15 @@ export default async function PartnerWithUsPage() {
           <ul className="mt-6 list-disc space-y-3 pl-5 text-base leading-relaxed text-gray-700">
             <li>
               <span className="font-semibold text-forest">Where it shows: </span>
-              Your Partner or Sponsored label shows on your listing page and in labeled Partner modules, next to {counted(counts.gradeA, "Grade A listing")}. A neighborhood sponsor shows on that neighborhood page. Diners browse {counted(counts.restaurants, "published listing")} in {counted(counts.neighborhoods, "neighborhood")}, the same public directory, not the full inspection dataset. Paying never changes your grade, score, tag, or ranking.
+              A Partner or Sponsored label sits beside the restaurant name in the page heading, with a paid-advertising disclosure line under it. The same label sits beside the name in lists, search, and the map, next to {counted(counts.gradeA, "Grade A listing")}. Neighborhood pages show an open sponsor slot. Diners browse {counted(counts.restaurants, "published listing")} in {counted(counts.neighborhoods, "neighborhood")}, the same public directory, not the full inspection dataset. Paying never changes your grade, score, dietary tags, or ranking.
             </li>
             <li>
               <span className="font-semibold text-forest">When it starts: </span>
-              After we confirm eligibility and you send photos and a short description, the aim is a few business days, not a long creative process. Partner listings are month to month and billed from day one. There is no free first month. For the first 10 paying accounts, the first month is refundable on request (see <Link href="#first-10-paying-accounts" className="font-semibold text-jade hover:text-forest">First 10 paying accounts</Link>). Cancel before the next bill and the label comes off when the paid period ends. Exclusive page sponsorships may have a minimum term.
+              After we confirm eligibility and you send photos and a short description, the aim is a few business days, not a long creative process. Partner listings are month to month and billed from day one. There is no free first month. For the first 10 paying accounts, the first month is refundable on request (see <Link href="#first-10-paying-accounts" className="font-semibold text-jade hover:text-forest">First 10 paying accounts</Link>). Cancel before the next bill and the label comes off when the paid period ends. {PARTNER_CANCEL_SENTENCE} Exclusive page sponsorships may have a minimum term.
             </li>
             <li>
               <span className="font-semibold text-forest">Who sees it: </span>
-              Health-conscious NYC diners. {GOOGLE_SEARCH_AUDIENCE.label}: {GOOGLE_SEARCH_AUDIENCE.impressions.toLocaleString("en-US")} search impressions and {GOOGLE_SEARCH_AUDIENCE.clicks.toLocaleString("en-US")} clicks. We make no traffic guarantees.
+              Health-conscious NYC diners. {GOOGLE_SEARCH_AUDIENCE.label}: {GOOGLE_SEARCH_AUDIENCE.impressions.toLocaleString("en-US")} impressions and {GOOGLE_SEARCH_AUDIENCE.clicks.toLocaleString("en-US")} clicks. These are Google Search impressions and clicks for the whole site, not traffic for one listing, and not a promise.
             </li>
           </ul>
           <PartnerCta
@@ -312,6 +312,7 @@ export default async function PartnerWithUsPage() {
             <p className="text-base leading-relaxed text-gray-700">
               Own several restaurants, or manage listings for clients? These plans put a labeled Partner placement on each location. Paid placement is separate from health grades. Paying never changes a grade, a score, a dietary tag or an organic ranking.
             </p>
+            <p className="mt-4 text-base leading-relaxed text-gray-700">{groupPackSavingsNote()}</p>
           </div>
           <GroupAgencyPlanCards />
           <p className="mt-6 text-sm leading-relaxed text-gray-700">
@@ -349,8 +350,8 @@ export default async function PartnerWithUsPage() {
             {[
               "The diner still sees the official grade, score, and date exactly as the Health Department published them.",
               "If they sort or browse the ordinary neighborhood or diet list, the order is still the organic order.",
-              "If they see your restaurant in a Partner module, the module is marked Partner or Sponsored.",
-              "On your listing page, a short line states that you are a current Partner. It does not claim we recommend you because you paid.",
+              "If the restaurant is in a list, in search, or on the map, a Partner or Sponsored label sits beside the name.",
+              "On the listing page, that label sits beside the name in the heading, and a line under it says the placement is paid advertising. It does not change the grade, the score, dietary tags, or the ranking.",
             ].map((item, index) => (
               <div key={item} className="flex gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
                 <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-forest text-sm font-bold text-white">

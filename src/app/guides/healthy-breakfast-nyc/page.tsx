@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { guideContentDate, laterDay } from "@/lib/content-date"
+import { guideContentDate } from "@/lib/content-date"
 import type { ReactNode } from "react"
 import Link from "next/link"
 import FAQSchema from "@/components/faq-schema"
@@ -66,10 +66,10 @@ function nearMeLede(data: BreakfastGuideData): string {
   return `${open} ${borough} ${neighborhood} ${dated}`
 }
 
-/** Editorial date when it is newer; otherwise the newest inspection already on this page. */
-function visibleUpdatedNote(data: BreakfastGuideData): string | null {
-  const day = laterDay(guide.updatedDate ?? guide.publishedDate, data.newestInspection)
-  return day ? `Updated ${formatLongDate(new Date(`${day}T00:00:00Z`))}.` : null
+/** Same calendar day as JSON-LD dateModified and the sitemap lastmod. */
+function visibleUpdatedNote(): string {
+  const day = guideContentDate(guide)
+  return `Updated ${formatLongDate(new Date(`${day}T00:00:00Z`))}.`
 }
 
 function mostBoroughAnswer(boroughs: BreakfastBorough[]): string {
@@ -128,7 +128,7 @@ function breakfastMetaDescription(data: BreakfastGuideData): string {
     boroughGradeA: places.boroughGradeA,
     neighborhoodName: places.neighborhoodName,
     neighborhoodGradeA: places.neighborhoodGradeA,
-    updatedLabel: visibleUpdatedNote(data),
+    updatedLabel: visibleUpdatedNote(),
   })
 }
 
@@ -260,7 +260,7 @@ export default async function HealthyBreakfastGuide() {
         heading={guide.title}
         ledeStyle="answer"
         subtitle={nearMeLede(data)}
-        note={visibleUpdatedNote(data)}
+        note={visibleUpdatedNote()}
         jumps={[
           { href: "#which-borough", label: "By borough: open by 8 AM and Grade A" },
           { href: "#by-neighborhood", label: "By neighborhood: Grade A open by 8 AM" },
