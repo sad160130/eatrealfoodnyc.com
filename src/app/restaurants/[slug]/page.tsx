@@ -480,6 +480,7 @@ export default async function RestaurantPage({
                 </Link>
                 .
               </p>
+              <ClaimListing restaurantSlug={restaurant.slug} restaurantName={restaurant.name} showBadge={current.status === "A"} />
               <InspectionGlanceBlock
                 glance={glance}
                 name={correction ? shownName : restaurant.inspection_permit_dba || restaurant.name}
@@ -705,7 +706,6 @@ export default async function RestaurantPage({
           </Link>
         </p>
         <BadgeReferral />
-        <ClaimListing restaurantSlug={restaurant.slug} restaurantName={restaurant.name} showBadge={current.status === "A"} />
       </header>
 
       {/* ─── PHOTO GALLERY — comes after the hero, editorial-style ─── */}

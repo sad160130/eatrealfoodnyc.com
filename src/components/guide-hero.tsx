@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { GuideArticle } from "@/config/guides"
+import type { ReactNode } from "react"
 
 interface GuideHeroProps {
   guide: GuideArticle
@@ -17,9 +18,11 @@ interface GuideHeroProps {
   ledeStyle?: "dek" | "answer"
   /** In-page jumps rendered under the lede, before the stat row. */
   jumps?: Array<{ href: string; label: string }>
+  /** Rendered directly under the answer paragraph. */
+  afterAnswer?: ReactNode
 }
 
-export default function GuideHero({ guide, subtitle, heading, stats, note, answerHeading, answerHeadingId, ledeStyle = "dek", jumps }: GuideHeroProps) {
+export default function GuideHero({ guide, subtitle, heading, stats, note, answerHeading, answerHeadingId, ledeStyle = "dek", jumps, afterAnswer }: GuideHeroProps) {
   const publishedLabel = new Date(`${guide.publishedDate}T00:00:00Z`).toLocaleDateString("en-US", {
     month: "long",
     year: "numeric",
@@ -86,6 +89,8 @@ export default function GuideHero({ guide, subtitle, heading, stats, note, answe
         >
           {subtitle}
         </p>
+
+        {afterAnswer}
 
         {note ? (
           <p className="mt-4 text-sm" style={{ color: "var(--color-muted)" }}>

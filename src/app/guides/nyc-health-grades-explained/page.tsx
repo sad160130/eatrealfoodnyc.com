@@ -23,6 +23,8 @@ import { HEALTH_GRADE_FAQS, HEALTH_GRADES_LEDE } from "@/content/health-grade-fa
 import { CITYWIDE_RESTAURANT_GRADES } from "@/data/citywide-restaurant-grades"
 import { percentOneDecimal } from "@/lib/citywide-grades"
 import { ClaimListingCta, InspectionLeadsCta } from "@/components/product-ctas"
+import { PartnerCta } from "@/components/tracked-external-link"
+import { GRADES_GUIDE_PARTNER_TRACK } from "@/lib/partner-entry"
 import DataSampleForm from "@/components/data-sample-form"
 import { STRIKING_DISTANCE_LINKS } from "@/lib/striking-distance-links"
 
@@ -117,6 +119,13 @@ export default async function NYCHealthGradesGuide() {
         answerHeadingId="how-nyc-restaurant-grades-work"
         subtitle={HEALTH_GRADES_LEDE}
         note={`${revisedLabel ? `Updated ${revisedLabel}. ` : ""}${dataAsOfSentence(siteStats.dataAsOfLabel)} Directory figures on this page are published listings. The citywide section is a separate DOHMH file pull dated ${citywide.pulledOnLabel}.`}
+        afterAnswer={
+          <p className="mt-4 text-sm leading-relaxed" style={{ maxWidth: "62ch" }}>
+            <ClaimListingCta source="grades_guide">
+              Own a Grade A restaurant? Claim your free listing and get the free Grade A badge
+            </ClaimListingCta>
+          </p>
+        }
         stats={[
           { stat: count(siteStats.publishedListings), label: "Published listings" },
           { stat: count(siteStats.gradeAListings), label: "Grade A among published listings" },
@@ -390,7 +399,14 @@ export default async function NYCHealthGradesGuide() {
             Among {count(grades.published)} published listings, Grade A is {grades.gradeAShareOfPublished}% ({count(grades.A)} of {count(grades.published)}). {count(grades.ungraded)} have no A, B, C, Z, or P on file.{grades.pendingReinspection > 0 ? ` ${count(grades.pendingReinspection)} still show an older letter because a newer city inspection has no grade yet.` : ""}{grades.latestInspectionLabel ? ` The newest inspection date on file is ${grades.latestInspectionLabel}.` : ""} These counts are this directory, not the citywide inspection file. The Monday file of inspection leads is{" "}
             <Link href="/data" className="font-semibold text-jade hover:text-forest">NYC Restaurant Compliance Weekly</Link>.
             A restaurant that wants a labeled placement, which does not change a grade, starts at{" "}
-            <Link href="/partner-with-us" className="font-semibold text-jade hover:text-forest">partner with us</Link>.
+            <PartnerCta
+              tier={GRADES_GUIDE_PARTNER_TRACK.tier}
+              source={GRADES_GUIDE_PARTNER_TRACK.source}
+              href="/partner-with-us"
+              className="font-semibold text-jade hover:text-forest"
+            >
+              partner with us
+            </PartnerCta>.
           </p>
           <aside
             id="free-sample"

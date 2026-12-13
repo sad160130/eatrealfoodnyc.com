@@ -38,6 +38,8 @@ import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { CLOSED_LISTINGS } from "@/config/listing-overrides"
 import { IMPRESSION_404_RESTAURANT_SLUGS } from "@/lib/impression-404-redirects"
 import { closureBoroughPath } from "@/lib/restaurant-closures"
+import { ClaimListingCta } from "@/components/product-ctas"
+import { LIST_CLAIM_LABEL } from "@/lib/partner-entry"
 import { displayListingName } from "@/lib/listing-display-name"
 import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
 
@@ -269,6 +271,9 @@ export default async function BoroughPage({
           {boroughParagraphs.map((paragraph) => (
             <p key={paragraph.slice(0, 48)} className="dek mt-4" style={{ maxWidth: "62ch" }}>{paragraph}</p>
           ))}
+          <p className="mt-4 text-sm" style={{ maxWidth: "62ch" }}>
+            <ClaimListingCta source="borough_hub">{LIST_CLAIM_LABEL}</ClaimListingCta>
+          </p>
           {linkedNeighborhoods.length > 0 && (
             <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
               The neighborhood hubs with the most published listings are <NeighborhoodList boroughSlug={boroughSlug} names={linkedNeighborhoods} />.

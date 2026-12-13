@@ -17,6 +17,8 @@ import { cityRecordsScreenedPhrase, dataAsOfSentence, getSiteStats } from "@/lib
 import { homeHeroCopy } from "@/lib/home-hero"
 import { homeNewsletterCopy } from "@/lib/home-newsletter"
 import HomeHeroCta from "@/components/home-hero-cta"
+import { ClaimListingCta } from "@/components/product-ctas"
+import { LIST_CLAIM_LABEL } from "@/lib/partner-entry"
 import NewsletterSignup from "@/components/newsletter-signup"
 import { fitDescription, homeTitle } from "@/lib/seo-titles"
 import { getIndexableDietTags } from "@/lib/diet-hubs"
@@ -249,6 +251,9 @@ export default async function HomePage() {
           <div className="mt-8">
             <HomeHeroCta href={hero.ctaHref}>{hero.ctaLabel}</HomeHeroCta>
           </div>
+          <p className="mt-4 text-sm">
+            <ClaimListingCta source="homepage">{LIST_CLAIM_LABEL}</ClaimListingCta>
+          </p>
 
           <nav aria-label="Other ways to browse" className="mt-5">
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">

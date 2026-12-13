@@ -4,10 +4,11 @@ import Link from "next/link"
 import { track } from "@vercel/analytics"
 import { PartnerCta } from "@/components/tracked-external-link"
 import {
-  CLAIM_LISTING_LABEL,
+  CLAIM_BAND_LEAD,
+  CLAIM_BAND_LINK,
   GRADE_A_BADGE_LABEL,
+  LISTING_CLAIM_SOURCE,
   LISTING_OWNER_TRACK,
-  OWNER_BOX_TITLE,
   listingOwnerPartnerHref,
   listingOwnerPartnerLabel,
 } from "@/lib/partner-entry"
@@ -24,46 +25,42 @@ export default function ClaimListing({
 }) {
   return (
     <aside
-      aria-label={OWNER_BOX_TITLE}
-      className="mt-5 max-w-md border p-4"
-      style={{ borderColor: "var(--hairline)", borderRadius: "4px" }}
+      aria-label={`${CLAIM_BAND_LEAD} ${CLAIM_BAND_LINK}`}
+      className="mt-4"
+      style={{ maxWidth: "62ch" }}
     >
-      <p className="text-sm font-semibold" style={{ fontFamily: "var(--font-display)", color: "var(--color-forest)" }}>
-        {OWNER_BOX_TITLE}
+      <p className="text-sm leading-relaxed" style={{ color: "var(--color-text)" }}>
+        {CLAIM_BAND_LEAD}{" "}
+        <Link
+          href={`/claim?r=${restaurantSlug}`}
+          className={freeLinkClass}
+          style={{ color: "var(--color-jade)" }}
+          onClick={() => track("claim_listing_click", { source: LISTING_CLAIM_SOURCE })}
+        >
+          {CLAIM_BAND_LINK}
+        </Link>
       </p>
-      <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm" style={{ color: "var(--color-text)" }}>
-        <li>
+      <p className="mt-2 text-xs leading-relaxed">
+        <PartnerCta
+          tier={LISTING_OWNER_TRACK.tier}
+          source={LISTING_OWNER_TRACK.source}
+          href={listingOwnerPartnerHref()}
+          className="font-medium underline underline-offset-4 text-jade"
+        >
+          {listingOwnerPartnerLabel()}
+        </PartnerCta>
+      </p>
+      {showBadge ? (
+        <p className="mt-2 text-xs leading-relaxed">
           <Link
-            href={`/claim?r=${restaurantSlug}`}
+            href={`/restaurants/${restaurantSlug}/badge`}
             className={freeLinkClass}
             style={{ color: "var(--color-jade)" }}
-            onClick={() => track("claim_listing_click")}
           >
-            {CLAIM_LISTING_LABEL} (free)
+            {GRADE_A_BADGE_LABEL}
           </Link>
-        </li>
-        {showBadge ? (
-          <li>
-            <Link
-              href={`/restaurants/${restaurantSlug}/badge`}
-              className={freeLinkClass}
-              style={{ color: "var(--color-jade)" }}
-            >
-              {GRADE_A_BADGE_LABEL}
-            </Link>
-          </li>
-        ) : null}
-        <li className="text-xs leading-relaxed">
-          <PartnerCta
-            tier={LISTING_OWNER_TRACK.tier}
-            source={LISTING_OWNER_TRACK.source}
-            href={listingOwnerPartnerHref()}
-            className="font-medium underline underline-offset-4 text-jade"
-          >
-            {listingOwnerPartnerLabel()}
-          </PartnerCta>
-        </li>
-      </ol>
+        </p>
+      ) : null}
     </aside>
   )
 }

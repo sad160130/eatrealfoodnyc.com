@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from "react"
 import Link from "next/link"
 import { useSavedRestaurants } from "@/hooks/use-saved-restaurants"
 import type { DietLink } from "@/lib/diet-hub-index"
+import { PartnerCta } from "@/components/tracked-external-link"
+import { HEADER_PARTNER_TRACK } from "@/lib/partner-entry"
 
 const BOROUGHS = [
   { label: "Manhattan", slug: "manhattan" },
@@ -469,29 +471,47 @@ function DropdownItem({
   variant?: "default" | "action"
 }) {
   const isAction = variant === "action"
+  const className = "block px-3 py-2 text-sm transition-colors"
+  const style = {
+    color: isAction ? "var(--color-jade)" : "var(--color-forest)",
+    fontWeight: isAction ? 600 : 500,
+    borderRadius: "3px",
+  } as const
+  const hover = {
+    onMouseEnter: (e: React.MouseEvent<HTMLAnchorElement>) => {
+      e.currentTarget.style.backgroundColor = "var(--color-cream)"
+      e.currentTarget.style.color = "var(--color-jade)"
+    },
+    onMouseLeave: (e: React.MouseEvent<HTMLAnchorElement>) => {
+      e.currentTarget.style.backgroundColor = "transparent"
+      e.currentTarget.style.color = isAction ? "var(--color-jade)" : "var(--color-forest)"
+    },
+  }
+  const label = (
+    <>
+      {children}
+      {isAction && <span aria-hidden="true" className="ml-1">→</span>}
+    </>
+  )
   return (
     <li role="listitem">
-      <Link
-        href={href}
-        onClick={onClick}
-        className="block px-3 py-2 text-sm transition-colors"
-        style={{
-          color: isAction ? "var(--color-jade)" : "var(--color-forest)",
-          fontWeight: isAction ? 600 : 500,
-          borderRadius: "3px",
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.backgroundColor = "var(--color-cream)"
-          e.currentTarget.style.color = "var(--color-jade)"
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.backgroundColor = "transparent"
-          e.currentTarget.style.color = isAction ? "var(--color-jade)" : "var(--color-forest)"
-        }}
-      >
-        {children}
-        {isAction && <span aria-hidden="true" className="ml-1">→</span>}
-      </Link>
+      {href === "/partner-with-us" ? (
+        <PartnerCta
+          tier={HEADER_PARTNER_TRACK.tier}
+          source={HEADER_PARTNER_TRACK.source}
+          href={href}
+          onClick={onClick}
+          className={className}
+          style={style}
+          {...hover}
+        >
+          {label}
+        </PartnerCta>
+      ) : (
+        <Link href={href} onClick={onClick} className={className} style={style} {...hover}>
+          {label}
+        </Link>
+      )}
     </li>
   )
 }
@@ -524,18 +544,34 @@ function MobileLink({
   children: React.ReactNode
   action?: boolean
 }) {
-  return (
-    <Link
-      href={href}
-      onClick={onClick}
-      className="block py-2 text-sm"
-      style={{
-        color: action ? "var(--color-jade)" : "var(--color-forest)",
-        fontWeight: action ? 600 : 500,
-      }}
-    >
+  const className = "block py-2 text-sm"
+  const style = {
+    color: action ? "var(--color-jade)" : "var(--color-forest)",
+    fontWeight: action ? 600 : 500,
+  } as const
+  const label = (
+    <>
       {children}
       {action && <span aria-hidden="true" className="ml-1">→</span>}
+    </>
+  )
+  if (href === "/partner-with-us") {
+    return (
+      <PartnerCta
+        tier={HEADER_PARTNER_TRACK.tier}
+        source={HEADER_PARTNER_TRACK.source}
+        href={href}
+        onClick={onClick}
+        className={className}
+        style={style}
+      >
+        {label}
+      </PartnerCta>
+    )
+  }
+  return (
+    <Link href={href} onClick={onClick} className={className} style={style}>
+      {label}
     </Link>
   )
 }

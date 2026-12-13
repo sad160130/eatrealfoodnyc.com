@@ -1,6 +1,16 @@
 import { readFileSync } from "node:fs"
 import { badgeKind, badgeSnippet, inspectionLabel, renderBadgeSvg } from "../lib/badge"
 import { claimContent, claimOutcomeLog, claimTrapError, inspectClaimTrap, validateClaim } from "../lib/claim-submission"
+import { claimEmailText } from "../lib/claim-notify"
+import {
+  CLAIM_REF_COOKIE,
+  CLAIM_REF_MAX_AGE_MS,
+  CLAIM_REF_MAX_AGE_SECONDS,
+  claimRefCookie,
+  encodeClaimRef,
+  normalizeClaimRef,
+  resolveClaimRef,
+} from "../lib/claim-ref"
 import { CLAIM_HONEYPOT_FIELD, FORM_CLOCK_SKEW_MS, FORM_MAX_SUBMIT_MS, FORM_MIN_SUBMIT_MS, honeypotFieldIsOpaque, repairFormStartedAt } from "../lib/form-trap"
 
 function assert(condition: boolean, message: string) {
@@ -74,6 +84,55 @@ const content = claimContent({
 assert(content.includes("Fixes: hours, diet tags"), "corrections are stored as text")
 assert(content.includes("Diet tags: vegan"), "known diet tags are stored")
 assert(!content.includes("made-up") && !content.includes("not-a-fix"), "unknown corrections are dropped")
+assert(!content.includes("Referral:"), "a claim without a ref stores no referral line")
+const referred = claimContent({
+  restaurantSlug: "dirt-candy",
+  name: "Ada",
+  role: "Owner",
+  email: "ada@example.com",
+  phone: "2125550100",
+  ref: "natoora",
+})
+assert(referred.includes("Referral: natoora"), "a valid ref is stored as a referral line")
+assert(!referred.includes("\u2014"), "referral content has no em dash")
+const email = claimEmailText({ restaurantName: "Dirt Candy", restaurantSlug: "dirt-candy", content: referred })
+assert(email.includes("Referral: natoora"), "the claim email shows the supplier ref")
+const plainEmail = claimEmailText({ restaurantName: "Dirt Candy", restaurantSlug: "dirt-candy", content })
+assert(!plainEmail.includes("Referral:"), "the claim email omits a referral line when there is no ref")
+for (const supplier of ["natoora", "grownyc-wholesale", "green-goods", "nyc-hospitality-alliance", "nysra-nyc", "future-supplier"]) {
+  assert(normalizeClaimRef(supplier) === supplier, "supplier slug is stored without an allowlist: " + supplier)
+  assert(claimContent({ restaurantSlug: "dirt-candy", name: "Ada", role: "Owner", email: "ada@example.com", phone: "2125550100", ref: supplier }).includes("Referral: " + supplier), "referral line for " + supplier)
+}
+assert(normalizeClaimRef(" natoora ") === "natoora", "a ref is trimmed")
+assert(normalizeClaimRef(" NATOORA ") === null, "uppercase after trim is dropped")
+assert(normalizeClaimRef("na toora") === null, "a ref with a space is dropped")
+assert(normalizeClaimRef("natoora!") === null, "a ref with a symbol is dropped")
+assert(normalizeClaimRef("-natoora") === null, "a ref must start with a letter or digit")
+assert(normalizeClaimRef("a".repeat(41)) === null, "a ref over 40 characters is dropped")
+assert(normalizeClaimRef("a".repeat(40)) === "a".repeat(40), "a 40 character ref is kept")
+assert(normalizeClaimRef("") === null, "an empty ref is dropped")
+assert(normalizeClaimRef(null) === null, "a missing ref is dropped")
+const visitedAt = 1_700_000_000_000
+const stored = encodeClaimRef("natoora", visitedAt)
+assert(stored !== null, "a valid ref encodes with a timestamp")
+const stillThere = resolveClaimRef({ storageRaw: stored, cookieRaw: "natoora", now: visitedAt + 60_000 })
+assert(stillThere.ref === "natoora" && stillThere.clear === false, "a stored ref survives leaving /claim and coming back")
+const replaced = encodeClaimRef("grownyc-wholesale", visitedAt + 5_000)
+const lastTouch = resolveClaimRef({ storageRaw: replaced, cookieRaw: "grownyc-wholesale", now: visitedAt + 6_000 })
+assert(lastTouch.ref === "grownyc-wholesale", "a later valid ref replaces the older one")
+const expired = resolveClaimRef({ storageRaw: stored, cookieRaw: "natoora", now: visitedAt + CLAIM_REF_MAX_AGE_MS })
+assert(expired.ref === null && expired.clear === true, "a ref expires after 90 days")
+const stillFresh = resolveClaimRef({ storageRaw: stored, cookieRaw: "natoora", now: visitedAt + CLAIM_REF_MAX_AGE_MS - 1 })
+assert(stillFresh.ref === "natoora" && stillFresh.clear === false, "a ref is kept until 90 days have passed")
+const cookieOnly = resolveClaimRef({ storageRaw: null, cookieRaw: "green-goods", now: visitedAt })
+assert(cookieOnly.ref === "green-goods" && cookieOnly.clear === false, "a cookie ref is used when storage was cleared")
+assert(resolveClaimRef({ storageRaw: null, cookieRaw: "GREEN", now: visitedAt }).ref === null, "an invalid cookie ref is ignored")
+const cookie = claimRefCookie("natoora")
+assert(cookie !== null && cookie.includes(`${CLAIM_REF_COOKIE}=natoora`), "the ref cookie stores the slug")
+assert(cookie !== null && cookie.includes(`Max-Age=${CLAIM_REF_MAX_AGE_SECONDS}`), "the ref cookie lasts 90 days")
+assert(cookie !== null && cookie.includes("SameSite=Lax") && cookie.includes("Path=/"), "the ref cookie is first-party Lax")
+assert(claimRefCookie("NATOORA") === null, "an invalid ref does not set a cookie")
+assert(claimRefCookie("na toora") === null, "a spaced ref does not set a cookie")
 const now = 1_700_000_000_000
 const filled = inspectClaimTrap({ honeypot: "http://spam", startedAt: "", now })
 assert(!filled.ok && filled.reason === "honeypot", "a filled honeypot trips before the timer")
@@ -121,8 +180,13 @@ assert(form.includes('autoComplete="off"'), "the claim honeypot keeps autocomple
 assert(form.includes('name="started_at"'), "the claim form renders the time trap")
 assert(!form.includes("company_website"), "the claim form does not use a company field name")
 assert(form.includes('data.ignored === true'), "the claim form treats ignored as its own state")
-assert(form.indexOf('data.ignored === true') < form.indexOf('data.accepted !== true'), "ignored returns before a real accept")
-assert(!form.includes("track("), "the claim form has no submit analytics event to fire on a honeypot")
+assert(form.indexOf('data.ignored === true') < form.indexOf('track("claim_submitted"'), "ignored returns before claim_submitted")
+assert(form.indexOf('data.accepted !== true') < form.indexOf('track("claim_submitted"'), "an unaccepted claim does not fire claim_submitted")
+assert(form.includes('track("claim_submitted"'), "an accepted claim fires claim_submitted")
+assert(form.includes('track("claim_ref_visit"'), "a claim page with a ref fires claim_ref_visit")
+assert(form.includes("persistClaimRef"), "a valid ref is stored in the browser")
+assert(form.includes("readClaimRef"), "the form reads a stored ref on submit")
+assert(form.includes("...(ref ? { ref } : {})"), "the form posts ref only when one is stored")
 assert(route.includes("CLAIM_HONEYPOT_FIELD"), "the claim route reads the renamed honeypot")
 assert(route.includes("started_at"), "the claim route reads the time trap")
 assert(route.includes('ignored: true'), "a claim honeypot returns ignored")
@@ -131,5 +195,14 @@ assert(route.includes("claimOutcomeLog"), "the claim route logs an outcome")
 assert(!route.includes("company_website"), "the claim route does not read a company field name")
 assert(form.includes("repairFormStartedAt"), "the claim form repairs the stamp before posting")
 assert(!route.includes("repairFormStartedAt"), "the claim route does not repair a missing stamp")
+assert(route.indexOf("inspectClaimTrap") < route.indexOf("normalizeClaimRef"), "the honeypot still runs before a ref is stored")
+assert(route.indexOf("allowNewsletterSignup") < route.indexOf("userSubmission.create"), "the rate limit still runs before a claim is stored")
+assert(route.includes("ref: fields.ref"), "the claim email receives the ref")
+assert(!route.includes("natoora") && !route.includes("grownyc"), "supplier slugs are not an allowlist in the route")
+const claimPage = readFileSync(new URL("../app/claim/page.tsx", import.meta.url), "utf8")
+assert(claimPage.includes("index: false"), "/claim stays noindex")
+assert(claimPage.includes("normalizeClaimRef"), "the claim page reads and checks ref")
+assert(claimPage.includes("claimRef={claimRef}"), "the claim page passes the ref into the form")
+assert(!claimPage.includes("\u2014"), "the claim page has no em dash")
 
 console.log("badge and claim tests passed")

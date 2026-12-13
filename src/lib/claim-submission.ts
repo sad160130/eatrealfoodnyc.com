@@ -1,3 +1,4 @@
+import { normalizeClaimRef } from "@/lib/claim-ref"
 import { inspectStartedAt } from "@/lib/form-trap"
 
 export const CLAIM_FIXES = ["hours", "photos", "address", "diet tags", "other"] as const
@@ -27,6 +28,7 @@ export interface ClaimFields {
   fixes?: string[]
   dietTags?: string[]
   notes?: string
+  ref?: string | null
 }
 
 export type ClaimError = "missing" | "too_long" | "email" | "phone"
@@ -90,7 +92,8 @@ export function claimContent(input: ClaimFields): string {
   const fixes = (input.fixes ?? []).filter((fix) => (CLAIM_FIXES as readonly string[]).includes(fix))
   const diets = (input.dietTags ?? []).filter((tag) => (CLAIM_DIET_TAGS as readonly string[]).includes(tag))
   const notes = (input.notes ?? "").trim().slice(0, 2000)
-  return [
+  const ref = normalizeClaimRef(input.ref)
+  const lines = [
     "Claim",
     `Name: ${input.name.trim()}`,
     `Role: ${input.role.trim()}`,
@@ -99,5 +102,7 @@ export function claimContent(input: ClaimFields): string {
     `Fixes: ${fixes.join(", ") || "none"}`,
     `Diet tags: ${diets.join(", ") || "none"}`,
     `Notes: ${notes || "none"}`,
-  ].join("\n")
+  ]
+  if (ref) lines.push(`Referral: ${ref}`)
+  return lines.join("\n")
 }

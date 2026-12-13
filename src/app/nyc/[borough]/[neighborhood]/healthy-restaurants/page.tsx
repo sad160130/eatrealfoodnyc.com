@@ -30,6 +30,8 @@ import { selectTopPicks, TOP_PICKS_EXPLAINER } from "@/lib/top-picks"
 import { buildHubItemList } from "@/lib/schema"
 import NewsletterSignup from "@/components/newsletter-signup"
 import NeighborhoodSponsorSlot from "@/components/neighborhood-sponsor-slot"
+import { ClaimListingCta } from "@/components/product-ctas"
+import { LIST_CLAIM_LABEL } from "@/lib/partner-entry"
 import { NeighborhoodGradeContext } from "@/components/inspection-context"
 import { HubRecord } from "@/components/hub-record"
 import { hubStamp } from "@/lib/hub-record"
@@ -242,6 +244,9 @@ export default async function NeighborhoodPage({
 
           <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
             {capsule}
+          </p>
+          <p className="mt-4 text-sm" style={{ maxWidth: "62ch" }}>
+            <ClaimListingCta source="neighborhood_hub">{LIST_CLAIM_LABEL}</ClaimListingCta>
           </p>
           <HostKitchenMention restaurants={restaurants} />
           <h2 className="h2-serif mt-8">How many Grade A restaurants are in {neighborhoodName}?</h2>

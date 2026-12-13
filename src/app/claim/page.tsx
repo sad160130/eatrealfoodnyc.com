@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db"
 import { pageMeta } from "@/lib/page-meta"
 import { buildPipeTitle } from "@/lib/seo-titles"
+import { normalizeClaimRef } from "@/lib/claim-ref"
 import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 import ClaimForm from "@/components/claim-form"
 
@@ -16,9 +17,10 @@ export const metadata = pageMeta({
 export default async function ClaimPage({
   searchParams,
 }: {
-  searchParams: Promise<{ r?: string }>
+  searchParams: Promise<{ r?: string; ref?: string }>
 }) {
-  const { r } = await searchParams
+  const { r, ref } = await searchParams
+  const claimRef = normalizeClaimRef(ref)
   const slug = r?.trim() ?? ""
   const match = slug
     ? await prisma.restaurant.findFirst({
@@ -40,7 +42,7 @@ export default async function ClaimPage({
         </div>
       </header>
       <div className="mx-auto max-w-3xl px-6 py-10">
-        <ClaimForm restaurantSlug={match?.slug ?? ""} restaurantName={match?.name ?? ""} />
+        <ClaimForm restaurantSlug={match?.slug ?? ""} restaurantName={match?.name ?? ""} claimRef={claimRef} />
       </div>
     </div>
   )
