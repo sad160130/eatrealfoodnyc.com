@@ -18,6 +18,7 @@ import { emailContentsCopy } from "@/lib/data-email-copy"
 import DataSampleForm from "@/components/data-sample-form"
 import FAQSchema from "@/components/faq-schema"
 import { DATA_PRODUCT, DOHMH_DATASET, NEIGHBORHOOD_INSPECTION_REPORT } from "@/config/data-product"
+import { dataHeroCopy } from "@/lib/data-hero"
 import { dataPageIndex } from "@/lib/data-pages"
 
 export const revalidate = 86400
@@ -86,6 +87,13 @@ export default async function DataProductPage({
   ])
   const newestInspectionLabel = newestInspectionAt ? formatLongDate(newestInspectionAt) : null
   const faqs = dataWeeklyFaqs()
+  const hero = dataHeroCopy({
+    pending,
+    highScore,
+    closed,
+    notInspected,
+    rowsAsOfLabel: newestInspectionLabel,
+  })
   const dataIntro = dataSectionIntro(stats)
   const emailBlock = emailContentsCopy({ pending, highScore, closed, notInspected, sampleLimit: DATA_SAMPLE_LIMIT })
 
@@ -102,7 +110,9 @@ export default async function DataProductPage({
       <header className="border-b" style={{ borderBottomColor: "var(--hairline)" }}>
         <div className="mx-auto max-w-3xl px-6 pb-8 pt-8 sm:pb-10 sm:pt-10">
           <p className="eyebrow">{DATA_PRODUCT.name}</p>
-          <h1 className="display-2 mt-3">The inspection changes before you hear about it.</h1>
+          <h1 className="display-2 mt-3">{hero.heading}</h1>
+          <p className="dek mt-4">{hero.subhead}</p>
+          <DataHeroCta label={hero.ctaLabel} />
           <div className="mt-4 space-y-4 text-base leading-relaxed" style={{ maxWidth: "65ch" }}>
             {dataIntro.map((paragraph) => (
               <p key={paragraph.slice(0, 40)}>{paragraph}</p>
@@ -160,7 +170,6 @@ export default async function DataProductPage({
               Thanks. Your neighborhood inspection report is confirmed. We will email the Excel file to the address you used at checkout.
             </p>
           ) : null}
-          <DataHeroCta />
           <DataProductCta />
           <section
             className="mt-8 border p-5"
@@ -342,7 +351,7 @@ function countLabel(count: number, singular: string, plural: string) {
 }
 
 function dataSectionIntro(stats: Awaited<ReturnType<typeof getSiteStats>>): string[] {
-  const opening = "This is the data section of Eat Real Food NYC. The reports linked from this page are dated extracts of NYC Department of Health and Mental Hygiene inspections, matched to the published directory. The Monday email on this page is a separate product that uses the same inspection file."
+  const opening = "The reports linked from this page are dated extracts of NYC Department of Health and Mental Hygiene inspections, matched to the published directory. The Monday email on this page is a separate product that uses the same inspection file."
   if (stats.source !== "live") {
     return [
       opening,

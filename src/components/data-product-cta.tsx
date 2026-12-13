@@ -11,7 +11,7 @@ function trackCta(plan: "monthly" | "yearly" | "waitlist") {
   track("data_cta_click", { plan })
 }
 
-export function DataHeroCta() {
+export function DataHeroCta({ label }: { label: string }) {
   return (
     <a
       href="#free-sample"
@@ -24,7 +24,7 @@ export function DataHeroCta() {
       }}
       className="mt-6 inline-flex h-11 w-full items-center justify-center rounded-md bg-forest px-5 text-sm font-semibold text-cream focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jade sm:w-auto"
     >
-      Email me 10 free rows
+      {label}
     </a>
   )
 }
