@@ -59,7 +59,7 @@ export default function RestaurantCard({ restaurant, priority = false, displayNa
   const tags = parseDietaryTags(restaurant.dietary_tags).slice(0, 3)
   const restaurantUrl = `/restaurants/${restaurant.slug}`
   const locationLabel = [restaurant.neighborhood, restaurant.borough].filter(Boolean).join(" · ")
-  const cardLabel = `${name} — healthy restaurant${locationLabel ? ` in ${locationLabel}` : " in New York City"}`
+  const cardLabel = `${name}: healthy restaurant${locationLabel ? ` in ${locationLabel}` : " in New York City"}`
   const correction = inspectionCorrectionFor(restaurant.slug)
   const gradeView = correction?.notYetInspected
     ? notYetInspectedPresentation(name, correction.camis)
@@ -100,7 +100,7 @@ export default function RestaurantCard({ restaurant, priority = false, displayNa
           ) : (
             <div
               role="img"
-              aria-label={`${name} — no photo available`}
+              aria-label={`${name}: no photo available`}
               className="flex h-full w-full items-center justify-center bg-gradient-to-br from-forest to-jade"
             >
               <span

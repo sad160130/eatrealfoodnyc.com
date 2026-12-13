@@ -74,7 +74,7 @@ export default function SocialLinks({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Follow Eat Real Food NYC on ${profile.name}`}
-          title={`${profile.name} — ${profile.handle}`}
+          title={`${profile.name}: ${profile.handle}`}
           className={`group flex items-center gap-2 transition-colors duration-200 ${iconBase} ${profile.hoverColor}`}
         >
           <span className="flex-shrink-0 transition-transform duration-200 group-hover:scale-110">

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { createElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
-import NeighborhoodScorecard from "../components/neighborhood-scorecard"
+import NeighborhoodScorecard, { LocalInspectionFacts } from "../components/neighborhood-scorecard"
 import {
   MIN_GRADED_LISTINGS_FOR_RATE_LEADER,
   buildNeighborhoodScorecard,
@@ -123,6 +123,8 @@ const html = renderToStaticMarkup(
     borough: "Brooklyn",
     scorecard,
     validHubSlugs: ["brooklyn/williamsburg", "brooklyn/park-slope"],
+    inspected: 60,
+    dataDate: "November 30, 2026",
   })
 )
 
@@ -150,6 +152,49 @@ assert.match(html, /href="\/healthy-restaurants\/vegan"/)
 assert.doesNotMatch(html, /href="\/nyc\/brooklyn\/bushwick\/healthy-restaurants"/)
 assert.match(html, new RegExp(`${scorecard.gradeA} of ${scorecard.graded}`))
 assert.match(html, /of listings with an A, B, or C|of A, B, or C/)
+assert.match(html, /Published listings/)
+assert.match(html, /Grade B/)
+assert.match(html, /Grade C/)
+assert.match(html, />60</)
+assert.match(html, /November 30, 2026/)
+assert.equal(html.includes("\u2014"), false)
+assert.equal(html.includes(" " + "-".repeat(2) + " "), false)
+
+const facts = renderToStaticMarkup(
+  createElement(LocalInspectionFacts, {
+    place: "Hell's Kitchen",
+    published: 40,
+    gradeA: 30,
+    gradeB: 6,
+    gradeC: 4,
+    graded: 40,
+    inspected: 38,
+    dataDate: "December 8, 2026",
+  })
+)
+assert.match(facts, /quick-facts-hell-s-kitchen/)
+assert.match(facts, /quick facts/)
+assert.match(facts, /75% of 40 graded/)
+assert.match(facts, /December 8, 2026/)
+assert.match(facts, /38/)
+assert.equal(facts.includes("\u2014"), false)
+
+const ungradedFacts = renderToStaticMarkup(
+  createElement(LocalInspectionFacts, {
+    place: "Example",
+    published: 2,
+    gradeA: 0,
+    gradeB: 0,
+    gradeC: 0,
+    graded: 0,
+    inspected: null,
+    dataDate: null,
+  })
+)
+assert.match(ungradedFacts, /No graded listings/)
+assert.doesNotMatch(ungradedFacts, /% of/)
+assert.doesNotMatch(ungradedFacts, /Newest inspection/)
+assert.doesNotMatch(ungradedFacts, /Inspected/)
 
 const empty = renderToStaticMarkup(
   createElement(NeighborhoodScorecard, {

@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/db"
@@ -6,6 +7,9 @@ import { neighborhoodIndexPath, pageCount, resolveNeighborhood, loadNeighborhood
 import { hubStamp } from "@/lib/hub-record"
 import { fitTitle } from "@/lib/seo-titles"
 import NeighborhoodRestaurantList from "@/components/neighborhood-restaurant-list"
+import { LocalInspectionFacts } from "@/components/neighborhood-scorecard"
+import { getNearbyNeighborhoodLinks, type NearbyNeighborhoodLink } from "@/lib/nearby-neighborhoods"
+import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
 
 export const revalidate = 86400
@@ -52,6 +56,11 @@ export default async function NeighborhoodRestaurantsPage({
   const total = roster.length
   if (total === 0) notFound()
   const grade = (letter: string) => roster.filter((row) => row.inspection_grade === letter).length
+  const gradeA = grade("A")
+  const gradeB = grade("B")
+  const gradeC = grade("C")
+  const updated = hubStamp(roster)
+  const nearby = await getNearbyNeighborhoodLinks(resolved.boroughName, resolved.neighborhoodName)
   const pageRows = roster.slice(0, RESTAURANT_INDEX_PAGE_SIZE)
   return (
     <NeighborhoodRestaurantList
@@ -61,11 +70,44 @@ export default async function NeighborhoodRestaurantsPage({
       page={1}
       pages={pageCount(total)}
       total={total}
-      gradeA={grade("A")}
-      gradeB={grade("B")}
-      gradeC={grade("C")}
-      updated={hubStamp(roster)}
+      gradeA={gradeA}
+      gradeB={gradeB}
+      gradeC={gradeC}
+      updated={updated}
       listings={pageRows.map((row) => ({ name: row.name, grade: row.inspection_grade }))}
+      afterRecord={
+        <>
+          <LocalInspectionFacts
+            place={resolved.neighborhoodName}
+            published={total}
+            gradeA={gradeA}
+            gradeB={gradeB}
+            gradeC={gradeC}
+            graded={gradeA + gradeB + gradeC}
+            inspected={roster.filter((row) => parseInspectionDate(row.inspection_date) != null).length}
+            dataDate={updated ? formatLongDate(updated) : null}
+          />
+          <NearbyNeighborhoods links={nearby} />
+        </>
+      }
     />
+  )
+}
+
+function NearbyNeighborhoods({ links }: { links: NearbyNeighborhoodLink[] }) {
+  if (links.length === 0) return null
+  return (
+    <section className="mt-10" aria-labelledby="nearby-neighborhoods">
+      <h2 id="nearby-neighborhoods" className="h2-serif">Nearby neighborhoods</h2>
+      <ul className="mt-4 flex flex-col gap-2">
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

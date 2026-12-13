@@ -83,7 +83,7 @@ export default function Header({ diets }: { diets: DietLink[] }) {
         {/* The placard IS the brand. A small jade-letter placard followed by a
             Georgia wordmark and an NYC eyebrow. Carries the design signature
             from the homepage cards into the global chrome. */}
-        <Link href="/" className="flex items-center gap-2.5" aria-label="Eat Real Food NYC — home">
+        <Link href="/" className="flex items-center gap-2.5" aria-label="Eat Real Food NYC: home">
           <span
             aria-hidden="true"
             className="plaque"

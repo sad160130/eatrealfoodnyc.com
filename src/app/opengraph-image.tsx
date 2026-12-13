@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og"
 
 export const runtime = "edge"
-export const alt = "Eat Real Food NYC — Healthy Restaurant Directory"
+export const alt = "Eat Real Food NYC: Healthy Restaurant Directory"
 export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 

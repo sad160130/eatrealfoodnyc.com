@@ -38,6 +38,9 @@ import { displayListingName } from "@/lib/listing-display-name"
 import JacksonHeightsSouthAsian from "@/components/jackson-heights-south-asian"
 import { jacksonHeightsFaqs } from "@/data/jackson-heights-south-asian"
 import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
+import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
+import { LocalInspectionFacts } from "@/components/neighborhood-scorecard"
+import { getNearbyNeighborhoodLinks, type NearbyNeighborhoodLink } from "@/lib/nearby-neighborhoods"
 
 export async function generateStaticParams() {
   const results = await prisma.restaurant.groupBy({
@@ -160,6 +163,12 @@ export default async function NeighborhoodPage({
   if (restaurants.length < NEIGHBORHOOD_HUB_MIN_RESTAURANTS) notFound()
 
   const gradedCount = restaurants.filter((row) => row.inspection_grade === "A" || row.inspection_grade === "B" || row.inspection_grade === "C").length
+  const factsGradeA = restaurants.filter((row) => isCurrentGradeA(row)).length
+  const factsGradeB = restaurants.filter((row) => row.inspection_grade === "B").length
+  const factsGradeC = restaurants.filter((row) => row.inspection_grade === "C").length
+  const listingUpdated = hubStamp(restaurants)
+  const inspectedCount = restaurants.filter((row) => parseInspectionDate(row.inspection_date) != null).length
+  const nearby = await getNearbyNeighborhoodLinks(boroughName, neighborhoodName)
   const taggedCount = restaurants.filter((row) => row.dietary_tags?.trim()).length
   const capsule = neighborhoodCapsule({
     neighborhood: neighborhoodName,
@@ -224,9 +233,9 @@ export default async function NeighborhoodPage({
             place={`${neighborhoodName}, ${boroughName}`}
             urlPath={`/nyc/${boroughSlug}/${neighborhoodSlug}/healthy-restaurants`}
             total={restaurants.length}
-            gradeA={restaurants.filter((row) => isCurrentGradeA(row)).length}
-            gradeB={restaurants.filter((row) => row.inspection_grade === "B").length}
-            gradeC={restaurants.filter((row) => row.inspection_grade === "C").length}
+            gradeA={factsGradeA}
+            gradeB={factsGradeB}
+            gradeC={factsGradeC}
             updated={hubStamp(restaurants)}
             mode="all"
           />
@@ -239,7 +248,7 @@ export default async function NeighborhoodPage({
           <p className="mt-3 text-base leading-relaxed" style={{ maxWidth: "62ch" }}>
             {gradedCount === 0
               ? `None of the ${restaurants.length.toLocaleString("en-US")} published restaurants in ${neighborhoodName} has a matched NYC DOHMH letter grade.`
-              : `${restaurants.filter((row) => isCurrentGradeA(row)).length.toLocaleString("en-US")} of ${gradedCount.toLocaleString("en-US")} graded restaurants in ${neighborhoodName} hold Grade A. The share is among graded listings, not every published row.`}
+              : `${factsGradeA.toLocaleString("en-US")} of ${gradedCount.toLocaleString("en-US")} graded restaurants in ${neighborhoodName} hold Grade A. The share is among graded listings, not every published row.`}
           </p>
           <p className="mt-3 text-base leading-relaxed" style={{ maxWidth: "62ch" }}>
             The citywide list is{" "}
@@ -292,12 +301,24 @@ export default async function NeighborhoodPage({
             </span>
           </div>
 
+          <LocalInspectionFacts
+            place={neighborhoodName}
+            published={restaurants.length}
+            gradeA={factsGradeA}
+            gradeB={factsGradeB}
+            gradeC={factsGradeC}
+            graded={gradedCount}
+            inspected={inspectedCount}
+            dataDate={listingUpdated ? formatLongDate(listingUpdated) : null}
+          />
+          <NearbyNeighborhoods links={nearby} />
+
           {boroughSlug === "queens" && neighborhoodSlug === "jackson-heights" ? (
             <JacksonHeightsSouthAsian
               restaurants={restaurants.map((row) => ({ name: row.name, slug: row.slug, type: row.type }))}
               published={restaurants.length}
               graded={gradedCount}
-              gradeA={restaurants.filter((row) => isCurrentGradeA(row)).length}
+              gradeA={factsGradeA}
             />
           ) : null}
 
@@ -532,11 +553,11 @@ export default async function NeighborhoodPage({
           ...(boroughSlug === "queens" && neighborhoodSlug === "jackson-heights"
             ? jacksonHeightsFaqs({
                 graded: gradedCount,
-                gradeA: restaurants.filter((row) => isCurrentGradeA(row)).length,
+                gradeA: factsGradeA,
               })
             : []),
         ].filter((faq) => faq.answer)}
-        heading={`Healthy Restaurants in ${neighborhoodName} — FAQ`}
+        heading={`Healthy Restaurants in ${neighborhoodName}: FAQ`}
         subheading={`Common questions about dining in ${neighborhoodName}, ${boroughName}.`}
       />
       <div className="border-t px-6 py-16" style={{ borderTopColor: "var(--hairline)", backgroundColor: "var(--color-cream)" }}>
@@ -545,6 +566,24 @@ export default async function NeighborhoodPage({
         </div>
       </div>
     </>
+  )
+}
+
+function NearbyNeighborhoods({ links }: { links: NearbyNeighborhoodLink[] }) {
+  if (links.length === 0) return null
+  return (
+    <section className="mt-10" aria-labelledby="nearby-neighborhoods">
+      <h2 id="nearby-neighborhoods" className="h2-serif">Nearby neighborhoods</h2>
+      <ul className="mt-4 flex flex-col gap-2">
+        {links.map((link) => (
+          <li key={link.href}>
+            <Link href={link.href} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 

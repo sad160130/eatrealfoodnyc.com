@@ -94,7 +94,7 @@ export default async function AboutThisData({
                   <strong className="text-gray-700">
                     {dietaryCount.toLocaleString()} carry the {dietaryTag} tag
                   </strong>{" "}
-                  — applied only when a restaurant genuinely specialises in this dietary style.{" "}
+                  , applied only when a restaurant genuinely specialises in this dietary style.{" "}
                 </>
               ) : null}
               Health inspection data sourced from the{" "}
@@ -174,7 +174,7 @@ export default async function AboutThisData({
               <p>
                 <strong className="text-gray-700">Dietary tags:</strong> Applied conservatively
                 using AI-assisted classification reviewed editorially. We only tag a restaurant when
-                it genuinely specialises in that dietary style — not because it might theoretically
+                it genuinely specialises in that dietary style, not because it might theoretically
                 have one qualifying item. Tag coverage:{" "}
                 <strong className="text-gray-700">{tagCoverage}%</strong> of published listings carry at least one tag. Generic
                 restaurants correctly have no tags.
@@ -239,7 +239,7 @@ export default async function AboutThisData({
       icon: "📍",
       url: "https://data.cityofnewyork.us/City-Government/2020-Neighborhood-Tabulation-Areas-NTAs-/9nt8-h7nd",
       what: "Current NYC Open Data neighborhood boundary polygons for the 2020 Neighborhood Tabulation Areas.",
-      how: "Point-in-polygon algorithm assigns each restaurant's coordinates to the correct NTA boundary — giving us the official NYC neighborhood name and borough.",
+      how: "Point-in-polygon algorithm assigns each restaurant's coordinates to the correct NTA boundary, giving us the official NYC neighborhood name and borough.",
       coverage: `100% of published restaurants have a verified borough and neighborhood (${live.neighborhoods} unique neighborhoods covered).`,
     },
     {
@@ -247,7 +247,7 @@ export default async function AboutThisData({
       icon: "🏷️",
       url: null as string | null,
       what: "Dietary tags across 12 categories: vegan, vegetarian, halal, kosher, gluten-free, dairy-free, keto, paleo, whole-foods, low-calorie, raw-food, nut-free.",
-      how: "We use Claude (Anthropic) to classify restaurants based on name, type, and description — conservatively. We only tag when a restaurant genuinely specialises in a dietary style.",
+      how: "We use Claude (Anthropic) to classify restaurants based on name, type, and description, conservatively. We only tag when a restaurant genuinely specialises in a dietary style.",
       coverage: `${tagCoverage}% of our directory has dietary tags. Generic restaurants correctly have no tags.`,
     },
   ]

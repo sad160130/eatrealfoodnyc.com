@@ -11,8 +11,8 @@ assert.match(inspectionHistoryNote(1) ?? "", /only inspection date/)
 assert.equal(presentGrade("C").shortLabel, "Grade C")
 assert.equal(presentGrade("Z").shortLabel, "Grade Pending")
 assert.equal(presentGrade("P").shortLabel, "Grade Pending")
-assert.equal(presentGrade("N").shortLabel, "Grade Pending — not yet graded")
-assert.equal(presentGrade(null).shortLabel, "Grade Pending — not yet graded")
+assert.equal(presentGrade("N").shortLabel, "Grade Pending, not yet graded")
+assert.equal(presentGrade(null).shortLabel, "Grade Pending, not yet graded")
 assert.equal(presentGrade("N").title, "Not Yet Graded")
 
 const pulled = latestViolationLines([

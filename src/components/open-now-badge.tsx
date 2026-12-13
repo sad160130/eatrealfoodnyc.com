@@ -23,7 +23,7 @@ export default function OpenNowBadge({
 
   if (isOpen) {
     const ariaLabel = closingTime
-      ? `Open now — closes at ${closingTime}`
+      ? `Open now, closes at ${closingTime}`
       : "Open now"
     return (
       <span
