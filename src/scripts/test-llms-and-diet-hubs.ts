@@ -99,6 +99,10 @@ assert.match(dataWeeklyFaqs().map((faq) => faq.answer).join(" "), /partner@eatre
 assert.match(partnerFaqs().map((faq) => faq.answer).join(" "), /\$49\/mo/)
 assert.match(partnerFaqs().map((faq) => faq.answer).join(" "), /\$149\/mo/)
 assert.match(partnerFaqs().map((faq) => faq.answer).join(" "), /\$299\/mo/)
+assert.match(partnerFaqs().map((faq) => faq.answer).join(" "), /\$249\/mo/)
+assert.match(partnerFaqs().map((faq) => faq.answer).join(" "), /\$449\/mo/)
+assert.equal(partnerFaqs().some((faq) => faq.question === "What is the first-10 offer?"), true)
+assert.doesNotMatch(partnerFaqs().map((faq) => `${faq.question} ${faq.answer}`).join("\n"), /\u2014/)
 assert.match(homeFaqs().map((faq) => faq.answer).join(" "), /0–13/)
 
 const bare = buildLlmsTxt({

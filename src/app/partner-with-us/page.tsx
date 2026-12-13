@@ -8,8 +8,8 @@ import { partnerFaqs, PARTNER_TITLE } from "@/lib/money-pages"
 import FAQSchema from "@/components/faq-schema"
 import { PARTNER_INQUIRY_EMAIL, PARTNER_INQUIRY_PATH } from "@/config/contact"
 import PartnerLabel from "@/components/partner-label"
-import PartnerTierCards, { PartnerInquiryCards } from "@/components/partner-tier-cards"
-import { partnerTierPriceSentence } from "@/config/partner-tiers"
+import PartnerTierCards, { FirstTenOffer, GroupAgencyPlanCards, PartnerInquiryCards } from "@/components/partner-tier-cards"
+import { groupAndAgencyPriceSentence, partnerTierPriceSentence } from "@/config/partner-tiers"
 import { ClaimListingCta } from "@/components/product-ctas"
 import { PartnerCta } from "@/components/tracked-external-link"
 import { PartnerPurchaseNotice, PartnerReferralLine } from "@/components/partner-query-notes"
@@ -71,7 +71,7 @@ const FAQ = [
   },
   {
     q: "Can I cancel?",
-    a: "Yes. Partner Listings are month to month and billed from day one. There is no free first month. Exclusive page sponsorships may have a minimum term. Cancel before the next bill and the label comes off when the paid period ends.",
+    a: "Yes. Partner Listings are month to month and billed from day one. There is no free first month. Exclusive page sponsorships may have a minimum term. Cancel before the next bill and the label comes off when the paid period ends. The first 10 paying accounts can also ask for a refund of their first month within 30 days.",
   },
   {
     q: "What if you decline or end the partnership?",
@@ -156,7 +156,7 @@ export default async function PartnerWithUsPage() {
             </li>
             <li>
               <span className="font-semibold text-forest">When it starts: </span>
-              After we confirm eligibility and you send photos and a short description, the aim is a few business days, not a long creative process. Partner listings are month to month and billed from day one. There is no free first month. Cancel before the next bill and the label comes off when the paid period ends. Exclusive page sponsorships may have a minimum term.
+              After we confirm eligibility and you send photos and a short description, the aim is a few business days, not a long creative process. Partner listings are month to month and billed from day one. There is no free first month. For the first 10 paying accounts, the first month is refundable on request (see <Link href="#first-10-paying-accounts" className="font-semibold text-jade hover:text-forest">First 10 paying accounts</Link>). Cancel before the next bill and the label comes off when the paid period ends. Exclusive page sponsorships may have a minimum term.
             </li>
             <li>
               <span className="font-semibold text-forest">Who sees it: </span>
@@ -283,7 +283,7 @@ export default async function PartnerWithUsPage() {
           </h2>
           <div className="mb-6 rounded-2xl border border-gray-100 bg-white p-8 shadow-sm">
             <p className="text-base leading-relaxed text-gray-700">
-              {`Three paid tiers are for sale. ${partnerTierPriceSentence()}. Payment never changes an official grade, a Health Score, a dietary tag, or a ranking. Listing in the directory stays free.`}
+              {`Three single-listing tiers are for sale. ${partnerTierPriceSentence()}. ${groupAndAgencyPriceSentence()}. Payment never changes an official grade, a Health Score, a dietary tag, or a ranking. Listing in the directory stays free.`}
             </p>
             <p className="mt-4 text-base leading-relaxed text-gray-700">
               On a diner-facing page the words are Partner or Sponsored. Featured and Spotlight are the names of these paid products. They are not an editorial pick. The{" "}
@@ -296,9 +296,31 @@ export default async function PartnerWithUsPage() {
           <Suspense fallback={null}>
             <PartnerReferralLine neighborhoods={neighborhoodNames} />
           </Suspense>
+          <FirstTenOffer />
           <PartnerTierCards />
           <p className="mt-6 text-sm leading-relaxed text-gray-700">
-            Each paid button opens Stripe checkout in this tab. After payment, Stripe brings you back here. Questions still go to {PARTNER_INQUIRY_EMAIL}.
+            Each of these three buttons opens Stripe checkout in this tab. After payment, Stripe brings you back here. Questions still go to {PARTNER_INQUIRY_EMAIL}.
+          </p>
+        </section>
+
+        <section id="group-and-agency" className="mb-16 scroll-mt-24">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-sage">For groups and agencies</p>
+          <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+            Group Pack and agency plans
+          </h2>
+          <div className="mb-6 rounded-2xl border border-gray-100 bg-white p-8 shadow-sm">
+            <p className="text-base leading-relaxed text-gray-700">
+              Own several restaurants, or manage listings for clients? These plans put a labeled Partner placement on each location. Paid placement is separate from health grades. Paying never changes a grade, a score, a dietary tag or an organic ranking.
+            </p>
+          </div>
+          <GroupAgencyPlanCards />
+          <p className="mt-6 text-sm leading-relaxed text-gray-700">
+            Paid placement is separate from DOHMH inspection grades. We never sell, change or hide an official grade, and every paid placement carries a Partner or Sponsored label.
+          </p>
+          <p className="mt-4 text-sm leading-relaxed text-gray-700">
+            <Link href="/agency-terms" className="font-semibold text-jade hover:text-forest">
+              Agency terms
+            </Link>
           </p>
         </section>
 
@@ -387,6 +409,10 @@ export default async function PartnerWithUsPage() {
             </PartnerCta>
           </div>
           <p className="mt-6 text-sm text-white/50">
+            <Link href="/agency-terms" className="underline decoration-white/30 underline-offset-4 hover:text-white">
+              Agency terms
+            </Link>
+            <span className="mx-2">·</span>
             <Link href="/about/editorial-standards#editorial-partnership-policy" className="underline decoration-white/30 underline-offset-4 hover:text-white">
               Read the Editorial &amp; Partnership Policy
             </Link>

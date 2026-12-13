@@ -4,16 +4,20 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { computeHealthScore } from "../lib/utils"
 import NeighborhoodSponsorSlot from "../components/neighborhood-sponsor-slot"
 import ClaimListing from "../components/claim-listing"
-import PartnerTierCards from "../components/partner-tier-cards"
+import PartnerTierCards, { GroupAgencyPlanCards } from "../components/partner-tier-cards"
 import {
   ORGANIC_SORT_KEYS,
   organicRankKey,
   partnerLinkRel,
 } from "../lib/partner-status"
 import {
+  FIRST_TEN_FAQ,
+  GROUP_AND_AGENCY_PLANS,
   PARTNER_INQUIRY_OFFERS,
   PARTNER_TIERS,
+  groupPlanFinePrint,
   partnerInquiryHref,
+  partnerTierCta,
   partnerTierHref,
   partnerTierPrice,
 } from "../config/partner-tiers"
@@ -279,6 +283,50 @@ const tierHtml = renderToStaticMarkup(createElement(PartnerTierCards))
 assert(tierHtml.includes('id="featured"'), "featured card anchor")
 assert(tierHtml.includes('id="spotlight"'), "spotlight card anchor")
 assert(tierHtml.includes('id="neighborhood-sponsor"'), "neighborhood sponsor card anchor")
+assert(!tierHtml.includes("group-pack"), "single-listing cards stay the original three")
+
+assert(GROUP_AND_AGENCY_PLANS.map((plan) => plan.id).join("|") === "group-pack-6|group-pack-12|agency", "group and agency ids")
+assert(partnerTierPrice(GROUP_AND_AGENCY_PLANS[0]) === "$249/month", "group pack 6 price is one text string")
+assert(partnerTierPrice(GROUP_AND_AGENCY_PLANS[1]) === "$449/month", "group pack 12 price is one text string")
+assert(partnerTierPrice(GROUP_AND_AGENCY_PLANS[2]) === "$49/month per client listing", "agency price is one text string")
+assert(GROUP_AND_AGENCY_PLANS.every((plan) => plan.stripePaymentLink === null), "new plans wait for payment links")
+assert(GROUP_AND_AGENCY_PLANS[2].priceMonthlyUsd === PARTNER_TIERS[0].priceMonthlyUsd, "agency price matches Featured, no discount")
+for (const plan of GROUP_AND_AGENCY_PLANS) {
+  assert(partnerTierHref(plan).startsWith("mailto:partner@eatrealfoodnyc.com?subject="), "null payment link falls back to the partner inbox: " + plan.id)
+  assert(partnerTierCta(plan) === `Request ${plan.name}`, "null payment link asks instead of opening checkout: " + plan.id)
+  assert(!groupPlanFinePrint(plan).includes("Opens a Stripe Payment Link"), "null link does not claim a Stripe checkout")
+  assert(groupPlanFinePrint(plan).includes("Month to month."), "group cards say month to month")
+  assert(groupPlanFinePrint(plan).includes("first 10 paying accounts"), "group cards repeat the first-10 note")
+  const copy = [plan.name, plan.summary, ...plan.includes, groupPlanFinePrint(plan)].join(" ")
+  assert(!copy.includes("\u2014"), "group plan copy has no em dash: " + plan.id)
+}
+const linked = { ...GROUP_AND_AGENCY_PLANS[0], stripePaymentLink: "https://buy.stripe.com/example" }
+assert(partnerTierCta(linked) === "Continue to payment for Group Pack (6 locations)", "payment button label is ready for the Stripe link")
+assert(groupPlanFinePrint(linked).startsWith("Opens a Stripe Payment Link."), "fine print names Stripe once the link exists")
+
+const groupHtml = renderToStaticMarkup(createElement(GroupAgencyPlanCards))
+assert(groupHtml.includes(">$249/month<"), "group pack 6 price is one text node")
+assert(groupHtml.includes(">$449/month<"), "group pack 12 price is one text node")
+assert(groupHtml.includes(">$49/month per client listing<"), "agency price is one text node")
+assert(groupHtml.includes('href="/agency-terms"'), "agency card links to agency terms")
+assert(groupHtml.includes("mailto:partner@eatrealfoodnyc.com"), "group cards use the inquiry fallback")
+assert(!groupHtml.includes("buy.stripe.com"), "group cards do not point at a missing Stripe link")
+assert(!groupHtml.includes("\u2014"), "group card html has no em dash")
+assert(groupHtml.includes(FIRST_TEN_FAQ.answer) === false, "card small print is the short note, not the full FAQ")
+
+const partnerPage = sourceFile("../app/partner-with-us/page.tsx")
+assert(partnerPage.includes("For the first 10 paying accounts, the first month is refundable on request"), "when it starts names the refund")
+assert(partnerPage.includes("The first 10 paying accounts can also ask for a refund of their first month within 30 days."), "cancel answer names the refund")
+assert(partnerPage.includes('href="/agency-terms"'), "partner page links to agency terms")
+assert(!partnerPage.includes("PAYMENT_LINK_"), "partner page has no payment-link placeholder")
+const agencyPage = sourceFile("../app/agency-terms/page.tsx")
+assert(agencyPage.includes('path: "/agency-terms"'), "agency terms sets a canonical path")
+assert(!agencyPage.includes("noindex"), "agency terms is indexable")
+assert(agencyPage.includes("We confirm the payout method by email when you join."), "payout method is not invented")
+assert(!agencyPage.includes("\u2014"), "agency terms source has no em dash")
+assert(!agencyPage.includes("PAYMENT_LINK_"), "agency terms has no payment-link placeholder")
+const sitemap = sourceFile("../app/sitemap.ts")
+assert(sitemap.includes('"/agency-terms": "2026-12-13"'), "agency terms is a static sitemap entry")
 
 if (process.exitCode) {
   console.error("\nPartner-status tests failed")

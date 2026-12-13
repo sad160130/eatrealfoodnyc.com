@@ -23,6 +23,7 @@ const COMPANY = [
   { label: "Own a restaurant? Get featured", href: "/partner-with-us" },
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
+  { label: "Agency terms", href: "/agency-terms" },
 ]
 
 const TOOLS = [
@@ -247,6 +248,8 @@ export default async function Footer() {
             <Link href="/privacy" style={{ color: "rgba(248, 246, 241, 0.55)" }}>Privacy</Link>
             <span className="mx-2" style={{ color: "rgba(248, 246, 241, 0.25)" }}>·</span>
             <Link href="/terms" style={{ color: "rgba(248, 246, 241, 0.55)" }}>Terms</Link>
+            <span className="mx-2" style={{ color: "rgba(248, 246, 241, 0.25)" }}>·</span>
+            <Link href="/agency-terms" style={{ color: "rgba(248, 246, 241, 0.55)" }}>Agency terms</Link>
           </p>
           <p
             style={{
