@@ -9,7 +9,7 @@ import FAQSchema from "@/components/faq-schema"
 import { PARTNER_INQUIRY_EMAIL, PARTNER_INQUIRY_PATH } from "@/config/contact"
 import PartnerLabel from "@/components/partner-label"
 import PartnerTierCards, { FirstTenOffer, GroupAgencyPlanCards, PartnerInquiryCards } from "@/components/partner-tier-cards"
-import { groupAndAgencyPriceSentence, groupPackSavingsNote, PARTNER_CANCEL_SENTENCE, partnerTierPriceSentence } from "@/config/partner-tiers"
+import { groupAndAgencyPriceSentence, groupPackSavingsNote, PARTNER_CANCEL_SENTENCE, partnerTierPriceSentence, SPOTLIGHT_INQUIRY_LINE } from "@/config/partner-tiers"
 import { ClaimListingCta } from "@/components/product-ctas"
 import { PartnerCta } from "@/components/tracked-external-link"
 import { PartnerPurchaseNotice, PartnerReferralLine } from "@/components/partner-query-notes"
@@ -283,7 +283,7 @@ export default async function PartnerWithUsPage() {
           </h2>
           <div className="mb-6 rounded-2xl border border-gray-100 bg-white p-8 shadow-sm">
             <p className="text-base leading-relaxed text-gray-700">
-              {`Three single-listing tiers are for sale. ${partnerTierPriceSentence()}. ${groupAndAgencyPriceSentence()}. Payment never changes an official grade, a Health Score, a dietary tag, or a ranking. Listing in the directory stays free.`}
+              {`Featured and Neighborhood Sponsor are for sale. ${SPOTLIGHT_INQUIRY_LINE} ${partnerTierPriceSentence()}. ${groupAndAgencyPriceSentence()}. Payment never changes an official grade, a Health Score, a dietary tag, or a ranking. Listing in the directory stays free.`}
             </p>
             <p className="mt-4 text-base leading-relaxed text-gray-700">
               On a diner-facing page the words are Partner or Sponsored. Featured and Spotlight are the names of these paid products. They are not an editorial pick. The{" "}
@@ -299,7 +299,7 @@ export default async function PartnerWithUsPage() {
           <FirstTenOffer />
           <PartnerTierCards />
           <p className="mt-6 text-sm leading-relaxed text-gray-700">
-            Each of these three buttons opens Stripe checkout in this tab. After payment, Stripe brings you back here. Questions still go to {PARTNER_INQUIRY_EMAIL}.
+            Featured and Neighborhood Sponsor open Stripe checkout in this tab. Spotlight opens an email. After a Stripe payment, Stripe brings you back here. Questions still go to {PARTNER_INQUIRY_EMAIL}.
           </p>
         </section>
 

@@ -17,6 +17,7 @@ import {
   PARTNER_INQUIRY_OFFERS,
   PARTNER_PURCHASE_SUCCESS,
   PARTNER_TIERS,
+  SPOTLIGHT_INQUIRY_LINE,
   groupPackSavingsNote,
   groupPlanFinePrint,
   partnerInquiryHref,
@@ -153,10 +154,17 @@ assert(partnerTierPrice(PARTNER_TIERS[2]) === "$299/month", "Neighborhood Sponso
 assert(PARTNER_TIERS.map((tier) => tier.name).join("|") === "Featured|Spotlight|Neighborhood Sponsor", "tier names")
 assert(
   partnerTierHref(PARTNER_TIERS[0]) === "https://buy.stripe.com/4gM4gzgNt7Is3cab9HcV200" &&
-    partnerTierHref(PARTNER_TIERS[1]) === "https://buy.stripe.com/14A28r40H8Mw7sqelTcV201" &&
     partnerTierHref(PARTNER_TIERS[2]) === "https://buy.stripe.com/dRmdR9gNtfaUcMKfpXcV202",
-  "Stripe Payment Links are unchanged"
+  "Featured and Neighborhood Sponsor Stripe Payment Links are unchanged"
 )
+assert(PARTNER_TIERS[1].stripePaymentLink === null, "Spotlight has no Stripe Payment Link on the page")
+assert(
+  partnerTierHref(PARTNER_TIERS[1]) === "mailto:partner@eatrealfoodnyc.com?subject=Spotlight%20partnership",
+  "Spotlight opens the partner inbox"
+)
+assert(partnerTierCta(PARTNER_TIERS[1]) === "Ask about Spotlight", "Spotlight button is an inquiry")
+assert(SPOTLIGHT_INQUIRY_LINE === "Spotlight is by inquiry while we build a larger placement.", "Spotlight inquiry line")
+assert(!SPOTLIGHT_INQUIRY_LINE.includes("\u2014") && !SPOTLIGHT_INQUIRY_LINE.includes("\u2013"), "Spotlight inquiry line has no dash")
 assert(
   PARTNER_INQUIRY_OFFERS.map((offer) => offer.id).join("|") ===
     "sponsored_guide|newsletter_sponsor|catering_referral",
@@ -289,6 +297,13 @@ assert(tierHtml.includes('id="featured"'), "featured card anchor")
 assert(tierHtml.includes('id="spotlight"'), "spotlight card anchor")
 assert(tierHtml.includes('id="neighborhood-sponsor"'), "neighborhood sponsor card anchor")
 assert(!tierHtml.includes("group-pack"), "single-listing cards stay the original three")
+assert(tierHtml.includes("Ask about Spotlight"), "spotlight card asks instead of checking out")
+assert(tierHtml.includes("mailto:partner@eatrealfoodnyc.com?subject=Spotlight%20partnership"), "spotlight card mailto")
+assert(tierHtml.includes(SPOTLIGHT_INQUIRY_LINE), "spotlight card states the inquiry")
+assert(tierHtml.includes(">$149/month<"), "spotlight price stays on the card")
+assert(!tierHtml.includes("14A28r40H8Mw7sqelTcV201"), "spotlight Stripe Payment Link is not rendered")
+assert(tierHtml.includes("https://buy.stripe.com/4gM4gzgNt7Is3cab9HcV200"), "featured card still opens Stripe")
+assert(tierHtml.includes("https://buy.stripe.com/dRmdR9gNtfaUcMKfpXcV202"), "neighborhood sponsor card still opens Stripe")
 
 assert(GROUP_AND_AGENCY_PLANS.map((plan) => plan.id).join("|") === "group-pack-6|group-pack-12|agency", "group and agency ids")
 assert(partnerTierPrice(GROUP_AND_AGENCY_PLANS[0]) === "$249/month", "group pack 6 price is one text string")
