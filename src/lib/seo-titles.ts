@@ -475,7 +475,132 @@ export function reviewsIntentDescription(input: {
   return clipText(withoutCopyDash(leads[leads.length - 1] ?? ""), LISTING_DESCRIPTION_MAX)
 }
 
-/** Meta description for that same listing. Google is the rating source shown on the page. */
+/**
+ * Five listings in the 13 Dec 2026 snippet test. The letter is the variant
+ * to try first. A variant is used only when that claim is true for the
+ * listing and the title is within TITLE_MAX. Otherwise the current title stays.
+ * Annapurna Bhavan is not in this set.
+ */
+export const CTR_LISTING_PREFERENCE = {
+  "charcoal-grill-modern-buffet": "A",
+  "overthrow-hospitality": "B",
+  akino: "B",
+  "tonys-di-napoli": "A",
+  nomad: "B",
+} as const
+
+export type CtrListingVariant = "A" | "B"
+
+export function ctrListingPreference(slug: string | null | undefined): CtrListingVariant | null {
+  if (!slug || !(slug in CTR_LISTING_PREFERENCE)) return null
+  return CTR_LISTING_PREFERENCE[slug as keyof typeof CTR_LISTING_PREFERENCE]
+}
+
+const CTR_VARIANT_TITLE: Record<CtrListingVariant, (name: string) => string> = {
+  A: (name) => `${name} Reviews, Hours and Health Grade`,
+  B: (name) => `${name}: Health Inspection Record and Reviews`,
+}
+
+function ctrClaimHolds(
+  variant: CtrListingVariant,
+  input: {
+    hasHours: boolean
+    gradeBit: string | null
+    rating: number | null
+    reviews: number | null
+    inspectedOn: string | null
+    score: number | null
+  },
+): boolean {
+  const rated = input.rating != null && input.rating > 0 && (input.reviews ?? 0) > 0
+  if (!rated) return false
+  if (variant === "A") return input.hasHours && /^Grade [ABC]$/.test(input.gradeBit ?? "")
+  return Boolean(input.inspectedOn?.trim()) || input.score != null
+}
+
+/**
+ * Variant A names reviews, hours, and a letter grade. Variant B names an
+ * inspection record and reviews. A title that does not fit, or a claim the
+ * listing does not show, returns null so the caller keeps the current title.
+ */
+export function ctrListingTitle(input: {
+  slug: string
+  name: string
+  hasHours: boolean
+  gradeBit: string | null
+  rating: number | null
+  reviews: number | null
+  inspectedOn: string | null
+  score: number | null
+}): string | null {
+  const preferred = ctrListingPreference(input.slug)
+  if (!preferred) return null
+  const name = input.name.replace(/\s+/g, " ").trim()
+  const order: CtrListingVariant[] = preferred === "A" ? ["A", "B"] : ["B", "A"]
+  for (const variant of order) {
+    if (!ctrClaimHolds(variant, input)) continue
+    const title = withoutCopyDash(CTR_VARIANT_TITLE[variant](name))
+    if (title.length <= TITLE_MAX) return title
+  }
+  return null
+}
+
+function ctrInspectionLine(input: {
+  inspectedOn: string | null
+  score: number | null
+  gradeBit: string | null
+}): string {
+  const when = input.inspectedOn?.replace(/\s+/g, " ").trim() || null
+  const bit = input.gradeBit?.replace(/\s+/g, " ").trim() || null
+  const grade = bit && (/^Grade [ABC]$/.test(bit) || bit.toLowerCase() === "grade pending")
+    ? bit.toLowerCase() === "grade pending" ? "grade pending" : bit
+    : null
+  const score = input.score
+  if (when && score != null && grade) return `Last inspected ${when}, score ${score} (${grade}).`
+  if (when && score != null) return `Last inspected ${when}, score ${score}.`
+  if (when && grade) return `Last inspected ${when} (${grade}).`
+  if (score != null && grade) return `Score ${score} (${grade}).`
+  if (when) return `Last inspected ${when}.`
+  if (grade) return grade === "grade pending" ? "Grade pending." : `${grade}.`
+  return "No inspection date or score is on file."
+}
+
+/** Factual meta for a CTR listing. A letter is included only when gradeBit is Grade A, B, or C. */
+export function ctrListingDescription(input: {
+  name: string
+  neighborhood: string | null
+  borough: string | null
+  rating: number | null
+  reviews: number | null
+  inspectedOn: string | null
+  score: number | null
+  gradeBit: string | null
+}): string {
+  const name = input.name.replace(/\s+/g, " ").trim()
+  const place = input.neighborhood?.trim() || input.borough?.trim() || null
+  const reviews = input.reviews ?? 0
+  const rated = input.rating != null && input.rating > 0 && reviews > 0
+  const noun = reviews === 1 ? "Google review" : "Google reviews"
+  const where = place ? ` in ${place}` : ""
+  const lead = rated
+    ? `${input.rating!.toFixed(1)} stars from ${reviews.toLocaleString("en-US")} ${noun} for ${name}${where}.`
+    : `${name}${where}.`
+  const inspection = ctrInspectionLine(input)
+  const withPlace = `${lead} ${inspection}`
+  const withoutPlace = rated
+    ? `${input.rating!.toFixed(1)} stars from ${reviews.toLocaleString("en-US")} ${noun} for ${name}. ${inspection}`
+    : `${name}. ${inspection}`
+  for (const text of [withPlace, withoutPlace, lead]) {
+    const plain = withoutCopyDash(text)
+    if (plain.length <= LISTING_DESCRIPTION_MAX) return plain
+  }
+  return clipText(withoutCopyDash(lead), LISTING_DESCRIPTION_MAX)
+}
+
+/**
+ * Meta for a listing with a stored rating and no inspection of its own.
+ * The CAMIS stays on the listing page and out of this sentence.
+ */
 export function uninspectedReviewsDescription(input: {
   name: string
   neighborhood: string | null
@@ -490,16 +615,16 @@ export function uninspectedReviewsDescription(input: {
   const reviews = input.reviews.toLocaleString("en-US")
   const noun = input.reviews === 1 ? "Google review" : "Google reviews"
   const where = place ? ` in ${place}` : ""
-  const candidates = [
-    `${name}${where}: ${rating} stars from ${reviews} ${noun}. No NYC DOHMH inspection on file yet (CAMIS ${input.camis}).`,
-    `${name}: ${rating} stars from ${reviews} ${noun}. No NYC DOHMH inspection on file yet (CAMIS ${input.camis}).`,
-    `${name}${where}: ${rating} stars from ${reviews} ${noun}. Not yet inspected.`,
-    `${name}: ${rating} stars from ${reviews} ${noun}.`,
+  const lead = `${rating} stars from ${reviews} ${noun} for ${name}${where}.`
+  const tails = [
+    "Hours, address and NYC health inspection status.",
+    "Hours and address are on the page.",
   ]
-  for (const text of candidates) {
+  for (const tail of tails) {
+    const text = `${lead} ${tail}`
     if (text.length <= LISTING_DESCRIPTION_MAX) return text
   }
-  return clipText(candidates[candidates.length - 1], LISTING_DESCRIPTION_MAX)
+  return lead.length <= LISTING_DESCRIPTION_MAX ? lead : clipText(lead, LISTING_DESCRIPTION_MAX)
 }
 
 function clipListingName(name: string, max: number): string {
@@ -530,7 +655,7 @@ function listingDescriptionSentence(input: {
   if (input.score != null) parts.push(`score ${input.score}`)
   let core = parts.join(", ")
   if (input.gradeBit) core = core ? `${core} (${input.gradeBit})` : input.gradeBit
-  const sentence = `${head} — ${core}${input.host}.`
+  const sentence = `${head}. ${core.charAt(0).toUpperCase()}${core.slice(1)}${input.host}.`
   return input.tail ? `${sentence} ${input.tail}` : sentence
 }
 
@@ -632,10 +757,14 @@ function formatCount(value: number): string {
  */
 export function breakfastGuideTitle(gradeA: number): string {
   const count = formatCount(gradeA)
+  const spots = gradeA === 1 ? "Spot" : "Spots"
   return fitTitle(
     [
+      gradeA > 0 ? `Healthy Breakfast Near Me in NYC: ${count} Grade A ${spots} Open by 8 AM` : null,
+      gradeA > 0 ? `Healthy Breakfast Near Me in NYC: ${count} Grade A Open by 8 AM` : null,
       gradeA > 0 ? `Healthy Breakfast Near Me (NYC): ${count} Grade A Open by 8 AM` : null,
       gradeA > 0 ? `Healthy Breakfast Near Me (NYC): ${count} Grade A` : null,
+      "Healthy Breakfast Near Me in NYC",
       "Healthy Breakfast Near Me (NYC)",
     ],
     { allowBrand: false, max: TITLE_MAX, cap: TITLE_MAX },
@@ -654,12 +783,18 @@ export function lateNightGuideTitle(neighborhoods: number): string {
   )
 }
 
-const HEALTH_GRADES_TITLE_LEAD = "NYC Restaurant Grades: A, B, C, and Grade Pending"
+const HEALTH_GRADES_ASK = "What Does an NYC Restaurant Grade Mean? A, B, C and Grade Pending"
+const HEALTH_GRADES_ASK_SHORT = "What Does an NYC Grade Mean? A, B, C and Grade Pending"
+const HEALTH_GRADES_QUESTION = "What Does an NYC Restaurant Grade Mean?"
 
 export const HEALTH_GRADES_GUIDE_TITLE = fitTitle(
   [
-    `${HEALTH_GRADES_TITLE_LEAD} (${CITY_GRADE_A_SHARE} A)`,
-    HEALTH_GRADES_TITLE_LEAD,
+    `${HEALTH_GRADES_ASK} (${CITY_GRADE_A_SHARE} A)`,
+    HEALTH_GRADES_ASK,
+    `${HEALTH_GRADES_ASK_SHORT} (${CITY_GRADE_A_SHARE} A)`,
+    HEALTH_GRADES_ASK_SHORT,
+    `${HEALTH_GRADES_QUESTION} (${CITY_GRADE_A_SHARE} A)`,
+    HEALTH_GRADES_QUESTION,
   ],
   { allowBrand: false, max: TITLE_MAX, cap: TITLE_MAX },
 )
@@ -705,30 +840,23 @@ export function breakfastGuideDescription(input: {
   boroughGradeA?: number | null
   neighborhoodName?: string | null
   neighborhoodGradeA?: number | null
+  /** The updated line the page already shows, such as "Updated December 4, 2026." */
+  updatedLabel?: string | null
 }): string {
-  const spot = input.gradeA === 1 ? "spot opens" : "spots open"
-  const listing = input.earlyOpeners === 1 ? "listing opens" : "listings open"
-  const lead = `Healthy breakfast near me in NYC: ${formatCount(input.gradeA)} Grade A ${spot} by 8 AM on weekdays.`
-  const early = `${formatCount(input.earlyOpeners)} published ${listing} that early.`
-  const borough = input.boroughName && (input.boroughGradeA ?? 0) > 0
-    ? `${input.boroughName} has ${formatCount(input.boroughGradeA!)} Grade A.`
-    : ""
-  const boroughShort = input.boroughName && (input.boroughGradeA ?? 0) > 0
-    ? `${input.boroughName} has ${formatCount(input.boroughGradeA!)}.`
-    : ""
-  const neighborhood = input.neighborhoodName && (input.neighborhoodGradeA ?? 0) > 0
-    ? `${input.neighborhoodName} has ${formatCount(input.neighborhoodGradeA!)}.`
-    : ""
-  const pick = "Pick a borough or neighborhood."
-  const trust = "The letter is the official NYC DOHMH grade."
+  const spot = input.gradeA === 1 ? "spot" : "spots"
+  const lead = input.gradeA > 0
+    ? `${formatCount(input.gradeA)} Grade A breakfast ${spot} open by 8 AM on weekdays.`
+    : "No Grade A breakfast spot is open by 8 AM on weekdays."
+  const pick = input.boroughName === "Manhattan" && (input.boroughGradeA ?? 0) > 0
+    ? `Pick Manhattan (${formatCount(input.boroughGradeA!)}), Brooklyn, Queens or your neighborhood.`
+    : input.boroughName && (input.boroughGradeA ?? 0) > 0
+      ? `Pick ${input.boroughName} (${formatCount(input.boroughGradeA!)}), or your neighborhood.`
+      : "Pick a borough or your neighborhood."
+  const updated = input.updatedLabel?.replace(/\s+/g, " ").trim() ?? ""
   const candidates = [
-    [lead, borough, neighborhood, pick],
-    [lead, boroughShort, neighborhood, pick],
-    [lead, borough, pick],
-    [lead, neighborhood, pick],
+    [lead, pick, updated],
     [lead, pick],
-    [lead, early, trust],
-    [lead, trust],
+    [lead, updated],
     [lead],
   ].map((parts) => parts.filter(Boolean).join(" "))
   for (const text of candidates) {
@@ -828,14 +956,27 @@ export function kosherHealthGradesDescription(input: { count: number; gradeA: nu
   return fitDescription([`Kosher restaurant health grades in NYC. ${ratio}`], [listed])
 }
 
+function citywidePulledLabel(iso: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso)
+  if (!match) return CITY_GRADE_FILE.pulledOnLabel
+  const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])))
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date)
+}
+
 export const HEALTH_GRADES_GUIDE_DESCRIPTION = (() => {
   const graded = CITY_GRADE_FILE.letterGraded.toLocaleString("en-US")
-  const text = `NYC Restaurant Grades: A is 0–13, B is 14–27, C is 28 or more. Grade Pending, not a letter. ${CITY_GRADE_A_SHARE} of ${graded} graded are A, official NYC DOHMH, ${CITY_GRADE_FILE.pulledOnLabel}.`
+  const when = citywidePulledLabel(CITY_GRADE_FILE.pulledOn)
+  const text = `A is 0-13 points, B is 14-27, C is 28 or more. Grade Pending is not a letter. ${CITY_GRADE_A_SHARE} of ${graded} graded NYC restaurants are A (DOHMH, ${when}).`
   return text.length <= DESCRIPTION_MAX
     ? text
     : fitDescription(
-        ["NYC Restaurant Grades: A is 0–13, B is 14–27, C is 28 or more. Grade Pending, not a letter."],
-        [`${CITY_GRADE_A_SHARE} of ${graded} graded are A, official NYC DOHMH, ${CITY_GRADE_FILE.pulledOnLabel}.`],
+        ["A is 0-13 points, B is 14-27, C is 28 or more. Grade Pending is not a letter."],
+        [`${CITY_GRADE_A_SHARE} of ${graded} graded NYC restaurants are A (DOHMH, ${when}).`],
       )
 })()
 
@@ -945,17 +1086,44 @@ export function neighborhoodHubTitle(hood: string, borough: string, gradeA: numb
   )
 }
 
-export function boroughHubTitle(borough: string, gradeA: number, year: number): string {
+export function boroughHubTitle(
+  borough: string,
+  gradeA: number,
+  year: number,
+  listed?: number | null,
+  monthLabel?: string | null,
+): string {
   const place = spokenBorough(borough)
   const count = gradeA > 0 ? `${gradeA.toLocaleString("en-US")} Grade A` : null
+  const ratio = borough.trim().toLowerCase() === "manhattan" && gradeA > 0 && listed != null && listed > 0
+    ? `${count} of ${listed.toLocaleString("en-US")}`
+    : null
+  const dated = monthLabel?.replace(/\s+/g, " ").trim() || null
   return fitTitle(
     [
+      ratio && dated ? `Healthy Restaurants in ${place}: ${ratio} (${dated})` : null,
+      ratio ? `Healthy Restaurants in ${place}: ${ratio}` : null,
+      count && dated && borough.trim().toLowerCase() === "manhattan"
+        ? `Healthy Restaurants in ${place}: ${count} (${dated})`
+        : null,
       count ? `Healthy Restaurants in ${place} ${year} | ${count}` : null,
       count ? `Healthy Restaurants in ${place} | ${count}` : null,
       `Healthy Restaurants in ${place} ${year}`,
       `Healthy Restaurants in ${place}`,
     ],
     { allowBrand: false }
+  )
+}
+
+/** Manhattan hub meta. Other borough hubs keep the description built on the page. */
+export function manhattanHubDescription(count: number, gradeA: number): string {
+  const listed = formatCount(count)
+  const hold = gradeA === 0
+    ? "None hold Grade A."
+    : `${formatCount(gradeA)} ${gradeA === 1 ? "holds" : "hold"} Grade A.`
+  return fitDescription(
+    [`Browse ${listed} Manhattan restaurants by official NYC Grade A, diet and neighborhood. ${hold}`],
+    [],
   )
 }
 

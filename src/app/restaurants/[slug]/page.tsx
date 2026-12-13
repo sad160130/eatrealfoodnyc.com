@@ -15,7 +15,7 @@ import {
   parseWorkingHours,
   getRestaurantImageAlt,
 } from "@/lib/utils"
-import { restaurantListingDescription, restaurantListingTitle, reviewsIntentDescription, reviewsIntentSnippet, reviewsIntentTitle, uninspectedReviewsDescription, uninspectedReviewsTitle } from "@/lib/seo-titles"
+import { ctrListingDescription, ctrListingPreference, ctrListingTitle, restaurantListingDescription, restaurantListingTitle, reviewsIntentDescription, reviewsIntentSnippet, reviewsIntentTitle, uninspectedReviewsDescription, uninspectedReviewsTitle } from "@/lib/seo-titles"
 import { buildInspectionGlance, descriptionFacts } from "@/lib/inspection-glance"
 import {
   inspectionCorrectionFor,
@@ -165,6 +165,18 @@ export async function generateMetadata({
         reviews: restaurant.reviews ?? 0,
       })
     : null
+  const ctrTitle = reviewsIntent
+    ? null
+    : ctrListingTitle({
+        slug: restaurant.slug,
+        name: shownName,
+        hasHours: parseWorkingHours(restaurant.working_hours).length > 0,
+        gradeBit: glanceFacts.gradeBit,
+        rating: restaurant.rating,
+        reviews: restaurant.reviews,
+        inspectedOn: glanceFacts.dateLabel,
+        score: glanceFacts.score,
+      })
   const title = reviewsIntent
     ? reviewsIntentTitle({
         name: shownName,
@@ -172,7 +184,7 @@ export async function generateMetadata({
         rating: restaurant.rating ?? 0,
         reviews: restaurant.reviews ?? 0,
       })
-    : reviewTitle ?? restaurantListingTitle({
+    : ctrTitle ?? reviewTitle ?? restaurantListingTitle({
     name: shownName,
     neighborhood: restaurant.neighborhood,
     borough: restaurant.borough,
@@ -191,6 +203,17 @@ export async function generateMetadata({
         borough: restaurant.borough,
         rating: restaurant.rating ?? 0,
         reviews: restaurant.reviews ?? 0,
+        inspectedOn: glanceFacts.dateLabel,
+        score: glanceFacts.score,
+        gradeBit: glanceFacts.gradeBit,
+      })
+    : ctrListingPreference(restaurant.slug)
+    ? ctrListingDescription({
+        name: shownName,
+        neighborhood: restaurant.neighborhood,
+        borough: restaurant.borough,
+        rating: restaurant.rating,
+        reviews: restaurant.reviews,
         inspectedOn: glanceFacts.dateLabel,
         score: glanceFacts.score,
         gradeBit: glanceFacts.gradeBit,

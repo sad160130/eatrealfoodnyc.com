@@ -128,6 +128,7 @@ function breakfastMetaDescription(data: BreakfastGuideData): string {
     boroughGradeA: places.boroughGradeA,
     neighborhoodName: places.neighborhoodName,
     neighborhoodGradeA: places.neighborhoodGradeA,
+    updatedLabel: visibleUpdatedNote(data),
   })
 }
 

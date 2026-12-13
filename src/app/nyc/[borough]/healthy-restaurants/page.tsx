@@ -10,7 +10,7 @@ import { BOROUGH_MAP } from "@/config/boroughs"
 import { gradeStatsFor } from "@/lib/hub-grade-stats"
 import { displayedGradeCode } from "@/lib/current-inspection-status"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
-import { boroughHubTitle, fitDescription, shortMonth } from "@/lib/seo-titles"
+import { boroughHubTitle, fitDescription, manhattanHubDescription, shortMonth } from "@/lib/seo-titles"
 import { placeFaqs, placeIntro } from "@/lib/hub-copy"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
@@ -64,11 +64,13 @@ export async function generateMetadata({
   const snapshot = await getDirectorySnapshot()
   const year = (snapshot.lastPublishAt ?? new Date()).getUTCFullYear()
   const dataMonth = shortMonth(snapshot.latestInspectionAt)
-  const title = boroughHubTitle(name, stats.gradeA, year)
-  const description = fitDescription(
-    [`${stats.count.toLocaleString("en-US")} healthy restaurants in ${spokenBorough(name)} for ${year}. ${stats.gradeA.toLocaleString("en-US")} hold an official NYC DOHMH Grade A.`],
-    [dataMonth ? `Matched inspections as of ${dataMonth}.` : ""].filter(Boolean)
-  )
+  const title = boroughHubTitle(name, stats.gradeA, year, stats.count, dataMonth)
+  const description = name === "Manhattan"
+    ? manhattanHubDescription(stats.count, stats.gradeA)
+    : fitDescription(
+        [`${stats.count.toLocaleString("en-US")} healthy restaurants in ${spokenBorough(name)} for ${year}. ${stats.gradeA.toLocaleString("en-US")} hold an official NYC DOHMH Grade A.`],
+        [dataMonth ? `Matched inspections as of ${dataMonth}.` : ""].filter(Boolean)
+      )
   return {
     title: { absolute: title },
     description,
