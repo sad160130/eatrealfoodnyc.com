@@ -5,6 +5,7 @@ import { config } from "dotenv";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { correctCityIslandListing } from "../lib/city-island";
+import { clearedOfficialWebsite } from "../lib/official-website";
 import { correctRosebankListing } from "../lib/rosebank";
 
 config({ path: path.join(__dirname, "..", "..", ".env.local") });
@@ -81,7 +82,7 @@ async function main() {
             inspection_score: parseInt_(row.inspection_score),
             description: place.description,
             phone: emptyToNull(row.phone),
-            website: emptyToNull(row.website),
+            website: clearedOfficialWebsite(row.slug, emptyToNull(row.website)),
             working_hours: emptyToNull(row.working_hours),
             photo: emptyToNull(row.photo),
             street_view: emptyToNull(row.street_view),

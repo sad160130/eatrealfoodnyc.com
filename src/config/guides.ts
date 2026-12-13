@@ -407,7 +407,7 @@ export const GUIDES: GuideArticle[] = [
     readTime: "4 min read",
     featured: false,
     publishedDate: "2026-04-01",
-    updatedDate: "2026-11-30",
+    updatedDate: "2026-12-13",
     keywords: ["healthy breakfast near me"],
     relatedGuides: [
       "nyc-health-grades-explained",
