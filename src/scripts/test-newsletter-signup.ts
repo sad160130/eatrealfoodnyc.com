@@ -11,8 +11,10 @@ import {
 import {
   NEWSLETTER_SIGNUP_OUTCOMES,
   newsletterSignupDelivery,
+  newsletterPreviewText,
   newsletterSignupLog,
   newsletterSignupResult,
+  newsletterSignupShowsPreview,
   type NewsletterSignupOutcome,
 } from "../lib/newsletter-signup"
 import {
@@ -34,7 +36,8 @@ for (const token of AUTOFILL_TOKENS) {
 }
 assert.equal(NEWSLETTER_HONEYPOT_FIELD, "nl_hp_field")
 
-const signup = readFileSync(new URL("../components/newsletter-signup.tsx", import.meta.url), "utf8")
+const signup = readFileSync(new URL("../components/newsletter-signup-form.tsx", import.meta.url), "utf8")
+const wrapper = readFileSync(new URL("../components/newsletter-signup.tsx", import.meta.url), "utf8")
 const action = readFileSync(new URL("../app/actions/newsletter.ts", import.meta.url), "utf8")
 assert.match(signup, /NEWSLETTER_HONEYPOT_FIELD/)
 assert.match(signup, /display:\s*"none"/)
@@ -43,7 +46,17 @@ assert.match(signup, /autoComplete="off"/)
 assert.match(signup, /aria-hidden="true"/)
 assert.match(signup, /name="started_at"/)
 assert.equal(signup.includes("company_website"), false)
-assert.match(signup, /repairNewsletterStartedAt/)
+assert.equal(signup.includes("repairNewsletterStartedAt"), false)
+assert.match(signup, /browserStartedAt/)
+assert.match(signup, /onFocus=\{stampIfEmpty\}/)
+assert.match(signup, /onPointerDown=\{stampIfEmpty\}/)
+assert.match(signup, /onKeyDown=\{stampIfEmpty\}/)
+assert.match(signup, /cf-turnstile-response|NewsletterTurnstile/)
+assert.match(wrapper, /newsletterSignupShowsPreview/)
+assert.match(wrapper, /tone=\{tone\}/)
+assert.match(wrapper, /sourcePath=\{sourcePath\}/)
+assert.match(wrapper, /trustLine=\{trustLine\}/)
+assert.match(wrapper, /compact=\{compact\}/)
 assert.match(signup, /catch \{/)
 assert.match(signup, /role="alert"/)
 assert.match(signup, /if \(!result\.ok\)/)
@@ -56,19 +69,25 @@ assert.match(action, /console\.info\(JSON\.stringify\(newsletterSignupLog\(outco
 assert.match(action, /trap\.reason === "too_fast" \? "too_fast" : "invalid_trap"/)
 assert.match(action, /action_failed/)
 assert.match(action, /started_at/)
+assert.match(action, /verifyNewsletterTurnstile/)
+assert.match(action, /turnstile_failed/)
+assert.match(action, /unsubscribedAt/)
 
 const now = 1_700_000_000_000
-assert.equal(NEWSLETTER_MIN_SUBMIT_MS, 0)
+assert.equal(NEWSLETTER_MIN_SUBMIT_MS, 2500)
 const immediate = inspectNewsletterTrap({ honeypot: "", startedAt: String(now), now })
-assert.equal(immediate.ok, true)
+assert.equal(immediate.ok, false)
+assert.equal(immediate.ok ? "" : immediate.reason, "too_fast")
+const atMinimum = inspectNewsletterTrap({ honeypot: "", startedAt: String(now - NEWSLETTER_MIN_SUBMIT_MS), now })
+assert.equal(atMinimum.ok, true)
 const dayOld = inspectNewsletterTrap({ honeypot: "", startedAt: String(now - 24 * 60 * 60 * 1000), now })
 assert.equal(dayOld.ok, true)
 const skewOk = inspectNewsletterTrap({ honeypot: "", startedAt: String(now + NEWSLETTER_CLOCK_SKEW_MS), now })
 assert.equal(skewOk.ok, true)
 const missingClock = inspectNewsletterTrap({ honeypot: "", startedAt: "", now })
-assert.equal(missingClock.ok, false)
-assert.equal(missingClock.ok ? "" : missingClock.reason, "invalid")
-assert.equal(missingClock.ok ? "" : missingClock.detail, "empty")
+assert.equal(missingClock.ok, true)
+assert.equal(missingClock.ok ? missingClock.detail : "", "empty")
+assert.equal(!missingClock.ok && missingClock.reason === "too_fast", false)
 const malformed = inspectNewsletterTrap({ honeypot: "", startedAt: "12.5", now })
 assert.equal(malformed.ok, false)
 assert.equal(malformed.ok ? "" : malformed.detail, "malformed")
@@ -78,10 +97,11 @@ assert.equal(future.ok ? "" : future.detail, "future")
 const stale = inspectNewsletterTrap({ honeypot: "", startedAt: String(now - NEWSLETTER_MAX_SUBMIT_MS - 1), now })
 assert.equal(stale.ok, false)
 assert.equal(stale.ok ? "" : stale.detail, "stale")
-assert.equal(repairNewsletterStartedAt("", now), String(now))
-assert.equal(repairNewsletterStartedAt("12.5", now), String(now))
-assert.equal(repairNewsletterStartedAt(String(now - NEWSLETTER_MAX_SUBMIT_MS - 1), now), String(now))
+assert.equal(repairNewsletterStartedAt("", now), "")
+assert.equal(repairNewsletterStartedAt("12.5", now), "12.5")
+assert.equal(repairNewsletterStartedAt(String(now - NEWSLETTER_MAX_SUBMIT_MS - 1), now), String(now - NEWSLETTER_MAX_SUBMIT_MS - 1))
 assert.equal(repairNewsletterStartedAt(String(now - 10_000), now), String(now - 10_000))
+assert.notEqual(repairNewsletterStartedAt("", now), String(now))
 const filled = inspectNewsletterTrap({ honeypot: "filled", startedAt: String(now - 10_000), now })
 assert.equal(filled.ok, false)
 assert.equal(filled.ok ? "" : filled.reason, "honeypot")
@@ -98,6 +118,7 @@ const tracked = new Map<NewsletterSignupOutcome, "sent" | "skipped" | null>([
   ["invalid_email", null],
   ["no_consent", null],
   ["rate_limited", null],
+  ["turnstile_failed", null],
   ["insert_failed", null],
   ["action_failed", null],
 ])
@@ -134,6 +155,19 @@ const tooFast = newsletterSignupResult("too_fast")
 assert.equal(invalid.ok, false)
 assert.equal(tooFast.ok, false)
 assert.notEqual(invalid.ok ? "" : invalid.error, tooFast.ok ? "" : tooFast.error)
+const turnstile = newsletterSignupResult("turnstile_failed")
+assert.equal(turnstile.ok, false)
+assert.equal(turnstile.ok ? "" : turnstile.error, "Please complete the verification and try again.")
+assert.equal(newsletterSignupShowsPreview({ sourcePath: "/newsletter" }), true)
+assert.equal(newsletterSignupShowsPreview({ sourcePath: "/newsletter/issues" }), true)
+assert.equal(newsletterSignupShowsPreview({ sourcePath: "/newsletter/issues/2026-12-10" }), true)
+assert.equal(newsletterSignupShowsPreview({ sourcePath: "/guides/vegan", compact: true }), false)
+assert.equal(newsletterSignupShowsPreview({ tone: "dark" }), false)
+assert.equal(newsletterSignupShowsPreview({ sourcePath: "/restaurants/example" }), false)
+assert.equal(newsletterSignupShowsPreview({}), false)
+assert.equal(newsletterSignupShowsPreview({ trustLine: "Free. One email a week, after you confirm. Unsubscribe anytime." }), true)
+assert.equal(newsletterPreviewText("Grade A Eats This Week \u2014 December 10, 2026"), "Grade A Eats This Week: December 10, 2026")
+assert.equal(newsletterPreviewText("Cafe -- East").includes(" -- "), false)
 
 function row(email: string, createdAt: string, confirmed = false): NewsletterReconfirmRow {
   return { email, confirmed, createdAt: new Date(createdAt) }
@@ -159,6 +193,10 @@ assert.equal(
 )
 assert.equal(
   selectNewsletterReconfirm([row("done@example.com", newestStored, true)], firstRun).length,
+  0
+)
+assert.equal(
+  selectNewsletterReconfirm([{ ...row("left@example.com", newestStored), unsubscribedAt: new Date(newestStored) }], firstRun).length,
   0
 )
 

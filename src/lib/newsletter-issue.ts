@@ -412,7 +412,7 @@ export function buildNewsletterIssue(rows: NewsletterSourceRow[], issueDate: str
     neighborhoodPick: ranked[0] ?? null,
     gradeChanges: null,
     sponsored,
-    subject: `Grade A Eats This Week — ${issueDateLabel}`,
+    subject: `Grade A Eats This Week: ${issueDateLabel}`,
   }
   const rendered = renderEmail(draft)
   return { ...draft, html: rendered.html, text: rendered.text }

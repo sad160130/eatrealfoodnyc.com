@@ -133,6 +133,9 @@ assert(
 )
 assert(week.neighborhoodPick?.neighborhood === "Hell's Kitchen", "the pick is the neighborhood with the most new Grade A listings")
 assert(week.neighborhoodPick?.count === 2, "East Village has one listing and Hell's Kitchen has two")
+assert(week.subject === `Grade A Eats This Week: ${week.issueDateLabel}`, "the weekly subject uses a colon and the issue date")
+assert(!week.subject.includes("\u2014"), "the weekly subject has no em dash")
+assert(!week.subject.includes(" -- "), "the weekly subject has no spaced double hyphen")
 
 const tied = buildNewsletterIssue(
   [

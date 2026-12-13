@@ -12,6 +12,7 @@ export const NEWSLETTER_SIGNUP_OUTCOMES = [
   "invalid_email",
   "no_consent",
   "rate_limited",
+  "turnstile_failed",
   "insert_failed",
   "action_failed",
 ] as const
@@ -54,6 +55,8 @@ export function newsletterSignupResult(outcome: NewsletterSignupOutcome): Newsle
       return { ok: false, error: "Please confirm you want the weekly email." }
     case "rate_limited":
       return { ok: false, error: "Too many signups from this network. Try again in a few minutes." }
+    case "turnstile_failed":
+      return { ok: false, error: "Please complete the verification and try again." }
     case "created_send_failed":
       return { ok: false, error: CONFIRM_SEND_ERROR }
     case "insert_failed":
@@ -70,6 +73,34 @@ export function newsletterSignupDelivery(outcome: NewsletterSignupOutcome): News
 }
 
 const TRAP_DETAILS = new Set(["empty", "malformed", "future", "stale"])
+
+/**
+ * Sample issue next to the form on the homepage, /newsletter, the archive,
+ * and issue pages. The footer passes tone dark. Guide forms pass compact.
+ * Diet and hub pages pass neither a newsletter path nor a trust line.
+ * The homepage is the only caller that passes trustLine and no sourcePath.
+ * Reading the request path with headers() would make every page that renders
+ * the form dynamic, so the homepage is recognized from that prop instead.
+ */
+export function newsletterSignupShowsPreview(input: {
+  tone?: "light" | "dark"
+  sourcePath?: string
+  compact?: boolean
+  trustLine?: string
+}): boolean {
+  if (input.tone === "dark" || input.compact) return false
+  const source = input.sourcePath?.trim() ?? ""
+  if (source === "/newsletter" || source === "/newsletter/issues" || source.startsWith("/newsletter/issues/")) {
+    return true
+  }
+  if (source.length > 0) return false
+  return typeof input.trustLine === "string" && input.trustLine.trim().length > 0
+}
+
+/** Display text for the sample issue. Issue fields sometimes contain an em dash. */
+export function newsletterPreviewText(value: string): string {
+  return value.replaceAll(" \u2014 ", ": ").replaceAll("\u2014", ": ").replaceAll(" -- ", ": ")
+}
 
 /**
  * One line per submission. `source` is the public path, never an email address.

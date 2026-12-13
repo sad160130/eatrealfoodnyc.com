@@ -138,14 +138,19 @@ model Review {
 /// by prisma/migrations/20261115180000_user_submissions and by the
 /// idempotent script src/scripts/create-user-submissions-table.ts.
 /// Weekly "Grade A Eats This Week" signups. confirmed stays false until
-/// the reader opens the signed confirmation link. Tokens are stateless
-/// HMACs, so this table has no token or expiry columns.
+/// the reader submits the confirm form. Tokens are stateless HMACs, so
+/// this table has no token or expiry columns. unsubscribed_at and
+/// confirmed_at are nullable and are not backfilled.
 model NewsletterSubscriber {
-  id          Int      @id @default(autoincrement())
-  email       String   @unique
-  source_path String
-  confirmed   Boolean  @default(false)
-  created_at  DateTime @default(now())
+  id              Int       @id @default(autoincrement())
+  email           String    @unique
+  source_path     String
+  confirmed       Boolean   @default(false)
+  created_at      DateTime  @default(now())
+  /// Set when the reader unsubscribes. Null means no unsubscribe was recorded.
+  unsubscribed_at DateTime?
+  /// Set on the first successful confirm POST. Left null until then.
+  confirmed_at    DateTime?
 
   @@map("newsletter_subscribers")
 }

@@ -1,6 +1,6 @@
-import { prisma } from "@/lib/db"
-import { sendNewsletterConfirmation, type ConfirmSendResult } from "@/lib/newsletter-mail"
+import { sendNewsletterConfirmation, NEWSLETTER_RATE_LIMIT_WAIT_MS, NEWSLETTER_SEND_GAP_MS, type ConfirmSendResult } from "@/lib/newsletter-mail"
 import { newsletterQuotaRemaining } from "@/lib/newsletter-quota"
+import { loadUnconfirmedNewsletterRows } from "@/lib/newsletter-subscribers"
 import { isNewsletterEmail } from "@/lib/newsletter-token"
 
 /**
@@ -26,10 +26,14 @@ export const NEWSLETTER_RECONFIRM_REMINDER_MAX_MS = 48 * HOUR_MS
 
 const BACKFILL_BEFORE_MS = Date.parse(NEWSLETTER_RECONFIRM_BACKFILL_BEFORE)
 
+/** Stay under the cron route's maxDuration of 60 seconds. */
+export const NEWSLETTER_RECONFIRM_BUDGET_MS = 55_000
+
 export type NewsletterReconfirmRow = {
   email: string
   confirmed: boolean
   createdAt: Date
+  unsubscribedAt?: Date | null
 }
 
 export type NewsletterReconfirmCohort = "backfill" | "reminder"
@@ -69,6 +73,7 @@ export function selectNewsletterReconfirm(rows: NewsletterReconfirmRow[], now: D
 
   for (const row of rows) {
     if (row.confirmed) continue
+    if (row.unsubscribedAt) continue
     const email = row.email.trim().toLowerCase()
     if (!isNewsletterEmail(email) || seen.has(email)) continue
     const createdMs = row.createdAt.getTime()
@@ -93,16 +98,7 @@ export function selectNewsletterReconfirm(rows: NewsletterReconfirmRow[], now: D
 }
 
 export async function loadUnconfirmedNewsletterSubscribers(): Promise<NewsletterReconfirmRow[]> {
-  const rows = await prisma.newsletterSubscriber.findMany({
-    where: { confirmed: false },
-    select: { email: true, confirmed: true, created_at: true },
-    orderBy: { created_at: "asc" },
-  })
-  return rows.map((row) => ({
-    email: row.email,
-    confirmed: row.confirmed,
-    createdAt: row.created_at,
-  }))
+  return loadUnconfirmedNewsletterRows()
 }
 
 function counts(picks: NewsletterReconfirmPick[]): { backfill: number; reminder: number } {
@@ -120,16 +116,26 @@ function counts(picks: NewsletterReconfirmPick[]): { backfill: number; reminder:
  * Dry runs return counts and do not send. Live sends go through `sendNewsletterConfirmation`,
  * which applies the shared Resend daily quota. Never throws for one recipient.
  */
+function defaultSleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
 export async function runNewsletterReconfirm(options?: {
   now?: Date
   dry?: boolean
   load?: () => Promise<NewsletterReconfirmRow[]>
   send?: (email: string) => Promise<ConfirmSendResult>
+  sleep?: (ms: number) => Promise<void>
+  clock?: () => number
+  budgetMs?: number
 }): Promise<NewsletterReconfirmResult> {
   const now = options?.now ?? new Date()
   const dry = options?.dry === true
   const load = options?.load ?? loadUnconfirmedNewsletterSubscribers
   const send = options?.send ?? sendNewsletterConfirmation
+  const sleep = options?.sleep ?? defaultSleep
+  const clock = options?.clock ?? Date.now
+  const budgetMs = options?.budgetMs ?? NEWSLETTER_RECONFIRM_BUDGET_MS
   const picks = selectNewsletterReconfirm(await load(), now)
   const { backfill, reminder } = counts(picks)
   const base = {
@@ -146,19 +152,48 @@ export async function runNewsletterReconfirm(options?: {
   let sent = 0
   let failed = 0
   let skipped = 0
-  for (const pick of picks) {
+  let needsGap = false
+  const started = clock()
+  const overBudget = (extraMs: number) => clock() + extraMs - started > budgetMs
+
+  for (let index = 0; index < picks.length; index += 1) {
+    const pick = picks[index]
+    if (!pick) continue
     if (newsletterQuotaRemaining(now) < 1) {
       skipped += 1
       continue
     }
+    if (needsGap && overBudget(NEWSLETTER_SEND_GAP_MS)) {
+      skipped += picks.length - index
+      break
+    }
+    if (needsGap) await sleep(NEWSLETTER_SEND_GAP_MS)
+    needsGap = true
+
+    let result: ConfirmSendResult
     try {
-      const result = await send(pick.email)
-      if (result === "sent") sent += 1
-      else if (result === "failed") failed += 1
-      else skipped += 1
+      result = await send(pick.email)
     } catch {
       failed += 1
+      continue
     }
+    if (result === "rate_limited") {
+      if (overBudget(NEWSLETTER_RATE_LIMIT_WAIT_MS)) {
+        failed += 1
+        skipped += picks.length - index - 1
+        break
+      }
+      await sleep(NEWSLETTER_RATE_LIMIT_WAIT_MS)
+      try {
+        result = await send(pick.email)
+      } catch {
+        failed += 1
+        continue
+      }
+    }
+    if (result === "sent") sent += 1
+    else if (result === "failed" || result === "rate_limited") failed += 1
+    else skipped += 1
   }
 
   return { ...base, sent, failed, skipped }
