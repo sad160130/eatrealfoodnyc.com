@@ -2,6 +2,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { HIGH_SCORE } from "../lib/compliance-csv"
 import { DATA_SAMPLE_LIMIT } from "../lib/data-sample"
+import { DATA_PRODUCT } from "../config/data-product"
 import { DATA_HERO_CTA_LABEL, DATA_HERO_HEADING, dataHeroCopy } from "../lib/data-hero"
 
 const DASH = /[—–]| -- /
@@ -122,5 +123,23 @@ assert.match(product, /priceUsd: 109/)
 assert.match(product, /https:\/\/buy\.stripe\.com\/14A6oHbt93sc7sqgu1cV203/)
 assert.match(product, /https:\/\/buy\.stripe\.com\/5kQ9AT7cT5Ak4ge3HfcV204/)
 assert.match(product, /https:\/\/buy\.stripe\.com\/28E9ATeFl9QAbIG0v3cV206/)
+
+const buyerAnswer = `${DATA_PRODUCT.name} emails two CSVs every Monday: inspection leads in one file and new openings in the other. A free ${DATA_SAMPLE_LIMIT}-row sample is on this page, with no card.`
+const buyerWords = buyerAnswer.split(/\s+/).filter(Boolean)
+assert.ok(buyerWords.length >= 28 && buyerWords.length <= 40, `buyer answer is ${buyerWords.length} words`)
+assert.match(page, /\{DATA_PRODUCT\.name\} emails two CSVs every Monday: inspection leads in one file and new openings in the other\. A free \{DATA_SAMPLE_LIMIT\}-row sample is on this page, with no card\./)
+const subheadAt = page.indexOf("{hero.subhead}")
+const answerAt = page.indexOf("emails two CSVs every Monday")
+const heroCtaAt = page.indexOf("<DataHeroCta")
+assert.ok(subheadAt >= 0 && subheadAt < answerAt && answerAt < heroCtaAt)
+const heroWords = `${live.heading} ${live.subhead}`.split(/\s+/).filter(Boolean).length
+assert.ok(heroWords + buyerWords.length <= 100, `answer ends at word ${heroWords + buyerWords.length}`)
+assert.match(page, /<h2 id="what-in-email" className="h2-serif">Which restaurants are on this week&apos;s list\?<\/h2>/)
+assert.equal(page.includes("Data checked by"), false)
+assert.match(page, /title: DATA_WEEKLY_TITLE/)
+assert.match(page, /function emptySampleScore/)
+assert.match(page, /score === "\\u2014" \? "None"/)
+assert.equal(page.includes("\u2014"), false)
+assert.equal(page.includes(" -- "), false)
 
 console.log("data hero tests passed")
