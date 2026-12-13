@@ -24,6 +24,7 @@ import { CITYWIDE_RESTAURANT_GRADES } from "@/data/citywide-restaurant-grades"
 import { percentOneDecimal } from "@/lib/citywide-grades"
 import { ClaimListingCta, InspectionLeadsCta } from "@/components/product-ctas"
 import DataSampleForm from "@/components/data-sample-form"
+import { STRIKING_DISTANCE_LINKS } from "@/lib/striking-distance-links"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
 const guide = getGuideBySlug("nyc-health-grades-explained")!
@@ -31,6 +32,23 @@ const guide = getGuideBySlug("nyc-health-grades-explained")!
 /** Static snapshot of the current-grade graphic. Data as of December 7, 2026. Not computed at render. */
 const GRADES_BY_BOROUGH_EMBED =
   '<a href="https://www.eatrealfoodnyc.com/guides/nyc-health-grades-explained"><img src="https://www.eatrealfoodnyc.com/infographics/nyc-restaurant-grades-by-borough-2026-12-08.png" alt="NYC restaurant grades by borough" width="960" height="540"></a><p>Source: <a href="https://www.eatrealfoodnyc.com/guides/nyc-health-grades-explained">Eat Real Food NYC</a>, NYC DOHMH data via NYC Open Data.</p>'
+
+/** Newest A, B, or C letter. Distinct from the borough graphic, which uses the most recent graded inspection. */
+const GRADE_A_SHARE_SRC = "/infographics/nyc-grade-a-share-2026-11-25.png"
+const GRADE_A_SHARE_WIDTH = 1400
+const GRADE_A_SHARE_HEIGHT = 900
+
+const ABC_RESTAURANT_GRADE_ANSWER =
+  "An ABC restaurant grade is the letter A, B, or C from a NYC sanitary inspection. A is 0 to 13 points, B is 14 to 27, and C is 28 or more. Grade Pending is not a letter."
+
+const B_RATING_ANSWER =
+  "A B rating for a restaurant is a reinspection score of 14 to 27 points. New York City does not issue that letter on the first inspection of a cycle. A first visit at 14 or more stays ungraded."
+
+const B_HEALTH_RATING_ANSWER =
+  "A B health rating in NYC is a Department of Health reinspection score of 14 to 27 points. The first inspection of a cycle does not issue it. Grade Pending is not that letter."
+
+const C_RATING_ANSWER =
+  "A C rating for a restaurant is a reinspection score of 28 or more points. The Department may also conduct a compliance inspection after that score. That later score does not change the letter for the cycle."
 
 export async function generateMetadata(): Promise<Metadata> {
   const meta = pageMeta({
@@ -67,6 +85,8 @@ export default async function NYCHealthGradesGuide() {
   )
   const revised = parseInspectionDate(guide.updatedDate ?? guide.publishedDate)
   const revisedLabel = revised ? formatLongDate(revised) : null
+  const gradeAShareAlt = `${percentOneDecimal(citywide.a, citywide.letterGraded)} of ${count(citywide.letterGraded)} letter-graded NYC restaurants are Grade A: ${count(citywide.a)} Grade A, ${count(citywide.b)} Grade B, and ${count(citywide.c)} Grade C. NYC DOHMH data as of ${citywide.pulledOnLabel}.`
+  const gradeAShareEmbed = `<a href="https://www.eatrealfoodnyc.com/guides/nyc-health-grades-explained"><img src="https://www.eatrealfoodnyc.com${GRADE_A_SHARE_SRC}" alt="${gradeAShareAlt}" width="${GRADE_A_SHARE_WIDTH}" height="${GRADE_A_SHARE_HEIGHT}"></a><p>Source: NYC DOHMH Open Data, dataset ${citywide.datasetId}, as of ${citywide.pulledOnLabel}. Credit: <a href="https://www.eatrealfoodnyc.com/guides/nyc-health-grades-explained">Eat Real Food NYC</a>.</p>`
   return (
     <GuideLayout guide={guide}>
       {/* JSON-LD schemas */}
@@ -113,9 +133,11 @@ export default async function NYCHealthGradesGuide() {
             { href: "#grades-by-the-numbers", label: "NYC restaurant grades by the numbers" },
             { href: "#grades-at-a-glance", label: "NYC restaurant grades at a glance" },
             { href: "#grade-explainer-video", label: "Grade explainer video" },
+            { href: "#what-does-an-abc-restaurant-grade-mean", label: "What does an ABC restaurant grade mean?" },
             { href: "#what-grade-a-means", label: "What a Grade A means" },
-            { href: "#what-a-b-rating-means", label: "What a B rating means" },
-            { href: "#what-a-c-rating-means", label: "What a C rating means" },
+            { href: "#what-a-b-rating-means", label: "What does a B rating mean for a restaurant?" },
+            { href: "#what-does-a-b-health-rating-mean-in-nyc", label: "What does a B health rating mean in NYC?" },
+            { href: "#what-a-c-rating-means", label: "What does a C rating mean for restaurants?" },
             { href: "#grade-pending", label: "What Grade Pending means" },
             { href: "#grade-z", label: "What Z means in the inspection data" },
             { href: "#how-scoring-works", label: "How the scoring works" },
@@ -123,7 +145,7 @@ export default async function NYCHealthGradesGuide() {
             { href: "#grades-by-borough-current", label: "NYC restaurant grades by borough (current grade)" },
             { href: "#look-up-by-borough", label: "Look up a grade by borough" },
             { href: "#what-is-a-health-grade", label: "What is a NYC restaurant health grade?" },
-            { href: "#grade-breakdown", label: "Grade A, B, and C — what each means" },
+            { href: "#grade-breakdown", label: "Grade A, B, and C: what each means" },
             { href: "#how-inspection-works", label: "How the inspection process works" },
             { href: "#what-inspectors-check", label: "What inspectors actually look for" },
             { href: "#what-to-do", label: "What to do if your restaurant has a B or C" },
@@ -183,6 +205,39 @@ export default async function NYCHealthGradesGuide() {
             </a>
             , pulled {citywide.pulledOnLabel} ({citywide.timezone}). Borough shares from the same pull are in the citywide section below. Counts later on this page that say published listings are this directory, not this file.
           </p>
+          <figure className="my-6 overflow-hidden border" style={{ borderColor: "var(--hairline)", borderRadius: "4px", backgroundColor: "#fff" }}>
+            <img
+              src={GRADE_A_SHARE_SRC}
+              alt={gradeAShareAlt}
+              width={GRADE_A_SHARE_WIDTH}
+              height={GRADE_A_SHARE_HEIGHT}
+              loading="lazy"
+              className="h-auto w-full"
+            />
+            <figcaption className="space-y-3 border-t px-4 py-3 text-sm leading-relaxed text-gray-700" style={{ borderColor: "var(--hairline)" }}>
+              <p>
+                {count(citywide.a)} of {count(citywide.letterGraded)} letter-graded establishments ({percentOneDecimal(citywide.a, citywide.letterGraded)}) have A as their newest A, B, or C letter. {count(citywide.b)} ({percentOneDecimal(citywide.b, citywide.letterGraded)}) are B and {count(citywide.c)} ({percentOneDecimal(citywide.c, citywide.letterGraded)}) are C. Grade Pending is not part of this share. The file was pulled {citywide.pulledOnLabel}. This view is separate from the borough graphic below, which uses the grade on the most recent graded inspection.
+              </p>
+              <p>Source: NYC DOHMH Open Data, dataset {citywide.datasetId}, as of {citywide.pulledOnLabel}.</p>
+            </figcaption>
+          </figure>
+          <div>
+            <h3 className="mb-2 text-lg font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+              Embed the Grade A share graphic
+            </h3>
+            <p className="mb-3 text-sm leading-relaxed text-gray-700">
+              Copy this HTML to place the graphic on another page. The image and the credit line both link back to this guide.
+            </p>
+            <textarea
+              readOnly
+              rows={4}
+              spellCheck={false}
+              aria-label="HTML to embed the NYC Grade A share graphic"
+              value={gradeAShareEmbed}
+              className="w-full border px-4 py-3 text-sm leading-relaxed text-forest"
+              style={{ borderColor: "var(--hairline)", borderRadius: "4px", backgroundColor: "#fff" }}
+            />
+          </div>
         </section>
 
         <section id="grades-at-a-glance" className="mb-16 scroll-mt-24">
@@ -192,13 +247,30 @@ export default async function NYCHealthGradesGuide() {
           <p className="mb-6 text-lg leading-relaxed text-gray-700">
             A NYC restaurant grade is a letter the Department of Health and Mental Hygiene assigns from a sanitary inspection score. Fewer points is a better grade. Since 2010, restaurants required to post a grade must put the card where people passing by can see it. The cutoffs below are from Health Code Chapter 23.
           </p>
-          <div className="space-y-6">
+          <div className="space-y-10">
+            <div id="what-does-an-abc-restaurant-grade-mean" className="scroll-mt-24">
+              <h2 className="mb-4 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+                What does an ABC restaurant grade mean?
+              </h2>
+              <p className="leading-relaxed text-gray-700">{ABC_RESTAURANT_GRADE_ANSWER}</p>
+            </div>
             <div id="what-grade-a-means" className="scroll-mt-24">
               <h3 className="mb-2 text-xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
                 What a Grade A means
               </h3>
               <p className="leading-relaxed text-gray-700">
                 A Grade A is a score of fewer than 14 points, which is 0 to 13, on the initial inspection or the reinspection in that cycle. The restaurant receives an A card and posts it immediately.
+              </p>
+              <p className="mt-4 leading-relaxed text-gray-700">
+                Two published listings that show Grade A are the{" "}
+                <Link href={STRIKING_DISTANCE_LINKS.gradeA[0].href} className="font-semibold text-jade hover:text-forest">
+                  {STRIKING_DISTANCE_LINKS.gradeA[0].anchor}
+                </Link>{" "}
+                and the{" "}
+                <Link href={STRIKING_DISTANCE_LINKS.gradeA[1].href} className="font-semibold text-jade hover:text-forest">
+                  {STRIKING_DISTANCE_LINKS.gradeA[1].anchor}
+                </Link>
+                .
               </p>
               <p className="mt-4 leading-relaxed text-gray-700">
                 A Grade A is an inspection letter, not a catering menu. For an office party or Thanksgiving week,{" "}
@@ -213,19 +285,28 @@ export default async function NYCHealthGradesGuide() {
               </p>
             </div>
             <div id="what-a-b-rating-means" className="scroll-mt-24">
-              <h3 className="mb-2 text-xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
-                What a B rating means
-              </h3>
-              <p className="leading-relaxed text-gray-700">
-                A B rating is a reinspection score of 14 to 27 points. The Department does not issue a B on the first inspection of a cycle. A first-visit score of 14 or more is ungraded, and the reinspection is scheduled no sooner than 7 days later.
-              </p>
+              <h2 className="mb-4 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+                What does a B rating mean for a restaurant?
+              </h2>
+              <p className="leading-relaxed text-gray-700">{B_RATING_ANSWER}</p>
+            </div>
+            <div id="what-does-a-b-health-rating-mean-in-nyc" className="scroll-mt-24">
+              <h2 className="mb-4 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+                What does a B health rating mean in NYC?
+              </h2>
+              <p className="leading-relaxed text-gray-700">{B_HEALTH_RATING_ANSWER}</p>
             </div>
             <div id="what-a-c-rating-means" className="scroll-mt-24">
-              <h3 className="mb-2 text-xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
-                What a C rating means
-              </h3>
-              <p className="leading-relaxed text-gray-700">
-                A C rating is a reinspection score of 28 or more points. After a score of 28 or more, the Department may also conduct a compliance inspection. The score on that compliance inspection does not change the letter grade for the cycle.
+              <h2 className="mb-4 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+                What does a C rating mean for restaurants?
+              </h2>
+              <p className="leading-relaxed text-gray-700">{C_RATING_ANSWER}</p>
+              <p className="mt-4 leading-relaxed text-gray-700">
+                A published Grade C example is the{" "}
+                <Link href={STRIKING_DISTANCE_LINKS.gradeC.href} className="font-semibold text-jade hover:text-forest">
+                  {STRIKING_DISTANCE_LINKS.gradeC.anchor}
+                </Link>
+                .
               </p>
             </div>
             <div id="grade-pending" className="scroll-mt-24">
@@ -237,6 +318,10 @@ export default async function NYCHealthGradesGuide() {
                 <Link href="/guides/what-does-grade-pending-mean" className="font-semibold text-jade hover:text-forest">
                   what does Grade Pending mean
                 </Link>
+                . A published example is the{" "}
+                <Link href={STRIKING_DISTANCE_LINKS.gradePending.href} className="font-semibold text-jade hover:text-forest">
+                  {STRIKING_DISTANCE_LINKS.gradePending.anchor}
+                </Link>
                 .
               </p>
             </div>
@@ -246,6 +331,17 @@ export default async function NYCHealthGradesGuide() {
               </h3>
               <p className="leading-relaxed text-gray-700">
                 Z is not a fourth letter in the window. In the DOHMH open dataset of restaurant inspection results, the grade field uses Z for Grade Pending. P means Grade Pending issued on re-opening following an initial inspection that resulted in a closure. N means Not Yet Graded. A, B, and C are the letter grades.
+              </p>
+              <p className="mt-4 leading-relaxed text-gray-700">
+                N is not a letter. A published listing with no A, B, or C yet is the{" "}
+                <Link href={STRIKING_DISTANCE_LINKS.notYetGraded.href} className="font-semibold text-jade hover:text-forest">
+                  {STRIKING_DISTANCE_LINKS.notYetGraded.anchor}
+                </Link>
+                . A listing with no inspection on file yet is a different case. One published example is the{" "}
+                <Link href={STRIKING_DISTANCE_LINKS.notYetInspected.href} className="font-semibold text-jade hover:text-forest">
+                  {STRIKING_DISTANCE_LINKS.notYetInspected.anchor}
+                </Link>
+                .
               </p>
             </div>
           </div>
@@ -314,7 +410,7 @@ export default async function NYCHealthGradesGuide() {
         </section>
 
         <DataCallout
-          heading="NYC Health Grade Data — Eat Real Food NYC Directory"
+          heading="NYC Health Grade Data: Eat Real Food NYC Directory"
           intro={`Of the ${count(grades.published)} published listings in this directory, ${count(grades.A)} (${grades.gradeAShareOfPublished}%) hold a NYC DOHMH Grade A, ${count(grades.B)} hold a Grade B, and ${count(grades.C)} hold a Grade C. ${count(grades.pending)} are Grade Pending (${count(grades.pendingZ)} coded Z and ${count(grades.pendingP)} coded P). ${count(grades.ungraded)} have no A, B, C, Z, or P on file.${grades.pendingReinspection > 0 ? ` ${count(grades.pendingReinspection)} still show an older letter because a newer city inspection has no grade yet.` : ""}${grades.latestInspectionLabel ? ` The newest inspection date on file is ${grades.latestInspectionLabel}.` : ""} Borough counts below cover all five boroughs and add up to ${boroughTotal.toLocaleString()} published listings${stats.global.unassignedBorough > 0 ? `; ${stats.global.unassignedBorough.toLocaleString()} published listings have no borough on file` : ""}.`}
           dataPoints={["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"].map((name) => {
             const borough = stats.global.boroughs[name]
@@ -474,7 +570,7 @@ export default async function NYCHealthGradesGuide() {
             What is a NYC restaurant health grade?
           </h2>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            A NYC restaurant health grade is a letter — A, B, or C — assigned by the New York City
+            A NYC restaurant health grade is a letter, A, B, or C, assigned by the New York City
             Department of Health and Mental Hygiene (DOHMH) after a routine inspection of a food
             service establishment. The grade reflects how well the restaurant follows food safety
             rules designed to protect diners from foodborne illness.
@@ -524,7 +620,7 @@ export default async function NYCHealthGradesGuide() {
             letters on this site come from NYC Open Data dataset 43nn-pn8j. A restaurant page links to that dataset filtered by the restaurant name, or by CAMIS when an id is stored.
           </p>
 
-          {/* Quick reference table — breaks the paragraph pattern */}
+          {/* Quick reference table. Breaks the paragraph pattern */}
           <div className="my-8 overflow-hidden rounded-xl border border-gray-200">
             <table className="w-full text-sm">
               <thead className="bg-forest text-white">
@@ -563,7 +659,7 @@ export default async function NYCHealthGradesGuide() {
             Between 14 and 27? Grade B. At 28 or above, that&apos;s a C.
           </p>
 
-          {/* Conversational aside — tone shift */}
+          {/* Conversational aside. Tone shift */}
           <div className="my-6 border-l-4 border-sage pl-5">
             <p className="text-base italic text-gray-600">
               In this directory, {gradeAShare}% of listings that have a letter grade are Grade A
@@ -573,10 +669,10 @@ export default async function NYCHealthGradesGuide() {
           </div>
         </section>
 
-        {/* Section 2 — Grade breakdown cards */}
+        {/* Section 2. Grade breakdown cards */}
         <section id="grade-breakdown" className="mb-16 scroll-mt-24">
           <h2 className="mb-8 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
-            Grade A, B, and C — what each one means
+            Grade A, B, and C: what each one means
           </h2>
 
           <div className="space-y-6">
@@ -588,7 +684,7 @@ export default async function NYCHealthGradesGuide() {
                 </span>
                 <div>
                   <h3 className="text-xl font-bold text-green-800" style={{ fontFamily: "Georgia, serif" }}>
-                    Grade A — Excellent food safety
+                    Grade A: Excellent food safety
                   </h3>
                   <p className="text-sm text-green-600">Score of 0 to 13 points</p>
                 </div>
@@ -634,7 +730,7 @@ export default async function NYCHealthGradesGuide() {
                 </span>
                 <div>
                   <h3 className="text-xl font-bold text-yellow-800" style={{ fontFamily: "Georgia, serif" }}>
-                    Grade B — Good, with violations noted
+                    Grade B: Good, with violations noted
                   </h3>
                   <p className="text-sm text-yellow-600">Score of 14 to 27 points</p>
                 </div>
@@ -653,16 +749,16 @@ export default async function NYCHealthGradesGuide() {
                 <p className="mt-3 leading-relaxed text-gray-700">
                   Many Grade B restaurants go on to earn a Grade A at their next inspection after
                   addressing the violations found. A Grade B does not necessarily mean a restaurant
-                  is unsafe — it means there are areas that need improvement.
+                  is unsafe. It means there are areas that need improvement.
                 </p>
               </div>
             </div>
 
-            {/* Real talk aside — breaks the card rhythm */}
+            {/* Real talk aside. Breaks the card rhythm */}
             <div className="rounded-xl bg-gray-50 px-6 py-4">
               <p className="text-sm leading-relaxed text-gray-600">
                 <strong className="text-forest">Honest take:</strong> A Grade B isn&apos;t the end of the world. Plenty of beloved NYC spots
-                have had a B at some point — kitchens are chaotic environments and inspectors are thorough.
+                have had a B at some point. Kitchens are chaotic environments and inspectors are thorough.
                 What matters more is the <em>trend</em>. A restaurant that bounces between A and B is very
                 different from one that&apos;s been sitting on a C for months.
               </p>
@@ -676,7 +772,7 @@ export default async function NYCHealthGradesGuide() {
                 </span>
                 <div>
                   <h3 className="text-xl font-bold text-orange-800" style={{ fontFamily: "Georgia, serif" }}>
-                    Grade C — Serious violations found
+                    Grade C: Serious violations found
                   </h3>
                   <p className="text-sm text-orange-600">Score of 28 or more points</p>
                 </div>
@@ -720,7 +816,7 @@ export default async function NYCHealthGradesGuide() {
                 step: "2",
                 title: "Points are assigned for violations",
                 content:
-                  "Each violation found during the inspection is assigned a point value based on its severity. Critical violations — such as improper food temperatures, evidence of pests, or contamination — carry more points than general violations. The inspector documents every violation found.",
+                  "Each violation found during the inspection is assigned a point value based on its severity. Critical violations, such as improper food temperatures, evidence of pests, or contamination, carry more points than general violations. The inspector documents every violation found.",
               },
               {
                 step: "3",
@@ -761,7 +857,7 @@ export default async function NYCHealthGradesGuide() {
           <p className="text-base text-gray-600">
             <strong>One thing that surprises people:</strong> the initial inspection is completely unannounced.
             No phone call, no scheduling. An inspector just walks in during service. That&apos;s
-            intentional — the city wants to see what a normal day looks like, not a performance.
+            intentional. The city wants to see what a normal day looks like, not a performance.
           </p>
         </div>
 
@@ -772,7 +868,7 @@ export default async function NYCHealthGradesGuide() {
           </h2>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             NYC health inspectors evaluate restaurants across several categories. Each violation
-            carries a specific point value — critical violations are worth more points than general
+            carries a specific point value. Critical violations are worth more points than general
             violations. Here&apos;s a breakdown:
           </p>
           <p className="mb-8 text-sm text-gray-500">
@@ -879,15 +975,15 @@ export default async function NYCHealthGradesGuide() {
             {
               title: "Grade A restaurant pages",
               links: [
-                { href: "/restaurants/power-bowls", label: "Power Bowls in the Financial District — Grade A Korean restaurant" },
-                { href: "/restaurants/little-collins", label: "Little Collins in Midtown East — Grade A" },
-                { href: "/restaurants/cava-gramercy", label: "CAVA in Gramercy Park — Grade A Mediterranean restaurant" },
-                { href: "/restaurants/la-sova", label: "La Sova in Kensington — Grade A kosher restaurant" },
-                { href: "/restaurants/the-common", label: "The Common in Bay Ridge — Grade A breakfast restaurant" },
-                { href: "/restaurants/787-coffee-mott", label: "787 Coffee in Mott Haven — Grade A coffee shop" },
-                { href: "/restaurants/marthas-country-bakery-astoria", label: "Martha's Country Bakery in Astoria — Grade A bakery" },
-                { href: "/restaurants/gan-hoo-bbq", label: "GAN-HOO BBQ in Flushing — Grade A barbecue restaurant" },
-                { href: "/restaurants/bloom-cafe", label: "Bloom Cafe in Rosebank — Grade A cafe" },
+                { href: "/restaurants/power-bowls", label: "Power Bowls in the Financial District, Grade A Korean restaurant" },
+                { href: "/restaurants/little-collins", label: "Little Collins in Midtown East, Grade A" },
+                { href: "/restaurants/cava-gramercy", label: "CAVA in Gramercy Park, Grade A Mediterranean restaurant" },
+                { href: "/restaurants/la-sova", label: "La Sova in Kensington, Grade A kosher restaurant" },
+                { href: "/restaurants/the-common", label: "The Common in Bay Ridge, Grade A breakfast restaurant" },
+                { href: "/restaurants/787-coffee-mott", label: "787 Coffee in Mott Haven, Grade A coffee shop" },
+                { href: "/restaurants/marthas-country-bakery-astoria", label: "Martha's Country Bakery in Astoria, Grade A bakery" },
+                { href: "/restaurants/gan-hoo-bbq", label: "GAN-HOO BBQ in Flushing, Grade A barbecue restaurant" },
+                { href: "/restaurants/bloom-cafe", label: "Bloom Cafe in Rosebank, Grade A cafe" },
               ],
             },
             {
@@ -907,7 +1003,7 @@ export default async function NYCHealthGradesGuide() {
           ]}
         />
 
-        {/* Section 7 — FAQ */}
+        {/* Section 7. FAQ */}
         <section id="faq" className="mb-16 scroll-mt-24">
           <h2 className="mb-8 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
             Frequently asked questions

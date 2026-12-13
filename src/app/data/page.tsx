@@ -112,6 +112,9 @@ export default async function DataProductPage({
           <p className="eyebrow">{DATA_PRODUCT.name}</p>
           <h1 className="display-2 mt-3">{hero.heading}</h1>
           <p className="dek mt-4">{hero.subhead}</p>
+          <p className="mt-4 text-base leading-relaxed" style={{ maxWidth: "65ch" }}>
+            {DATA_PRODUCT.name} emails two CSVs every Monday: inspection leads in one file and new openings in the other. A free {DATA_SAMPLE_LIMIT}-row sample is on this page, with no card.
+          </p>
           <DataHeroCta label={hero.ctaLabel} />
           <div className="mt-4 space-y-4 text-base leading-relaxed" style={{ maxWidth: "65ch" }}>
             {dataIntro.map((paragraph) => (
@@ -213,7 +216,7 @@ export default async function DataProductPage({
       </div>
       <article className="mx-auto max-w-3xl px-6 py-12">
         <section aria-labelledby="what-in-email">
-          <h2 id="what-in-email" className="h2-serif">{emailBlock.heading}</h2>
+          <h2 id="what-in-email" className="h2-serif">Which restaurants are on this week&apos;s list?</h2>
           <p className="dek mt-3">{emailBlock.subhead}</p>
           <div className="mt-4 space-y-3 text-base leading-relaxed" style={{ maxWidth: "65ch" }}>
             {emailBlock.outcome.map((sentence) => (
@@ -369,5 +372,9 @@ function toSample(
   label: string
 ): SampleRow {
   const fact = presentSampleFact(row, true)
-  return { label, name: fact.name, place: fact.place, grade: fact.grade, score: fact.score }
+  return { label, name: fact.name, place: fact.place, grade: fact.grade, score: emptySampleScore(fact.score) }
+}
+
+function emptySampleScore(score: string): string {
+  return score === "\u2014" ? "None" : score
 }

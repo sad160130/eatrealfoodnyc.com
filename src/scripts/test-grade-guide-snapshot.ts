@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { readFileSync, statSync } from "node:fs"
 import { getGuideBySlug } from "../config/guides"
 import { HEALTH_GRADE_FAQS, HEALTH_GRADES_LEDE } from "../content/health-grade-faqs"
 import { createElement } from "react"
@@ -16,6 +16,11 @@ import {
 } from "../lib/grade-a-faq"
 import { HEALTH_GRADES_GUIDE_TITLE } from "../lib/seo-titles"
 import { summarizePublishedGrades } from "../lib/grade-guide-snapshot"
+import {
+  REDIRECTED_RESTAURANT_HREF,
+  STRIKING_DISTANCE_LINKS,
+  strikingDistanceHrefs,
+} from "../lib/striking-distance-links"
 
 const snapshot = summarizePublishedGrades([
   { inspection_grade: "A", inspection_date: "9/30/2026" },
@@ -261,4 +266,101 @@ assert.match(hub, /Published Grade A listings on this page/)
 assert.equal((hub.match(/<FAQSection/g) ?? []).length, 1)
 assert.doesNotMatch(hub, /FAQPage/)
 
-console.log("grade guide snapshot tests passed")
+function words(text: string): number {
+  return text.trim().split(/\s+/).filter(Boolean).length
+}
+
+function quotedConst(source: string, name: string): string {
+  const match = source.match(new RegExp(`const ${name} =\\n  "([^"]+)"`))
+  assert.ok(match, name)
+  return match[1]
+}
+
+const faqAnswers = new Set(HEALTH_GRADE_FAQS.map((faq) => faq.answer))
+for (const name of [
+  "ABC_RESTAURANT_GRADE_ANSWER",
+  "B_RATING_ANSWER",
+  "B_HEALTH_RATING_ANSWER",
+  "C_RATING_ANSWER",
+]) {
+  const answer = quotedConst(page, name)
+  const count = words(answer)
+  assert.ok(count >= 28 && count <= 40, `${name} is ${count} words`)
+  assert.equal(faqAnswers.has(answer), false, `${name} copies an FAQ answer`)
+  assert.equal(answer.includes("\u2014"), false, name)
+  assert.equal(answer.includes(" -- "), false, name)
+}
+for (const heading of [
+  "What does an ABC restaurant grade mean?",
+  "What does a B rating mean for a restaurant?",
+  "What does a B health rating mean in NYC?",
+  "What does a C rating mean for restaurants?",
+]) {
+  assert.match(page, new RegExp(`<h2[^>]*>\\s*${heading.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*</h2>`))
+}
+const strikingHrefs = strikingDistanceHrefs()
+assert.equal(strikingHrefs.length, 6)
+assert.equal(new Set(strikingHrefs).size, 6)
+assert.equal(strikingHrefs.includes(REDIRECTED_RESTAURANT_HREF), false)
+assert.equal(page.includes(REDIRECTED_RESTAURANT_HREF), false)
+for (const href of strikingHrefs) {
+  assert.equal(href.startsWith("/restaurants/"), true, href)
+  assert.equal(href.includes("balaji"), false, href)
+}
+for (const use of [
+  "STRIKING_DISTANCE_LINKS.gradeA[0].href",
+  "STRIKING_DISTANCE_LINKS.gradeA[0].anchor",
+  "STRIKING_DISTANCE_LINKS.gradeA[1].href",
+  "STRIKING_DISTANCE_LINKS.gradeA[1].anchor",
+  "STRIKING_DISTANCE_LINKS.gradeC.href",
+  "STRIKING_DISTANCE_LINKS.gradeC.anchor",
+  "STRIKING_DISTANCE_LINKS.gradePending.href",
+  "STRIKING_DISTANCE_LINKS.gradePending.anchor",
+  "STRIKING_DISTANCE_LINKS.notYetGraded.href",
+  "STRIKING_DISTANCE_LINKS.notYetGraded.anchor",
+  "STRIKING_DISTANCE_LINKS.notYetInspected.href",
+  "STRIKING_DISTANCE_LINKS.notYetInspected.anchor",
+]) {
+  assert.ok(page.includes(use), use)
+}
+for (const link of [
+  ...STRIKING_DISTANCE_LINKS.gradeA,
+  STRIKING_DISTANCE_LINKS.gradeC,
+  STRIKING_DISTANCE_LINKS.gradePending,
+  STRIKING_DISTANCE_LINKS.notYetGraded,
+  STRIKING_DISTANCE_LINKS.notYetInspected,
+]) {
+  assert.equal(link.anchor.includes("\u2014"), false, link.anchor)
+  assert.equal(link.anchor.includes(" -- "), false, link.anchor)
+}
+assert.match(page, /src=\{GRADE_A_SHARE_SRC\}/)
+assert.match(page, /nyc-grade-a-share-2026-11-25\.png/)
+assert.doesNotMatch(page, /manhattan-grades-/)
+assert.doesNotMatch(page, /breakfast-grade-a-8am-/)
+assert.equal(page.includes("\u2014"), false, "grades guide source has an em dash")
+assert.equal(page.includes(" -- "), false)
+for (const file of [
+  "public/infographics/nyc-grade-a-share-2026-11-25.png",
+  "public/infographics/manhattan-grades-2026-12-08.png",
+  "public/infographics/breakfast-grade-a-8am-2026-12-04.png",
+]) {
+  assert.ok(statSync(new URL(`../../${file}`, import.meta.url)).size > 8000, file)
+}
+assert.doesNotMatch(readFileSync(new URL("../app/nyc/[borough]/healthy-restaurants/page.tsx", import.meta.url), "utf8"), /manhattan-grades-/)
+assert.doesNotMatch(readFileSync(new URL("../app/guides/healthy-breakfast-nyc/page.tsx", import.meta.url), "utf8"), /breakfast-grade-a-8am-/)
+
+async function assertListingStatus(path: string, expected: number) {
+  const response = await fetch(`https://www.eatrealfoodnyc.com${path}`, { redirect: "manual" })
+  assert.equal(response.status, expected, path)
+  await response.body?.cancel()
+}
+
+Promise.all([
+  ...strikingHrefs.map((href) => assertListingStatus(href, 200)),
+  assertListingStatus(REDIRECTED_RESTAURANT_HREF, 301),
+]).then(() => {
+  console.log("grade guide snapshot tests passed")
+}).catch((error) => {
+  console.error(error)
+  process.exit(1)
+})
