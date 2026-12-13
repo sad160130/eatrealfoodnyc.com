@@ -924,7 +924,7 @@ export default async function RestaurantPage({
                   Eat Real Food NYC directory
                 </Link>
                 {restaurant.borough && boroughSlug && (
-                  <>{" "}— a curated database of{" "}
+                  <>, a curated database of{" "}
                     <Link href={`/nyc/${boroughSlug}/healthy-restaurants`} style={{ color: "var(--color-jade)", textDecoration: "underline", textUnderlineOffset: "2px" }}>
                       healthy restaurants in {restaurant.borough}
                     </Link>

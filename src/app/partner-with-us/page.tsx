@@ -233,7 +233,7 @@ export default async function PartnerWithUsPage() {
             <ul className="mt-4 space-y-2 text-sm leading-relaxed text-gray-700">
               {[
                 "Diners who want a Grade A kitchen, not just a good photo",
-                "People searching by diet — including vegan, vegetarian, halal, kosher, and gluten-free",
+                "People searching by diet, including vegan, vegetarian, halal, kosher, and gluten-free",
                 "Neighborhood-first visitors comparing options in a specific part of the city",
                 "Readers and AI-assisted search tools looking for a source that cites official inspection data",
               ].map((item) => (
