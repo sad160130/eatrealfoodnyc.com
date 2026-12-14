@@ -593,7 +593,7 @@ assert.doesNotMatch(bonyDescription, /Nov 2026/)
 assert.equal(bonyDescription.includes("\u2014"), false)
 assert.equal(bonyDescription.includes([" ", "--", " "].join("")), false)
 
-assert.deepEqual([...REVIEWS_INTENT_SLUGS], ["annapurna-bhavan"])
+assert.deepEqual([...REVIEWS_INTENT_SLUGS], ["annapurna-bhavan", "boon-dee-moo-ka-ta-thai-bbq"])
 assert.equal(reviewsIntentSnippet("annapurna-bhavan", 4.9, 928), true)
 assert.equal(reviewsIntentSnippet("annapurna-bhavan", null, 928), false)
 assert.equal(reviewsIntentSnippet("annapurna-bhavan", 4.9, 0), false)
@@ -642,6 +642,47 @@ const letterOmitted = reviewsIntentDescription({
 })
 assert.doesNotMatch(letterOmitted, /Grade A/)
 assert.doesNotMatch(letterOmitted, /grade pending/i)
+assert.equal(reviewsIntentSnippet("boon-dee-moo-ka-ta-thai-bbq", 4.7, 851), true)
+assert.equal(reviewsIntentSnippet("boon-dee-moo-ka-ta-thai-bbq", null, 851), false)
+assert.equal(reviewsIntentSnippet("boon-dee-moo-ka-ta-thai-bbq", 4.7, 0), false)
+assert.equal(ctrListingPreference("boon-dee-moo-ka-ta-thai-bbq"), null)
+const boonDeeIntentTitle = reviewsIntentTitle({
+  name: "Boon Dee Moo Ka Ta Thai B.B.Q.",
+  neighborhood: "Fresh Meadows",
+  rating: 4.7,
+  reviews: 851,
+})
+assert.equal(boonDeeIntentTitle, "Boon Dee Moo Ka Ta Thai B.B.Q. Reviews: 4.7 Stars (851)")
+assert.ok(boonDeeIntentTitle.length <= TITLE_MAX, `${boonDeeIntentTitle.length}: ${boonDeeIntentTitle}`)
+assert.match(boonDeeIntentTitle, /Reviews/)
+assert.match(boonDeeIntentTitle, /4\.7/)
+assert.equal(boonDeeIntentTitle.includes("\u2014"), false)
+assert.equal(boonDeeIntentTitle.includes([" ", "--", " "].join("")), false)
+const boonDeeIntentDescription = reviewsIntentDescription({
+  name: "Boon Dee Moo Ka Ta Thai B.B.Q.",
+  neighborhood: "Fresh Meadows",
+  borough: "Queens",
+  rating: 4.7,
+  reviews: 851,
+  inspectedOn: "Oct 21, 2024",
+  score: 7,
+  gradeBit: "Grade A",
+})
+assert.equal(
+  boonDeeIntentDescription,
+  "Boon Dee Moo Ka Ta Thai B.B.Q. reviews: 4.7 stars from 851 Google reviews in Fresh Meadows. Last inspected Oct 21, 2024, score 7."
+)
+assert.ok(boonDeeIntentDescription.length <= 155, `${boonDeeIntentDescription.length}: ${boonDeeIntentDescription}`)
+assert.match(boonDeeIntentDescription, /4\.7/)
+assert.match(boonDeeIntentDescription, /851/)
+assert.doesNotMatch(boonDeeIntentDescription, /Grade [ABC]/)
+assert.equal(boonDeeIntentDescription.includes("\u2014"), false)
+assert.equal(boonDeeIntentDescription.includes([" ", "--", " "].join("")), false)
+assert.equal(annapurnaIntentTitle, "Annapurna Bhavan Reviews: 4.9 Stars (928 Reviews)")
+assert.equal(
+  annapurnaIntentDescription,
+  "Annapurna Bhavan reviews: 4.9 stars from 928 Google reviews in Hell's Kitchen. Last inspected Aug 25, 2026, score 5 (grade pending)."
+)
 const listingPage = readFileSync(new URL("../app/restaurants/[slug]/page.tsx", import.meta.url), "utf8")
 assert.match(listingPage, /reviewsIntentSnippet\(restaurant\.slug/)
 assert.match(listingPage, /ctrListingTitle\(/)

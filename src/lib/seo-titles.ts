@@ -383,8 +383,8 @@ export function uninspectedReviewsTitle(input: {
   return clipListingTitle(titled)
 }
 
-/** One listing whose Search Console query is the reviews intent. Other listings stay on the inspection title. */
-export const REVIEWS_INTENT_SLUGS = ["annapurna-bhavan"] as const
+/** Listings whose Search Console query is the reviews intent. Other listings stay on the inspection title. */
+export const REVIEWS_INTENT_SLUGS = ["annapurna-bhavan", "boon-dee-moo-ka-ta-thai-bbq"] as const
 
 export function reviewsIntentSnippet(
   slug: string | null | undefined,
