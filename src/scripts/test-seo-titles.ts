@@ -48,6 +48,8 @@ import {
   ctrListingPreference,
   ctrListingTitle,
   manhattanHubDescription,
+  listingQueryDescription,
+  listingQueryTitle,
   restaurantListingDescription,
   restaurantListingTitle,
   REVIEWS_INTENT_SLUGS,
@@ -687,7 +689,60 @@ const listingPage = readFileSync(new URL("../app/restaurants/[slug]/page.tsx", i
 assert.match(listingPage, /reviewsIntentSnippet\(restaurant\.slug/)
 assert.match(listingPage, /ctrListingTitle\(/)
 assert.match(listingPage, /ctrListingDescription\(/)
+assert.match(listingPage, /listingQueryTitle\(/)
+assert.match(listingPage, /queryTitle \?\?/)
 assert.equal(listingPage.includes("buildReviewSchema"), false)
+
+const astroNullTitle = listingQueryTitle({ slug: "astro", grade: null, inspectionDate: null })
+assert.equal(astroNullTitle, "Astro Diner New York")
+assert.ok(astroNullTitle != null && astroNullTitle.length <= TITLE_MAX, astroNullTitle ?? "")
+assert.doesNotMatch(astroNullTitle ?? "", /Grade/)
+const astroNullMeta = listingQueryDescription({
+  slug: "astro",
+  neighborhood: "Midtown East",
+  borough: "Manhattan",
+  grade: null,
+  score: null,
+  inspectionDate: null,
+})
+assert.equal(
+  astroNullMeta,
+  "Astro Diner New York in Midtown East, Manhattan. No NYC DOHMH grade is matched on this listing."
+)
+assert.ok((astroNullMeta ?? "").length <= 155, astroNullMeta ?? "")
+assert.doesNotMatch(astroNullMeta ?? "", /Grade [ABC]/)
+const astroGradedTitle = listingQueryTitle({ slug: "astro", grade: "A", inspectionDate: "1/27/2026" })
+assert.equal(astroGradedTitle, "Astro Diner New York | Grade A, Jan 2026")
+assert.ok((astroGradedTitle ?? "").length <= TITLE_MAX, astroGradedTitle ?? "")
+const astroGradedMeta = listingQueryDescription({
+  slug: "astro",
+  neighborhood: "Midtown East",
+  borough: "Manhattan",
+  grade: "A",
+  score: 12,
+  inspectionDate: "1/27/2026",
+})
+assert.equal(
+  astroGradedMeta,
+  "Astro Diner New York in Midtown East, Manhattan. NYC DOHMH Grade A, score 12, inspected Jan 2026."
+)
+assert.ok((astroGradedMeta ?? "").length <= 155, astroGradedMeta ?? "")
+assert.equal(listingQueryTitle({ slug: "astro", grade: "B", inspectionDate: "8/14/2024" }), "Astro Diner New York | Grade B, Aug 2024")
+assert.equal(listingQueryTitle({ slug: "annapurna-bhavan", grade: "A", inspectionDate: "8/25/2026" }), null)
+assert.equal(listingQueryTitle({ slug: "boon-dee-moo-ka-ta-thai-bbq", grade: "A", inspectionDate: "10/21/2024" }), null)
+assert.equal(listingQueryTitle({ slug: "charcoal-grill-modern-buffet", grade: "C", inspectionDate: "8/17/2026" }), null)
+assert.equal(listingQueryTitle({ slug: "overthrow-hospitality", grade: null, inspectionDate: null }), null)
+assert.equal(listingQueryTitle({ slug: "akino", grade: null, inspectionDate: "3/5/2026" }), null)
+assert.equal(listingQueryTitle({ slug: "tonys-di-napoli", grade: "A", inspectionDate: "9/21/2026" }), null)
+assert.equal(listingQueryTitle({ slug: "nomad", grade: "A", inspectionDate: "9/30/2026" }), null)
+assert.equal(listingQueryDescription({
+  slug: "annapurna-bhavan",
+  neighborhood: "Hell's Kitchen",
+  borough: "Manhattan",
+  grade: "A",
+  score: 5,
+  inspectionDate: "8/25/2026",
+}), null)
 
 assert.deepEqual(Object.keys(CTR_LISTING_PREFERENCE), [
   "charcoal-grill-modern-buffet",
