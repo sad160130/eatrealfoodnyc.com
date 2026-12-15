@@ -171,3 +171,67 @@ export function inspectionFact(raw: string | null) {
   const date = parseInspectionDate(raw)
   return date ? date.toISOString().slice(0, 10) : null
 }
+
+export interface GradeACapsuleListing {
+  name: string
+  /** Long inspection date of the current Grade A visit, e.g. "March 4, 2026". */
+  inspectedOn: string
+}
+
+export const GRADE_A_CAPSULE_MIN_WORDS = 40
+export const GRADE_A_CAPSULE_MAX_WORDS = 60
+export const GRADE_A_CAPSULE_MIN_LISTINGS = 3
+export const GRADE_A_CAPSULE_MAX_LISTINGS = 5
+
+function joinList(items: string[]) {
+  if (items.length <= 1) return items.join("")
+  if (items.length === 2) return `${items[0]} and ${items[1]}`
+  return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`
+}
+
+/**
+ * Answer capsule for the top of a neighborhood hub. It names the first three
+ * to five current Grade A listings in hub order, each with its grade and the
+ * date of that inspection, and ends with a "Data as of" sentence. It aims for
+ * 40 to 60 words. Returns null when fewer than three current Grade A listings
+ * are given, so the caller can fall back to the count capsule.
+ */
+export function gradeACapsule(input: {
+  neighborhood: string
+  listings: GradeACapsuleListing[]
+  graded: number
+  gradeA: number
+  dataAsOf: string | null
+}): string | null {
+  const usable = input.listings.filter((row) => row.name.trim() && row.inspectedOn.trim())
+  if (usable.length < GRADE_A_CAPSULE_MIN_LISTINGS) return null
+
+  const asOf = input.dataAsOf ? `Data as of ${input.dataAsOf}.` : ""
+  const optional = [
+    input.graded > 0
+      ? `${input.gradeA} of ${input.graded} graded restaurants in ${input.neighborhood} hold Grade A.`
+      : "",
+    "Grades come from NYC DOHMH inspection records.",
+  ].filter(Boolean)
+
+  const build = (count: number, extras: string[]) => {
+    const named = usable
+      .slice(0, count)
+      .map((row) => `${row.name.trim()} (Grade A, inspected ${row.inspectedOn.trim()})`)
+    const lead = `Current NYC DOHMH Grade A picks in ${input.neighborhood} include ${joinList(named)}.`
+    return [lead, ...extras, asOf].filter(Boolean).join(" ")
+  }
+
+  const maxCount = Math.min(GRADE_A_CAPSULE_MAX_LISTINGS, usable.length)
+  let count = maxCount
+  while (count > GRADE_A_CAPSULE_MIN_LISTINGS && wordCount(build(count, [])) > GRADE_A_CAPSULE_MAX_WORDS) {
+    count -= 1
+  }
+  let extras: string[] = []
+  for (const clause of optional) {
+    if (wordCount(build(count, extras)) >= GRADE_A_CAPSULE_MIN_WORDS) break
+    const next = [...extras, clause]
+    if (wordCount(build(count, next)) <= GRADE_A_CAPSULE_MAX_WORDS) extras = next
+  }
+  return build(count, extras)
+}

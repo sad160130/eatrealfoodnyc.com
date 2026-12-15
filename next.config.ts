@@ -37,6 +37,10 @@ const nextConfig: NextConfig = {
       // ── NEIGHBORHOOD SLUG FIXES ──
       // Apostrophe bug produced wrong slugs (hell-s-kitchen → hells-kitchen)
       { source: "/nyc/manhattan/hell-s-kitchen/:path*", destination: "/nyc/manhattan/hells-kitchen/:path*", permanent: true },
+      // The DOHMH and directory name is "Flatiron District", so its hub lives at
+      // flatiron-district. The short slug returned 404.
+      { source: "/nyc/manhattan/flatiron", destination: "/nyc/manhattan/flatiron-district", permanent: true },
+      { source: "/nyc/manhattan/flatiron/:path*", destination: "/nyc/manhattan/flatiron-district/:path*", permanent: true },
 
       // ── ABOUT (1 RD, DR54) ──
       { source: "/about/", destination: "/about", permanent: true },

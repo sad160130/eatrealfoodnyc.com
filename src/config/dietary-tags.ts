@@ -9,11 +9,11 @@ export const DIET_CONFIG: Record<string, {
     label: 'Vegan',
     emoji: '🌱',
     intro: 'A vegan tag means the restaurant serves no animal products, or has a substantial vegan menu. The tag is not a price claim and not a certification beyond what the restaurant states.',
-    whatIs: 'Vegan restaurants serve food that contains no animal products whatsoever — no meat, poultry, seafood, dairy, eggs, or honey. Restaurants tagged vegan in this directory either exclusively serve vegan food or have a substantial vegan menu.',
+    whatIs: 'Vegan restaurants serve food that contains no animal products whatsoever: no meat, poultry, seafood, dairy, eggs, or honey. Restaurants tagged vegan in this directory either exclusively serve vegan food or have a substantial vegan menu.',
     faqs: [
       { question: 'What does the vegan tag mean?', answer: 'We tag a restaurant vegan only when it identifies as vegan or has substantial vegan menu coverage. A single vegan dish is not enough.' },
       { question: 'Do vegan restaurants in NYC have gluten-free options?', answer: 'Many vegan restaurants in NYC also offer gluten-free dishes. Use the combined vegan and gluten-free filter to find restaurants that accommodate both needs.' },
-      { question: 'Are there vegan restaurants open late in NYC?', answer: 'Yes — several vegan restaurants in NYC stay open late, particularly in Manhattan neighborhoods like the East Village and Midtown.' },
+      { question: 'Are there vegan restaurants open late in NYC?', answer: 'Yes. Several vegan restaurants in NYC stay open late, particularly in Manhattan neighborhoods like the East Village and Midtown.' },
     ]
   },
   'vegetarian': {
@@ -22,11 +22,11 @@ export const DIET_CONFIG: Record<string, {
     intro: 'NYC\'s vegetarian restaurant scene is vast and diverse, spanning everything from traditional Indian vegetarian cuisine in Queens to upscale farm-to-table vegetarian dining in Manhattan. This directory covers all vegetarian and vegetarian-friendly restaurants across all five boroughs.',
     whatIs: 'Vegetarian restaurants serve food with no meat, poultry, or seafood, but may include dairy products and eggs. Restaurants tagged vegetarian in this directory either exclusively or primarily serve vegetarian food.',
     faqs: [
-      { question: 'Are there good vegetarian restaurants in NYC?', answer: 'Yes — NYC has an excellent selection of vegetarian restaurants across all boroughs and cuisines, from Indian vegetarian to Italian and American.' },
+      { question: 'Are there good vegetarian restaurants in NYC?', answer: 'Yes. NYC has an excellent selection of vegetarian restaurants across all boroughs and cuisines, from Indian vegetarian to Italian and American.' },
       { question: 'What is the difference between vegan and vegetarian restaurants?', answer: 'Vegetarian restaurants exclude meat but may serve dairy and eggs. Vegan restaurants exclude all animal products including dairy, eggs, and honey.' },
       { question: 'Which cuisine types are most vegetarian-friendly in NYC?', answer: 'Indian, Mediterranean, Middle Eastern, and Asian cuisines typically offer the most extensive vegetarian options in NYC.' },
       { question: 'Are vegetarian restaurants more affordable than regular restaurants?', answer: 'Vegetarian restaurants in NYC span all price points, but many offer very competitive pricing since plant-based ingredients are often less expensive than meat.' },
-      { question: 'Can I find vegetarian options in every NYC borough?', answer: 'Yes — all five boroughs have good vegetarian restaurant options, though Manhattan and Brooklyn have the highest concentrations.' },
+      { question: 'Can I find vegetarian options in every NYC borough?', answer: 'Yes. All five boroughs have good vegetarian restaurant options, though Manhattan and Brooklyn have the highest concentrations.' },
     ]
   },
   'gluten-free': {
@@ -35,10 +35,10 @@ export const DIET_CONFIG: Record<string, {
     intro: 'Finding genuinely gluten-free restaurants in NYC requires knowing where to look. This directory identifies restaurants that explicitly offer gluten-free menus or operate dedicated gluten-free kitchens, making it easier for people with celiac disease or gluten sensitivity to dine safely and confidently across all five boroughs.',
     whatIs: 'Restaurants tagged gluten-free in this directory explicitly offer gluten-free menu options, dedicated gluten-free menus, or operate gluten-free kitchens. Always confirm with the restaurant about cross-contamination protocols if you have celiac disease.',
     faqs: [
-      { question: 'Are there dedicated gluten-free restaurants in NYC?', answer: 'Yes — NYC has several fully dedicated gluten-free restaurants and bakeries, particularly in Manhattan, that operate entirely gluten-free kitchens.' },
+      { question: 'Are there dedicated gluten-free restaurants in NYC?', answer: 'Yes. NYC has several fully dedicated gluten-free restaurants and bakeries, particularly in Manhattan, that operate entirely gluten-free kitchens.' },
       { question: 'Is it safe for celiac disease sufferers to eat at gluten-free tagged restaurants?', answer: 'Always confirm directly with the restaurant about their cross-contamination protocols. The gluten-free tag indicates they offer gluten-free options but does not guarantee a celiac-safe kitchen.' },
       { question: 'Which cuisines are most naturally gluten-free friendly?', answer: 'Mexican (corn-based), Thai, Japanese (with tamari), and many Indian cuisines offer naturally gluten-free options. Many of these restaurants in NYC are well-equipped to accommodate gluten-free diners.' },
-      { question: 'Are there gluten-free pizza options in NYC?', answer: 'Yes — many NYC pizzerias now offer gluten-free crusts, though dedicated gluten-free pizzerias with zero cross-contamination are rarer.' },
+      { question: 'Are there gluten-free pizza options in NYC?', answer: 'Yes. Many NYC pizzerias now offer gluten-free crusts, though dedicated gluten-free pizzerias with zero cross-contamination are rarer.' },
       { question: 'How do I find gluten-free restaurants near me in NYC?', answer: 'Use the neighborhood filter combined with the gluten-free dietary filter on this page to find gluten-free options in your specific NYC neighborhood.' },
     ]
   },
@@ -52,7 +52,7 @@ export const DIET_CONFIG: Record<string, {
       { question: 'Are NYC halal food carts as good as restaurants?', answer: 'NYC\'s halal food carts, particularly the famous Halal Guys cart in Midtown, are iconic and well-regarded. This directory focuses on brick-and-mortar halal restaurants across all five boroughs.' },
       { question: 'What cuisines are commonly available at halal NYC restaurants?', answer: 'Pakistani, Bangladeshi, Indian, Middle Eastern, Yemeni, and West African cuisines dominate NYC\'s halal restaurant scene, though halal versions of American, Caribbean, and other cuisines are also available.' },
       { question: 'How do I verify if a restaurant is genuinely halal certified?', answer: 'Look for halal certification certificates displayed in the restaurant window, or ask the restaurant directly about their halal sourcing. This directory tags restaurants that self-identify or are certified as halal.' },
-      { question: 'Are there halal restaurants in Manhattan?', answer: 'Yes — Manhattan has a strong selection of halal restaurants, particularly in Midtown, the Upper West Side, and Harlem.' },
+      { question: 'Are there halal restaurants in Manhattan?', answer: 'Yes. Manhattan has a strong selection of halal restaurants, particularly in Midtown, the Upper West Side, and Harlem.' },
     ]
   },
   'kosher': {
@@ -62,8 +62,8 @@ export const DIET_CONFIG: Record<string, {
     whatIs: 'Kosher restaurants prepare food in accordance with Jewish dietary law, which includes separation of meat and dairy, prohibition of pork and shellfish, and requirements for how meat is slaughtered and prepared. Restaurants tagged kosher in this directory are kosher-certified or kosher-observant.',
     faqs: [
       { question: 'What does the kosher tag mean?', answer: 'We tag a restaurant kosher when it says it is kosher or keeps a kosher menu. This directory does not verify a supervising agency unless the restaurant states one.' },
-      { question: 'Are there kosher restaurants in all five boroughs?', answer: 'Yes — while Manhattan has the largest selection, all five boroughs have kosher restaurant options reflecting their Jewish communities.' },
-      { question: 'Can non-Jewish people eat at kosher restaurants?', answer: 'Absolutely — kosher restaurants are open to everyone. Many people choose kosher restaurants for their food quality standards and dietary transparency.' },
+      { question: 'Are there kosher restaurants in all five boroughs?', answer: 'Yes. Manhattan has the largest selection, and all five boroughs have kosher restaurant options reflecting their Jewish communities.' },
+      { question: 'Can non-Jewish people eat at kosher restaurants?', answer: 'Absolutely. kosher restaurants are open to everyone. Many people choose kosher restaurants for their food quality standards and dietary transparency.' },
       { question: 'Are kosher restaurants more expensive?', answer: 'Kosher restaurants can be more expensive due to the additional certification and sourcing requirements, but budget-friendly kosher options exist throughout NYC.' },
       { question: 'What types of cuisine are available at kosher NYC restaurants?', answer: 'NYC\'s kosher restaurant scene spans Israeli, Middle Eastern, American, sushi, Italian, and traditional Jewish cuisine, offering a surprisingly wide range of culinary options.' },
     ]
@@ -74,9 +74,9 @@ export const DIET_CONFIG: Record<string, {
     intro: 'Whether you are lactose intolerant, have a dairy allergy, or simply prefer to avoid dairy products, NYC has a growing number of restaurants that explicitly cater to dairy-free diners with dedicated menu options and dairy-free alternatives.',
     whatIs: 'Restaurants tagged dairy-free in this directory primarily offer dairy-free menu options or explicitly promote dairy-free alternatives. Many vegan restaurants are inherently dairy-free.',
     faqs: [
-      { question: 'Are vegan restaurants automatically dairy-free?', answer: 'Yes — vegan restaurants exclude all animal products including dairy. If you need dairy-free options, filtering for vegan restaurants will show you completely dairy-free establishments.' },
+      { question: 'Are vegan restaurants automatically dairy-free?', answer: 'Yes. Vegan restaurants exclude all animal products including dairy. If you need dairy-free options, filtering for vegan restaurants will show you completely dairy-free establishments.' },
       { question: 'Which cuisines are naturally dairy-free in NYC?', answer: 'Many Asian cuisines including Chinese, Thai, Vietnamese, and Japanese cooking use little to no dairy, making them naturally dairy-free friendly.' },
-      { question: 'Are there dairy-free dessert options in NYC?', answer: 'Yes — many NYC bakeries and dessert shops now offer dairy-free and vegan dessert options including ice cream made from oat, almond, or coconut milk.' },
+      { question: 'Are there dairy-free dessert options in NYC?', answer: 'Yes. Many NYC bakeries and dessert shops now offer dairy-free and vegan dessert options including ice cream made from oat, almond, or coconut milk.' },
       { question: 'How do I find dairy-free restaurants near me in NYC?', answer: 'Use the dairy-free dietary filter combined with the neighborhood filter on this page to find dairy-free friendly restaurants in your area.' },
       { question: 'Do dairy-free restaurants also cater to other allergies?', answer: 'Many dairy-free restaurants in NYC are also aware of other common allergens. Always inform your server about any allergies when dining out.' },
     ]
@@ -88,7 +88,7 @@ export const DIET_CONFIG: Record<string, {
     whatIs: 'Keto-friendly restaurants offer dishes that are very low in carbohydrates and high in healthy fats and proteins, aligning with the macronutrient ratios required for ketosis. Restaurants tagged keto explicitly market keto-friendly menu options.',
     faqs: [
       { question: 'What types of restaurants are best for keto in NYC?', answer: 'Steakhouses, seafood restaurants, and many Mediterranean and Greek restaurants naturally offer keto-friendly options with their emphasis on protein and healthy fats.' },
-      { question: 'Can I eat keto at regular NYC restaurants?', answer: 'Yes — many regular restaurants in NYC can accommodate keto requests by substituting starchy sides for salad or vegetables. Restaurants tagged keto in this directory explicitly offer keto-friendly options.' },
+      { question: 'Can I eat keto at regular NYC restaurants?', answer: 'Yes. Many regular restaurants in NYC can accommodate keto requests by substituting starchy sides for salad or vegetables. Restaurants tagged keto in this directory explicitly offer keto-friendly options.' },
       { question: 'Are there dedicated keto restaurants in NYC?', answer: 'Fully dedicated keto restaurants are rare in NYC, but many health food restaurants and cafes explicitly offer keto menu sections or keto-labeled dishes.' },
       { question: 'What should I look for in a keto-friendly restaurant?', answer: 'Look for restaurants that clearly label macronutrients, offer low-carb substitutions, and feature protein and fat-focused dishes on their menu.' },
       { question: 'Is eating keto in NYC expensive?', answer: 'Keto eating in NYC can be moderate to expensive due to the emphasis on quality proteins, but many affordable options exist at Greek, Mediterranean, and American restaurants.' },
@@ -97,7 +97,7 @@ export const DIET_CONFIG: Record<string, {
   'paleo': {
     label: 'Paleo',
     emoji: '🍖',
-    intro: 'The paleo diet focuses on whole, unprocessed foods that our ancestors would have eaten — and NYC\'s farm-to-table and whole food restaurant scene makes it increasingly easy to eat paleo across all five boroughs.',
+    intro: 'The paleo diet focuses on whole, unprocessed foods that our ancestors would have eaten, and NYC\'s farm-to-table and whole food restaurant scene makes it increasingly easy to eat paleo across all five boroughs.',
     whatIs: 'Paleo-friendly restaurants serve food that excludes grains, legumes, dairy, refined sugar, and processed foods, focusing instead on meat, fish, vegetables, fruits, nuts, and seeds. Restaurants tagged paleo explicitly offer paleo menu options.',
     faqs: [
       { question: 'What types of restaurants are best for paleo eating in NYC?', answer: 'Farm-to-table restaurants, whole food cafes, and many health food spots in NYC naturally align with paleo principles in their focus on unprocessed, locally sourced ingredients.' },
@@ -111,9 +111,9 @@ export const DIET_CONFIG: Record<string, {
     label: 'Whole Foods',
     emoji: '🥗',
     intro: 'Restaurants focused on whole, minimally processed foods are increasingly common across NYC, driven by a growing awareness of the link between food quality and health. This directory identifies restaurants that prioritize unprocessed, nutrient-dense ingredients in their cooking.',
-    whatIs: 'Whole foods restaurants emphasize unprocessed or minimally processed ingredients — real vegetables, whole grains, legumes, and quality proteins — over refined or heavily processed foods. These restaurants typically offer transparent ingredient sourcing and preparation methods.',
+    whatIs: 'Whole foods restaurants emphasize unprocessed or minimally processed ingredients (real vegetables, whole grains, legumes, and quality proteins) over refined or heavily processed foods. These restaurants typically offer transparent ingredient sourcing and preparation methods.',
     faqs: [
-      { question: 'What does whole foods mean in the context of a restaurant?', answer: 'A whole foods restaurant emphasizes unprocessed, minimally refined ingredients — fresh vegetables, whole grains, quality proteins, and natural fats — over processed or artificial ingredients.' },
+      { question: 'What does whole foods mean in the context of a restaurant?', answer: 'A whole foods restaurant emphasizes unprocessed, minimally refined ingredients (fresh vegetables, whole grains, quality proteins, and natural fats) over processed or artificial ingredients.' },
       { question: 'Are whole foods restaurants the same as health food restaurants?', answer: 'There is significant overlap. Health food restaurants and whole foods restaurants share an emphasis on nutritious, high-quality ingredients, though whole foods restaurants specifically focus on minimizing food processing.' },
       { question: 'Is eating at whole foods restaurants more expensive?', answer: 'Whole foods restaurants typically cost more than fast food but are comparable to or only slightly more expensive than mid-range NYC restaurants, reflecting the higher quality of their ingredients.' },
       { question: 'Which boroughs have the most whole foods restaurants?', answer: 'Manhattan and Brooklyn have the highest concentrations of whole foods focused restaurants, particularly in neighborhoods like the West Village, Chelsea, Park Slope, and Williamsburg.' },
@@ -124,19 +124,19 @@ export const DIET_CONFIG: Record<string, {
     label: 'Low Calorie',
     emoji: '⚖️',
     intro: 'Low-calorie restaurants in this directory are places that post calorie information, market calorie-counted dishes, or specialize in lighter portions. NYC requires chain restaurants with 15 or more US locations to display calorie counts. Independent restaurants are tagged only when they present that information themselves.',
-    whatIs: 'Restaurants tagged low-calorie in this directory explicitly market calorie-counted menu options, display calorie information, or specialize in lighter, portion-controlled dishes. NYC requires chain restaurants with 15+ locations to display calorie counts by law.',
+    whatIs: 'Restaurants tagged low-calorie in this directory explicitly market calorie-counted menu options, display calorie information, or specialize in lighter, portion-controlled dishes. NYC requires chain restaurants with 15 or more US locations to display calorie counts.',
     faqs: [
-      { question: 'Are calorie counts required on menus in NYC?', answer: 'Yes — NYC requires chain restaurants with 15 or more US locations to display calorie counts on menus. This makes it easier to make informed choices at chain health food and fast-casual restaurants.' },
+      { question: 'Are calorie counts required on menus in NYC?', answer: 'Yes. NYC requires chain restaurants with 15 or more US locations to display calorie counts on menus. This makes it easier to make informed choices at chain health food and fast-casual restaurants.' },
       { question: 'Which NYC restaurants are best for low-calorie eating?', answer: 'Salad-focused chains, poke bowl restaurants, and many health food cafes explicitly offer low-calorie options with transparent nutritional information.' },
       { question: 'Can I eat low-calorie at any NYC restaurant?', answer: 'Most NYC restaurants can accommodate lower-calorie requests by adjusting portions, substituting sides, or modifying preparation methods. Restaurants tagged low-calorie specifically cater to this need.' },
-      { question: 'Are there low-calorie healthy options that are also filling?', answer: 'Yes — many low-calorie restaurants in NYC focus on high-volume, high-fiber foods like salads, soups, and grain bowls that are satisfying despite being lower in calories.' },
+      { question: 'Are there low-calorie healthy options that are also filling?', answer: 'Yes. Many low-calorie restaurants in NYC focus on high-volume, high-fiber foods like salads, soups, and grain bowls that are satisfying despite being lower in calories.' },
       { question: 'What are the best low-calorie cuisine types in NYC?', answer: 'Japanese, Vietnamese, and many Mediterranean cuisines naturally offer lower-calorie options with their emphasis on fresh vegetables, lean proteins, and light preparations.' },
     ]
   },
   'raw-food': {
     label: 'Raw Food',
     emoji: '🌿',
-    intro: 'NYC\'s raw food restaurant scene, while niche, includes some of the most creative and committed health food establishments in the city — restaurants that serve food prepared without heat above 118°F to preserve natural enzymes and nutrients.',
+    intro: 'NYC\'s raw food restaurant scene, while niche, includes some of the most creative and committed health food establishments in the city. These restaurants serve food prepared without heat above 118°F to preserve natural enzymes and nutrients.',
     whatIs: 'Raw food restaurants serve food that has not been heated above 118°F (48°C), based on the belief that cooking destroys natural enzymes and reduces nutritional value. Menus typically feature raw fruits and vegetables, nuts, seeds, sprouted grains, and fermented foods.',
     faqs: [
       { question: 'Are raw food restaurants only for vegans?', answer: 'Raw food restaurants are predominantly vegan, as raw animal products carry significant food safety risks. However, some raw food establishments do serve raw fish preparations like sushi and sashimi.' },
