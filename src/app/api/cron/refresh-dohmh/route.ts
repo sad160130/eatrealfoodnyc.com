@@ -1,4 +1,5 @@
 import { revalidatePath, revalidateTag } from "next/cache"
+import { pinnedCamisIds } from "@/config/dohmh-camis-pins"
 import { cronAuthorized } from "@/lib/compliance-weekly"
 import { prisma } from "@/lib/db"
 import { applyInspectionWrites, applyLatestInspectionWrites } from "@/lib/dohmh-refresh-db"
@@ -12,6 +13,7 @@ import { CLOSURES_CACHE_TAG, CLOSURES_CSV_PATH, closurePagePaths } from "@/lib/r
 import {
   DOHMH_CRON_MAX_ROWS,
   DOHMH_CRON_PAGE_SIZE,
+  dohmhPinnedCamisWhere,
   fetchDohmhInspections,
   runDohmhRefresh,
   type DohmhRefreshResult,
@@ -21,7 +23,7 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 /**
  * Hobby and Pro both allow 300 seconds. The pull is the last 14 days, paged,
- * and writes go out in batches of 50.
+ * plus one query for reviewed CAMIS pins, and writes go out in batches of 50.
  */
 export const maxDuration = 300
 
@@ -43,6 +45,7 @@ const RESTAURANT_SELECT = {
 
 async function defaultRun(options: { dry: boolean }): Promise<DohmhRefreshResult> {
   const token = process.env.DOHMH_APP_TOKEN
+  const pins = pinnedCamisIds()
   return runDohmhRefresh({
     dry: options.dry,
     fetchInspections: (since) =>
@@ -54,6 +57,15 @@ async function defaultRun(options: { dry: boolean }): Promise<DohmhRefreshResult
         recordDate: true,
         includeUngraded: true,
       }),
+    fetchPinnedInspections: pins.length === 0
+      ? undefined
+      : () =>
+          fetchDohmhInspections({
+            where: dohmhPinnedCamisWhere(pins),
+            token: token || undefined,
+            pageSize: DOHMH_CRON_PAGE_SIZE,
+            maxRows: DOHMH_CRON_MAX_ROWS,
+          }),
     loadRestaurants: () => prisma.restaurant.findMany({ select: RESTAURANT_SELECT }),
     applyWrites: applyInspectionWrites,
     applyLatestWrites: applyLatestInspectionWrites,

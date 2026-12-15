@@ -64,14 +64,40 @@ export function dohmhInspectionWhere(since: string, recordDate = false, includeU
   return `(inspection_date >= '${stamp}' OR record_date >= '${stamp}') AND inspection_date >= '${stamp}' AND ${grade}`
 }
 
-export function dohmhInspectionsUrl(since: string, offset: number, limit: number, recordDate = false, includeUngraded = false): string {
+const DOHMH_SELECT = "camis,dba,boro,grade,score,inspection_date,inspection_type,building,street,zipcode"
+
+export function dohmhQueryUrl(where: string, offset: number, limit: number): string {
   const url = new URL(DOHMH_SODA_URL)
-  url.searchParams.set("$select", "camis,dba,boro,grade,score,inspection_date,inspection_type,building,street,zipcode")
-  url.searchParams.set("$where", dohmhInspectionWhere(since, recordDate, includeUngraded))
+  url.searchParams.set("$select", DOHMH_SELECT)
+  url.searchParams.set("$where", where)
   url.searchParams.set("$order", "inspection_date DESC")
   url.searchParams.set("$limit", String(limit))
   url.searchParams.set("$offset", String(offset))
   return url.toString()
+}
+
+export function dohmhInspectionsUrl(since: string, offset: number, limit: number, recordDate = false, includeUngraded = false): string {
+  return dohmhQueryUrl(dohmhInspectionWhere(since, recordDate, includeUngraded), offset, limit)
+}
+
+/**
+ * Every row for the reviewed CAMIS pins. No inspection_date floor: a pin
+ * exists because the latest inspection can be older than the 14-day window.
+ * Grade, score, and date are whatever those rows contain.
+ */
+export function dohmhPinnedCamisWhere(camisIds: readonly string[]): string {
+  if (camisIds.length === 0) throw new Error("no pinned camis")
+  const ids: string[] = []
+  for (const raw of camisIds) {
+    const id = raw.trim()
+    if (!/^\d+$/.test(id)) throw new Error("invalid camis")
+    if (!ids.includes(id)) ids.push(id)
+  }
+  return `camis in(${ids.map((id) => `'${id}'`).join(",")})`
+}
+
+export function dohmhPinnedCamisUrl(camisIds: readonly string[], offset: number, limit: number): string {
+  return dohmhQueryUrl(dohmhPinnedCamisWhere(camisIds), offset, limit)
 }
 
 function field(row: unknown, key: string): string | null {
@@ -226,7 +252,10 @@ async function fetchDohmhPage(
 }
 
 export async function fetchDohmhInspections(options: {
-  since: string
+  /** Required unless `where` is set. The pin pull passes `where` and no since. */
+  since?: string
+  /** Replaces the date window. Used for the reviewed CAMIS pin pull. */
+  where?: string
   token?: string
   fetchImpl?: typeof fetch
   pageSize?: number
@@ -243,6 +272,8 @@ export async function fetchDohmhInspections(options: {
   const maxRows = options.maxRows ?? DOHMH_CRON_MAX_ROWS
   if (!Number.isInteger(pageSize) || pageSize < 1 || pageSize > 50_000) throw new Error("invalid page size")
   if (!Number.isInteger(maxRows) || maxRows < pageSize) throw new Error("invalid row cap")
+  const where = options.where
+    ?? dohmhInspectionWhere(options.since ?? "", options.recordDate === true, options.includeUngraded === true)
   const fetchImpl = options.fetchImpl ?? fetch
   const sleep = options.sleep ?? delay
   const headers: Record<string, string> = {}
@@ -253,7 +284,7 @@ export async function fetchDohmhInspections(options: {
   for (let offset = 0; offset < maxRows; offset += pageSize) {
     const response = await fetchDohmhPage(
       fetchImpl,
-      dohmhInspectionsUrl(options.since, offset, pageSize, options.recordDate === true, options.includeUngraded === true),
+      dohmhQueryUrl(where, offset, pageSize),
       headers,
       offset,
       sleep,
@@ -296,21 +327,26 @@ export interface DohmhRefreshResult {
  * contains only one of the permits at a shared address.
  * A newer ungraded inspection on a matched CAMIS is stored beside the letter.
  * It does not change inspection_grade. Name-only listings stay skipped.
+ * `fetchPinnedInspections` is the reviewed CAMIS list, with no date floor.
+ * Those rows join the same write path as the window.
  */
 export async function runDohmhRefresh(options: {
   dry: boolean
   now?: Date
   windowDays?: number
   fetchInspections: (since: string) => Promise<DohmhInspection[]>
+  fetchPinnedInspections?: () => Promise<DohmhInspection[]>
   loadRestaurants: () => Promise<InspectionTarget[]>
   applyWrites: (writes: InspectionWrite[]) => Promise<number>
   applyLatestWrites?: (writes: LatestInspectionWrite[]) => Promise<number>
 }): Promise<DohmhRefreshResult> {
   const since = dohmhWindowStart(options.now, options.windowDays ?? DOHMH_REFRESH_WINDOW_DAYS)
-  const [restaurants, inspections] = await Promise.all([
+  const [restaurants, windowRows, pinnedRows] = await Promise.all([
     options.loadRestaurants(),
     options.fetchInspections(since),
+    options.fetchPinnedInspections ? options.fetchPinnedInspections() : Promise.resolve([]),
   ])
+  const inspections = windowRows.concat(pinnedRows)
   const plan = planInspectionUpdates(restaurants, snapshotsFromInspections(inspections), { replaceOlder: false })
   const latest = planLatestInspectionWrites(restaurants, inspections)
   const restaurantsUpdated = options.dry || plan.writes.length === 0 ? 0 : await options.applyWrites(plan.writes)

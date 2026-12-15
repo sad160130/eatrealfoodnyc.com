@@ -15,7 +15,7 @@ import {
   parseWorkingHours,
   getRestaurantImageAlt,
 } from "@/lib/utils"
-import { ctrListingDescription, ctrListingPreference, ctrListingTitle, restaurantListingDescription, restaurantListingTitle, reviewsIntentDescription, reviewsIntentSnippet, reviewsIntentTitle, uninspectedReviewsDescription, uninspectedReviewsTitle } from "@/lib/seo-titles"
+import { ctrListingDescription, ctrListingPreference, ctrListingTitle, listingQueryDescription, listingQueryTitle, restaurantListingDescription, restaurantListingTitle, reviewsIntentDescription, reviewsIntentSnippet, reviewsIntentTitle, uninspectedReviewsDescription, uninspectedReviewsTitle } from "@/lib/seo-titles"
 import { buildInspectionGlance, descriptionFacts } from "@/lib/inspection-glance"
 import {
   inspectionCorrectionFor,
@@ -177,7 +177,20 @@ export async function generateMetadata({
         inspectedOn: glanceFacts.dateLabel,
         score: glanceFacts.score,
       })
-  const title = reviewsIntent
+  const queryTitle = listingQueryTitle({
+    slug: restaurant.slug,
+    grade: titleGrade,
+    inspectionDate: restaurant.inspection_date,
+  })
+  const queryDescription = listingQueryDescription({
+    slug: restaurant.slug,
+    neighborhood: restaurant.neighborhood,
+    borough: restaurant.borough,
+    grade: titleGrade,
+    score: restaurant.inspection_score,
+    inspectionDate: restaurant.inspection_date,
+  })
+  const title = queryTitle ?? (reviewsIntent
     ? reviewsIntentTitle({
         name: shownName,
         neighborhood: restaurant.neighborhood,
@@ -195,8 +208,8 @@ export async function generateMetadata({
     rating: restaurant.rating,
     reviews: restaurant.reviews,
     hostPermit,
-  })
-  const description = reviewsIntent
+  }))
+  const description = queryDescription ?? (reviewsIntent
     ? reviewsIntentDescription({
         name: shownName,
         neighborhood: restaurant.neighborhood,
@@ -246,7 +259,7 @@ export async function generateMetadata({
       ? { camis: restaurant.inspection_camis, dba: restaurant.inspection_permit_dba || "host kitchen" }
       : null,
     shown: glanceFacts,
-  })
+  }))
 
   const canonicalUrl = getCanonicalUrl(`/restaurants/${restaurant.slug}`)
 

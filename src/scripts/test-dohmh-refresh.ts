@@ -12,6 +12,8 @@ import {
   DOHMH_FETCH_RETRY_AFTER_CAP_MS,
   dohmhInspectionWhere,
   dohmhInspectionsUrl,
+  dohmhPinnedCamisUrl,
+  dohmhPinnedCamisWhere,
   dohmhRetryDelayMs,
   dohmhWindowStart,
   fetchDohmhInspections,
@@ -28,6 +30,7 @@ import {
 } from "../lib/dohmh-refresh-marker"
 import { buildNewsletterIssue, type NewsletterSourceRow } from "../lib/newsletter-issue"
 import { handleDohmhRefreshCron } from "../app/api/cron/refresh-dohmh/route"
+import { pinnedCamisIds } from "../config/dohmh-camis-pins"
 import { inspectionRefreshPaths } from "../lib/inspection-revalidate"
 
 function assert(condition: boolean, message: string) {
@@ -691,6 +694,179 @@ const dry = await runDohmhRefresh({
   },
 })
 assert(dry.dryRun && dry.restaurantsUpdated === 0 && dry.plannedUpdates === 1 && !dryApplied, "a dry run plans the write and does not apply it")
+
+assert(pinnedCamisIds().join("|") === "40373113", "the reviewed pin list is Astro's CAMIS")
+const pinWhere = dohmhPinnedCamisWhere(["40373113"])
+assert(pinWhere === "camis in('40373113')", "a pinned CAMIS filter lists that id")
+assert(!pinWhere.includes("inspection_date"), "the pinned CAMIS filter has no inspection date floor")
+assert(new URL(dohmhPinnedCamisUrl(["40373113"], 0, 5000)).searchParams.get("$where") === pinWhere, "the pin URL carries the camis filter")
+let rejectedCamis = false
+try {
+  dohmhPinnedCamisWhere(["40373113' OR 1=1"])
+} catch {
+  rejectedCamis = true
+}
+assert(rejectedCamis, "a CAMIS that is not digits is rejected")
+
+let pinFetchWhere = ""
+const pinFetched = await fetchDohmhInspections({
+  where: dohmhPinnedCamisWhere(pinnedCamisIds()),
+  pageSize: 2,
+  maxRows: 4,
+  fetchImpl: async (input) => {
+    pinFetchWhere = new URL(String(input)).searchParams.get("$where") ?? ""
+    return new Response(JSON.stringify([
+      { camis: "40373113", dba: "ASTRO RESTAURANT", boro: "Manhattan", grade: "A", score: "12", inspection_date: "2026-01-27T00:00:00.000", building: "101", street: "WEST 55 STREET", zipcode: "10019" },
+    ]), { status: 200 })
+  },
+})
+assert(pinFetchWhere === "camis in('40373113')" && !pinFetchWhere.includes("inspection_date"), "the pin pull requests camis in (...) and no date window")
+assert(pinFetched.length === 1 && pinFetched[0].camis === "40373113" && pinFetched[0].score === 12 && pinFetched[0].grade === "A", "the pin pull keeps the grade and score from the city row")
+assert(pinFetched[0].inspectionDate === "2026-01-27T00:00:00.000", "the pin pull keeps the inspection date from the city row")
+
+const astroAddress = "1361 6th Ave, New York, NY 10019"
+const astroRow = {
+  camis: "40373113",
+  name: "ASTRO RESTAURANT",
+  borough: "Manhattan",
+  grade: "A" as const,
+  score: 12,
+  inspectionDate: "2026-01-27T00:00:00.000",
+  building: "101",
+  street: "WEST 55 STREET",
+  zip: "10019",
+}
+const otherAstroPermit = snapshot({
+  camis: "99999999",
+  name: "Astro",
+  inspectionDate: "2026-12-01",
+  grade: "B",
+  score: 20,
+  addressKey: addressKeyFromListing(astroAddress),
+})
+const pinnedOld = planInspectionUpdates(
+  [
+    listing({
+      id: 434,
+      slug: "astro",
+      name: "Astro",
+      address: astroAddress,
+      inspection_grade: null,
+      inspection_score: null,
+      inspection_date: null,
+      inspection_camis: null,
+    }),
+    listing({
+      id: 435,
+      slug: "not-pinned",
+      name: "Astro",
+      address: astroAddress,
+      inspection_grade: null,
+      inspection_score: null,
+      inspection_date: null,
+      inspection_camis: null,
+    }),
+    listing({ id: 1, name: "Alpha", inspection_date: "9/9/2026", inspection_score: 12 }),
+  ],
+  [
+    ...snapshotsFromInspections([astroRow]),
+    snapshot({ camis: "100", name: "Alpha", inspectionDate: "2026-12-10" }),
+  ]
+)
+const astroWrite = pinnedOld.writes.find((write) => write.id === 434)
+assert(
+  astroWrite?.matchedBy === "camis" && astroWrite.camis === "40373113" && astroWrite.toGrade === "A" && astroWrite.toScore === 12 && astroWrite.toDate === "1/27/2026",
+  "a pinned slug matches its CAMIS even when the inspection is older than 14 days and the names differ"
+)
+assert(!pinnedOld.writes.some((write) => write.id === 435), "an unpinned Astro name does not take the ASTRO RESTAURANT CAMIS")
+assert(
+  pinnedOld.writes.some((write) => write.id === 1 && write.toDate === "12/10/2026" && write.toGrade === "A"),
+  "an unpinned name and address match still writes"
+)
+const pinNoFallthrough = planInspectionUpdates(
+  [listing({
+    id: 434,
+    slug: "astro",
+    name: "Astro",
+    address: astroAddress,
+    inspection_grade: null,
+    inspection_score: null,
+    inspection_date: null,
+  })],
+  [otherAstroPermit]
+)
+assert(pinNoFallthrough.writes.length === 0 && pinNoFallthrough.unmatched === 1, "a pin does not fall through to a different CAMIS at the same name")
+const unpinnedName = planInspectionUpdates(
+  [listing({
+    id: 435,
+    slug: "not-pinned",
+    name: "Astro",
+    address: astroAddress,
+    inspection_grade: null,
+    inspection_score: null,
+    inspection_date: null,
+  })],
+  [otherAstroPermit]
+)
+assert(
+  unpinnedName.writes.length === 1 && unpinnedName.writes[0].camis === "99999999" && unpinnedName.writes[0].toGrade === "B",
+  "without a pin, the same name and address still match"
+)
+
+const pinWrites: Array<{ id: number; camis: string; toGrade: string | null; toScore: number | null; toDate: string }> = []
+let pinWindowSince = ""
+let pinFetchCalls = 0
+const pinnedRefresh = await runDohmhRefresh({
+  dry: false,
+  now: new Date("2026-12-15T12:00:00.000Z"),
+  fetchInspections: async (since) => {
+    pinWindowSince = since
+    return []
+  },
+  fetchPinnedInspections: async () => {
+    pinFetchCalls += 1
+    return [astroRow]
+  },
+  loadRestaurants: async () => [
+    listing({
+      id: 434,
+      slug: "astro",
+      name: "Astro",
+      address: astroAddress,
+      inspection_grade: null,
+      inspection_score: null,
+      inspection_date: null,
+      inspection_camis: null,
+    }),
+    listing({
+      id: 435,
+      slug: "not-pinned",
+      name: "Astro",
+      address: astroAddress,
+      inspection_grade: null,
+      inspection_score: null,
+      inspection_date: null,
+    }),
+  ],
+  applyWrites: async (batch) => {
+    pinWrites.push(...batch)
+    return batch.length
+  },
+  applyLatestWrites: async () => {
+    throw new Error("a graded pin row should not write the pending inspection columns")
+  },
+})
+assert(pinWindowSince === "2026-12-01", "the window fetch stays at 14 days on 15 December 2026")
+assert(pinFetchCalls === 1 && pinnedRefresh.rowsFetched === 1, "pinned rows are fetched even when the 14-day window is empty")
+assert(
+  pinWrites.length === 1 && pinWrites[0].id === 434 && pinWrites[0].camis === astroRow.camis && pinWrites[0].toGrade === astroRow.grade && pinWrites[0].toScore === astroRow.score && pinWrites[0].toDate === "1/27/2026",
+  "the refresh writes the pinned CAMIS grade, score, and date from the fetched row"
+)
+assert(pinnedRefresh.restaurantsUpdated === 1 && pinnedRefresh.plannedUpdates === 1, "the summary counts the pinned write")
+
+const refreshRoute = readFileSync(join(process.cwd(), "src/app/api/cron/refresh-dohmh/route.ts"), "utf8")
+assert(refreshRoute.includes("fetchPinnedInspections"), "the cron passes pinned CAMIS rows into the refresh")
+assert(refreshRoute.includes("dohmhPinnedCamisWhere"), "the cron fetches pinned CAMIS rows with a camis filter")
 
 const vercel = JSON.parse(readFileSync(join(process.cwd(), "vercel.json"), "utf8")) as {
   crons: Array<{ path: string; schedule: string }>

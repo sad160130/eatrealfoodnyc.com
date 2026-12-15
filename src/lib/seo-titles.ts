@@ -383,6 +383,61 @@ export function uninspectedReviewsTitle(input: {
   return clipListingTitle(titled)
 }
 
+/**
+ * One Search Console query for a single listing. The keyword leads.
+ * A letter and month are added only when that grade and date are stored.
+ * A null grade does not claim one. Any other slug returns null so its
+ * current title stays.
+ */
+export const LISTING_QUERY_KEYWORDS = {
+  astro: "Astro Diner New York",
+} as const
+
+export function listingQueryKeyword(slug: string | null | undefined): string | null {
+  if (!slug || !(slug in LISTING_QUERY_KEYWORDS)) return null
+  return LISTING_QUERY_KEYWORDS[slug as keyof typeof LISTING_QUERY_KEYWORDS]
+}
+
+export function listingQueryTitle(input: {
+  slug: string
+  grade: string | null
+  inspectionDate: string | null
+}): string | null {
+  const keyword = listingQueryKeyword(input.slug)
+  if (!keyword) return null
+  const grade = letterGrade(input.grade)
+  const month = formatInspectionMonth(input.inspectionDate)
+  const benefits: string[] = []
+  if (grade && month) benefits.push(`Grade ${grade}, ${month}`)
+  if (grade) benefits.push(`Grade ${grade}`)
+  if (month) benefits.push(`Inspected ${month}`)
+  const rungs = benefits.map((benefit) => `${keyword} | ${benefit}`)
+  rungs.push(keyword)
+  return fitTitle(rungs, { allowBrand: false, max: TITLE_MAX, cap: TITLE_MAX })
+}
+
+/** Same inspection sentences as restaurantMetaDescription, with the query as the name. */
+export function listingQueryDescription(input: {
+  slug: string
+  neighborhood: string | null
+  borough: string | null
+  grade: string | null
+  score: number | null
+  inspectionDate: string | null
+}): string | null {
+  const keyword = listingQueryKeyword(input.slug)
+  if (!keyword) return null
+  return restaurantMetaDescription({
+    name: keyword,
+    neighborhood: input.neighborhood,
+    borough: input.borough,
+    inspectionGrade: letterGrade(input.grade),
+    inspectionScore: input.score,
+    inspectionDate: input.inspectionDate,
+    tags: [],
+  })
+}
+
 /** Listings whose Search Console query is the reviews intent. Other listings stay on the inspection title. */
 export const REVIEWS_INTENT_SLUGS = ["annapurna-bhavan", "boon-dee-moo-ka-ta-thai-bbq"] as const
 

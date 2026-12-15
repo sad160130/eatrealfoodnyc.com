@@ -1,3 +1,4 @@
+import { pinnedCamisForSlug } from "../config/dohmh-camis-pins"
 import { correctionRejectsCamis } from "./inspection-correction"
 import { parseInspectionDate } from "./inspection-dates"
 
@@ -320,8 +321,10 @@ function addressHitsFor(
 /**
  * The inspection a listing is allowed to show.
  *
- * A stored CAMIS is the only write key. That covers a host kitchen whose
- * DBA is not the brand name. A missing CAMIS in this pull does not fall
+ * A reviewed CAMIS pin is the write key for that slug. It does not fall
+ * through to a name match when the pinned CAMIS is missing from this pull.
+ * A stored CAMIS is the only write key otherwise. That covers a host kitchen
+ * whose DBA is not the brand name. A missing CAMIS in this pull does not fall
  * through to a different permit. A listing with no CAMIS uses a unique DBA
  * match at its own address. A single address hit is not that CAMIS: the
  * 14-day refresh often contains only one of the establishments there.
@@ -334,6 +337,12 @@ function chooseSnapshot(
   indexes: GradeIndexes,
   options?: { loneAddress?: boolean }
 ): { snapshot: GradeSnapshot; matchedBy: "address" | "name" | "camis" } | null {
+  const pinned = pinnedCamisForSlug(restaurant.slug)
+  if (pinned) {
+    const snapshot = indexes.byCamis.get(pinned)
+    if (!snapshot) return null
+    return { snapshot, matchedBy: "camis" }
+  }
   const storedCamis = restaurant.inspection_camis?.trim() || ""
   if (storedCamis) {
     const snapshot = indexes.byCamis.get(storedCamis)
