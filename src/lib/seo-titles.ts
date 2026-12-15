@@ -274,6 +274,8 @@ export const GUIDE_TITLE_PARTS: Record<string, { keyword: string; benefit: strin
   "late-night-healthy-eating-nyc": { keyword: "Healthy Food Open Late in NYC", benefit: "After 10pm" },
   "seafood-healthy-restaurants-nyc": { keyword: "Healthy Seafood NYC", benefit: "A Diner's Guide" },
   "healthy-breakfast-nyc": { keyword: "Healthy Breakfast Near Me", benefit: "NYC" },
+  "high-protein-meals-nyc": { keyword: "High Protein Meals NYC", benefit: "Grade A Picks" },
+  "healthy-office-catering-nyc": { keyword: "Healthy Office Catering NYC", benefit: "Grade A Kitchens" },
 }
 
 export function guideTitle(slug: string, fallback: string): string {
@@ -1246,4 +1248,8 @@ export const GUIDE_DESCRIPTIONS: Record<string, string> = {
     "Seafood-focused listings in the NYC directory, with the matched NYC DOHMH grade shown when we have one.",
   "healthy-breakfast-nyc":
     "Healthy breakfast near me in NYC: published Grade A restaurants open by 8 AM on weekdays, listed by borough and neighborhood.",
+  "high-protein-meals-nyc":
+    "High protein meals in NYC: steak, seafood, poke, chicken, and grill restaurants that hold a current NYC DOHMH Grade A, by borough.",
+  "healthy-office-catering-nyc":
+    "Healthy office catering in NYC: Grade A restaurants in eight business districts, with dietary tag counts and how a catering request works.",
 }
