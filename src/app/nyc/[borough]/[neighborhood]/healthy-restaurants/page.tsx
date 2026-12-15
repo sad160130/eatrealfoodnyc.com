@@ -13,7 +13,7 @@ import ContextualLinks from "@/components/contextual-links"
 import { getNeighborhoodContextualLinks } from "@/lib/internal-links"
 import { NEIGHBORHOOD_HUB_MIN_RESTAURANTS, getBuiltNeighborhoodHubs } from "@/lib/neighborhood-hubs"
 import { currentGradeAWhere } from "@/lib/current-grade-a-query"
-import { displayedGradeCode } from "@/lib/current-inspection-status"
+import { currentInspectionStatus, displayedGradeCode } from "@/lib/current-inspection-status"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { COMBO_MIN_RESTAURANTS } from "@/config/dietary-tags"
 import { NEIGHBORHOOD_DIET_TAGS, neighborhoodDietPath } from "@/lib/neighborhood-diet"
@@ -25,7 +25,7 @@ import { gradeStatsFor } from "@/lib/hub-grade-stats"
 import { fitDescription, neighborhoodHubTitle, shortMonth } from "@/lib/seo-titles"
 import { placeIntro } from "@/lib/hub-copy"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
-import { neighborhoodCapsule } from "@/lib/answer-capsule"
+import { gradeACapsule, neighborhoodCapsule } from "@/lib/answer-capsule"
 import { selectTopPicks, TOP_PICKS_EXPLAINER } from "@/lib/top-picks"
 import { buildHubItemList } from "@/lib/schema"
 import NewsletterSignup from "@/components/newsletter-signup"
@@ -172,14 +172,6 @@ export default async function NeighborhoodPage({
   const inspectedCount = restaurants.filter((row) => parseInspectionDate(row.inspection_date) != null).length
   const nearby = await getNearbyNeighborhoodLinks(boroughName, neighborhoodName)
   const taggedCount = restaurants.filter((row) => row.dietary_tags?.trim()).length
-  const capsule = neighborhoodCapsule({
-    neighborhood: neighborhoodName,
-    count: restaurants.length,
-    graded: gradedCount,
-    gradeA: restaurants.filter((row) => isCurrentGradeA(row)).length,
-    latestMonth: snapshot.latestInspectionMonth,
-    tagged: taggedCount,
-  })
 
   // Gate for the contextual-links block below. Memoised — see neighborhood-hubs.ts.
   const validHubs = await getBuiltNeighborhoodHubs()
@@ -193,6 +185,31 @@ export default async function NeighborhoodPage({
   // Card grid is the curated Top N. The link list below keeps organic order.
   const CARD_LIMIT = 24
   const picks = selectTopPicks(restaurants, CARD_LIMIT)
+
+  // Answer capsule: the first three to five current Grade A picks, each with the
+  // date of that inspection, then the directory's data-as-of date. Hubs with
+  // fewer than three current Grade A picks keep the count capsule.
+  const gradeAPicks = picks
+    .filter((row) => isCurrentGradeA(row))
+    .map((row) => ({
+      name: displayListingName(row.name, row.address, nameCounts),
+      inspectedOn: currentInspectionStatus(row).dateLong ?? "",
+    }))
+    .filter((row) => row.inspectedOn)
+  const capsule = gradeACapsule({
+    neighborhood: neighborhoodName,
+    listings: gradeAPicks,
+    graded: gradedCount,
+    gradeA: factsGradeA,
+    dataAsOf: snapshot.latestInspectionLabel,
+  }) ?? neighborhoodCapsule({
+    neighborhood: neighborhoodName,
+    count: restaurants.length,
+    graded: gradedCount,
+    gradeA: factsGradeA,
+    latestMonth: snapshot.latestInspectionMonth,
+    tagged: taggedCount,
+  })
 
   // ItemList publishes the curated excerpt, not the unfiltered organic head.
   const schemaItems = picks.slice(0, 10)
@@ -260,6 +277,17 @@ export default async function NeighborhoodPage({
             <a href="/healthy-restaurants/grade-a" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
               Grade A restaurants in New York City
             </a>
+            . The city explains how letter grades work on the{" "}
+            <a href="https://www.nyc.gov/site/doh/services/restaurant-grades.page" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }} rel="noopener">
+              NYC Health restaurant grades page
+            </a>
+            .
+          </p>
+          <p className="mt-3 text-base leading-relaxed" style={{ maxWidth: "62ch" }}>
+            To compare {neighborhoodName} with other parts of the city, see{" "}
+            <Link href="/guides/best-healthy-neighborhoods-nyc" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+              the best healthy neighborhoods in NYC
+            </Link>
             .
           </p>
           {neighborhoodSlug === "lower-east-side" ? (

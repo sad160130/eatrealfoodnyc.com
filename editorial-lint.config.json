@@ -1,0 +1,219 @@
+{
+  "site": "eatrealfoodnyc.com",
+  "siteUrl": "https://www.eatrealfoodnyc.com",
+  "baseBranch": "origin/main",
+  "contentGlobs": [
+    "src/app/guides/**/*.tsx",
+    "src/config/dietary-tags.ts",
+    "src/content/**/*.{ts,tsx,mdx}"
+  ],
+  "pageGlobs": [
+    "src/app/**/page.tsx",
+    "src/app/**/page.mdx"
+  ],
+  "articleRequiredGlobs": [
+    "src/app/guides/*/page.tsx"
+  ],
+  "evidenceRequiredGlobs": [
+    "src/app/guides/*/page.tsx"
+  ],
+  "bylineRequiredGlobs": [
+    "src/app/guides/*/page.tsx"
+  ],
+  "appDir": "src/app",
+  "publicDir": "public",
+  "bylineSelector": "a[rel=author], a[href='/about/team']",
+  "authorPages": [
+    "/about/team",
+    "/about/editorial-standards"
+  ],
+  "primaryDomains": [
+    "nyc.gov",
+    "cityofnewyork.us",
+    "data.cityofnewyork.us",
+    "health.ny.gov",
+    "ny.gov",
+    "nih.gov",
+    "fda.gov",
+    "usda.gov",
+    "cdc.gov"
+  ],
+  "minPrimaryLinks": 2,
+  "promiseScopes": [
+    "/partner-with-us",
+    "/claim",
+    "/badge"
+  ],
+  "guidesConfig": "src/config/guides.ts",
+  "contentPlan": "content-plan.json",
+  "screenshotPathPrefixes": [
+    "/evidence/"
+  ],
+  "asOfCalls": [
+    "dataAsOfSentence(",
+    "dataAsOfLabel",
+    "<AboutThisData"
+  ],
+  "constants": {
+    "DOHMH_INSPECTION_DATASET_URL": "https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j",
+    "DOHMH_URL": "https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j",
+    "NYC_HEALTH_GRADES_URL": "https://www.nyc.gov/site/doh/services/restaurant-grades.page"
+  },
+  "componentFacts": {
+    "GuideHero": {
+      "h1": 1,
+      "byline": "/about/team",
+      "visibleDateModified": "guideContentDate(guide)",
+      "headingAttrs": [
+        "answerHeading"
+      ]
+    },
+    "GuideLayout": {
+      "jsonLd": [
+        "BreadcrumbList"
+      ],
+      "links": [
+        "$guide.relatedHubPages",
+        "$guide.relatedGuides"
+      ]
+    },
+    "AboutThisData": {
+      "links": [
+        "https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j"
+      ],
+      "asOf": true
+    },
+    "FAQSchema": {
+      "jsonLd": [
+        "FAQPage"
+      ]
+    },
+    "FAQItem": {
+      "faqVisible": true
+    },
+    "FAQSection": {
+      "faqVisible": true,
+      "jsonLd": [
+        "FAQPage"
+      ]
+    },
+    "TopicalBreadcrumb": {
+      "jsonLd": [
+        "BreadcrumbList"
+      ]
+    },
+    "EvidenceFigure": {
+      "evidence": [
+        "src",
+        "alt",
+        "caption",
+        "sourceUrl",
+        "capturedOn"
+      ],
+      "linkAttrs": [
+        "sourceUrl"
+      ],
+      "jsonLd": [
+        "ImageObject"
+      ]
+    },
+    "GuideYoutubeShort": {
+      "video": true,
+      "jsonLd": [
+        "VideoObject"
+      ]
+    },
+    "YoutubeShortEmbed": {
+      "video": true,
+      "jsonLd": [
+        "VideoObject"
+      ]
+    },
+    "YoutubeLongformEmbed": {
+      "video": true,
+      "jsonLd": [
+        "VideoObject"
+      ]
+    },
+    "GradeExplainerVideo": {
+      "video": true,
+      "jsonLd": [
+        "VideoObject"
+      ]
+    },
+    "PillarVideo": {
+      "jsonLd": [
+        "VideoObject"
+      ]
+    }
+  },
+  "callFacts": {
+    "buildArticleSchema(": {
+      "jsonLd": [
+        "Article"
+      ]
+    },
+    "articleSchema(": {
+      "jsonLd": [
+        "Article"
+      ],
+      "dateModifiedArg": 1
+    },
+    "faqPageSchema(": {
+      "jsonLd": [
+        "FAQPage"
+      ]
+    },
+    "itemListSchema(": {
+      "jsonLd": [
+        "ItemList"
+      ]
+    },
+    "buildHubItemList(": {
+      "jsonLd": [
+        "ItemList"
+      ]
+    },
+    "buildBreadcrumbList(": {
+      "jsonLd": [
+        "BreadcrumbList"
+      ]
+    }
+  },
+  "pages": {
+    "src/app/guides/high-protein-meals-nyc/page.tsx": {
+      "queries": [
+        "high protein meals nyc",
+        "high protein restaurants nyc"
+      ],
+      "entity": [
+        "protein"
+      ],
+      "pillar": "/healthy-restaurants"
+    },
+    "src/app/guides/healthy-office-catering-nyc/page.tsx": {
+      "queries": [
+        "healthy office catering nyc"
+      ],
+      "entity": [
+        "catering"
+      ]
+    },
+    "src/app/guides/best-healthy-neighborhoods-nyc/page.tsx": {
+      "queries": [
+        "best healthy neighborhoods nyc"
+      ],
+      "entity": [
+        "neighborhood"
+      ]
+    }
+  },
+  "clusters": [
+    {
+      "pillar": "/guides/best-healthy-neighborhoods-nyc",
+      "supporting": [
+        "/nyc/*/*/healthy-restaurants"
+      ]
+    }
+  ]
+}

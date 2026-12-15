@@ -1,0 +1,117 @@
+{
+  "site": "editorial-lint fixtures",
+  "siteUrl": "https://example.com",
+  "contentGlobs": [
+    "*.html",
+    "tsx/*.tsx"
+  ],
+  "pageGlobs": [
+    "*.html",
+    "tsx/*.tsx"
+  ],
+  "htmlRoot": ".",
+  "bylineSelector": "a[rel=author]",
+  "authorPages": [
+    "/about/team"
+  ],
+  "primaryDomains": [
+    "nyc.gov",
+    "data.cityofnewyork.us",
+    "nih.gov",
+    "fda.gov"
+  ],
+  "knownRoutes": [
+    "/",
+    "/about/team",
+    "/guides/child"
+  ],
+  "promiseScopes": [
+    "/EL011"
+  ],
+  "readability": {
+    "minWords": 60
+  },
+  "contentPlan": {
+    "queries": [
+      {
+        "query": "alpha grade guide",
+        "url": "/EL018.pass"
+      },
+      {
+        "query": "beta grade guide",
+        "url": "/EL018.fail"
+      },
+      {
+        "query": "beta grade guide",
+        "url": "/some-other-page"
+      }
+    ]
+  },
+  "pages": {
+    "EL007.pass.html": {
+      "entity": [
+        "east village"
+      ]
+    },
+    "EL007.fail.html": {
+      "entity": [
+        "east village"
+      ]
+    },
+    "EL008.pass.html": {
+      "queries": [
+        "grade a restaurants and inspection scores"
+      ]
+    },
+    "EL008.fail.html": {
+      "queries": [
+        "grade a restaurants and inspection scores"
+      ]
+    },
+    "EL018.pass.html": {
+      "queries": [
+        "alpha grade guide"
+      ]
+    },
+    "EL018.fail.html": {
+      "queries": [
+        "beta grade guide"
+      ]
+    }
+  },
+  "clusters": [
+    {
+      "pillar": "/EL019.pass",
+      "supporting": [
+        "/guides/child"
+      ]
+    },
+    {
+      "pillar": "/EL019.fail",
+      "supporting": [
+        "/guides/child"
+      ]
+    }
+  ],
+  "componentFacts": {
+    "GuideHero": {
+      "h1": 1,
+      "byline": "/about/team"
+    },
+    "EvidenceFigure": {
+      "evidence": [
+        "src",
+        "alt",
+        "caption",
+        "sourceUrl",
+        "capturedOn"
+      ],
+      "jsonLd": [
+        "ImageObject"
+      ],
+      "linkAttrs": [
+        "sourceUrl"
+      ]
+    }
+  }
+}

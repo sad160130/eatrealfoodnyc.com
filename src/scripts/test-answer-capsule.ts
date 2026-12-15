@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { dietCapsule, neighborhoodCapsule, restaurantCapsule, wordCount } from "../lib/answer-capsule"
+import { dietCapsule, gradeACapsule, neighborhoodCapsule, restaurantCapsule, wordCount } from "../lib/answer-capsule"
 import { DIET_HUB_CROSSLINKS, getListingHubLinks } from "../lib/internal-links"
 
 function expectRange(label: string, text: string) {
@@ -155,3 +155,35 @@ const wholeFoodsKosher = DIET_HUB_CROSSLINKS["whole-foods"].find(([, href]) => h
 assert.deepEqual(wholeFoodsKosher, ["kosher restaurants in NYC", "/guides/kosher-dining-nyc-guide"])
 
 console.log("answer capsule tests passed")
+
+// Neighborhood hub Grade A capsule: 40 to 60 words, 3 to 5 named listings, grade, date, and as-of.
+{
+  const listings = [
+    { name: "Sweetgreen", inspectedOn: "March 4, 2026" },
+    { name: "Dig", inspectedOn: "January 12, 2026" },
+    { name: "Cava", inspectedOn: "November 3, 2025" },
+    { name: "Juice Press", inspectedOn: "August 20, 2026" },
+    { name: "By Chloe", inspectedOn: "July 1, 2026" },
+    { name: "Six Extra", inspectedOn: "July 2, 2026" },
+  ]
+  const capsule = gradeACapsule({ neighborhood: "Flatiron District", listings, graded: 60, gradeA: 52, dataAsOf: "December 14, 2026" })
+  assert.ok(capsule, "capsule built")
+  const words = wordCount(capsule!)
+  assert.ok(words >= 40 && words <= 60, `grade A capsule is ${words} words: ${capsule}`)
+  assert.ok(capsule!.includes("Sweetgreen (Grade A, inspected March 4, 2026)"))
+  assert.ok(capsule!.endsWith("Data as of December 14, 2026."))
+  assert.ok(!capsule!.includes("Six Extra"), "at most five listings")
+  assert.ok(!capsule!.includes("\u2014"), "no em dash")
+
+  const long = gradeACapsule({
+    neighborhood: "Prospect Lefferts Gardens",
+    listings: listings.map((row) => ({ ...row, name: `${row.name} Kitchen and Market Bar Company` })),
+    graded: 10,
+    gradeA: 9,
+    dataAsOf: "December 14, 2026",
+  })!
+  assert.ok(wordCount(long) <= 60 || (long.match(/Grade A, inspected/g) ?? []).length === 3, long)
+  assert.ok((long.match(/Grade A, inspected/g) ?? []).length >= 3)
+
+  assert.equal(gradeACapsule({ neighborhood: "Tiny", listings: listings.slice(0, 2), graded: 2, gradeA: 2, dataAsOf: null }), null)
+}

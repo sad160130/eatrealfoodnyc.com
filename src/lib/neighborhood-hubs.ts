@@ -6,7 +6,7 @@ import { boroughToSlug, neighborhoodToSlug } from "./utils"
 // top-level `import { prisma } from "./db"` would instantiate the Prisma client
 // (which reads DATABASE_URL at module-evaluation time) before the env files are
 // loaded, breaking every such script with ECONNREFUSED. The client is pulled in
-// lazily inside loadHubSet() instead, keeping this module import-side-effect-free.
+// lazily inside loadHubList() instead, keeping this module import-side-effect-free.
 
 /**
  * The minimum number of published, operational restaurants a neighbourhood
@@ -30,8 +30,15 @@ export function hubKey(borough: string, neighborhood: string): string {
   return `${boroughToSlug(borough)}/${neighborhoodToSlug(neighborhood)}`
 }
 
-async function loadHubSet(): Promise<Set<string>> {
-  // Lazy — see the note at the top of this file.
+export interface BuiltNeighborhoodHub {
+  borough: string
+  neighborhood: string
+  key: string
+  path: string
+}
+
+async function loadHubList(): Promise<BuiltNeighborhoodHub[]> {
+  // Lazy, see the note at the top of this file.
   const { prisma } = await import("./db")
 
   const rows = await prisma.restaurant.groupBy({
@@ -44,18 +51,18 @@ async function loadHubSet(): Promise<Set<string>> {
     },
     // `_count: { id: true }` is intentionally NOT selected. Prisma does not
     // require an aggregation to be selected in order to filter on it in
-    // `having` — sitemap.ts:72 runs this exact filter without the selection
-    // and returns the same 103 rows that generateStaticParams (which does
-    // select it) builds pages for. We only need the grouping keys here, so
-    // selecting the count would fetch a column we immediately discard.
+    // `having`. sitemap.ts runs this exact filter without the selection
+    // and returns the same rows that generateStaticParams builds pages for.
     having: { id: { _count: { gte: NEIGHBORHOOD_HUB_MIN_RESTAURANTS } } },
   })
 
-  return new Set(
-    rows
-      .filter((r) => r.borough && r.neighborhood)
-      .map((r) => hubKey(r.borough!, r.neighborhood!))
-  )
+  return rows
+    .filter((r) => r.borough && r.neighborhood)
+    .map((r) => {
+      const key = hubKey(r.borough!, r.neighborhood!)
+      return { borough: r.borough!, neighborhood: r.neighborhood!, key, path: `/nyc/${key}/healthy-restaurants` }
+    })
+    .sort((a, b) => a.borough.localeCompare(b.borough) || a.neighborhood.localeCompare(b.neighborhood))
 }
 
 /**
@@ -73,12 +80,27 @@ async function loadHubSet(): Promise<Set<string>> {
  * is immaterial. Chosen over unstable_cache (deprecated in Next 16) and React
  * cache() (per-render scope, would not dedupe across prerenders).
  */
+let hubListPromise: Promise<BuiltNeighborhoodHub[]> | null = null
 let hubSetPromise: Promise<Set<string>> | null = null
+
+/** Every built hub with its display names and path, sorted by borough then name. */
+export function getBuiltNeighborhoodHubList(): Promise<BuiltNeighborhoodHub[]> {
+  if (!hubListPromise) {
+    hubListPromise = loadHubList().then(
+      (value) => value,
+      (error: unknown) => {
+        hubListPromise = null
+        throw error
+      }
+    )
+  }
+  return hubListPromise
+}
 
 export function getBuiltNeighborhoodHubs(): Promise<Set<string>> {
   if (!hubSetPromise) {
-    hubSetPromise = loadHubSet().then(
-      (value) => value,
+    hubSetPromise = getBuiltNeighborhoodHubList().then(
+      (list) => new Set(list.map((hub) => hub.key)),
       (error: unknown) => {
         hubSetPromise = null
         throw error

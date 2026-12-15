@@ -5,6 +5,7 @@ import { pageMeta } from "@/lib/page-meta"
 import { buildPipeTitle } from "@/lib/seo-titles"
 import TopicalBreadcrumb from "@/components/topical-breadcrumb"
 import AboutThisData from "@/components/about-this-data"
+import PillarVideo from "@/components/pillar-video"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 
 export const revalidate = 86400
@@ -38,7 +39,11 @@ export default async function HealthyRestaurantsIndexPage() {
           <p className="eyebrow mt-6">Dietary directories</p>
           <h1 className="display-1 mt-3">Healthy restaurants in NYC by diet</h1>
           <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
-            Each diet hub lists published restaurants that carry that tag. A tag is applied only when the restaurant says so, or when the menu has substantial coverage. The inspection grade on each listing is the matched NYC DOHMH record.
+            Each diet hub lists published restaurants that carry that tag. A tag is applied only when the restaurant says so, or when the menu has substantial coverage. The inspection grade on each listing is the matched NYC DOHMH record. The city explains its letter grades on the{" "}
+            <a href="https://www.nyc.gov/site/doh/services/restaurant-grades.page" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }} rel="noopener">
+              NYC Health restaurant grades page
+            </a>
+            .
           </p>
         </div>
       </header>
@@ -86,6 +91,28 @@ export default async function HealthyRestaurantsIndexPage() {
             )
           })}
         </ul>
+        <h2 className="h2-serif mt-12">Guides built on these listings</h2>
+        <ul className="mt-4 space-y-2 text-base leading-relaxed">
+          <li>
+            <Link href="/guides/high-protein-meals-nyc" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+              High protein meals in NYC
+            </Link>
+            : Grade A steak, seafood, poke, chicken, and grill restaurants by borough.
+          </li>
+          <li>
+            <Link href="/guides/healthy-office-catering-nyc" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+              Healthy office catering in NYC
+            </Link>
+            : Grade A restaurants in eight business districts.
+          </li>
+          <li>
+            <Link href="/guides/best-healthy-neighborhoods-nyc" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+              The best healthy neighborhoods in NYC
+            </Link>
+            : neighborhoods ranked by Grade A share.
+          </li>
+        </ul>
+        <PillarVideo pagePath="/healthy-restaurants" />
       </section>
       <div className="mx-auto max-w-3xl px-6 pb-16">
         <AboutThisData variant="hub" />

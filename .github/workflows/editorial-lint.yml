@@ -1,0 +1,31 @@
+name: Editorial lint
+
+on:
+  pull_request:
+    paths:
+      - "src/app/guides/**"
+      - "src/config/dietary-tags.ts"
+      - "src/content/**"
+      - "scripts/editorial-lint.mjs"
+      - "scripts/__fixtures__/editorial-lint/**"
+      - "editorial-lint.config.json"
+      - "content-plan.json"
+
+permissions:
+  contents: read
+
+jobs:
+  editorial-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # The script has no dependencies, so there is no install step.
+      - name: Self-test
+        run: node scripts/editorial-lint.mjs --self-test
+      - name: Lint changed content files
+        run: node scripts/editorial-lint.mjs --changed --base "origin/${{ github.base_ref }}"

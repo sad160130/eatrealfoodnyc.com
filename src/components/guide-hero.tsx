@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { GuideArticle } from "@/config/guides"
 import type { ReactNode } from "react"
+import { guideContentDate } from "@/lib/content-date"
 
 interface GuideHeroProps {
   guide: GuideArticle
@@ -23,11 +24,15 @@ interface GuideHeroProps {
 }
 
 export default function GuideHero({ guide, subtitle, heading, stats, note, answerHeading, answerHeadingId, ledeStyle = "dek", jumps, afterAnswer }: GuideHeroProps) {
-  const publishedLabel = new Date(`${guide.publishedDate}T00:00:00Z`).toLocaleDateString("en-US", {
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  })
+  const dayLabel = (iso: string) =>
+    new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", {
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    })
+  // Same day as the Article dateModified, so the visible date and the schema agree.
+  const contentDate = guideContentDate(guide)
 
   return (
     <header
@@ -54,7 +59,17 @@ export default function GuideHero({ guide, subtitle, heading, stats, note, answe
           <span aria-hidden="true" className="mx-2" style={{ color: "var(--color-muted)" }}>·</span>
           <span style={{ color: "var(--color-muted)" }}>{guide.readTime}</span>
           <span aria-hidden="true" className="mx-2" style={{ color: "var(--color-muted)" }}>·</span>
-          <span style={{ color: "var(--color-muted)" }}>Published {publishedLabel}</span>
+          <span style={{ color: "var(--color-muted)" }}>
+            Published <time dateTime={guide.publishedDate}>{dayLabel(guide.publishedDate)}</time>
+          </span>
+          {contentDate !== guide.publishedDate ? (
+            <>
+              <span aria-hidden="true" className="mx-2" style={{ color: "var(--color-muted)" }}>·</span>
+              <span style={{ color: "var(--color-muted)" }}>
+                Updated <time dateTime={contentDate}>{dayLabel(contentDate)}</time>
+              </span>
+            </>
+          ) : null}
         </p>
 
         {/* Title */}

@@ -112,6 +112,9 @@ export function validateJsonLd(
       if (typeof node.name !== "string" || node.name.length === 0) {
         issues.push({ level: "error", message: "VideoObject is missing name" })
       }
+      if (typeof node.description !== "string" || node.description.trim().length === 0) {
+        issues.push({ level: "error", message: "VideoObject is missing description" })
+      }
       const thumbnail = node.thumbnailUrl
       const thumbnailOk =
         (typeof thumbnail === "string" && thumbnail.startsWith("https://")) ||

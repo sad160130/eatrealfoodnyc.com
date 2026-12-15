@@ -17,6 +17,8 @@ export const GUIDE_KEYWORDS = {
   "best-bagels-nyc": "best bagels nyc",
   "healthy-breakfast-nyc": "healthy breakfast near me",
   "best-restaurants-flushing": "restaurants in flushing",
+  "high-protein-meals-nyc": "high protein meals nyc",
+  "healthy-office-catering-nyc": "healthy office catering nyc",
 } as const
 
 export const BOROUGH_KEYWORDS: Record<string, {

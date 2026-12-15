@@ -17,9 +17,12 @@ import { DIET_CONFIG } from "@/config/dietary-tags"
 import { BOROUGH_NAMES, type BoroughGradeStats, type NeighborhoodGradeRow, getLiveGuideStats } from "@/lib/live-guide-stats"
 import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
 import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
-import { getBuiltNeighborhoodHubs, hubKey } from "@/lib/neighborhood-hubs"
+import { getBuiltNeighborhoodHubList, getBuiltNeighborhoodHubs, hubKey, type BuiltNeighborhoodHub } from "@/lib/neighborhood-hubs"
+import EvidenceFigure from "@/components/evidence-figure"
+import { DOHMH_INSPECTION_DATASET_URL } from "@/lib/schema"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
+const NYC_HEALTH_GRADES_URL = "https://www.nyc.gov/site/doh/services/restaurant-grades.page"
 const guide = getGuideBySlug("best-healthy-neighborhoods-nyc")!
 
 export const metadata: Metadata = {
@@ -41,7 +44,7 @@ const GUIDE_FAQS = [
   },
   {
     question: "Are health inspection grades a good proxy for food quality?",
-    answer: "Health inspection grades measure sanitation and food safety compliance — not taste, nutrition, or ingredient quality. An A-grade restaurant follows proper food handling, temperature control, and pest management practices. This is important for food safety but tells you nothing about whether the food is nutritious or well-prepared. We recommend using health grades as a minimum safety threshold, not a quality indicator.",
+    answer: "Health inspection grades measure sanitation and food safety compliance. They do not measure taste, nutrition, or ingredient quality. An A-grade restaurant follows proper food handling, temperature control, and pest management practices. This is important for food safety but tells you nothing about whether the food is nutritious or well-prepared. We recommend using health grades as a minimum safety threshold, not a quality indicator.",
   },
   {
     question: "Why are outer-borough neighborhoods underrated?",
@@ -54,10 +57,11 @@ const GUIDE_FAQS = [
 ]
 
 export default async function HealthyNeighborhoodsGuide() {
-  const [siteStats, stats, hubs] = await Promise.all([
+  const [siteStats, stats, hubs, hubList] = await Promise.all([
     getSiteStats(),
     getLiveGuideStats(),
     getBuiltNeighborhoodHubs(),
+    getBuiltNeighborhoodHubList(),
   ])
   const boroughRank = BOROUGH_NAMES.map((name) => ({ name, ...stats.global.boroughs[name] })).sort(
     (a, b) => b.rate - a.rate || b.total - a.total
@@ -119,29 +123,31 @@ export default async function HealthyNeighborhoodsGuide() {
             { href: "#bronx-staten-island", label: "Bronx & Staten Island" },
             { href: "#dietary-diversity", label: "Dietary diversity" },
             { href: "#hidden-gem-density", label: "Hidden gem density" },
+            { href: "#every-neighborhood", label: "Every neighborhood page" },
+            { href: "#sources", label: "Sources" },
             { href: "#faq", label: "FAQ" },
           ]}
         />
 
         <DataCallout
-          heading="NYC Neighborhood Health Rankings — Our Data"
+          heading="NYC Neighborhood Health Rankings: Our Data"
           intro={`Published listings cover ${siteStats.neighborhoods.toLocaleString("en-US")} neighborhoods. The rankings below use the Grade A share among neighborhoods with at least 10 published listings. ${dataAsOfSentence(siteStats.dataAsOfLabel)}`}
           dataPoints={[
             {
               stat: stats.neighborhoods.topByGradeA[0]?.neighborhood ?? "",
               label: "#1 neighborhood by Grade A rate",
-              source: `${stats.neighborhoods.topByGradeA[0]?.rate ?? 0}% Grade A — ${stats.neighborhoods.topByGradeA[0]?.borough ?? ""}`,
+              source: `${stats.neighborhoods.topByGradeA[0]?.rate ?? 0}% Grade A in ${stats.neighborhoods.topByGradeA[0]?.borough ?? "NYC"}`,
             },
             {
               stat: stats.neighborhoods.topByGradeA[1]?.neighborhood ?? "",
               label: "#2 neighborhood by Grade A rate",
-              source: `${stats.neighborhoods.topByGradeA[1]?.rate ?? 0}% Grade A — ${stats.neighborhoods.topByGradeA[1]?.borough ?? ""}`,
+              source: `${stats.neighborhoods.topByGradeA[1]?.rate ?? 0}% Grade A in ${stats.neighborhoods.topByGradeA[1]?.borough ?? "NYC"}`,
             },
             {
-              stat: stats.neighborhoods.topByHiddenGems[0]?.neighborhood ?? "—",
+              stat: stats.neighborhoods.topByHiddenGems[0]?.neighborhood ?? "Not available",
               label: "Most hidden gems",
               source: stats.neighborhoods.topByHiddenGems[0]
-                ? `${stats.neighborhoods.topByHiddenGems[0].count} undiscovered gems — ${stats.neighborhoods.topByHiddenGems[0].borough}`
+                ? `${stats.neighborhoods.topByHiddenGems[0].count} hidden gems in ${stats.neighborhoods.topByHiddenGems[0].borough}`
                 : "Hidden gem data updating",
             },
             {
@@ -156,11 +162,11 @@ export default async function HealthyNeighborhoodsGuide() {
 
         <div className="my-8 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
           <div className="bg-forest px-6 py-4">
-            <p className="text-sm font-semibold text-white">
+            <p className="text-sm font-semibold text-white" data-source={DOHMH_INSPECTION_DATASET_URL}>
               Top 10 NYC Neighborhoods by Grade A Rate
             </p>
-            <p className="mt-0.5 text-xs text-white/50">
-              Eat Real Food NYC data — minimum 10 restaurants — latest matched NYC DOHMH grade
+            <p className="mt-0.5 text-xs text-white/50" data-source={DOHMH_INSPECTION_DATASET_URL}>
+              Eat Real Food NYC data, minimum 10 published listings, latest matched NYC DOHMH grade
             </p>
           </div>
           <ol className="divide-y divide-gray-50">
@@ -263,7 +269,7 @@ export default async function HealthyNeighborhoodsGuide() {
                 <Link href={row.href} className="font-semibold text-jade hover:text-forest">
                   {row.neighborhood}
                 </Link>
-                {`, ${row.borough} — ${row.count.toLocaleString("en-US")} published ${row.count === 1 ? "listing" : "listings"}.`}
+                {`, ${row.borough}: ${row.count.toLocaleString("en-US")} published ${row.count === 1 ? "listing" : "listings"}.`}
               </li>
             ))}
           </ul>
@@ -292,6 +298,42 @@ export default async function HealthyNeighborhoodsGuide() {
               plots the same listings.
             </p>
           ) : null}
+        </section>
+
+        <section id="every-neighborhood" className="mb-16 scroll-mt-24">
+          <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+            Every neighborhood page
+          </h2>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">
+            Each neighborhood below has its own page with every published listing and its NYC DOHMH grade. A neighborhood gets a page once it has at least three published listings.
+          </p>
+          <AllHubLinks hubs={hubList} />
+        </section>
+
+        <section id="sources" className="mb-16 scroll-mt-24">
+          <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+            Sources
+          </h2>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">
+            Grades come from the{" "}
+            <a href={DOHMH_INSPECTION_DATASET_URL} className="font-semibold text-jade hover:text-forest" rel="noopener">
+              DOHMH New York City Restaurant Inspection Results dataset on NYC Open Data
+            </a>
+            . The city explains how letter grades work on the{" "}
+            <a href={NYC_HEALTH_GRADES_URL} className="font-semibold text-jade hover:text-forest" rel="noopener">
+              NYC Health restaurant grades page
+            </a>
+            .
+          </p>
+          <EvidenceFigure
+            src="/evidence/nyc-open-data-dohmh-inspection-dataset-2026-12-15.webp"
+            alt="NYC Open Data page for the DOHMH New York City Restaurant Inspection Results dataset, showing a last updated date of December 14, 2026"
+            caption="Our screenshot of the NYC Open Data page for the DOHMH New York City Restaurant Inspection Results dataset, which shows it was last updated December 14, 2026"
+            sourceUrl={DOHMH_INSPECTION_DATASET_URL}
+            capturedOn="2026-12-15"
+            width={1440}
+            height={813}
+          />
         </section>
 
         <section id="faq" className="mb-16 scroll-mt-24">
@@ -416,4 +458,29 @@ function dietLeaders(stats: Awaited<ReturnType<typeof getLiveGuideStats>>, hubs:
 function gemBoroughSentence(byBorough: Record<string, number>): string {
   const parts = BOROUGH_NAMES.map((name) => `${name} ${(byBorough[name] ?? 0).toLocaleString("en-US")}`)
   return parts.join(", ")
+}
+
+function AllHubLinks({ hubs }: { hubs: BuiltNeighborhoodHub[] }) {
+  return (
+    <div className="space-y-6">
+      {BOROUGH_NAMES.map((borough) => {
+        const rows = hubs.filter((hub) => hub.borough === borough)
+        if (rows.length === 0) return null
+        return (
+          <div key={borough}>
+            <h3 className="mb-2 text-xl font-semibold text-forest">{borough}</h3>
+            <ul className="flex flex-wrap gap-x-4 gap-y-2 text-base text-gray-700">
+              {rows.map((hub) => (
+                <li key={hub.key}>
+                  <Link href={hub.path} className="font-semibold text-jade hover:text-forest">
+                    {hub.neighborhood}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      })}
+    </div>
+  )
 }
