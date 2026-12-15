@@ -1,0 +1,11 @@
+{
+  "note": "One URL per target query. The editorial linter (EL018) fails when a query maps to more than one URL or a page targets a query that is not here.",
+  "queries": [
+    { "query": "high protein meals nyc", "url": "/guides/high-protein-meals-nyc" },
+    { "query": "high protein restaurants nyc", "url": "/guides/high-protein-meals-nyc" },
+    { "query": "healthy office catering nyc", "url": "/guides/healthy-office-catering-nyc" },
+    { "query": "best healthy neighborhoods nyc", "url": "/guides/best-healthy-neighborhoods-nyc" },
+    { "query": "healthy restaurants nyc", "url": "/healthy-restaurants" },
+    { "query": "healthy restaurants flatiron", "url": "/nyc/manhattan/flatiron-district/healthy-restaurants" }
+  ]
+}

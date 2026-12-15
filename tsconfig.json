@@ -37,6 +37,7 @@
   ],
   "exclude": [
     "node_modules",
-    "src/scripts"
+    "src/scripts",
+    "scripts/__fixtures__"
   ]
 }
