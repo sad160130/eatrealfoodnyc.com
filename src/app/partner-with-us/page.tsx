@@ -4,6 +4,7 @@ import Link from "next/link"
 import { getCanonicalUrl } from "@/config/seo"
 import { getPublishedDirectoryCounts, getPublishedHubNeighborhoodNames } from "@/lib/directory-stats"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
+import { dataAsOfSentence } from "@/lib/site-stats"
 import { partnerFaqs, PARTNER_TITLE } from "@/lib/money-pages"
 import FAQSchema from "@/components/faq-schema"
 import { PARTNER_INQUIRY_EMAIL, PARTNER_INQUIRY_PATH } from "@/config/contact"
@@ -110,7 +111,7 @@ export default async function PartnerWithUsPage() {
           </p>
           {snapshot.latestInspectionAt ? (
             <>
-              <p className="mt-4 text-sm text-white/60">Updated {snapshot.latestInspectionLabel}.</p>
+              <p className="mt-4 text-sm text-white/80">{dataAsOfSentence(snapshot.latestInspectionLabel)}</p>
               <UpdatedWebPage date={snapshot.latestInspectionAt} urlPath="/partner-with-us" hideLabel />
             </>
           ) : null}

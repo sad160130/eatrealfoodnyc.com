@@ -7,6 +7,8 @@ import {
   CATERING_HERO_HEADING,
   cateringHeroCopy,
 } from "../lib/catering-hero"
+import { CATERING_FAQS, CATERING_REQUEST_SECTIONS } from "../lib/money-pages"
+import { wordCount } from "../lib/hub-record"
 
 const live = cateringHeroCopy({ published: 2212, gradeA: 1349 })
 assert.equal(live.heading, "Office and holiday party food from a Grade A kitchen")
@@ -69,6 +71,8 @@ assert.equal(page.split("hero.disclosure").length - 1, 1)
 assert.match(page, /HolidayCateringBanner/)
 assert.match(page, /UpdatedWebPage/)
 assert.match(page, /latestInspectionLabel/)
+assert.match(page, /dataAsOfSentence\(snapshot\.latestInspectionLabel\)/)
+assert.match(page, /CATERING_REQUEST_SECTIONS/)
 assert.equal(page.includes("dek mt-4 hidden md:block"), false)
 assert.equal(page.includes("dek mt-8 md:hidden"), false)
 assert.equal(page.includes("does not take payment"), false)
@@ -80,5 +84,17 @@ const faqs = readFileSync(new URL("../lib/money-pages.ts", import.meta.url), "ut
 assert.equal(faqs.includes("CATERING_INTRO"), false)
 assert.match(faqs, /Does it cost anything to request catering/)
 assert.match(faqs, /does not collect payment on this page/)
+assert.match(faqs, /What is saved when I send the catering form/)
+assert.match(faqs, /Which restaurants can the request name/)
+const added = [
+  ...CATERING_REQUEST_SECTIONS.flatMap((section) => [section.heading, ...section.paragraphs]),
+  ...CATERING_FAQS.slice(-2).flatMap((faq) => [faq.question, faq.answer]),
+].join(" ")
+const addedWords = wordCount(added)
+assert.ok(addedWords >= 250 && addedWords <= 340, `catering addition is ${addedWords} words`)
+assert.doesNotMatch(added, /\u2014/)
+assert.doesNotMatch(added, /guarantee|within \d|partner name|reply within/i)
+assert.match(added, /published listing/)
+assert.match(added, /1 to 5,000/)
 
 console.log("catering hero tests passed")

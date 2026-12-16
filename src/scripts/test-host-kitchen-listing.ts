@@ -130,7 +130,8 @@ const title = restaurantListingTitle({
   hostPermit: true,
 })
 assert.ok(title.length <= TITLE_MAX, title)
-assert.match(title, /Host permit Grade A/)
+assert.equal(title, "The Heavy Plate Reviews & Grade A, Host Kitchen")
+assert.doesNotMatch(title, /Host permit/)
 assert.doesNotMatch(title, /The Heavy Plate holds/)
 
 const description = restaurantListingDescription({

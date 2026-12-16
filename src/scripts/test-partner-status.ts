@@ -342,6 +342,7 @@ assert(!groupHtml.includes("\u2014"), "group card html has no em dash")
 assert(groupHtml.includes(FIRST_TEN_FAQ.answer) === false, "card small print is the short note, not the full FAQ")
 
 const partnerPage = sourceFile("../app/partner-with-us/page.tsx")
+assert(partnerPage.includes("dataAsOfSentence(snapshot.latestInspectionLabel)"), "partner page shows the directory data-as-of line")
 assert(partnerPage.includes("For the first 10 paying accounts, the first month is refundable on request"), "when it starts names the refund")
 assert(partnerPage.includes("The first 10 paying accounts can also ask for a refund of their first month within 30 days."), "cancel answer names the refund")
 assert(partnerPage.includes("PARTNER_CANCEL_SENTENCE"), "cancel sentence is the shared line")

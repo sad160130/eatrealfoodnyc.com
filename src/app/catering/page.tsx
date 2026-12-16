@@ -5,8 +5,9 @@ import { cateringPageIsIndexable } from "@/lib/catering-robots"
 import { pageMeta } from "@/lib/page-meta"
 import { gradeABoroughPath } from "@/lib/grade-a"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
+import { dataAsOfSentence } from "@/lib/site-stats"
 import { getIndexableDietTags } from "@/lib/diet-hubs"
-import { CATERING_FAQS, CATERING_TITLE } from "@/lib/money-pages"
+import { CATERING_FAQS, CATERING_REQUEST_SECTIONS, CATERING_TITLE } from "@/lib/money-pages"
 import { cateringHeroCopy, CATERING_FORM_ID } from "@/lib/catering-hero"
 import { DOHMH_DATASET } from "@/config/data-product"
 import { HOLIDAY_CATERING_PATH } from "@/lib/holiday-catering"
@@ -68,6 +69,11 @@ export default async function CateringPage({
           <p className="eyebrow">Catering</p>
           <h1 className="display-2 mt-2 md:mt-3">{hero.heading}</h1>
           <p className="dek mt-4">{hero.subhead}</p>
+          {snapshot.latestInspectionAt ? (
+            <p className="mt-4 text-sm" style={{ color: "var(--color-muted)" }}>
+              {dataAsOfSentence(snapshot.latestInspectionLabel)}
+            </p>
+          ) : null}
           <div className="mt-8">
             <HolidayHeroCta href={"#" + CATERING_FORM_ID}>{hero.ctaLabel}</HolidayHeroCta>
           </div>
@@ -112,6 +118,25 @@ export default async function CateringPage({
             <CateringForm restaurantSlug={match?.slug ?? ""} restaurantName={match?.name ?? ""} />
           </div>
         </div>
+        <section className="mt-12 space-y-8" aria-labelledby="catering-form-records">
+          {CATERING_REQUEST_SECTIONS.map((section, index) => {
+            const Heading = index === 0 ? "h2" : "h3"
+            return (
+              <div key={section.id}>
+                <Heading
+                  id={section.id}
+                  className={index === 0 ? "h2-serif" : "text-lg font-bold text-forest"}
+                  style={{ fontFamily: "Georgia, serif" }}
+                >
+                  {section.heading}
+                </Heading>
+                {section.paragraphs.map((paragraph) => (
+                  <p key={paragraph} className="mt-2 text-base leading-relaxed">{paragraph}</p>
+                ))}
+              </div>
+            )
+          })}
+        </section>
         <section className="mt-12" aria-labelledby="catering-faq">
           <h2 id="catering-faq" className="h2-serif">Questions about the request</h2>
           <div className="mt-6 space-y-6">
@@ -126,7 +151,7 @@ export default async function CateringPage({
         {snapshot.latestInspectionAt ? (
           <div className="mt-12 border-t pt-6" style={{ borderTopColor: "var(--hairline)" }}>
             <p className="text-sm leading-relaxed" style={{ color: "var(--color-muted)" }}>
-              Updated {snapshot.latestInspectionLabel}. That date is the newest matched inspection on a published listing, from the{" "}
+              {dataAsOfSentence(snapshot.latestInspectionLabel)} That date is the newest matched inspection on a published listing, from the{" "}
               <a href={DOHMH_DATASET.url} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
                 NYC DOHMH restaurant inspection dataset {DOHMH_DATASET.id}
               </a>
