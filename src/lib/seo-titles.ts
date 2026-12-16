@@ -326,10 +326,11 @@ export function restaurantListingTitle(input: {
   const graded = grade
     ? input.hostPermit
       ? [
-          place ? `${name} Reviews & Host permit Grade ${grade} (${place})` : null,
-          `${name} Reviews & Host permit Grade ${grade}`,
-          place ? `${name} | Host permit Grade ${grade}` : null,
-          `${name} | Host permit Grade ${grade}`,
+          place ? `${name} Reviews & Grade ${grade}, Host Kitchen (${place})` : null,
+          `${name} Reviews & Grade ${grade}, Host Kitchen`,
+          place ? `${name} | Grade ${grade}, Host Kitchen (${place})` : null,
+          `${name} | Grade ${grade}, Host Kitchen`,
+          `${name} | Grade ${grade}`,
         ]
       : [
           place ? `${name} Reviews & Health Grade ${grade} (${place})` : null,

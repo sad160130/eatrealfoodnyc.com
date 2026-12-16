@@ -44,7 +44,7 @@ const badge = readFileSync(new URL("../app/restaurants/[slug]/badge/page.tsx", i
 assert.match(badge, /path: `\/restaurants\/\$\{slug\}`/)
 assert.doesNotMatch(badge, /index: false/)
 const badgeIndex = readFileSync(new URL("../app/badge/page.tsx", import.meta.url), "utf8")
-assert.match(badgeIndex, /path: "\/"/)
+assert.match(badgeIndex, /path: "\/badge"/)
 assert.doesNotMatch(badgeIndex, /index: false/)
 
 console.log("impression 404 redirect tests passed", { redirects: redirects.length })

@@ -65,6 +65,45 @@ export const CATERING_FAQS: FaqEntry[] = [
     answer:
       "Office holiday catering and Thanksgiving week requests use the same free form. The holiday page lists published Grade A restaurants for group orders. The directory does not record a catering menu, and being listed is not a statement that the restaurant will cater.",
   },
+  {
+    question: "What is saved when I send the catering form?",
+    answer:
+      "We save the name, email, phone, event date, headcount, place, dietary needs, budget label, and notes. If the address names a published listing, we store that restaurant as the preferred one. The form then says: Thanks. We have your catering request.",
+  },
+  {
+    question: "Which restaurants can the request name?",
+    answer:
+      "Only a published listing, and only when its address is on the page. The holiday party catering page lists published Grade A restaurants by borough and neighborhood. Being on that list is not a statement that the restaurant caters.",
+  },
+]
+
+/**
+ * Extra /catering copy. Every sentence is already true of the form, the save
+ * action, or the holiday page. No prices, partner names, or reply times.
+ */
+export const CATERING_REQUEST_SECTIONS: Array<{ id: string; heading: string; paragraphs: string[] }> = [
+  {
+    id: "catering-form-records",
+    heading: "How a request is handled",
+    paragraphs: [
+      "The form records a name, an email, a phone number, an event date, a headcount from 1 to 5,000, and a borough or neighborhood. That headcount is the size you asked for. We have not checked how large a group a restaurant can serve.",
+      "You pick at least one dietary need: vegan, vegetarian, gluten-free, kosher, halal, nut-free, or other. Budget can stay blank, or you can mark one of the bands printed on the form. Those bands are labels, not a quote. Notes can run to 2,000 characters. The consent line reads: I agree that Eat Real Food NYC may share this request with restaurants.",
+    ],
+  },
+  {
+    id: "catering-after-send",
+    heading: "After you send it",
+    paragraphs: [
+      "If the page address names a published listing, we store that restaurant as the preferred restaurant. We do not store a slug that is not published. You can send the form with no restaurant named. We may share the request with restaurants. A restaurant decides whether it caters and whether the date is still open. This page does not hold a slot. After a save, the form says: Thanks. We have your catering request.",
+    ],
+  },
+  {
+    id: "catering-which-listings",
+    heading: "Which listings you can name",
+    paragraphs: [
+      "The holiday party catering page lists published Grade A restaurants for group orders, grouped by borough and neighborhood. The directory does not record a catering menu, a holiday menu, or delivery. Being listed is not a statement that the restaurant will cater.",
+    ],
+  },
 ]
 
 export function dataWeeklyFaqs(): FaqEntry[] {
