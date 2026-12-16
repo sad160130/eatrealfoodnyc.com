@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { unstable_rethrow } from "next/navigation"
 import NewsletterSignup from "@/components/newsletter-signup"
+import GoogleFavoritesLink from "@/components/google-favorites-link"
 import { PartnerCta } from "@/components/tracked-external-link"
 import { getSiteStats } from "@/lib/site-stats"
 import { loadNavDietTags } from "@/lib/diet-hub-index"
@@ -144,6 +145,9 @@ export default async function Footer() {
             </p>
             <div className="mt-8">
               <NewsletterSignup tone="dark" />
+            </div>
+            <div className="mt-4">
+              <GoogleFavoritesLink tone="dark" />
             </div>
 
             {/* Social — single-line, restrained */}

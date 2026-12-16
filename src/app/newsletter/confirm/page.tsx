@@ -5,6 +5,7 @@ import { gradeABoroughPath, gradeACityPath } from "@/lib/grade-a"
 import { confirmNewsletterAction } from "@/app/newsletter/confirm/actions"
 import { loadNewsletterConfirmView } from "@/lib/newsletter-subscribers"
 import NewsletterStatus from "@/components/newsletter-status"
+import GoogleFavoritesLink from "@/components/google-favorites-link"
 
 export const dynamic = "force-dynamic"
 
@@ -51,6 +52,7 @@ export default async function ConfirmNewsletterPage({
             </li>
           ))}
         </ul>
+        <ConfirmPageExtras showConfirmNudge={false} />
       </NewsletterStatus>
     )
   }
@@ -69,6 +71,7 @@ export default async function ConfirmNewsletterPage({
             Confirm my email
           </button>
         </form>
+        <ConfirmPageExtras />
       </NewsletterStatus>
     )
   }
@@ -83,6 +86,7 @@ export default async function ConfirmNewsletterPage({
           </Link>{" "}
           and we will send a new one.
         </p>
+        <ConfirmPageExtras />
       </NewsletterStatus>
     )
   }
@@ -97,6 +101,7 @@ export default async function ConfirmNewsletterPage({
           </Link>
           .
         </p>
+        <ConfirmPageExtras />
       </NewsletterStatus>
     )
   }
@@ -105,6 +110,7 @@ export default async function ConfirmNewsletterPage({
     return (
       <NewsletterStatus eyebrow="Weekly email" title="We could not confirm that signup">
         <p>Please try the link again in a few minutes.</p>
+        <ConfirmPageExtras />
       </NewsletterStatus>
     )
   }
@@ -117,6 +123,20 @@ export default async function ConfirmNewsletterPage({
         </Link>{" "}
         to get a new link.
       </p>
+      <ConfirmPageExtras />
     </NewsletterStatus>
+  )
+}
+
+function ConfirmPageExtras({ showConfirmNudge = true }: { showConfirmNudge?: boolean }) {
+  return (
+    <div className="mt-8 space-y-3 border-t pt-6" style={{ borderTopColor: "var(--hairline)" }}>
+      {showConfirmNudge ? (
+        <p className="text-sm leading-relaxed">
+          Just signed up? Open the confirmation email from us and click the link inside. If it is not in your inbox, check spam or promotions.
+        </p>
+      ) : null}
+      <GoogleFavoritesLink />
+    </div>
   )
 }
