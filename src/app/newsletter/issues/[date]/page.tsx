@@ -1,4 +1,5 @@
 import type { Metadata } from "next"
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import NewsletterSignup from "@/components/newsletter-signup"
 import NewsletterIssueView from "@/components/newsletter-issue-view"
@@ -65,6 +66,15 @@ export default async function NewsletterIssuePage({
         ]}
       />
       <div className="mx-auto max-w-3xl px-6 py-16">
+        <nav aria-label="Breadcrumb" className="mb-6 text-sm">
+          <Link href="/newsletter" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+            Newsletter
+          </Link>
+          {" / "}
+          <Link href="/newsletter/issues" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+            Grade A Eats Archive
+          </Link>
+        </nav>
         <NewsletterIssueView issue={issue} />
         <div className="mt-12">
           <NewsletterSignup sourcePath={`/newsletter/issues/${date}`} />

@@ -276,6 +276,8 @@ export default async function HomePage() {
                 { href: "/nyc/staten-island/healthy-restaurants", label: "Staten Island" },
                 { href: "/guides/grade-a-restaurants-by-borough-nyc", label: "Grade A by borough" },
                 { href: "/catering", label: "Request catering" },
+                { href: "/newsletter/issues", label: "Grade A Eats Archive" },
+                { href: "/badge", label: "Free Grade A badge" },
               ].map((item) => (
                 <li key={item.href}>
                   <Link

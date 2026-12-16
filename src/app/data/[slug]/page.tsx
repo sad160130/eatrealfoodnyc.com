@@ -75,6 +75,10 @@ export default async function ClosuresMonthPage({ params }: { params: Promise<{ 
   const summary = monthSummary(report, month)
   const rows = eventsInMonth(report.events, month)
   const faqs = closureMonthFaqs(report, month, now)
+  const servedMonths = closureMonthsThrough(now)
+  const monthIndex = servedMonths.indexOf(month)
+  const previousMonth = monthIndex > 0 ? servedMonths[monthIndex - 1] : null
+  const nextMonth = monthIndex >= 0 && monthIndex < servedMonths.length - 1 ? servedMonths[monthIndex + 1] : null
   const cite = `How to cite: Eat Real Food NYC. “${title}.” Record date ${report.recordDateLabel} (${report.recordDate}), inspections through ${report.inspectionMaxLabel}. NYC Open Data dataset ${DOHMH_DATASET_ID}. https://www.eatrealfoodnyc.com${path}`
   return (
     <OriginalResearch
@@ -111,6 +115,28 @@ export default async function ClosuresMonthPage({ params }: { params: Promise<{ 
         </Link>{" "}
         has the last seven days and every month.
       </p>
+      {previousMonth || nextMonth ? (
+        <nav aria-label="Other months" className="mt-3">
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            {previousMonth ? (
+              <li>
+                Previous month:{" "}
+                <Link href={closureMonthPath(previousMonth)} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+                  NYC restaurant closures, {monthLabel(previousMonth)}
+                </Link>
+              </li>
+            ) : null}
+            {nextMonth ? (
+              <li>
+                Next month:{" "}
+                <Link href={closureMonthPath(nextMonth)} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+                  NYC restaurant closures, {monthLabel(nextMonth)}
+                </Link>
+              </li>
+            ) : null}
+          </ul>
+        </nav>
+      ) : null}
       <div className="mt-4 space-y-4 text-base leading-relaxed" style={{ maxWidth: "65ch" }}>
         <p>
           In {monthLabel(month)}, the file shows {summary.events.toLocaleString("en-US")} closure events, {summary.restaurants.toLocaleString("en-US")} unique restaurants, and {summary.reopenings.toLocaleString("en-US")} reopening events. An event is one CAMIS, one inspection date, and one closure action. A restaurant is one CAMIS with at least one event that month. A same-day closure and re-closure is two events and one restaurant. {FOOD_SAFETY_SENTENCE}
