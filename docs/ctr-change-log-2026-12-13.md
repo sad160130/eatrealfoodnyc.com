@@ -62,3 +62,8 @@ Chelsea Square Diner was the other candidate for the fifth URL. Its current grad
 - Homepage title.
 - Claim and partner calls to action.
 - BONY's inspection correction. The meta no longer prints a CAMIS. It does not call the listing Grade A, and it does not use Split Eights' CAMIS 50102700.
+
+## Log additions
+
+- 2026-12-16: PR #172 put a sitewide Preferred Sources (Google favorites) footer link live on test and control pages alike; titles, metas and body copy unchanged. Minor confounder.
+- 2026-12-16: Read dates settled. The 14-day CTR read is 27 December 2026 and the follow-up (28-day) read is 10 January 2027. 20 December 2026 is only for confirming the test-log path and the 13 to 19 December event counts; it is not a CTR read.
