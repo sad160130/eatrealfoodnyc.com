@@ -108,7 +108,7 @@ const scored = buildSampleRows([
   { ...base, name: "Missing", inspection_grade: "Z", inspection_score: null },
 ])
 assert(scored.map((row) => row.name).join() === "High,Low,Missing", "grade-pending rows sort by score, blanks last")
-assert(scored[2].score === "—", "a missing score is an em dash, not a zero")
+assert(scored[2].score === "None", "a missing score is the word None, not a zero")
 
 const redacted = presentSampleFact(
   { name: "Alpha Cafe", borough: "Brooklyn", neighborhood: "Williamsburg", inspection_grade: "Z", inspection_score: 4 },
@@ -162,7 +162,7 @@ assert(
 
 const emailRows = buildSampleRows([{ ...base, inspection_grade: "Z", inspection_score: 4 }])
 const text = sampleEmailText(emailRows)
-assert(text.includes("Grade pending: Alpha Cafe — Williamsburg, Brooklyn — Grade Pending — score 4"), "the email line names the restaurant")
+assert(text.includes("Grade pending: Alpha Cafe, Williamsburg, Brooklyn, Grade Pending, score 4"), "the email line names the restaurant")
 assert(!text.includes("A…"), "the email does not redact the name")
 assert(text.includes("Here is 1 current row from this week's lead lists."), "the email counts the rows it actually contains")
 assert(text.includes(DOHMH_DATASET.source), "the email cites DOHMH")

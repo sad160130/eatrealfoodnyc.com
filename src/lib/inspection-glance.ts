@@ -132,7 +132,7 @@ function historyLine(visit: InspectionVisit): string {
     visitStatus(visit),
     `${visit.violations} ${noun}`,
   ].filter((part): part is string => Boolean(part))
-  return `${when} — ${detail.join(", ")}`
+  return `${when}: ${detail.join(", ")}`
 }
 
 function compareScores(current: number, previous: number): InspectionTrend {

@@ -26,7 +26,7 @@ const FREE_RULES = [
 
 const DISCLOSURE_RULES = [
   "Plain language. We use “Partner” or “Sponsored” (or “Presented by” on a sponsor unit). We do not use vague labels such as “Recommended,” “Featured,” “Spotlight,” or “Hand-picked” for paid placements.",
-  "On the placement itself. The label appears on every paid module, listing card, and sponsor unit — next to the restaurant or brand name, in a contrast and size that a typical reader will notice.",
+  "On the placement itself. The label appears on every paid module, listing card, and sponsor unit: next to the restaurant or brand name, in a contrast and size that a typical reader will notice.",
   "On the listing page. If a restaurant is a current Partner, the listing page says so, in plain language, near the top of the page.",
   "Separation from organic results. Paid modules are visually distinct and labeled. They are not interleaved into the default organic ranking without a label on each paid item.",
   "No implied endorsement of the grade. Partner status is not presented as a health or safety endorsement. The official grade remains the official grade.",

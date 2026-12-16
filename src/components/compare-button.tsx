@@ -18,7 +18,7 @@ export default function CompareButton({ restaurant, variant = "small" }: Compare
       <button
         type="button"
         disabled
-        aria-label="Comparison is full — remove a restaurant first"
+        aria-label="Comparison is full: remove a restaurant first"
         aria-pressed={false}
         className={
           variant === "full"

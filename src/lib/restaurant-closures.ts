@@ -736,7 +736,12 @@ export function applyListingLinks(report: ClosuresReport, listings: ListingRef[]
 }
 
 export function displayName(event: Pick<ClosureEvent, "camis" | "dba" | "listingName">): string {
-  return event.listingName || event.dba || `CAMIS ${event.camis}`
+  const raw = event.listingName || event.dba || `CAMIS ${event.camis}`
+  return raw
+    .replace(/\s*\u2014\s*/g, ": ")
+    .replace(/:\s*$/g, "")
+    .replace(/\s{2,}/g, " ")
+    .trim()
 }
 
 export function csvCell(value: string): string {

@@ -124,12 +124,12 @@ export function presentSampleFact(row: SampleFact, redactName: boolean): Omit<Sa
     name: redactName ? redactSampleName(name) : name,
     place,
     grade: presentGrade(row.inspection_grade).title,
-    score: row.inspection_score == null ? "—" : String(row.inspection_score),
+    score: row.inspection_score == null ? "None" : String(row.inspection_score),
   }
 }
 
 export function formatSampleLine(row: SampleLeadRow): string {
-  return `${SAMPLE_CATEGORY_LABEL[row.category]}: ${row.name} — ${row.place} — ${row.grade} — score ${row.score}`
+  return `${SAMPLE_CATEGORY_LABEL[row.category]}: ${row.name}, ${row.place}, ${row.grade}, score ${row.score}`
 }
 
 /**

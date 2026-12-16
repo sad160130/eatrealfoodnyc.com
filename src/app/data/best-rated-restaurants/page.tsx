@@ -25,7 +25,7 @@ import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 import { DataSectionLink } from "@/components/data-section-link"
 
 const REPORT_URL = "https://www.eatrealfoodnyc.com/data/best-rated-restaurants"
-const PAGE_TITLE = `NYC's Best-Rated Healthy Restaurants 2026 — ${bestRatedData.summary.total} Spots`
+const PAGE_TITLE = `NYC's Best-Rated Healthy Restaurants 2026: ${bestRatedData.summary.total} Spots`
 const PAGE_DESCRIPTION = `${bestRatedData.summary.total.toLocaleString("en-US")} restaurants in this ranking are rated ${bestRatedData.algorithm.qualifyingRating} or higher from community reviews. Not the directory size. Grade A is a food-safety grade, not a health claim.`
 
 export const metadata: Metadata = {
@@ -106,7 +106,7 @@ function FeaturedCard({ r, rank, links }: { r: RestaurantRow; rank?: number; lin
 
   return (
     <article
-      aria-label={`${r.name} — rated ${r.rating} out of 5 stars`}
+      aria-label={`${r.name}: rated ${r.rating} out of 5 stars`}
       className="group block overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition-all hover:border-amber/30 hover:shadow-md"
     >
       <MaybeLink href={listing} className="block" ariaLabel={`View ${r.name}`}>
@@ -114,7 +114,7 @@ function FeaturedCard({ r, rank, links }: { r: RestaurantRow; rank?: number; lin
           {r.photo ? (
             <Image
               src={r.photo}
-              alt={`${r.name} — best-rated restaurant in ${r.neighborhood ?? "NYC"}`}
+              alt={`${r.name}: best-rated restaurant in ${r.neighborhood ?? "NYC"}`}
               fill
               className="object-cover"
               unoptimized
@@ -260,7 +260,7 @@ export default async function BestRatedRestaurantsPage() {
       color: "text-amber-500",
     },
     {
-      stat: `★ ${summary.avgRating ?? "—"}`,
+      stat: `★ ${summary.avgRating ?? "None"}`,
       label: "Average rating across this set",
       sub: `Qualifying floor: ★${algorithm.qualifyingRating}`,
       color: "text-amber-500",
@@ -303,7 +303,7 @@ export default async function BestRatedRestaurantsPage() {
             <span className="text-white/70">Best-Rated Restaurants</span>
           </nav>
           <span className="mb-4 inline-block rounded-full bg-amber/15 px-3 py-1 text-xs font-bold uppercase tracking-widest text-amber">
-            <span aria-hidden="true">⭐</span> Original research — {dataAsOfSentence(stats.dataAsOfLabel)}
+            <span aria-hidden="true">⭐</span> Original research: {dataAsOfSentence(stats.dataAsOfLabel)}
           </span>
           <h1
             className="text-4xl font-bold leading-tight text-white md:text-5xl"
@@ -372,17 +372,17 @@ export default async function BestRatedRestaurantsPage() {
                 {
                   criterion: `Rating ≥ ${algorithm.qualifyingRating} stars`,
                   icon: "⭐",
-                  detail: `Above the ${algorithm.qualifyingRating}-star floor — consistently excellent customer experiences across reviews.`,
+                  detail: `Above the ${algorithm.qualifyingRating}-star floor: consistently excellent customer experiences across reviews.`,
                 },
                 {
                   criterion: `Elite tier: ${algorithm.eliteRating}+`,
                   icon: "🏆",
-                  detail: `${summary.eliteCount} restaurants pass the elite ${algorithm.eliteRating}-star threshold — a much higher bar.`,
+                  detail: `${summary.eliteCount} restaurants pass the elite ${algorithm.eliteRating}-star threshold: a much higher bar.`,
                 },
                 {
                   criterion: "Currently operational",
                   icon: "✅",
-                  detail: "Open and serving customers — not closed restaurants with stale legacy reviews.",
+                  detail: "Open and serving customers: not closed restaurants with stale legacy reviews.",
                 },
               ].map((item) => (
                 <div key={item.criterion} className="rounded-xl border border-amber/10 bg-white p-4">
@@ -422,7 +422,7 @@ export default async function BestRatedRestaurantsPage() {
           <p className="mb-8 text-base" style={{ color: "var(--color-muted)" }}>
             Manhattan dominates by sheer count, but every borough surfaces standout restaurants.
             Average rating across the qualifying set sits remarkably tight across all five
-            boroughs — quality is everywhere, distribution is uneven.
+            boroughs: quality is everywhere, distribution is uneven.
           </p>
 
           <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -444,7 +444,7 @@ export default async function BestRatedRestaurantsPage() {
                         {borough}
                       </h3>
                       <p className="text-xs" style={{ color: "var(--color-muted)" }}>
-                        Avg rating ★ {b.avgRating ?? "—"} · {b.elite} elite ({b.elitePct}%)
+                        Avg rating ★ {b.avgRating ?? "None"} · {b.elite} elite ({b.elitePct}%)
                       </p>
                     </div>
                     <span
@@ -595,12 +595,12 @@ export default async function BestRatedRestaurantsPage() {
               className="mb-2 text-3xl font-bold text-forest"
               style={{ fontFamily: "Georgia, serif" }}
             >
-              Perfect 5.0 — the rarest tier
+              Perfect 5.0: the rarest tier
             </h2>
             <p className="mb-6 text-base" style={{ color: "var(--color-muted)" }}>
               {perfectScore.length} restaurants in our directory hold a perfect 5.0 rating across
               every review they have received. A 5.0 over a meaningful number of reviews is almost
-              unheard of — these are exceptional outliers.
+              unheard of: these are exceptional outliers.
             </p>
             <div
               role="region"
@@ -650,7 +650,7 @@ export default async function BestRatedRestaurantsPage() {
                         className="col-span-3 hidden text-sm sm:block"
                         style={{ color: "var(--color-muted)" }}
                       >
-                        {r.neighborhood ?? "—"}, {r.borough ?? "—"}
+                        {r.neighborhood ?? "None"}, {r.borough ?? "None"}
                       </td>
                       <td
                         className="col-span-2 text-center text-sm"
@@ -702,7 +702,7 @@ export default async function BestRatedRestaurantsPage() {
                           {r.name}
                         </p>
                         <p className="text-xs" style={{ color: "var(--color-muted)" }}>
-                          {r.neighborhood ?? "—"}, {r.borough ?? "—"}
+                          {r.neighborhood ?? "None"}, {r.borough ?? "None"}
                           {r.type ? ` · ${r.type}` : ""}
                         </p>
                       </div>

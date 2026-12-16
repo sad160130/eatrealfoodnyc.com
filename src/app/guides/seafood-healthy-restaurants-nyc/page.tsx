@@ -40,7 +40,7 @@ const GUIDE_FAQS = [
   },
   {
     question: "How do I verify a NYC seafood restaurant is safe to eat at?",
-    answer: "Start with the NYC Department of Health inspection grade — for raw fish, a Grade A inspection is not optional. It indicates the restaurant scored 13 points or fewer across food safety criteria, which is critical when proteins are served raw or lightly cooked. Our directory shows the official grade, score, and inspection date for every listed restaurant.",
+    answer: "Start with the NYC Department of Health inspection grade: for raw fish, a Grade A inspection is not optional. It indicates the restaurant scored 13 points or fewer across food safety criteria, which is critical when proteins are served raw or lightly cooked. Our directory shows the official grade, score, and inspection date for every listed restaurant.",
   },
   {
     question: "What is the healthiest way to eat seafood at a NYC restaurant?",
@@ -76,7 +76,7 @@ export default async function SeafoodGuide() {
 
       <GuideHero
         guide={guide}
-        subtitle="New York City's coastline and port history have made seafood central to the city's food culture for centuries. This is where to find the best of it — safely, transparently, and without guesswork."
+        subtitle="New York City's coastline and port history have made seafood central to the city's food culture for centuries. This is where to find the best of it: safely, transparently, and without guesswork."
         stats={[
           { stat: gradeA.toLocaleString(), label: "Published listings with Grade A" },
           { stat: restaurants.toLocaleString(), label: "Published restaurant listings" },
@@ -111,15 +111,15 @@ export default async function SeafoodGuide() {
             For health-conscious diners, seafood represents one of the most nutritionally complete
             choices available in New York&apos;s restaurant scene. Wild-caught fish like salmon, tuna,
             and halibut are dense with omega-3 fatty acids, lean protein, and micronutrients that
-            are difficult to obtain elsewhere in equivalent quantities. When prepared simply —
-            grilled, poached, or served raw — seafood dishes are among the lowest-calorie,
+            are difficult to obtain elsewhere in equivalent quantities. When prepared simply:
+            grilled, poached, or served raw: seafood dishes are among the lowest-calorie,
             highest-nutrient meals available at a restaurant table.
           </p>
 
           {/* Tone shift — conversational aside */}
           <div className="my-6 border-l-4 border-sage pl-5">
             <p className="text-base italic text-gray-600">
-              The real challenge in NYC isn&apos;t finding a seafood restaurant — there are thousands.
+              The real challenge in NYC isn&apos;t finding a seafood restaurant: there are thousands.
               It&apos;s figuring out which ones handle raw fish properly. That&apos;s where the city&apos;s
               health inspection data becomes your best friend.
             </p>
@@ -143,12 +143,12 @@ export default async function SeafoodGuide() {
             {[
               {
                 signal: "Grade A NYC health inspection",
-                detail: "For any restaurant serving raw or lightly cooked fish, the NYC Department of Health inspection grade is non-negotiable. Grade A means 13 points or fewer on the inspection — the highest standard. For sushi, sashimi, crudo, and tartare, do not compromise on this.",
+                detail: "For any restaurant serving raw or lightly cooked fish, the NYC Department of Health inspection grade is non-negotiable. Grade A means 13 points or fewer on the inspection: the highest standard. For sushi, sashimi, crudo, and tartare, do not compromise on this.",
                 icon: "🏥",
               },
               {
                 signal: "Sourcing transparency",
-                detail: "Restaurants that state their sourcing — wild-caught Atlantic salmon, day-boat scallops, local striped bass — are signalling pride in ingredient quality. Menus that don't mention sourcing at all are worth approaching with caution.",
+                detail: "Restaurants that state their sourcing (wild-caught Atlantic salmon, day-boat scallops, local striped bass), are signalling pride in ingredient quality. Menus that don't mention sourcing at all are worth approaching with caution.",
                 icon: "🎣",
               },
               {
@@ -189,25 +189,25 @@ export default async function SeafoodGuide() {
             {[
               {
                 dish: "Tuna Niçoise",
-                description: "A composed salad of seared or raw tuna with green beans, olives, hard-boiled eggs, and a vinaigrette. One of the most nutritionally complete dishes available at a NYC restaurant — lean protein, healthy fats, and complex vegetables in a single plate. Look for sushi-grade tuna and house-made dressing rather than bottled.",
+                description: "A composed salad of seared or raw tuna with green beans, olives, hard-boiled eggs, and a vinaigrette. One of the most nutritionally complete dishes available at a NYC restaurant: lean protein, healthy fats, and complex vegetables in a single plate. Look for sushi-grade tuna and house-made dressing rather than bottled.",
                 healthNote: "High protein, omega-3s, minimal added calories. One of the best lunch options at health-focused NYC bistros.",
                 dietary: "Whole foods, dairy-free options available",
               },
               {
                 dish: "Salmon en Papillote",
-                description: "Salmon baked in parchment with seasonal vegetables — a French technique that preserves moisture and nutrition without added fat. The parchment-steaming method locks in omega-3s and keeps preparation clean. NYC's French-influenced bistros and farm-to-table restaurants do this particularly well with sustainably sourced Atlantic or Pacific salmon.",
+                description: "Salmon baked in parchment with seasonal vegetables: a French technique that preserves moisture and nutrition without added fat. The parchment-steaming method locks in omega-3s and keeps preparation clean. NYC's French-influenced bistros and farm-to-table restaurants do this particularly well with sustainably sourced Atlantic or Pacific salmon.",
                 healthNote: "One of the highest omega-3 concentrations of any dish. Excellent for cardiovascular health.",
                 dietary: "Whole foods, gluten-free options available",
               },
               {
                 dish: "Fish Tacos",
-                description: "Grilled or lightly seasoned white fish — halibut, mahi-mahi, or tilapia — in corn tortillas with fresh slaw and citrus. NYC's Mexican and Californian-influenced restaurants have elevated fish tacos from fast food to health-conscious street food. The key differentiator is grilled vs fried fish and corn vs flour tortillas.",
+                description: "Grilled or lightly seasoned white fish (halibut, mahi-mahi, or tilapia), in corn tortillas with fresh slaw and citrus. NYC's Mexican and Californian-influenced restaurants have elevated fish tacos from fast food to health-conscious street food. The key differentiator is grilled vs fried fish and corn vs flour tortillas.",
                 healthNote: "Lean protein with complex carbohydrates. Nutritionally excellent when grilled and not battered.",
                 dietary: "Gluten-free (corn tortilla versions), dairy-free",
               },
               {
                 dish: "Salmon Salads",
-                description: "Roasted, poached, or raw salmon over greens with seasonal accompaniments — radish, apple, citrus dressings. NYC's salad-focused health restaurants have made salmon salads a lunchtime staple that balances convenience with genuine nutrition. Look for wild-caught rather than farmed salmon for better omega-3 profiles.",
+                description: "Roasted, poached, or raw salmon over greens with seasonal accompaniments: radish, apple, citrus dressings. NYC's salad-focused health restaurants have made salmon salads a lunchtime staple that balances convenience with genuine nutrition. Look for wild-caught rather than farmed salmon for better omega-3 profiles.",
                 healthNote: "High protein, omega-3s, micronutrient-dense. Among the most nutritionally complete lunch options in NYC.",
                 dietary: "Whole foods, gluten-free, dairy-free",
               },
@@ -241,7 +241,7 @@ export default async function SeafoodGuide() {
             <p className="text-sm text-gray-600">
               <strong className="text-forest">A note on these dishes:</strong> We picked them because
               they&apos;re the seafood items you&apos;ll most commonly find on health-focused menus across NYC.
-              They&apos;re also dishes where preparation method makes the biggest difference — the same
+              They&apos;re also dishes where preparation method makes the biggest difference: the same
               tuna niçoise can be 400 calories or 800 depending on how it&apos;s assembled.
             </p>
           </div>
@@ -308,17 +308,17 @@ export default async function SeafoodGuide() {
               {
                 borough: "Queens",
                 slug: "queens",
-                desc: "Astoria's Greek community has produced some of the most authentic and health-conscious seafood restaurants in NYC — whole grilled fish, octopus, and fresh shellfish prepared simply with olive oil and lemon. Flushing's seafood hot pot and noodle restaurants offer excellent, clean preparations.",
+                desc: "Astoria's Greek community has produced some of the most authentic and health-conscious seafood restaurants in NYC: whole grilled fish, octopus, and fresh shellfish prepared simply with olive oil and lemon. Flushing's seafood hot pot and noodle restaurants offer excellent, clean preparations.",
               },
               {
                 borough: "The Bronx",
                 slug: "bronx",
-                desc: "City Island is the Bronx's seafood stronghold — a small island community with a strip of waterfront restaurants serving fresh, simply prepared fish. Caribbean seafood traditions elsewhere in the borough produce some of the most nutritionally straightforward preparations in the city.",
+                desc: "City Island is the Bronx's seafood stronghold: a small island community with a strip of waterfront restaurants serving fresh, simply prepared fish. Caribbean seafood traditions elsewhere in the borough produce some of the most nutritionally straightforward preparations in the city.",
               },
               {
                 borough: "Staten Island",
                 slug: "staten-island",
-                desc: "Staten Island's Italian American community has maintained a strong tradition of simply prepared seafood — frutti di mare, whole branzino, and classic Italian seafood dishes prepared without unnecessary elaboration.",
+                desc: "Staten Island's Italian American community has maintained a strong tradition of simply prepared seafood: frutti di mare, whole branzino, and classic Italian seafood dishes prepared without unnecessary elaboration.",
               },
             ].map(item => (
               <div key={item.borough} className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
@@ -347,7 +347,7 @@ export default async function SeafoodGuide() {
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Raw and undercooked seafood carries a higher food safety risk than most other
             restaurant foods. Temperature control, cross-contamination prevention, and sourcing
-            from approved suppliers are the three most critical factors — and all three are
+            from approved suppliers are the three most critical factors: and all three are
             evaluated in the NYC Department of Health inspection.
           </p>
           <div className="mb-6 rounded-2xl border border-amber/20 bg-amber/5 p-6">
@@ -375,7 +375,7 @@ export default async function SeafoodGuide() {
             <p className="text-base italic text-gray-600">
               Put simply: if you&apos;re eating raw fish, a Grade A isn&apos;t a nice-to-have. It&apos;s the
               minimum. The inspection specifically checks cold-holding temperatures for raw
-              proteins — the single biggest factor in whether your sashimi is safe.
+              proteins: the single biggest factor in whether your sashimi is safe.
             </p>
           </div>
 
@@ -411,7 +411,7 @@ export default async function SeafoodGuide() {
               },
               {
                 label: "Kosher Seafood",
-                desc: "Kosher seafood is restricted to fish with fins and scales — no shellfish. NYC's Upper West Side and Brooklyn kosher restaurant scenes have strong fin-fish options. Kosher certification from a recognised authority is clearly displayed in our listings.",
+                desc: "Kosher seafood is restricted to fish with fins and scales: no shellfish. NYC's Upper West Side and Brooklyn kosher restaurant scenes have strong fin-fish options. Kosher certification from a recognised authority is clearly displayed in our listings.",
                 href: "/guides/kosher-dining-nyc-guide",
               },
               {

@@ -4,7 +4,7 @@ import { pageMeta } from "@/lib/page-meta"
 
 export const metadata = pageMeta({
   path: "/near-me",
-  title: "Healthy Restaurants Near Me — NYC",
+  title: "Healthy Restaurants Near Me: NYC",
   description: "Find healthy restaurants near your current location in NYC.",
   index: false,
 })

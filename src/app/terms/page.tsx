@@ -117,7 +117,7 @@ export default function TermsPage() {
             <p className="text-sm leading-relaxed text-gray-700">
               We reserve the right to moderate all User Content. Content that is defamatory, fraudulent,
               misleading, or that violates any applicable law will be removed. We do not publish User Content
-              in real-time — all submissions undergo review before publication.
+              in real-time: all submissions undergo review before publication.
             </p>
           </div>
         </section>

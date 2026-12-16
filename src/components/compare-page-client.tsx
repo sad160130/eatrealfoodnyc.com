@@ -321,7 +321,7 @@ export default function ComparePageClient() {
                             </span>
                           ) : (
                             <span className="text-xs" style={{ color: "var(--color-muted)" }}>
-                              —
+                              None
                             </span>
                           )}
                         </td>
@@ -354,7 +354,7 @@ export default function ComparePageClient() {
                             </span>
                           ) : (
                             <span className="text-xs" style={{ color: "var(--color-muted)" }}>
-                              —
+                              None
                             </span>
                           )}
                         </td>
@@ -370,7 +370,7 @@ export default function ComparePageClient() {
                             </Link>
                           ) : (
                             <span className="text-xs" style={{ color: "var(--color-muted)" }}>
-                              —
+                              None
                             </span>
                           )}
                         </td>

@@ -55,7 +55,7 @@ export default function ShareExperience({ restaurantSlug, restaurantName }: Shar
           <div role="status" aria-live="polite" className="mt-4 flex items-center gap-3 rounded-xl border border-sage/20 bg-sage/10 p-4">
             <span aria-hidden="true" className="text-2xl">✅</span>
             <div>
-              <p className="text-sm font-semibold text-jade">Thank you — your experience has been submitted.</p>
+              <p className="text-sm font-semibold text-jade">Thank you: your experience has been submitted.</p>
               <p className="mt-0.5 text-xs" style={{ color: "var(--color-muted)" }}>
                 We review all submissions before publishing. Yours will appear soon if approved.
               </p>

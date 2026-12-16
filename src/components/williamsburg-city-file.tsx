@@ -154,7 +154,7 @@ export function WilliamsburgCityFile({
                   </td>
                   <td className="px-3 py-2">{row.address}</td>
                   <td className="px-3 py-2">{row.ntaName} ({row.nta})</td>
-                  <td className="px-3 py-2 tabular">{row.score ?? "—"}</td>
+                  <td className="px-3 py-2 tabular">{row.score ?? "None"}</td>
                   <td className="px-3 py-2">{inspected ? formatLongDate(inspected) : row.inspectionDate}</td>
                 </tr>
               )

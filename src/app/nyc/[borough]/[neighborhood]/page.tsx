@@ -182,7 +182,7 @@ export default async function DietBoroughPage({
   const datasetJsonLd = {
     "@context": "https://schema.org",
     "@type": "Dataset",
-    name: `${config.label} Restaurants in ${boroughName}, NYC — Health Grade Data`,
+    name: `${config.label} Restaurants in ${boroughName}, NYC: Health Grade Data`,
     description: `Health inspection grades, dietary classification, and ratings for ${totalCount} ${dietLower} restaurants in ${boroughName}, New York City. Sourced from NYC DOHMH Open Data and Eat Real Food NYC editorial classification.`,
     url: pageUrl,
     creator: { "@type": "Organization", name: "Eat Real Food NYC", url: siteUrl },
@@ -371,7 +371,7 @@ export default async function DietBoroughPage({
       {/* FAQ */}
       <FAQSection
         faqs={comboFaqs}
-        heading={`${config.label} Restaurants in ${boroughName} — FAQ`}
+        heading={`${config.label} Restaurants in ${boroughName}: FAQ`}
         subheading={`Common questions about finding ${dietLower} restaurants in ${boroughName}, NYC.`}
       />
     </>

@@ -1,4 +1,4 @@
-# Eat Real Food NYC — extended agent index
+# Eat Real Food NYC: extended agent index
 # https://www.eatrealfoodnyc.com/llms-full.txt
 # Companion to https://www.eatrealfoodnyc.com/llms.txt
 # Last updated: 2026-12-03

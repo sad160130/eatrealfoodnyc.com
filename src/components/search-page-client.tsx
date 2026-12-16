@@ -120,7 +120,7 @@ export default function SearchPageClient({ searchParams }: SearchPageClientProps
       <button
         type="button"
         onClick={() => setFiltersOpen(!filtersOpen)}
-        aria-label={`Filter restaurants — ${total} results shown`}
+        aria-label={`Filter restaurants: ${total} results shown`}
         aria-expanded={filtersOpen}
         aria-controls="search-filters-panel"
         className="mb-4 rounded-lg border px-4 py-2 text-sm font-medium md:hidden cursor-pointer"
@@ -165,7 +165,7 @@ export default function SearchPageClient({ searchParams }: SearchPageClientProps
                 router.push(buildUrl({ open: next }))
               }}
               aria-pressed={openNow}
-              aria-label={openNow ? "Currently filtering to open restaurants — turn off" : "Filter to currently open restaurants"}
+              aria-label={openNow ? "Currently filtering to open restaurants: turn off" : "Filter to currently open restaurants"}
               className={`flex w-full items-center justify-between rounded-2xl border-2 px-5 py-4 transition-all cursor-pointer ${
                 openNow
                   ? "border-green-400 bg-green-50 text-green-700"
@@ -252,7 +252,7 @@ export default function SearchPageClient({ searchParams }: SearchPageClientProps
                       value={tag}
                       checked={diets.includes(tag)}
                       onChange={() => toggleDiet(tag)}
-                      aria-label={`Filter by ${label} restaurants${diets.includes(tag) ? " — currently active" : ""}`}
+                      aria-label={`Filter by ${label} restaurants${diets.includes(tag) ? ": currently active": ""}`}
                     />
                     {label}
                   </label>
@@ -321,7 +321,7 @@ export default function SearchPageClient({ searchParams }: SearchPageClientProps
                       className="text-2xl font-bold text-forest"
                       style={{ fontFamily: "Georgia, serif" }}
                     >
-                      {matchedGoal.emoji} {matchedGoal.label} — {total} restaurants
+                      {matchedGoal.emoji} {matchedGoal.label}: {total} restaurants
                     </h1>
                     <p className="mt-1 text-sm" style={{ color: "var(--color-muted)" }}>
                       {matchedGoal.description}
@@ -332,7 +332,7 @@ export default function SearchPageClient({ searchParams }: SearchPageClientProps
               if (q) {
                 return (
                   <h1 className="text-xl font-bold">
-                    Results for &ldquo;{q}&rdquo; &mdash; {total} restaurants found
+                    Results for &ldquo;{q}&rdquo;: {total} restaurants found
                   </h1>
                 )
               }

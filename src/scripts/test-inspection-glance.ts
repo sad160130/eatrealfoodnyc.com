@@ -62,7 +62,7 @@ assert.equal(
   glance.summary,
   "Latest NYC DOHMH inspection on Nov 15, 2025 scored 9 (Grade A), better than the previous inspection score of 13, across 3 inspections on record."
 )
-assert.equal(glance.history[0].line, "Nov 15, 2025 — score 9, Grade A, 2 violations")
+assert.equal(glance.history[0].line, "Nov 15, 2025: score 9, Grade A, 2 violations")
 
 const drifted = buildInspectionGlance({
   grade: "A",
@@ -75,7 +75,7 @@ const drifted = buildInspectionGlance({
   inspectionCount: 2,
 })
 assert.equal(drifted.score, 9)
-assert.equal(drifted.history[0].line, "Nov 15, 2025 — score 9, Grade A, 3 violations")
+assert.equal(drifted.history[0].line, "Nov 15, 2025: score 9, Grade A, 3 violations")
 assert.equal(drifted.previousScore, 13)
 assert.equal(drifted.trend, "better")
 

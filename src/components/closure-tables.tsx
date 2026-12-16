@@ -32,7 +32,7 @@ export function ClosureEventTable({ events, caption }: { events: ClosureEvent[];
                 <td className="px-3 py-2">{event.borough}</td>
                 <td className="px-3 py-2 tabular">{dayLabel(event.closureDate)}</td>
                 <td className="px-3 py-2">{event.reopened ? "Yes" : "No"}</td>
-                <td className="px-3 py-2 tabular">{event.reopenedDate ? dayLabel(event.reopenedDate) : "—"}</td>
+                <td className="px-3 py-2 tabular">{event.reopenedDate ? dayLabel(event.reopenedDate) : "Not reopened"}</td>
               </tr>
             )
           })}
@@ -77,7 +77,7 @@ export function BoroughClosureTable({
                     name
                   )}
                 </td>
-                <td className="px-3 py-2">{event.neighborhood ?? "—"}</td>
+                <td className="px-3 py-2">{event.neighborhood ?? "None"}</td>
                 <td className="px-3 py-2 tabular">{dayLabel(event.closureDate)}</td>
                 <td className="px-3 py-2 tabular">
                   {event.reopenedDate ? dayLabel(event.reopenedDate) : `not reopened as of ${recordDateLabel}`}

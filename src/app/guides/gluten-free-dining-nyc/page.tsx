@@ -41,11 +41,11 @@ const GUIDE_FAQS = [
   },
   {
     question: "Do NYC health inspections check for gluten-free compliance?",
-    answer: "No. NYC Department of Health inspections evaluate food safety, hygiene, and sanitation — not dietary claims. A restaurant can receive an A health grade while still having cross-contamination risks for gluten-free diners. Health grades and GF safety are two separate considerations. We recommend checking both our health grade information and asking staff directly about GF protocols.",
+    answer: "No. NYC Department of Health inspections evaluate food safety, hygiene, and sanitation: not dietary claims. A restaurant can receive an A health grade while still having cross-contamination risks for gluten-free diners. Health grades and GF safety are two separate considerations. We recommend checking both our health grade information and asking staff directly about GF protocols.",
   },
   {
     question: "Can I trust a restaurant that says gluten-free on the menu?",
-    answer: "Not blindly. In the United States, the FDA defines gluten-free as containing fewer than 20 parts per million of gluten, but restaurant enforcement is largely self-policed. Some restaurants take the label very seriously with dedicated prep areas, while others simply omit obvious gluten ingredients without controlling for cross-contamination. Asking the right questions — about shared fryers, separate prep areas, and staff training — is the best way to gauge reliability.",
+    answer: "Not blindly. In the United States, the FDA defines gluten-free as containing fewer than 20 parts per million of gluten, but restaurant enforcement is largely self-policed. Some restaurants take the label very seriously with dedicated prep areas, while others simply omit obvious gluten ingredients without controlling for cross-contamination. Asking the right questions (about shared fryers, separate prep areas, and staff training), is the best way to gauge reliability.",
   },
   {
     question: "Are there any fully gluten-free bakeries in NYC?",
@@ -101,8 +101,8 @@ export default async function GlutenFreeGuide() {
         />
 
         <DataCallout
-          heading="Gluten-Free Restaurants in NYC — Our Standards"
-          intro="We apply the gluten-free tag conservatively — only when a restaurant explicitly advertises gluten-free options as a core part of its offering, operates a dedicated GF kitchen, or specialises in gluten-free cuisine. This is why our number is lower than other directories."
+          heading="Gluten-Free Restaurants in NYC: Our Standards"
+          intro="We apply the gluten-free tag conservatively: only when a restaurant explicitly advertises gluten-free options as a core part of its offering, operates a dedicated GF kitchen, or specialises in gluten-free cuisine. This is why our number is lower than other directories."
           dataPoints={[
             {
               stat: stats.dietary.counts["gluten-free"].toLocaleString(),
@@ -125,7 +125,7 @@ export default async function GlutenFreeGuide() {
               source: `${stats.dietary.topNeighborhoodsByTag["gluten-free"]?.[0]?.count ?? 0} GF restaurants`,
             },
           ]}
-          sourceNote="Our gluten-free tagging standard: we only tag a restaurant when it genuinely specialises in GF dining — not because it theoretically has one GF item. This makes our data more reliable for celiac diners."
+          sourceNote="Our gluten-free tagging standard: we only tag a restaurant when it genuinely specialises in GF dining: not because it theoretically has one GF item. This makes our data more reliable for celiac diners."
           variant="amber"
         />
 
@@ -137,7 +137,7 @@ export default async function GlutenFreeGuide() {
             Gluten is a protein found in wheat, barley, rye, and their derivatives. For the estimated 1 in 100 people with celiac disease, consuming even trace amounts triggers an immune response that damages the small intestine. Beyond celiac disease, a growing number of people experience non-celiac gluten sensitivity, which can cause bloating, fatigue, headaches, and digestive discomfort. For both groups, navigating NYC&apos;s restaurant scene requires knowledge and vigilance.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            The challenge in NYC is not a lack of options — it&apos;s distinguishing between restaurants that truly understand gluten-free preparation and those that simply remove the bread and call it a day. A plate of grilled chicken over salad might seem safe, but if the chicken was marinated in soy sauce (which typically contains wheat) or grilled on the same surface as a flour-dusted piece of fish, it&apos;s not safe for celiac diners.
+            The challenge in NYC is not a lack of options: it&apos;s distinguishing between restaurants that truly understand gluten-free preparation and those that simply remove the bread and call it a day. A plate of grilled chicken over salad might seem safe, but if the chicken was marinated in soy sauce (which typically contains wheat) or grilled on the same surface as a flour-dusted piece of fish, it&apos;s not safe for celiac diners.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Our directory identifies restaurants that offer{" "}
@@ -159,7 +159,7 @@ export default async function GlutenFreeGuide() {
             The driving force behind this expansion is demand. NYC&apos;s health-conscious dining culture, combined with its large population of diners with dietary restrictions, has created a market incentive for restaurants to take gluten-free seriously. Restaurants that once offered a single GF pasta dish now have entire sections of their menus dedicated to gluten-free options, and many train their staff to answer allergen questions knowledgeably.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            That said, the quality and reliability of GF options varies wildly. High-end Manhattan restaurants tend to have the most rigorous allergen protocols, while casual and fast-casual spots may lack the training or kitchen infrastructure to prevent cross-contamination. Outer-borough restaurants — particularly in neighborhoods with immigrant-heavy populations — often offer naturally GF cuisines but may not be familiar with the term or its implications for celiac diners. Always ask, regardless of the setting.
+            That said, the quality and reliability of GF options varies wildly. High-end Manhattan restaurants tend to have the most rigorous allergen protocols, while casual and fast-casual spots may lack the training or kitchen infrastructure to prevent cross-contamination. Outer-borough restaurants, particularly in neighborhoods with immigrant-heavy populations, often offer naturally GF cuisines but may not be familiar with the term or its implications for celiac diners. Always ask, regardless of the setting.
           </p>
         </section>
 
@@ -171,7 +171,7 @@ export default async function GlutenFreeGuide() {
             The single most important habit for gluten-free diners is asking the right questions. Do not assume that a &quot;GF&quot; label on a menu means the dish is safe for celiac diners. Instead, communicate directly with your server or, ideally, the chef. Start with the most critical question: &quot;Do you have a separate preparation area for gluten-free items?&quot; This immediately tells you whether the kitchen takes cross-contamination seriously.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Follow up with specifics: &quot;Is the fryer shared with breaded items?&quot; Shared fryers are one of the most common contamination vectors — french fries cooked in the same oil as breaded chicken wings are not gluten-free, regardless of what the menu says. Ask about sauces and marinades: many thickened sauces use flour, and soy sauce contains wheat unless it is specifically tamari or a certified GF alternative.
+            Follow up with specifics: &quot;Is the fryer shared with breaded items?&quot; Shared fryers are one of the most common contamination vectors: french fries cooked in the same oil as breaded chicken wings are not gluten-free, regardless of what the menu says. Ask about sauces and marinades: many thickened sauces use flour, and soy sauce contains wheat unless it is specifically tamari or a certified GF alternative.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Other essential questions include: &quot;Are your grains cooked in shared water?&quot; (pasta water contaminated with wheat gluten is a hidden risk), &quot;Do you change gloves when preparing GF orders?&quot; and &quot;Has your staff received allergen training?&quot; A restaurant that answers these questions confidently and without irritation is one that takes GF dining seriously. A restaurant that seems confused or dismissive is a red flag, regardless of what&apos;s written on the menu.
@@ -203,10 +203,10 @@ export default async function GlutenFreeGuide() {
             leads in dedicated GF options, particularly in neighborhoods with high concentrations of health-conscious diners. The West Village, Greenwich Village, and the Upper West Side have the highest density of restaurants with dedicated GF menus or separate preparation areas. The Lower East Side and East Village are also strong, with several all-GF bakeries and cafes that have become neighborhood institutions.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Two additions are worth flagging for anyone managing celiac or gluten sensitivity: <Link href="/restaurants/falafalafa" className="font-semibold text-jade hover:text-forest">FalafaLafa in Sheepshead Bay</Link> is a Grade A falafel counter that is simultaneously gluten-free, fully vegan, and kosher — it also appears among our <Link href="/guides/kosher-dining-nyc-guide" className="font-semibold text-jade hover:text-forest">kosher restaurants in NYC</Link> — and <Link href="/restaurants/friedmans-battery" className="font-semibold text-jade hover:text-forest">Friedman&apos;s in Battery Park City</Link> is a dedicated gluten-free kitchen in Manhattan.
+            Two additions are worth flagging for anyone managing celiac or gluten sensitivity: <Link href="/restaurants/falafalafa" className="font-semibold text-jade hover:text-forest">FalafaLafa in Sheepshead Bay</Link> is a Grade A falafel counter that is simultaneously gluten-free, fully vegan, and kosher. It also appears among our <Link href="/guides/kosher-dining-nyc-guide" className="font-semibold text-jade hover:text-forest">kosher restaurants in NYC</Link>, and <Link href="/restaurants/friedmans-battery" className="font-semibold text-jade hover:text-forest">Friedman&apos;s in Battery Park City</Link> is a dedicated gluten-free kitchen in Manhattan.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Brooklyn&apos;s Park Slope, Williamsburg, and Brooklyn Heights neighborhoods have embraced GF dining enthusiastically. Several Brooklyn pizzerias now offer GF crusts baked in separate ovens — a meaningful distinction from spots that simply bake GF dough in the same oven as regular pizza, which introduces contamination risk. The borough also hosts multiple dedicated GF bakeries.
+            Brooklyn&apos;s Park Slope, Williamsburg, and Brooklyn Heights neighborhoods have embraced GF dining enthusiastically. Several Brooklyn pizzerias now offer GF crusts baked in separate ovens: a meaningful distinction from spots that simply bake GF dough in the same oven as regular pizza, which introduces contamination risk. The borough also hosts multiple dedicated GF bakeries.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Queens and the Bronx offer fewer dedicated GF restaurants but compensate with cuisines that are naturally gluten-free. Thai restaurants in Woodside and Elmhurst serve rice noodle dishes that are inherently GF (though you should always confirm soy sauce ingredients). Indian restaurants throughout Jackson Heights offer rice-based meals and lentil dishes that avoid wheat entirely. The key in these neighborhoods is knowing which cuisines and dishes are naturally safe, then confirming with staff.
@@ -218,13 +218,13 @@ export default async function GlutenFreeGuide() {
             Safest cuisines for gluten-free diners
           </h2>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Not all cuisines are created equal when it comes to gluten-free safety. Thai and Vietnamese cuisines are among the safest because rice noodles, rice paper, and rice itself serve as the primary starches. Pho, pad thai (verify the sauce), banh mi filling (without the bread), and most curries are naturally GF. The main watch item is soy sauce — ask for tamari or fish sauce as alternatives.
+            Not all cuisines are created equal when it comes to gluten-free safety. Thai and Vietnamese cuisines are among the safest because rice noodles, rice paper, and rice itself serve as the primary starches. Pho, pad thai (verify the sauce), banh mi filling (without the bread), and most curries are naturally GF. The main watch item is soy sauce: ask for tamari or fish sauce as alternatives.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Mexican and Latin American cuisines are another strong category. Corn tortillas, rice, beans, grilled meats, salsas, and guacamole are all naturally gluten-free. Be cautious with flour tortillas (obviously), mole sauces (some use bread as a thickener), and anything fried in shared oil. Many NYC taco shops are happy to prepare everything on corn tortillas if you specify.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Ethiopian cuisine is an excellent choice — injera, the spongy flatbread central to every meal, is traditionally made from teff flour, which is naturally gluten-free. However, some NYC Ethiopian restaurants cut costs by mixing teff with wheat flour, so always ask whether their injera is 100% teff. If it is, you&apos;re in for a wonderful and completely safe GF meal.
+            Ethiopian cuisine is an excellent choice: injera, the spongy flatbread central to every meal, is traditionally made from teff flour, which is naturally gluten-free. However, some NYC Ethiopian restaurants cut costs by mixing teff with wheat flour, so always ask whether their injera is 100% teff. If it is, you&apos;re in for a wonderful and completely safe GF meal.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Japanese cuisine requires more care. While sushi rice is GF, soy sauce is not (unless it&apos;s tamari), tempura is battered with wheat flour, and many Japanese sauces contain mirin or other wheat-derived ingredients. Some NYC Japanese restaurants now carry GF soy sauce, but this is still the exception rather than the rule. See our{" "}
@@ -258,7 +258,7 @@ export default async function GlutenFreeGuide() {
             Cross-contamination occurs when gluten-containing foods or ingredients come into contact with gluten-free items during storage, preparation, or cooking. In a busy NYC restaurant kitchen, the opportunities for contamination are numerous: shared cutting boards, shared cooking oils, shared toasters, shared colanders, and even shared serving utensils can all introduce gluten into otherwise safe dishes.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Airborne contamination is another concern that many diners overlook. In kitchens where flour is used regularly — pizza shops, bakeries, pasta-making restaurants — flour particles become airborne and settle on every surface. A salad prepared in a pizza kitchen may technically contain no gluten in its ingredients, but flour dust from the pizza station can compromise it. This is why dedicated GF facilities provide such a meaningful advantage.
+            Airborne contamination is another concern that many diners overlook. In kitchens where flour is used regularly (pizza shops, bakeries, pasta-making restaurants), flour particles become airborne and settle on every surface. A salad prepared in a pizza kitchen may technically contain no gluten in its ingredients, but flour dust from the pizza station can compromise it. This is why dedicated GF facilities provide such a meaningful advantage.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             For diners who are sensitive but not celiac, the risk calculus is different. Trace amounts of gluten from shared cooking surfaces may not trigger symptoms for people with non-celiac gluten sensitivity. For these diners, a restaurant with a good GF menu and reasonable kitchen practices may be perfectly adequate. The key is understanding your own sensitivity level and communicating it clearly to restaurant staff. Pair this information with{" "}

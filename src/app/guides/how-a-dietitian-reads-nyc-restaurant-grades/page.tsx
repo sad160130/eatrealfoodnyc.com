@@ -80,7 +80,7 @@ function PullQuote({ quote, attribution }: { quote: string; attribution: string 
         className="mt-3 text-sm not-italic"
         style={{ color: "var(--color-muted)", fontFamily: "var(--font-body)" }}
       >
-        — {attribution}
+         {attribution}
       </footer>
     </blockquote>
   )
@@ -169,7 +169,7 @@ export default function DietitianGradesGuide() {
         <GuideTOC
           items={[
             { href: "#letter-in-the-window", label: "What the letter in the window actually means" },
-            { href: "#menu-tags", label: "What menu tags can — and cannot — tell you" },
+            { href: "#menu-tags", label: "What menu tags can, and cannot, tell you" },
             { href: "#six-grade-a-stops", label: "Six Grade A stops near the Manhattan offices" },
             { href: "#ordering-well", label: "One rule for ordering well near the office" },
             { href: "#faq", label: "Frequently asked questions" },
@@ -189,7 +189,7 @@ export default function DietitianGradesGuide() {
             <li>28 or more points is a Grade C</li>
           </ul>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            One caveat matters in practice: an initial inspection that scores 14 or more is not graded right away. The restaurant posts a grade-pending card until a re-inspection, when a B or C — or an A, if the kitchen has cleaned up — goes in the window. A busy place can look ungraded even after inspectors have already visited.
+            One caveat matters in practice: an initial inspection that scores 14 or more is not graded right away. The restaurant posts a grade-pending card until a re-inspection, when a B or C (or an A, if the kitchen has cleaned up), goes in the window. A busy place can look ungraded even after inspectors have already visited.
           </p>
           <p className="text-lg leading-relaxed text-gray-700">
             A grade is a record of food safety on the day of the inspection. It is not a nutrition rating, a taste score, or a verdict on how &quot;healthy&quot; the menu is.
@@ -212,7 +212,7 @@ export default function DietitianGradesGuide() {
 
         <section id="menu-tags" className="mb-16 scroll-mt-24">
           <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
-            What menu tags can — and cannot — tell you
+            What menu tags can, and cannot, tell you
           </h2>
           <p className="text-lg leading-relaxed text-gray-700">
             Dietary tags on a menu, and the tags on Eat Real Food NYC, are a different tool. They can help you find a vegan kitchen, a dedicated gluten-free restaurant, or a counter where you can build a bowl with a choice of proteins. They do not replace reading the actual dish, and they are not a substitute for the city&apos;s grade.
@@ -258,7 +258,7 @@ export default function DietitianGradesGuide() {
               <ListingLink href="/restaurants/inday-flatiron" />.
             </p>
             <p>
-              <strong className="text-forest">Friedman&apos;s</strong>, 138 West 31st Street, a short walk west of the Madison Avenue office. The listing calls it Flatiron&apos;s all-gluten-free restaurant, with a whole-foods tag, for seasonal, locally sourced comfort food. Latest inspection: Grade A, score 13, February 5, 2026 — the highest score that still qualifies as an A.{" "}
+              <strong className="text-forest">Friedman&apos;s</strong>, 138 West 31st Street, a short walk west of the Madison Avenue office. The listing calls it Flatiron&apos;s all-gluten-free restaurant, with a whole-foods tag, for seasonal, locally sourced comfort food. Latest inspection: Grade A, score 13, February 5, 2026: the highest score that still qualifies as an A.{" "}
               <ListingLink href="/restaurants/friedmans-flatiron" />.
             </p>
           </div>
@@ -291,7 +291,7 @@ export default function DietitianGradesGuide() {
             . The official file used for this article was checked on December 1, 2026, and runs through November 28, 2026. Dates, scores, and grades are each restaurant&apos;s latest scored cycle or pre-permit operational inspection in that file, matching the live listing the same day.
           </p>
           <p className="text-base leading-relaxed text-gray-700">
-            <strong className="text-forest">Credit:</strong> Lisa Moskovitz, RD, CDN, CEO — Founder of{" "}
+            <strong className="text-forest">Credit:</strong> Lisa Moskovitz, RD, CDN, CEO, Founder of{" "}
             <ExternalLink href={NYNG_HOME}>The NY Nutrition Group</ExternalLink> and author of{" "}
             <ExternalLink href={NYNG_BOOK}>
               <em>The Core 3 Healthy Eating Plan</em>

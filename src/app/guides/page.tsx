@@ -47,7 +47,7 @@ export default async function GuidesPage() {
               maxWidth: "62ch",
             }}
           >
-            Deeply researched guides for health-conscious diners navigating New York City — written from real data, NYC Department of Health records, and our restaurant database.
+            Deeply researched guides for health-conscious diners navigating New York City: written from real data, NYC Department of Health records, and our restaurant database.
           </p>
 
           {/* Inline stats */}

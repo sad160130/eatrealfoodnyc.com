@@ -67,28 +67,28 @@ export default function ContactPage() {
                 category: "Data Corrections",
                 description: "Found an incorrect inspection grade, a wrong address, a missing dietary tag, or a restaurant that has closed? Data corrections are our highest priority. Include the restaurant name, what is wrong, and what the correct information should be.",
                 email: "partner@eatrealfoodnyc.com",
-                subject: "Subject: Data Correction — [Restaurant Name]",
+                subject: "Subject: Data Correction: [Restaurant Name]",
               },
               {
                 icon: "🍽️",
                 category: "Restaurant Submissions",
                 description: "Know a healthy restaurant in NYC that is not in our directory? We welcome submissions. Please include the restaurant name, address, borough, and why you think it belongs in Eat Real Food NYC. We will verify it against our data sources and add it if it meets our criteria.",
                 email: "partner@eatrealfoodnyc.com",
-                subject: "Subject: Restaurant Submission — [Restaurant Name]",
+                subject: "Subject: Restaurant Submission: [Restaurant Name]",
               },
               {
                 icon: "📰",
                 category: "Press Inquiries",
                 description: "Journalists, bloggers, and media professionals looking for information about Eat Real Food NYC, our data, or our methodology should reach out to our dedicated press email. We provide data, quotes, and background on NYC healthy dining trends.",
                 email: "partner@eatrealfoodnyc.com",
-                subject: "Subject: Press Inquiry — [Publication Name]",
+                subject: "Subject: Press Inquiry: [Publication Name]",
               },
               {
                 icon: "💬",
                 category: "General Feedback",
                 description: "Have a feature suggestion, a question about how we calculate our Health Score, or just want to share your experience using the site? We genuinely appreciate hearing from our users. Your feedback directly shapes our product roadmap.",
                 email: "partner@eatrealfoodnyc.com",
-                subject: "Subject: Feedback — [Topic]",
+                subject: "Subject: Feedback: [Topic]",
               },
             ].map((item) => (
               <div key={item.category} className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
@@ -136,9 +136,9 @@ export default function ContactPage() {
           </h2>
           <div className="rounded-2xl border border-gray-100 bg-white p-8 shadow-sm">
             <p className="text-base leading-relaxed text-gray-700">
-              If your restaurant is listed on Eat Real Food NYC and you believe any information is inaccurate —
+              If your restaurant is listed on Eat Real Food NYC and you believe any information is inaccurate:
               your inspection grade has been updated, your dietary offerings have changed, your hours are wrong,
-              or you have recently obtained a halal or kosher certification — we want to know.
+              or you have recently obtained a halal or kosher certification: we want to know.
             </p>
             <p className="mt-4 text-base leading-relaxed text-gray-700">
               Every restaurant listing page includes an accuracy feedback option that allows you to flag specific
@@ -146,7 +146,7 @@ export default function ContactPage() {
               <a href="mailto:partner@eatrealfoodnyc.com" className="font-semibold text-jade hover:text-forest">
                 partner@eatrealfoodnyc.com
               </a>{" "}
-              with the subject line &quot;Restaurant Owner — [Your Restaurant Name].&quot;
+              with the subject line &quot;Restaurant Owner: [Your Restaurant Name].&quot;
             </p>
             <p className="mt-4 text-sm leading-relaxed" style={{ color: "var(--color-muted)" }}>
               Listing in the directory is free. We do not sell health grades, Health Scores, dietary tags,

@@ -29,6 +29,6 @@ export function roundAverage(value: number | null | undefined): number | null {
 
 export function formatAverageRating(value: number | null | undefined): string {
   const rounded = roundAverage(value)
-  if (rounded == null) return "—"
+  if (rounded == null) return "None"
   return `${rounded.toFixed(1)} ★`
 }

@@ -52,7 +52,7 @@ export default function PrivacyPage() {
                 We collect anonymous, aggregated analytics data to understand how visitors use our site. This includes
                 page views, general geographic region (city-level, not precise location), device type (mobile/desktop),
                 browser type, and referral source. This data is collected in aggregate and cannot be used to identify
-                individual users. We use this information solely to improve the site experience — for example,
+                individual users. We use this information solely to improve the site experience: for example,
                 understanding which neighborhoods are most searched helps us prioritize data quality efforts.
               </p>
             </div>

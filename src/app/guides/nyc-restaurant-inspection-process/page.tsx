@@ -91,7 +91,7 @@ export default async function InspectionProcessGuide() {
         ]} />
 
         <DataCallout
-          heading="NYC Restaurant Inspection Coverage — Our Data"
+          heading="NYC Restaurant Inspection Coverage: Our Data"
           intro={`How does NYC's inspection system translate to what diners actually see? These figures are published listings. ${dataAsOfSentence(siteStats.dataAsOfLabel)}`}
           dataPoints={[
             {
@@ -106,7 +106,7 @@ export default async function InspectionProcessGuide() {
             {
               stat: stats.neighborhoods.topByGradeA[0]?.neighborhood ?? "",
               label: "Top neighborhood by Grade A rate",
-              source: `${stats.neighborhoods.topByGradeA[0]?.rate ?? 0}% Grade A — ${stats.neighborhoods.topByGradeA[0]?.borough ?? ""}`,
+              source: `${stats.neighborhoods.topByGradeA[0]?.rate ?? 0}% Grade A: ${stats.neighborhoods.topByGradeA[0]?.borough ?? ""}`,
             },
             {
               stat: `${stats.neighborhoods.bottomByGradeA[0]?.rate ?? 0}%`,
@@ -121,7 +121,7 @@ export default async function InspectionProcessGuide() {
         <section id="who-inspects" className="mb-16 scroll-mt-24">
           <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>Who conducts NYC restaurant inspections</h2>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">The New York City Department of Health and Mental Hygiene (DOHMH) is responsible for inspecting every restaurant, food cart, cafeteria, and food service establishment in the five boroughs. The agency employs hundreds of trained health inspectors who conduct unannounced visits throughout the year.</p>
-          <p className="mb-4 text-lg leading-relaxed text-gray-700">Each inspector undergoes extensive training in food safety science, microbiology, and NYC health code regulations before being assigned to field work. They carry official identification and have the legal authority to enter any food service establishment during operating hours without prior notice. The unannounced nature of inspections is critical — it ensures that inspectors see the restaurant as it actually operates, not as it might perform when expecting a visit.</p>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">Each inspector undergoes extensive training in food safety science, microbiology, and NYC health code regulations before being assigned to field work. They carry official identification and have the legal authority to enter any food service establishment during operating hours without prior notice. The unannounced nature of inspections is critical: it ensures that inspectors see the restaurant as it actually operates, not as it might perform when expecting a visit.</p>
           <p className="text-lg leading-relaxed text-gray-700">The DOHMH inspection program is one of the most comprehensive municipal food safety systems in the United States. To understand what the grades they assign actually mean, read our companion guide on <Link href="/guides/nyc-health-grades-explained" className="font-semibold text-jade hover:text-forest">NYC restaurant health grades explained</Link>. For how that letter differs from the words on a menu, read <Link href="/guides/how-a-dietitian-reads-nyc-restaurant-grades" className="font-semibold text-jade hover:text-forest">how a dietitian reads NYC restaurant grades and menu tags</Link>. A Manhattan clean-eating version of that check is in <Link href="/guides/how-to-choose-clean-eating-restaurants-manhattan" className="font-semibold text-jade hover:text-forest">how to choose a clean-eating restaurant in Manhattan</Link>.</p>
         </section>
 
@@ -139,7 +139,7 @@ export default async function InspectionProcessGuide() {
             {[
               { step: "1", title: "Identification and walkthrough", desc: "The inspector presents credentials and conducts an initial walkthrough of the kitchen, storage areas, and dining room to identify obvious issues." },
               { step: "2", title: "Temperature checks", desc: "Food temperatures are measured with calibrated thermometers. Hot food must be at or above 140°F. Cold food must be at or below 41°F. This is the most common source of critical violations." },
-              { step: "3", title: "Food handling observation", desc: "The inspector watches how staff handle food — including handwashing, glove usage, cross-contamination prevention, and proper use of utensils." },
+              { step: "3", title: "Food handling observation", desc: "The inspector watches how staff handle food: including handwashing, glove usage, cross-contamination prevention, and proper use of utensils." },
               { step: "4", title: "Facility and equipment review", desc: "All surfaces, equipment, plumbing, ventilation, and waste disposal systems are examined. The inspector checks for evidence of pests including droppings, nesting, and live insects." },
               { step: "5", title: "Documentation and exit conference", desc: "The inspector documents all violations found, assigns point values, calculates the total score, and discusses findings with the restaurant operator." },
             ].map((item) => (
@@ -160,7 +160,7 @@ export default async function InspectionProcessGuide() {
           <div className="my-6 grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="rounded-2xl border border-red-100 bg-red-50 p-6">
               <h3 className="text-lg font-bold text-red-800" style={{ fontFamily: "Georgia, serif" }}>Critical Violations</h3>
-              <p className="mt-2 text-sm text-red-700">Practices that directly contribute to foodborne illness. These carry higher point values — typically 5 to 28 points per violation.</p>
+              <p className="mt-2 text-sm text-red-700">Practices that directly contribute to foodborne illness. These carry higher point values: typically 5 to 28 points per violation.</p>
               <ul className="mt-3 space-y-1 text-sm text-red-600">
                 <li>• Improper food holding temperatures</li>
                 <li>• Evidence of mice, rats, or roaches</li>
@@ -171,7 +171,7 @@ export default async function InspectionProcessGuide() {
             </div>
             <div className="rounded-2xl border border-yellow-100 bg-yellow-50 p-6">
               <h3 className="text-lg font-bold text-yellow-800" style={{ fontFamily: "Georgia, serif" }}>General Violations</h3>
-              <p className="mt-2 text-sm text-yellow-700">Conditions that could contribute to illness if not corrected. These carry lower point values — typically 2 to 5 points per violation.</p>
+              <p className="mt-2 text-sm text-yellow-700">Conditions that could contribute to illness if not corrected. These carry lower point values: typically 2 to 5 points per violation.</p>
               <ul className="mt-3 space-y-1 text-sm text-yellow-600">
                 <li>• Damaged or unclean facility surfaces</li>
                 <li>• Improperly labeled food containers</li>
@@ -185,11 +185,11 @@ export default async function InspectionProcessGuide() {
 
         <section id="scoring-system" className="mb-16 scroll-mt-24">
           <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>How the point scoring system works</h2>
-          <p className="mb-4 text-lg leading-relaxed text-gray-700">The NYC inspection scoring system is additive — the inspector starts at zero and adds points for each violation found. A lower score is better. The total score determines the letter grade, which is the public-facing result that must be posted in the restaurant&apos;s window.</p>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">The NYC inspection scoring system is additive: the inspector starts at zero and adds points for each violation found. A lower score is better. The total score determines the letter grade, which is the public-facing result that must be posted in the restaurant&apos;s window.</p>
           <div className="my-6 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
             {[
-              { grade: "A", range: "0 – 13 points", color: "bg-green-50 text-green-800 border-green-100", desc: "Excellent food safety. The restaurant passed with minimal violations." },
-              { grade: "B", range: "14 – 27 points", color: "bg-yellow-50 text-yellow-800 border-yellow-100", desc: "Issued on the reinspection, not the first visit of the cycle." },
+              { grade: "A", range: "0 to 13 points", color: "bg-green-50 text-green-800 border-green-100", desc: "Excellent food safety. The restaurant passed with minimal violations." },
+              { grade: "B", range: "14 to 27 points", color: "bg-yellow-50 text-yellow-800 border-yellow-100", desc: "Issued on the reinspection, not the first visit of the cycle." },
               { grade: "C", range: "28+ points", color: "bg-orange-50 text-orange-800 border-orange-100", desc: "Serious violations found. May face closure if imminent health hazard exists." },
             ].map((item) => (
               <div key={item.grade} className={`flex items-center gap-4 border-b p-5 ${item.color}`}>
@@ -208,7 +208,7 @@ export default async function InspectionProcessGuide() {
           <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>What happens after a bad score</h2>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">If a restaurant scores 14 or more points on its initial inspection and is not closed, it does not receive a letter grade on that visit. It keeps posting its previous grade card, or posts nothing if it has never had one. The reinspection is scheduled no sooner than 7 days later.</p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">Fewer than 14 points on either the initial inspection or the reinspection is a Grade A. The reinspection issues a B for 14 to 27 points and a C for 28 or more. The higher of the two scores sets how soon the next cycle starts. It is not a rule that the restaurant keeps the better letter.</p>
-          <p className="text-lg leading-relaxed text-gray-700">However, if violations found during any inspection pose an imminent danger to public health — such as a severe pest infestation or sewage backup — the DOHMH has the authority to order an immediate closure. The restaurant cannot reopen until the hazard is resolved and the department approves reopening.</p>
+          <p className="text-lg leading-relaxed text-gray-700">However, if violations found during any inspection pose an imminent danger to public health, such as a severe pest infestation or sewage backup, the DOHMH has the authority to order an immediate closure. The restaurant cannot reopen until the hazard is resolved and the department approves reopening.</p>
         </section>
 
         <section id="appeal-process" className="mb-16 scroll-mt-24">
@@ -235,12 +235,12 @@ export default async function InspectionProcessGuide() {
             {
               title: "Grade A restaurant pages",
               links: [
-                { href: "/restaurants/little-collins", label: "Little Collins in Midtown East — Grade A" },
-                { href: "/restaurants/cava-gramercy", label: "CAVA in Gramercy Park — Grade A" },
-                { href: "/restaurants/787-coffee-mott", label: "787 Coffee in Mott Haven — Grade A" },
-                { href: "/restaurants/the-common", label: "The Common in Bay Ridge — Grade A" },
-                { href: "/restaurants/marthas-country-bakery-astoria", label: "Martha's Country Bakery in Astoria — Grade A" },
-                { href: "/restaurants/bloom-cafe", label: "Bloom Cafe in Rosebank — Grade A" },
+                { href: "/restaurants/little-collins", label: "Little Collins in Midtown East: Grade A" },
+                { href: "/restaurants/cava-gramercy", label: "CAVA in Gramercy Park: Grade A" },
+                { href: "/restaurants/787-coffee-mott", label: "787 Coffee in Mott Haven: Grade A" },
+                { href: "/restaurants/the-common", label: "The Common in Bay Ridge: Grade A" },
+                { href: "/restaurants/marthas-country-bakery-astoria", label: "Martha's Country Bakery in Astoria: Grade A" },
+                { href: "/restaurants/bloom-cafe", label: "Bloom Cafe in Rosebank: Grade A" },
               ],
             },
             {

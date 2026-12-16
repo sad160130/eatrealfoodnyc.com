@@ -189,12 +189,12 @@ export default function BestBagelsNyc() {
                       </th>
                       <td className="px-3 py-3 text-gray-700">{shop.cuisine}</td>
                       <td className="px-3 py-3 text-gray-700">{shop.gradeLabel}</td>
-                      <td className="px-3 py-3 tabular text-gray-700">{shop.score == null ? "—" : shop.score}</td>
+                      <td className="px-3 py-3 tabular text-gray-700">{shop.score == null ? "None" : shop.score}</td>
                       <td className="px-3 py-3 text-gray-700">
                         {shop.inspectionDate && shop.inspectionDateLabel ? (
                           <time dateTime={shop.inspectionDate}>{shop.inspectionDateLabel}</time>
                         ) : (
-                          "—"
+                          "None"
                         )}
                       </td>
                     </tr>

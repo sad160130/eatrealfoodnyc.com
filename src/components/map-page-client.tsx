@@ -103,9 +103,9 @@ export default function MapPageClient() {
           </p>
           <div className="space-y-2">
             {[
-              { grade: "A" as string | null, label: "Grade A — Excellent", color: "#52B788" },
-              { grade: "B" as string | null, label: "Grade B — Good", color: "#D4A853" },
-              { grade: "C" as string | null, label: "Grade C — Acceptable", color: "#E07B54" },
+              { grade: "A" as string | null, label: "Grade A: Excellent", color: "#52B788" },
+              { grade: "B" as string | null, label: "Grade B: Good", color: "#D4A853" },
+              { grade: "C" as string | null, label: "Grade C: Acceptable", color: "#E07B54" },
               { grade: null, label: "Ungraded", color: "#9CA3AF" },
             ].map((item) => (
               <button

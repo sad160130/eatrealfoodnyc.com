@@ -394,7 +394,7 @@ export default async function GradePendingGuidePage() {
                           {listing.name}
                           {place ? ` in ${place}` : ""}
                         </Link>
-                        {listing.inspectionDateLabel ? ` — inspected ${listing.inspectionDateLabel}` : " — no inspection date on file"}
+                        {listing.inspectionDateLabel ? `, inspected ${listing.inspectionDateLabel}` : ", no inspection date on file"}
                         {` (${listing.code})`}
                       </li>
                     )
