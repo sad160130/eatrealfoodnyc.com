@@ -62,14 +62,73 @@ const branded = buildRestaurantSchema({
   updated_at: "2026-12-09T00:00:00.000Z",
   photo: "https://example.com/storefront.jpg",
 })
-const brandedLogo = branded.logo as { url: string; caption: string; width: number; height: number }
+const brandedLogo = branded.logo as { "@type": string; url: string; caption: string; width: number; height: number }
+assert.equal(brandedLogo["@type"], "ImageObject")
 assert.equal(brandedLogo.caption, "Soom Soom logo")
 assert.match(brandedLogo.url, /\/logos\/soom-soom\.jpg$/)
 assert.equal(brandedLogo.width, 150)
 assert.equal(brandedLogo.height, 150)
-const brandedImages = branded.image as [string, { url: string }]
-assert.equal(brandedImages[0], "https://example.com/storefront.jpg")
-assert.match(brandedImages[1].url, /\/logos\/soom-soom\.jpg$/)
+type BrandedImage =
+  | string
+  | { "@type": string; url: string; width: number; height: number; caption: string; description?: string }
+const brandedImages = branded.image as BrandedImage[]
+const expectedDishes = [
+  {
+    file: "soom-soom-catering.jpg",
+    width: 1600,
+    height: 1066,
+    alt: "Soom Soom catering spread with hummus, falafel, pita, salads, dips and pickles",
+  },
+  {
+    file: "soom-soom-hummus-eggplant.jpg",
+    width: 1600,
+    height: 1066,
+    alt: "Soom Soom hummus with roasted eggplant and toasted pita",
+  },
+  {
+    file: "soom-soom-falafel-pita.jpg",
+    width: 1600,
+    height: 1076,
+    alt: "Soom Soom falafel pita with salad, pickles and two dipping sauces",
+  },
+]
+assert.equal(brandedImages.length, 5)
+for (const [index, expected] of expectedDishes.entries()) {
+  const dish = brandedImages[index]
+  assert.ok(dish && typeof dish !== "string")
+  assert.equal(dish["@type"], "ImageObject")
+  assert.equal(dish.url.endsWith(`/images/restaurants/soom-soom-formerly-tamam/${expected.file}`), true)
+  assert.equal(dish.width, expected.width)
+  assert.equal(dish.height, expected.height)
+  assert.equal(dish.caption, "Photos courtesy of Soom Soom")
+  assert.equal(dish.description, expected.alt)
+}
+assert.equal(brandedImages[3], "https://example.com/storefront.jpg")
+assert.deepEqual(brandedImages[4], brandedLogo)
+const brandedNoPhoto = buildRestaurantSchema({
+  name: "Soom Soom",
+  slug: "soom-soom-formerly-tamam",
+  address: "1108 Lexington Ave",
+  city: "New York",
+  state: "NY",
+  latitude: 40.77,
+  longitude: -73.96,
+  phone: null,
+  website: null,
+  type: null,
+  rating: null,
+  reviews: null,
+  inspection_grade: "A",
+  updated_at: "2026-12-09T00:00:00.000Z",
+  photo: null,
+})
+const noPhotoImages = brandedNoPhoto.image as BrandedImage[]
+assert.equal(noPhotoImages.length, 4)
+assert.equal(noPhotoImages[0] && typeof noPhotoImages[0] !== "string" && noPhotoImages[0].description, expectedDishes[0].alt)
+assert.equal(noPhotoImages[1] && typeof noPhotoImages[1] !== "string" && noPhotoImages[1].description, expectedDishes[1].alt)
+assert.equal(noPhotoImages[2] && typeof noPhotoImages[2] !== "string" && noPhotoImages[2].description, expectedDishes[2].alt)
+assert.deepEqual(noPhotoImages[3], brandedNoPhoto.logo)
+assert.deepEqual(brandedNoPhoto.logo, brandedLogo)
 assert.equal(restaurant.openingHoursSpecification?.[0]?.opens, "08:00")
 assert.equal(restaurant.openingHoursSpecification?.[0]?.closes, "23:00")
 assert.equal("aggregateRating" in restaurant, false)

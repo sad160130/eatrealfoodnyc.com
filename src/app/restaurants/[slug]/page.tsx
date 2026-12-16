@@ -72,6 +72,8 @@ import { restaurantFaqs } from "@/lib/restaurant-faq"
 import { HEAVY_PLATE, heavyPlateAbout, hostKitchenNote, isHostKitchenPermit } from "@/lib/host-kitchen"
 import { HEAVY_PLATE_PHOTOS } from "@/lib/heavy-plate-photos"
 import { HeavyPlatePhotos } from "@/components/heavy-plate-photos"
+import { SoomSoomPhotos } from "@/components/soom-soom-photos"
+import { SOOM_SOOM_SLUG } from "@/lib/soom-soom-photos"
 import { formatMonthYear, parseInspectionDate } from "@/lib/inspection-dates"
 import { CallLink, DirectionsLink, OutboundWebsiteLink } from "@/components/tracked-external-link"
 import { formatRestaurantPhone } from "@/lib/phone"
@@ -734,6 +736,7 @@ export default async function RestaurantPage({
           type={restaurant.type}
         />
       )}
+      {restaurant.slug === SOOM_SOOM_SLUG ? <SoomSoomPhotos /> : null}
 
       {/* ─── MAIN: TWO-COLUMN ─── */}
       <div className="mx-auto max-w-7xl px-6 py-12">
