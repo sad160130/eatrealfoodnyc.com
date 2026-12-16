@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { listingGuideLinks } from "../lib/listing-guide-links"
 import {
   boroughGradeShare,
@@ -52,8 +53,10 @@ const throgs = correctCityIslandListing({
 })
 assert.equal(throgs.neighborhood, "Throgs Neck")
 assert.equal(omitFromSitemap("/claim"), true)
-assert.equal(omitFromSitemap("/badge"), true)
+assert.equal(omitFromSitemap("/badge"), false)
 assert.equal(omitFromSitemap("/restaurants/dirt-candy/badge"), true)
+const sitemapSource = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8")
+assert.match(sitemapSource, /entry\(siteUrl, "\/badge", 0\.6, "monthly", directoryUpdated\)/)
 assert.equal(omitFromSitemap("/healthy-restaurants/grade-a/page/2"), true)
 assert.equal(omitFromSitemap("/healthy-restaurants/grade-a"), false)
 assert.equal(omitFromSitemap("/sitemap"), false)

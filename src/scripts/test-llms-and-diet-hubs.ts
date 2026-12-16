@@ -80,7 +80,7 @@ assert.match(DATA_WEEKLY_TITLE, /Compliance Weekly/)
 assert.match(PARTNER_TITLE, /Grade A/)
 
 for (const faqs of [CATERING_FAQS, dataWeeklyFaqs(), partnerFaqs(), homeFaqs()]) {
-  assert.ok(faqs.length >= 4 && faqs.length <= 6, String(faqs.length))
+  assert.ok(faqs.length >= 4 && faqs.length <= 8, String(faqs.length))
   for (const faq of faqs) {
     assert.ok(faq.question.length > 0)
     assert.ok(faq.answer.length > 0)

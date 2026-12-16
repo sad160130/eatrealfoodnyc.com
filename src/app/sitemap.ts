@@ -128,6 +128,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entry(siteUrl, "/data", 0.8, "weekly", directoryUpdated),
     entry(siteUrl, "/catering", 0.6, "weekly", directoryUpdated),
     entry(siteUrl, "/partner-with-us", 0.6, "monthly", directoryUpdated),
+    entry(siteUrl, "/badge", 0.6, "monthly", directoryUpdated),
     ...Object.entries(STATIC_LASTMOD).map(([path, date]) =>
       entry(siteUrl, path, path.startsWith("/about") ? 0.7 : path === "/guides" || path === "/data" ? 0.8 : path === "/nyc/compare" ? 0.8 : path === "/map" ? 0.75 : 0.5, path === "/map" || path === "/nyc/compare" || path === "/data" ? "weekly" : "monthly", asDate(date))
     ),

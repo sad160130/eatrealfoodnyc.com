@@ -561,6 +561,56 @@ const pendingTitle = restaurantListingTitle({
 assert.equal(pendingTitle, "Pending Place Reviews & Health Grade (Chelsea)")
 assert.doesNotMatch(pendingTitle, /Grade [ABCZ]/)
 
+const heavyPlateHost = restaurantListingTitle({
+  name: "The Heavy Plate",
+  neighborhood: "Midtown East",
+  borough: "Manhattan",
+  grade: "A",
+  inspectionDate: "10/2/2025",
+  type: null,
+  snapshot: listingSnapshot,
+  hostPermit: true,
+})
+assert.equal(heavyPlateHost, "The Heavy Plate Reviews & Grade A, Host Kitchen")
+assert.ok(heavyPlateHost.length <= TITLE_MAX, heavyPlateHost)
+assert.match(heavyPlateHost, /Grade A/)
+assert.match(heavyPlateHost, /Host Kitchen/)
+assert.doesNotMatch(heavyPlateHost, /Host permit/)
+const heavyPlateWithPlace = restaurantListingTitle({
+  name: "Noodle",
+  neighborhood: "SoHo",
+  borough: "Manhattan",
+  grade: "A",
+  inspectionDate: "10/2/2025",
+  type: null,
+  snapshot: listingSnapshot,
+  hostPermit: true,
+})
+assert.equal(heavyPlateWithPlace, "Noodle Reviews & Grade A, Host Kitchen (SoHo)")
+assert.ok(heavyPlateWithPlace.length <= TITLE_MAX, heavyPlateWithPlace)
+const heavyPlateNoLetter = restaurantListingTitle({
+  name: "The Heavy Plate",
+  neighborhood: "Midtown East",
+  borough: "Manhattan",
+  grade: null,
+  inspectionDate: null,
+  type: null,
+  snapshot: listingSnapshot,
+  hostPermit: true,
+})
+assert.equal(heavyPlateNoLetter, "The Heavy Plate Reviews & Health Grade (Midtown East)")
+assert.doesNotMatch(heavyPlateNoLetter, /Grade [ABC]/)
+const heavyPlateOrdinary = restaurantListingTitle({
+  name: "The Heavy Plate",
+  neighborhood: "Midtown East",
+  borough: "Manhattan",
+  grade: "A",
+  inspectionDate: "10/2/2025",
+  type: null,
+  snapshot: listingSnapshot,
+})
+assert.equal(heavyPlateOrdinary, "The Heavy Plate Reviews & Health Grade A (Midtown East)")
+
 const bonyName = "BONY\u2019s fidi deli"
 const bonyTitle = uninspectedReviewsTitle({
   name: bonyName,
