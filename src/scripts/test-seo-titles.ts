@@ -1095,10 +1095,10 @@ assert.equal(displayListingName("Pura Vida Miami", "65 Bleecker St, New York, NY
 assert.equal(displayListingName("Pura Vida Miami", "98 Kenmare St, New York, NY 10012", puraCounts), "Pura Vida Miami, 98 Kenmare St")
 assert.equal(displayListingName("Solo Cafe", "1 Main St, New York, NY 10001", puraCounts), "Solo Cafe")
 
-const bestTitle = `NYC's Best-Rated Healthy Restaurants 2026 — ${bestRatedData.summary.total} Spots`
+const bestTitle = `NYC's Best-Rated Healthy Restaurants 2026: ${bestRatedData.summary.total} Spots`
 const bestDescription = `${bestRatedData.summary.total.toLocaleString("en-US")} restaurants in this ranking are rated ${bestRatedData.algorithm.qualifyingRating} or higher from community reviews. Not the directory size. Grade A is a food-safety grade, not a health claim.`
 const bestRatedPage = readFileSync(new URL("../app/data/best-rated-restaurants/page.tsx", import.meta.url), "utf8")
-assert.match(bestRatedPage, /const PAGE_TITLE = `NYC's Best-Rated Healthy Restaurants 2026 — \$\{bestRatedData\.summary\.total\} Spots`/)
+assert.match(bestRatedPage, /const PAGE_TITLE = `NYC's Best-Rated Healthy Restaurants 2026: \$\{bestRatedData\.summary\.total\} Spots`/)
 assert.match(bestRatedPage, /Not the directory size/)
 assert.ok(bestTitle.startsWith("NYC's Best-Rated Healthy Restaurants"))
 assert.ok(bestTitle.length <= TITLE_MAX, `${bestTitle.length}: ${bestTitle}`)

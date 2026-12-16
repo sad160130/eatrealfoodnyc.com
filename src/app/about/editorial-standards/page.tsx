@@ -72,7 +72,7 @@ export default function EditorialStandardsPage() {
               {
                 number: "04",
                 title: "Transparency about limitations",
-                body: "We are open about what our data can and cannot tell you. Inspection grades reflect the conditions observed on a specific inspection date — they do not guarantee food safety on the day you visit. Dietary tags are based on our best analysis of publicly available information — they are not a substitute for confirming with the restaurant directly if you have severe allergies or strict religious dietary requirements. Our Health Score is a useful heuristic, not an absolute measure of quality. We state these limitations on every relevant page.",
+                body: "We are open about what our data can and cannot tell you. Inspection grades reflect the conditions observed on a specific inspection date: they do not guarantee food safety on the day you visit. Dietary tags are based on our best analysis of publicly available information: they are not a substitute for confirming with the restaurant directly if you have severe allergies or strict religious dietary requirements. Our Health Score is a useful heuristic, not an absolute measure of quality. We state these limitations on every relevant page.",
               },
               {
                 number: "05",
@@ -113,7 +113,7 @@ export default function EditorialStandardsPage() {
               },
               {
                 tag: "Kosher",
-                policy: "The kosher tag requires evidence of rabbinical certification or clear public identification as a kosher establishment. Restaurants that serve some kosher-style dishes but are not certified are not tagged. We recognize that kosher certification standards vary among Orthodox, Conservative, and Reform communities, and we do not adjudicate between them — we note the certification where available.",
+                policy: "The kosher tag requires evidence of rabbinical certification or clear public identification as a kosher establishment. Restaurants that serve some kosher-style dishes but are not certified are not tagged. We recognize that kosher certification standards vary among Orthodox, Conservative, and Reform communities, and we do not adjudicate between them: we note the certification where available.",
               },
               {
                 tag: "Gluten-Free",
@@ -121,7 +121,7 @@ export default function EditorialStandardsPage() {
               },
               {
                 tag: "Vegan",
-                policy: "The vegan tag is applied to restaurants that are fully vegan or that have a substantial dedicated vegan menu section — not restaurants that merely offer a single salad. We use a threshold of at least 5 clearly identified vegan dishes or a dedicated vegan menu to apply this tag. Fully vegan restaurants are noted as such in their descriptions.",
+                policy: "The vegan tag is applied to restaurants that are fully vegan or that have a substantial dedicated vegan menu section: not restaurants that merely offer a single salad. We use a threshold of at least 5 clearly identified vegan dishes or a dedicated vegan menu to apply this tag. Fully vegan restaurants are noted as such in their descriptions.",
               },
             ].map((item) => (
               <div key={item.tag} className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">

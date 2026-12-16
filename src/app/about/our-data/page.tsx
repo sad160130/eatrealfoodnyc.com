@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { restaurants } = await getPublishedDirectoryCounts()
   return pageMeta({
     path: "/about/our-data",
-    title: "Our Data — NYC Restaurant Health Inspection Grades",
+    title: "Our Data: NYC Restaurant Health Inspection Grades",
     description: `How Eat Real Food NYC sources, verifies, and scores ${restaurants.toLocaleString()} published restaurants using NYC Health Department data and dietary tags.`,
   })
 }
@@ -157,7 +157,7 @@ export default async function OurDataPage() {
           </h2>
           <p className="mb-8 text-lg leading-relaxed text-gray-700">
             Every restaurant in our directory receives a Health Score from 0 to 100. This score is not a subjective
-            editorial rating — it is a weighted composite derived from verifiable data points. Here is the exact formula:
+            editorial rating: it is a weighted composite derived from verifiable data points. Here is the exact formula:
           </p>
           <div className="rounded-2xl border border-gray-100 bg-white p-8 shadow-sm">
             <div className="space-y-4">
@@ -195,7 +195,7 @@ export default async function OurDataPage() {
           </h2>
           <p className="mb-6 text-lg leading-relaxed text-gray-700">
             Hidden gems are restaurants that deliver outstanding quality but have not yet achieved widespread
-            recognition. We identify them algorithmically using three strict criteria — all three must be met:
+            recognition. We identify them algorithmically using three strict criteria: all three must be met:
           </p>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {[
@@ -266,7 +266,7 @@ export default async function OurDataPage() {
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-base text-white/60">
             Our data is only as good as the sources we pull from and the processes we apply. If you spot an
-            inaccuracy — a wrong grade, a missing dietary tag, a closed restaurant still listed — we want to know.
+            inaccuracy (a wrong grade, a missing dietary tag, a closed restaurant still listed), we want to know.
           </p>
           <Link
             href="/contact"

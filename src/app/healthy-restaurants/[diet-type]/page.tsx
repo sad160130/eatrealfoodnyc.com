@@ -234,7 +234,7 @@ export default async function DietTypePage({
     "@type": "Dataset",
     name: tag === "kosher"
       ? "Kosher Restaurant Health Grades NYC"
-      : `${config.label} Restaurants in NYC — ${config.label} Certification & Health Grade Data`,
+      : `${config.label} Restaurants in NYC: ${config.label} Certification & Health Grade Data`,
     description: tag === "kosher"
       ? gradeSplit.graded > 0
         ? `Kosher restaurant health grades in NYC: ${gradeSplit.gradeA.toLocaleString("en-US")} of ${gradeSplit.graded.toLocaleString("en-US")} graded published listings hold a NYC DOHMH Grade A. A tag is not a certification, and a missing grade is not Grade A.`
@@ -475,10 +475,10 @@ export default async function DietTypePage({
               }}
             >
               {totalCount > 100
-                ? `With ${totalCount} options across the city, ${config.label.toLowerCase()} dining in NYC is mainstream. The challenge isn't finding a restaurant — it's finding the right one.`
+                ? `With ${totalCount} options across the city, ${config.label.toLowerCase()} dining in NYC is mainstream. The challenge isn't finding a restaurant: it's finding the right one.`
                 : totalCount > 30
                   ? `${totalCount} restaurants may not sound like much for a city this size, but ${config.label.toLowerCase()} spots in NYC tend to be deliberate about what they serve. Quality over quantity.`
-                  : `${totalCount} dedicated options — a smaller pool, which makes finding standouts easier. Each tagged with a health grade so you can compare apples to apples.`}
+                  : `${totalCount} dedicated options: a smaller pool, which makes finding standouts easier. Each tagged with a health grade so you can compare apples to apples.`}
             </p>
           </aside>
           )}

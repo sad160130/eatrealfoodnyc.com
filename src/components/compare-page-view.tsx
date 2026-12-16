@@ -100,7 +100,7 @@ export default function ComparePageView({ restaurants }: ComparePageViewProps) {
       render: (r) => (
         <div className="flex items-center gap-2">
           <span className="font-semibold text-forest">
-            {r.inspection_score !== null ? r.inspection_score : "—"}
+            {r.inspection_score !== null ? r.inspection_score : "None"}
           </span>
           {r.inspection_score !== null && (
             <span className="text-xs" style={{ color: "var(--color-muted)" }}>
@@ -122,7 +122,7 @@ export default function ComparePageView({ restaurants }: ComparePageViewProps) {
                 month: "short",
                 year: "numeric",
               })
-            : "—"}
+            : "None"}
         </span>
       ),
     },
@@ -131,13 +131,13 @@ export default function ComparePageView({ restaurants }: ComparePageViewProps) {
   const detailRows: RowDef[] = [
     {
       label: "Type",
-      render: (r) => <span className="text-sm text-gray-700">{r.type ?? "—"}</span>,
+      render: (r) => <span className="text-sm text-gray-700">{r.type ?? "None"}</span>,
     },
     {
       label: "Price Range",
       render: (r) => (
         <span className="text-sm font-semibold text-forest">
-          {r.price_range ? formatPriceRange(r.price_range) : "—"}
+          {r.price_range ? formatPriceRange(r.price_range) : "None"}
         </span>
       ),
     },
@@ -259,7 +259,7 @@ export default function ComparePageView({ restaurants }: ComparePageViewProps) {
                 {r.photo ? (
                   <Image
                     src={r.photo}
-                    alt={`${r.name} — ${r.neighborhood ?? r.borough ?? "NYC"}`}
+                    alt={`${r.name}: ${r.neighborhood ?? r.borough ?? "NYC"}`}
                     fill
                     className="object-cover"
                     unoptimized
@@ -350,7 +350,7 @@ export default function ComparePageView({ restaurants }: ComparePageViewProps) {
         {sharedTags.length > 0 && (
           <div className="border-t border-sage/10 bg-sage/10 px-6 py-4">
             <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-jade">
-              ✅ SHARED DIETARY OPTIONS — All {count} restaurants offer:
+              ✅ SHARED DIETARY OPTIONS: All {count} restaurants offer:
             </p>
             <div className="flex flex-wrap gap-2">
               {sharedTags.map((tag) => (
@@ -375,7 +375,7 @@ export default function ComparePageView({ restaurants }: ComparePageViewProps) {
           {restaurants.map((r) => (
             <div key={r.slug} className="px-6 py-5">
               <p className="line-clamp-4 text-sm leading-relaxed text-gray-600">
-                {r.description ?? "—"}
+                {r.description ?? "None"}
               </p>
             </div>
           ))}

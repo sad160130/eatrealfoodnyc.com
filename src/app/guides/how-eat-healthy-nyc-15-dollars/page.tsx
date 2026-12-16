@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 const GUIDE_FAQS = [
   {
     question: "Is it really possible to eat healthy in NYC for under $15?",
-    answer: "Yes. Thousands of NYC restaurants serve nutritious, well-balanced meals for under $15. The key is knowing where to look. Outer-borough neighborhoods — particularly in Queens and the Bronx — offer the best value, and cuisines like Thai, Mexican, Indian, and Middle Eastern consistently deliver generous, healthful portions at budget-friendly prices. Lunch specials, counter-service spots, and hidden gems keep costs down even in Manhattan.",
+    answer: "Yes. Thousands of NYC restaurants serve nutritious, well-balanced meals for under $15. The key is knowing where to look. Outer-borough neighborhoods, particularly in Queens and the Bronx, offer the best value, and cuisines like Thai, Mexican, Indian, and Middle Eastern consistently deliver generous, healthful portions at budget-friendly prices. Lunch specials, counter-service spots, and hidden gems keep costs down even in Manhattan.",
   },
   {
     question: "Which borough is cheapest for healthy eating?",
@@ -38,7 +38,7 @@ const GUIDE_FAQS = [
   },
   {
     question: "Are hidden gems really better value?",
-    answer: "In our data, hidden gems — restaurants with fewer than 200 reviews but high ratings — average 4.6 out of 5 stars compared to 4.2 for the overall directory. Because these restaurants have lower visibility, they often compensate with lower prices and larger portions to attract customers. They represent some of the best value in NYC dining.",
+    answer: "In our data, hidden gems, restaurants with fewer than 200 reviews but high ratings, average 4.6 out of 5 stars compared to 4.2 for the overall directory. Because these restaurants have lower visibility, they often compensate with lower prices and larger portions to attract customers. They represent some of the best value in NYC dining.",
   },
   {
     question: "What are the healthiest cheap cuisines in NYC?",
@@ -99,8 +99,8 @@ export default async function BudgetHealthyGuide() {
         />
 
         <DataCallout
-          heading="Hidden Gems — NYC's Best Value Healthy Restaurants"
-          intro={`Our hidden gem algorithm identifies restaurants rated 4.5 stars or above with fewer than 200 reviews — high quality before the crowds (and the prices) arrived. These are the restaurants most likely to offer exceptional value. We currently track ${stats.hiddenGems.total.toLocaleString()} hidden gems across NYC.`}
+          heading="Hidden Gems: NYC's Best Value Healthy Restaurants"
+          intro={`Our hidden gem algorithm identifies restaurants rated 4.5 stars or above with fewer than 200 reviews: high quality before the crowds (and the prices) arrived. These are the restaurants most likely to offer exceptional value. We currently track ${stats.hiddenGems.total.toLocaleString()} hidden gems across NYC.`}
           dataPoints={[
             {
               stat: (stats.hiddenGems.byBorough["Queens"] ?? 0).toLocaleString(),
@@ -122,7 +122,7 @@ export default async function BudgetHealthyGuide() {
               source: "High quality + safe + affordable",
             },
           ]}
-          sourceNote={`Top neighborhood for hidden gem dining: ${stats.hiddenGems.topNeighborhoods[0]?.neighborhood ?? "—"}${stats.hiddenGems.topNeighborhoods[0] ? `, ${stats.hiddenGems.topNeighborhoods[0].borough}` : ""}${stats.hiddenGems.topNeighborhoods[0] ? ` with ${stats.hiddenGems.topNeighborhoods[0].count} hidden gems` : ""}. Data: Eat Real Food NYC directory.`}
+          sourceNote={`Top neighborhood for hidden gem dining: ${stats.hiddenGems.topNeighborhoods[0]?.neighborhood ?? "None"}${stats.hiddenGems.topNeighborhoods[0] ? `, ${stats.hiddenGems.topNeighborhoods[0].borough}` : ""}${stats.hiddenGems.topNeighborhoods[0] ? ` with ${stats.hiddenGems.topNeighborhoods[0].count} hidden gems` : ""}. Data: Eat Real Food NYC directory.`}
           variant="amber"
         />
 
@@ -131,7 +131,7 @@ export default async function BudgetHealthyGuide() {
             Is it really possible to eat healthy in NYC for $15?
           </h2>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            The short answer is yes — emphatically. The longer answer requires understanding what &quot;healthy&quot; and &quot;affordable&quot; look like in practice across New York City&apos;s five boroughs. NYC has over 8,800 restaurants in our healthy dining directory alone, and a significant portion of them serve complete, nutritious meals for under $15. The trick is not finding cheap food — that&apos;s easy. The trick is finding cheap food that is also genuinely good for you.
+            The short answer is yes, emphatically. The longer answer requires understanding what &quot;healthy&quot; and &quot;affordable&quot; look like in practice across New York City&apos;s five boroughs. NYC has over 8,800 restaurants in our healthy dining directory alone, and a significant portion of them serve complete, nutritious meals for under $15. The trick is not finding cheap food. That&apos;s easy. The trick is finding cheap food that is also genuinely good for you.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             The perception that healthy eating in NYC is expensive comes largely from Manhattan-centric thinking. Yes, a $16 acai bowl in SoHo or a $19 grain bowl in Midtown is overpriced for what you get. But step into a Flushing dumpling shop, a Jackson Heights chaat counter, or an East Harlem taqueria, and you&apos;ll find meals built around vegetables, whole grains, and lean proteins for a fraction of the price. The diversity of NYC&apos;s food scene is its greatest asset for budget-conscious healthy eaters.
@@ -152,10 +152,10 @@ export default async function BudgetHealthyGuide() {
             Mexican taco shops and taquerias are another budget champion. Two or three tacos on corn tortillas with grilled chicken or fish, topped with fresh salsa, cilantro, and lime, make a complete meal for $8 to $12. Add a side of black beans for extra protein and fiber, and you&apos;re looking at one of the most nutritionally complete meals available anywhere in the city at that price point. The key is choosing grilled over fried preparations and opting for corn over flour tortillas.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Indian restaurants, particularly those offering lunch buffets or thali combos, deliver extraordinary value. A thali — a combination plate with dal, vegetable curries, rice, and bread — typically costs $10 to $14 and provides a balanced meal with multiple servings of legumes and vegetables. Vegetarian Indian food is especially affordable and nutritious, relying on protein-rich lentils and chickpeas rather than expensive meat.
+            Indian restaurants, particularly those offering lunch buffets or thali combos, deliver extraordinary value. A thali (a combination plate with dal, vegetable curries, rice, and bread), typically costs $10 to $14 and provides a balanced meal with multiple servings of legumes and vegetables. Vegetarian Indian food is especially affordable and nutritious, relying on protein-rich lentils and chickpeas rather than expensive meat.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Middle Eastern cuisine rounds out the top tier. A falafel plate with hummus, salad, and pita costs $8 to $12 at most NYC shawarma and falafel shops. Falafel is made from chickpeas — one of the most nutritious and affordable protein sources available — and the accompanying salads and pickled vegetables add fiber, vitamins, and probiotics. Check our{" "}
+            Middle Eastern cuisine rounds out the top tier. A falafel plate with hummus, salad, and pita costs $8 to $12 at most NYC shawarma and falafel shops. Falafel is made from chickpeas, one of the most nutritious and affordable protein sources available, and the accompanying salads and pickled vegetables add fiber, vitamins, and probiotics. Check our{" "}
             <Link href="/healthy-restaurants/whole-foods" className="font-semibold text-jade hover:text-forest">
               whole-foods focused restaurants
             </Link>{" "}
@@ -178,10 +178,10 @@ export default async function BudgetHealthyGuide() {
             <Link href="/nyc/bronx/healthy-restaurants" className="font-semibold text-jade hover:text-forest">
               Bronx
             </Link>{" "}
-            offers the lowest absolute prices in the city. Along the Grand Concourse, in Fordham, and throughout the South Bronx, you&apos;ll find Dominican, Mexican, West African, and Bangladeshi restaurants serving hefty portions for $7 to $12. The Bronx is particularly strong for grilled-chicken based meals — pollo a la brasa (rotisserie chicken) with rice and beans is a staple that&apos;s both healthy and cheap, often running just $8 to $10 for a full plate.
+            offers the lowest absolute prices in the city. Along the Grand Concourse, in Fordham, and throughout the South Bronx, you&apos;ll find Dominican, Mexican, West African, and Bangladeshi restaurants serving hefty portions for $7 to $12. The Bronx is particularly strong for grilled-chicken based meals: pollo a la brasa (rotisserie chicken) with rice and beans is a staple that&apos;s both healthy and cheap, often running just $8 to $10 for a full plate.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Even in Manhattan, pockets of affordability exist. East Harlem, Chinatown, and parts of the Lower East Side have held onto affordable dining options. The key in Manhattan is avoiding the &quot;wellness&quot; markup — restaurants that charge premium prices for basic healthy ingredients repackaged with trendy branding. A $7 rice bowl from a Chinatown steam table is often more nutritious than a $17 &quot;Buddha bowl&quot; from a branded fast-casual chain. For a data-driven comparison, explore our{" "}
+            Even in Manhattan, pockets of affordability exist. East Harlem, Chinatown, and parts of the Lower East Side have held onto affordable dining options. The key in Manhattan is avoiding the &quot;wellness&quot; markup: restaurants that charge premium prices for basic healthy ingredients repackaged with trendy branding. A $7 rice bowl from a Chinatown steam table is often more nutritious than a $17 &quot;Buddha bowl&quot; from a branded fast-casual chain. For a data-driven comparison, explore our{" "}
             <Link href="/guides/best-healthy-neighborhoods-nyc" className="font-semibold text-jade hover:text-forest">
               best healthy neighborhoods guide
             </Link>.
@@ -193,13 +193,13 @@ export default async function BudgetHealthyGuide() {
             Smart ordering strategies
           </h2>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            How you order matters as much as where you eat. The first rule: skip the drinks. A $3 to $5 beverage adds 25-40% to a $12 meal. Water is free at every NYC restaurant, and it&apos;s the healthiest option anyway. If you want something more interesting, ask for hot water with lemon — most restaurants provide this at no charge.
+            How you order matters as much as where you eat. The first rule: skip the drinks. A $3 to $5 beverage adds 25-40% to a $12 meal. Water is free at every NYC restaurant, and it&apos;s the healthiest option anyway. If you want something more interesting, ask for hot water with lemon: most restaurants provide this at no charge.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Appetizers and sides can be meals in themselves. Two vegetable-based appetizers at a Middle Eastern restaurant — say, a hummus plate and a fattoush salad — often cost less than a single entree and provide a more varied, vegetable-heavy meal. At Thai restaurants, a soup and a small rice dish can substitute for a pricier entree. At Indian spots, ordering dal and a vegetable side with rice gives you a complete meal for less than any single meat-based entree.
+            Appetizers and sides can be meals in themselves. Two vegetable-based appetizers at a Middle Eastern restaurant (say, a hummus plate and a fattoush salad), often cost less than a single entree and provide a more varied, vegetable-heavy meal. At Thai restaurants, a soup and a small rice dish can substitute for a pricier entree. At Indian spots, ordering dal and a vegetable side with rice gives you a complete meal for less than any single meat-based entree.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Counter-service restaurants are systematically cheaper than full-service restaurants for the same quality of food. You&apos;re not paying for a server, the tip expectation is lower (or zero), and the restaurant&apos;s lower labor costs translate into lower prices. Many of NYC&apos;s best healthy restaurants operate as counter-service — you order at a register, take a number, and the food comes to your table or is handed over the counter. Seek these out.
+            Counter-service restaurants are systematically cheaper than full-service restaurants for the same quality of food. You&apos;re not paying for a server, the tip expectation is lower (or zero), and the restaurant&apos;s lower labor costs translate into lower prices. Many of NYC&apos;s best healthy restaurants operate as counter-service: you order at a register, take a number, and the food comes to your table or is handed over the counter. Seek these out.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Finally, don&apos;t overlook the power of customization. Most NYC restaurants are happy to modify dishes. Ask for extra vegetables instead of rice, swap fried items for grilled, or request sauce on the side. These small changes cost nothing but can significantly improve the nutritional profile of a budget meal.
@@ -215,7 +215,7 @@ export default async function BudgetHealthyGuide() {
             <Link href="/guides/hidden-gem-restaurants-nyc" className="font-semibold text-jade hover:text-forest">
               hidden gem restaurants
             </Link>{" "}
-            across NYC — places with high ratings but relatively few reviews. These restaurants are a budget diner&apos;s best friend, and the data explains why. Hidden gems average 4.6 out of 5 stars compared to 4.2 for the overall directory. They&apos;re concentrated in outer-borough neighborhoods where rent is lower and prices follow suit.
+            across NYC: places with high ratings but relatively few reviews. These restaurants are a budget diner&apos;s best friend, and the data explains why. Hidden gems average 4.6 out of 5 stars compared to 4.2 for the overall directory. They&apos;re concentrated in outer-borough neighborhoods where rent is lower and prices follow suit.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Why are hidden gems more affordable? Lower visibility means lower foot traffic, which means lower rent pressure and less ability to raise prices. These restaurants rely on a smaller but loyal customer base and often compensate with generous portions and competitive pricing. Many are family-run operations where the owner is also the chef, keeping overhead low and quality high.
@@ -237,13 +237,13 @@ export default async function BudgetHealthyGuide() {
             Eating on a budget while following a specific diet requires additional strategy, but it&apos;s entirely doable in NYC. For{" "}
             <Link href="/guides/vegan-nyc-borough-guide" className="font-semibold text-jade hover:text-forest">
               vegan diners
-            </Link>, the best budget options include Indian restaurants (chana masala, dal, and vegetable curries are among the cheapest items on any menu), falafel shops, and Thai restaurants where tofu-based dishes are typically the least expensive protein option. Avoid &quot;trendy vegan&quot; restaurants that charge premium prices for plant-based food — seek out cuisines that are naturally vegan-friendly instead.
+            </Link>, the best budget options include Indian restaurants (chana masala, dal, and vegetable curries are among the cheapest items on any menu), falafel shops, and Thai restaurants where tofu-based dishes are typically the least expensive protein option. Avoid &quot;trendy vegan&quot; restaurants that charge premium prices for plant-based food: seek out cuisines that are naturally vegan-friendly instead.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Gluten-free budget eating is trickier because dedicated GF items often carry a surcharge. The workaround is choosing cuisines that are naturally GF rather than restaurants that adapt wheat-based dishes. Rice-based cuisines (Thai, Vietnamese, Indian, Mexican with corn tortillas) let you eat GF without paying a premium. A bowl of pho or a plate of chicken tikka masala with rice is naturally GF and costs the same as any other menu item.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            For keto and low-carb dieters, the budget challenge is that protein-heavy dishes tend to cost more than carb-heavy ones. The solution: seek out rotisserie chicken shops in the Bronx and Queens, where a half chicken with salad costs $8 to $10. Shawarma plates (meat only, skip the pita) are another strong option. Greek diners throughout the city serve omelets and grilled meat platters at reasonable prices. The key is building meals around affordable proteins — chicken, eggs, and legumes — rather than expensive cuts of meat.
+            For keto and low-carb dieters, the budget challenge is that protein-heavy dishes tend to cost more than carb-heavy ones. The solution: seek out rotisserie chicken shops in the Bronx and Queens, where a half chicken with salad costs $8 to $10. Shawarma plates (meat only, skip the pita) are another strong option. Greek diners throughout the city serve omelets and grilled meat platters at reasonable prices. The key is building meals around affordable proteins (chicken, eggs, and legumes), rather than expensive cuts of meat.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             If you want a lighter plate near where you are, start with{" "}
@@ -265,10 +265,10 @@ export default async function BudgetHealthyGuide() {
             Early bird dinner specials, available at some restaurants between 5:00 and 6:30 PM, offer another window of savings. These are more common at full-service restaurants in Manhattan and Brooklyn. The portions are full size, the menu is often the same, and the prices can be 20-30% lower than peak dinner pricing. Check restaurant websites or simply ask when you call ahead.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Weekend brunch, despite its trendy reputation, can be a budget trap — especially when it includes overpriced cocktails. However, some outer-borough restaurants offer excellent weekend lunch specials that serve double duty as brunch. Dim sum in Flushing on a Saturday morning, for example, offers an enormous variety of steamed and veggie-forward small plates for $3 to $5 each, making it easy to assemble a healthy, varied meal for under $15 total.
+            Weekend brunch, despite its trendy reputation, can be a budget trap: especially when it includes overpriced cocktails. However, some outer-borough restaurants offer excellent weekend lunch specials that serve double duty as brunch. Dim sum in Flushing on a Saturday morning, for example, offers an enormous variety of steamed and veggie-forward small plates for $3 to $5 each, making it easy to assemble a healthy, varied meal for under $15 total.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Late-night hours can also work in your favor — see our{" "}
+            Late-night hours can also work in your favor: see our{" "}
             <Link href="/guides/late-night-healthy-eating-nyc" className="font-semibold text-jade hover:text-forest">
               late-night healthy eating guide
             </Link>{" "}

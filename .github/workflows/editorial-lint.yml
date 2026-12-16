@@ -3,9 +3,12 @@ name: Editorial lint
 on:
   pull_request:
     paths:
-      - "src/app/guides/**"
-      - "src/config/dietary-tags.ts"
+      - "src/app/**"
+      - "src/components/**"
+      - "src/lib/**"
       - "src/content/**"
+      - "src/config/**"
+      - "public/**/*.txt"
       - "scripts/editorial-lint.mjs"
       - "scripts/__fixtures__/editorial-lint/**"
       - "editorial-lint.config.json"
@@ -28,4 +31,4 @@ jobs:
       - name: Self-test
         run: node scripts/editorial-lint.mjs --self-test
       - name: Lint changed content files
-        run: node scripts/editorial-lint.mjs --changed --base "origin/${{ github.base_ref }}"
+        run: node scripts/editorial-lint.mjs --changed --new-only --base "origin/${{ github.base_ref }}"

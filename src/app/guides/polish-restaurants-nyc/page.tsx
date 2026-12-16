@@ -253,14 +253,14 @@ export default function PolishRestaurantsNyc() {
                           row.name
                         )}
                       </th>
-                      <td className="px-3 py-3 text-gray-700">{row.neighborhood ?? "—"}</td>
+                      <td className="px-3 py-3 text-gray-700">{row.neighborhood ?? "None"}</td>
                       <td className="px-3 py-3 text-gray-700">{row.gradeLabel}</td>
-                      <td className="px-3 py-3 tabular text-gray-700">{row.score == null ? "—" : row.score}</td>
+                      <td className="px-3 py-3 tabular text-gray-700">{row.score == null ? "None" : row.score}</td>
                       <td className="px-3 py-3 text-gray-700">
                         {row.inspectionDate && row.inspectionDateLabel ? (
                           <time dateTime={row.inspectionDate}>{row.inspectionDateLabel}</time>
                         ) : (
-                          "—"
+                          "None"
                         )}
                       </td>
                     </tr>

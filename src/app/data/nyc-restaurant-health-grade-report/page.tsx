@@ -116,7 +116,7 @@ export default async function InspectionReportPage() {
         <Table
           caption="Latest letter grade by borough"
           headers={["Borough", "Letter-graded", "A", "A share", "B", "C"]}
-          rows={R.boroughs.map((row) => [row.name, fmt(row.letterGraded), fmt(row.a), row.share ?? "—", fmt(row.b), fmt(row.c)])}
+          rows={R.boroughs.map((row) => [row.name, fmt(row.letterGraded), fmt(row.a), row.share ?? "None", fmt(row.b), fmt(row.c)])}
           rowIds={R.boroughs.map((row) => BOROUGH_ANCHOR[row.name] ?? undefined)}
         />
         <p className="mt-3 text-sm">

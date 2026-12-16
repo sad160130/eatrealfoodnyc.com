@@ -93,7 +93,7 @@ export default function InspectionGlanceBlock({
             {shownLines.map((line, index) => (
               <li key={`${line.code}-${index}`}>
                 <span className="tabular">{line.code}</span> {line.critical}
-                {line.summary ? ` — ${line.summary}` : ""}
+                {line.summary ? `: ${line.summary}` : ""}
               </li>
             ))}
           </ul>
@@ -130,7 +130,7 @@ export default function InspectionGlanceBlock({
                     <td className="py-1 pr-3 tabular">
                       <time dateTime={row.dateIso}>{parsed ? formatLongDate(parsed) : row.dateIso}</time>
                     </td>
-                    <td className="py-1 pr-3 tabular">{row.score ?? "—"}</td>
+                    <td className="py-1 pr-3 tabular">{row.score ?? "None"}</td>
                     <td className="py-1 pr-3">{row.gradeLabel}</td>
                     <td className="py-1 tabular">{row.violations}</td>
                   </tr>

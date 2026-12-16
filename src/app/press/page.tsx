@@ -7,7 +7,7 @@ import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 
 export const metadata: Metadata = pageMeta({
   path: "/press",
-  title: "Press and Media — NYC Restaurant Data",
+  title: "Press and Media: NYC Restaurant Data",
   description:
     "Press resources for Eat Real Food NYC: quick facts, story angles, media contact, and background on NYC's first directory combining health inspection data with dietary filtering.",
 })
@@ -81,7 +81,7 @@ export default async function PressPage() {
             <p className="mt-4 text-base leading-relaxed text-gray-700">
               While other platforms focus on reviews and paid promotion, we built a directory grounded in
               verifiable government data. Every restaurant listing shows its actual inspection grade, numeric
-              score, and inspection date — pulled directly from the city&apos;s open data portal. This is layered
+              score, and inspection date: pulled directly from the city&apos;s open data portal. This is layered
               with AI-assisted dietary tagging that identifies restaurants serving vegan, halal, kosher,
               gluten-free, and eight other dietary categories, applied with conservative evidence thresholds.
             </p>
@@ -110,15 +110,15 @@ export default async function PressPage() {
               },
               {
                 angle: "Halal and kosher dining data gaps",
-                detail: "There is no centralized, verified database of halal or kosher-certified restaurants in New York City. Eat Real Food NYC's conservative approach to dietary tagging reveals the scope of this data gap — and raises questions about how diners with religious dietary requirements navigate a city with limited verified information. We can provide data on the geographic distribution of tagged halal and kosher restaurants across boroughs and neighborhoods.",
+                detail: "There is no centralized, verified database of halal or kosher-certified restaurants in New York City. Eat Real Food NYC's conservative approach to dietary tagging reveals the scope of this data gap: and raises questions about how diners with religious dietary requirements navigate a city with limited verified information. We can provide data on the geographic distribution of tagged halal and kosher restaurants across boroughs and neighborhoods.",
               },
               {
                 angle: "Neighborhood health disparities",
-                detail: "Our data reveals significant variation in restaurant health inspection grades across NYC neighborhoods. Some neighborhoods have Grade A rates above 90%, while others fall below 70%. This data can be examined alongside socioeconomic data to explore whether food safety correlates with income levels, population density, or other factors — a story with public health implications.",
+                detail: "Our data reveals significant variation in restaurant health inspection grades across NYC neighborhoods. Some neighborhoods have Grade A rates above 90%, while others fall below 70%. This data can be examined alongside socioeconomic data to explore whether food safety correlates with income levels, population density, or other factors: a story with public health implications.",
               },
               {
                 angle: "The hidden gems algorithm",
-                detail: "Our algorithmic approach to identifying 'hidden gem' restaurants — high ratings, low review counts, currently operational — surfaces restaurants that the major platforms' algorithms tend to bury. We can provide data on hidden gem density by neighborhood and borough, cuisine type distributions among hidden gems, and examples of highly rated restaurants with under 200 reviews that most diners would never find through conventional search.",
+                detail: "Our algorithmic approach to identifying 'hidden gem' restaurants (high ratings, low review counts, currently operational), surfaces restaurants that the major platforms' algorithms tend to bury. We can provide data on hidden gem density by neighborhood and borough, cuisine type distributions among hidden gems, and examples of highly rated restaurants with under 200 reviews that most diners would never find through conventional search.",
               },
             ].map((item) => (
               <div key={item.angle} className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">

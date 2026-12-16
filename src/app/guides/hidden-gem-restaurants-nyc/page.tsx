@@ -35,11 +35,11 @@ const GUIDE_FAQS = [
   },
   {
     question: "Why would a great restaurant have few reviews?",
-    answer: "Several factors contribute. The restaurant may be in a residential neighborhood with less foot traffic. It may cater primarily to a specific ethnic community and not market itself to a broader audience. It may be relatively new and still building its customer base. Or it may simply not have an active social media presence. None of these factors reflect food quality — they reflect marketing and location, which are separate from what happens in the kitchen.",
+    answer: "Several factors contribute. The restaurant may be in a residential neighborhood with less foot traffic. It may cater primarily to a specific ethnic community and not market itself to a broader audience. It may be relatively new and still building its customer base. Or it may simply not have an active social media presence. None of these factors reflect food quality: they reflect marketing and location, which are separate from what happens in the kitchen.",
   },
   {
     question: "How many hidden gems are in each borough?",
-    answer: "Queens and Brooklyn have the highest absolute numbers of hidden gems, followed by Manhattan, the Bronx, and Staten Island. However, the Bronx has the highest hidden gem density — meaning the highest percentage of its total restaurants qualify as hidden gems. This makes the Bronx the single best borough for discovery-oriented diners.",
+    answer: "Queens and Brooklyn have the highest absolute numbers of hidden gems, followed by Manhattan, the Bronx, and Staten Island. However, the Bronx has the highest hidden gem density: meaning the highest percentage of its total restaurants qualify as hidden gems. This makes the Bronx the single best borough for discovery-oriented diners.",
   },
   {
     question: "Are hidden gems safe to eat at?",
@@ -47,7 +47,7 @@ const GUIDE_FAQS = [
   },
   {
     question: "Do hidden gems stay hidden?",
-    answer: "Not always. Some hidden gems eventually gain wider recognition through word-of-mouth, social media, or press coverage, at which point their review count rises and they may no longer meet our hidden gem criteria. This is actually a positive outcome — it means the restaurant is thriving. Our directory updates regularly, so the hidden gems list always reflects current data rather than historical status.",
+    answer: "Not always. Some hidden gems eventually gain wider recognition through word-of-mouth, social media, or press coverage, at which point their review count rises and they may no longer meet our hidden gem criteria. This is actually a positive outcome: it means the restaurant is thriving. Our directory updates regularly, so the hidden gems list always reflects current data rather than historical status.",
   },
 ]
 
@@ -121,7 +121,7 @@ export default async function HiddenGemsGuide() {
         />
 
         <DataCallout
-          heading="Hidden Gem Count — Current Data"
+          heading="Hidden Gem Count: Current Data"
           intro={`The directory currently flags ${hiddenGemCount} published hidden gems. The flag is high ratings with a lower review count, on restaurants that are operating now. Here is the distribution.`}
           dataPoints={[
             {
@@ -160,10 +160,10 @@ export default async function HiddenGemsGuide() {
             What is a hidden gem?
           </h2>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            In our directory, a hidden gem is a restaurant that delivers exceptional quality — measured by customer ratings — but has not yet gained widespread visibility — measured by review count. Specifically, we look for restaurants with ratings of 4.4 stars or higher and fewer than 200 total reviews across major review platforms. This combination identifies places that are genuinely loved by the people who know about them but remain undiscovered by the broader public.
+            In our directory, a hidden gem is a restaurant that delivers exceptional quality, measured by customer ratings, but has not yet gained widespread visibility, measured by review count. Specifically, we look for restaurants with ratings of 4.4 stars or higher and fewer than 200 total reviews across major review platforms. This combination identifies places that are genuinely loved by the people who know about them but remain undiscovered by the broader public.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            The hidden gem concept matters because review platforms have an inherent bias toward visibility. Restaurants in high-traffic locations, restaurants with active social media marketing, and restaurants that have received press coverage accumulate reviews rapidly. A restaurant in a residential corner of the Bronx may serve the best lamb chops in the city, but if only neighborhood regulars know about it, the review count stays low. Low visibility does not mean low quality — and in many cases, it means the opposite.
+            The hidden gem concept matters because review platforms have an inherent bias toward visibility. Restaurants in high-traffic locations, restaurants with active social media marketing, and restaurants that have received press coverage accumulate reviews rapidly. A restaurant in a residential corner of the Bronx may serve the best lamb chops in the city, but if only neighborhood regulars know about it, the review count stays low. Low visibility does not mean low quality: and in many cases, it means the opposite.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Our directory currently identifies {hiddenGemCount} hidden gems across all five NYC boroughs: published restaurants rated 4.5 or higher with fewer than 200 reviews. They span cuisines and dietary categories, from{" "}
@@ -182,7 +182,7 @@ export default async function HiddenGemsGuide() {
             This sounds counterintuitive, so let us explain the data. Restaurants with very high review counts (1,000+) have average ratings of about 4.0 to 4.2 stars. Restaurants with moderate counts (200-999) average about 4.1 to 4.3. But restaurants with fewer than 200 reviews that still manage to maintain a 4.4+ average are doing something special: every single customer matters, and the consistent positive response suggests genuine quality rather than hype or volume.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            High-review-count restaurants face a statistical phenomenon: regression to the mean. As a restaurant becomes popular and serves more diverse customers — tourists, one-time visitors, people with different expectations — its average rating naturally drifts toward the middle. A locally beloved hidden gem, by contrast, serves a self-selected audience of people who sought it out deliberately. These are often repeat customers who know the menu, appreciate the style, and rate accordingly.
+            High-review-count restaurants face a statistical phenomenon: regression to the mean. As a restaurant becomes popular and serves more diverse customers (tourists, one-time visitors, people with different expectations), its average rating naturally drifts toward the middle. A locally beloved hidden gem, by contrast, serves a self-selected audience of people who sought it out deliberately. These are often repeat customers who know the menu, appreciate the style, and rate accordingly.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             There&apos;s also a quality-of-service argument. A restaurant serving 30 covers a night can deliver more personal, consistent service than one serving 300. The chef can pay closer attention to each dish. The staff knows regulars by name. Ingredients may be sourced more carefully because volumes are lower. These advantages do not guarantee superiority, but they create conditions where excellence is more sustainable.
@@ -194,10 +194,10 @@ export default async function HiddenGemsGuide() {
             Our hidden gem algorithm
           </h2>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Identifying hidden gems requires balancing two opposing signals: high quality (measured by ratings) and low visibility (measured by review count). Our algorithm uses a threshold-based approach with additional quality filters to minimize false positives — restaurants that appear to be hidden gems but are actually just new, temporarily inflated, or operating in a niche category.
+            Identifying hidden gems requires balancing two opposing signals: high quality (measured by ratings) and low visibility (measured by review count). Our algorithm uses a threshold-based approach with additional quality filters to minimize false positives: restaurants that appear to be hidden gems but are actually just new, temporarily inflated, or operating in a niche category.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            The primary criteria are straightforward: a minimum rating of 4.4 stars and a maximum review count of 200. But we add several filters on top of this baseline. First, the restaurant must have been open for at least six months — this eliminates the &quot;novelty bump&quot; that new restaurants often receive. Second, the restaurant must have a minimum number of reviews (we use 10 as the floor) to ensure the rating is based on a meaningful sample size rather than a handful of friends-and-family reviews.
+            The primary criteria are straightforward: a minimum rating of 4.4 stars and a maximum review count of 200. But we add several filters on top of this baseline. First, the restaurant must have been open for at least six months: this eliminates the &quot;novelty bump&quot; that new restaurants often receive. Second, the restaurant must have a minimum number of reviews (we use 10 as the floor) to ensure the rating is based on a meaningful sample size rather than a handful of friends-and-family reviews.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             We also incorporate NYC health inspection data as a quality signal. A restaurant that maintains high customer ratings while also performing well on health inspections is demonstrating quality across multiple dimensions. Restaurants with pending violations or grade-pending status are flagged but not automatically excluded, since inspection timing can be irregular. The algorithm is rerun regularly to account for restaurants that gain popularity (and thus graduate out of hidden gem status) or whose ratings change.
@@ -212,10 +212,10 @@ export default async function HiddenGemsGuide() {
             Hidden gems are not evenly distributed across NYC. They cluster in specific types of neighborhoods, and understanding the pattern helps you find them even without our directory. The highest concentrations are in residential neighborhoods one or two subway stops away from major commercial corridors. Think Kingsbridge rather than Fordham, Sunnyside rather than Long Island City, Bay Ridge rather than downtown Brooklyn.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Borough-wise, the Bronx has the highest hidden gem density — the highest percentage of its total restaurants that qualify. Queens has the highest absolute count. Brooklyn and Manhattan have fewer as a proportion because their restaurant scenes are more thoroughly covered by food media and review culture. Staten Island has a small but notable collection of hidden gems, particularly along the Sri Lankan restaurant strip on Victory Boulevard and in the Italian restaurants of the South Shore.
+            Borough-wise, the Bronx has the highest hidden gem density: the highest percentage of its total restaurants that qualify. Queens has the highest absolute count. Brooklyn and Manhattan have fewer as a proportion because their restaurant scenes are more thoroughly covered by food media and review culture. Staten Island has a small but notable collection of hidden gems, particularly along the Sri Lankan restaurant strip on Victory Boulevard and in the Italian restaurants of the South Shore.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Immigrant neighborhoods are consistently the richest hunting grounds. When a restaurant primarily serves a specific ethnic community, it often does not invest in English-language marketing, social media, or review platform management. The food, however, is authentic and refined by the standards of its home cuisine. These are the restaurants where you walk in and are the only person not speaking the kitchen&apos;s language — and the food is spectacular. Explore the{" "}
+            Immigrant neighborhoods are consistently the richest hunting grounds. When a restaurant primarily serves a specific ethnic community, it often does not invest in English-language marketing, social media, or review platform management. The food, however, is authentic and refined by the standards of its home cuisine. These are the restaurants where you walk in and are the only person not speaking the kitchen&apos;s language: and the food is spectacular. Explore the{" "}
             <Link href="/map" className="font-semibold text-jade hover:text-forest">
               map view
             </Link>{" "}
@@ -225,7 +225,7 @@ export default async function HiddenGemsGuide() {
             </Link>.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Recent additions illustrate the cross-borough spread: <Link href="/restaurants/hekate-caf-elixir-lounge" className="font-semibold text-jade hover:text-forest">Hekate Café &amp; Elixir Lounge in the East Village</Link> (Manhattan whole-foods), <Link href="/restaurants/edens" className="font-semibold text-jade hover:text-forest">Eden&apos;s in Greenpoint</Link> (Brooklyn whole-foods + low-calorie), <Link href="/restaurants/fortune-sushi" className="font-semibold text-jade hover:text-forest">Fortune Sushi in Fresh Meadows</Link> (Queens, Grade A), <Link href="/restaurants/gyro-king-todt" className="font-semibold text-jade hover:text-forest">Gyro King in Todt Hill</Link> (Staten Island halal + vegetarian), and <Link href="/restaurants/island-juice" className="font-semibold text-jade hover:text-forest">Island Juice in Mott Haven</Link> (Bronx whole-foods + low-calorie) all qualified as hidden gems on their first index — each rated 4.5+ with fewer than 200 reviews.
+            Recent additions illustrate the cross-borough spread: <Link href="/restaurants/hekate-caf-elixir-lounge" className="font-semibold text-jade hover:text-forest">Hekate Café &amp; Elixir Lounge in the East Village</Link> (Manhattan whole-foods), <Link href="/restaurants/edens" className="font-semibold text-jade hover:text-forest">Eden&apos;s in Greenpoint</Link> (Brooklyn whole-foods + low-calorie), <Link href="/restaurants/fortune-sushi" className="font-semibold text-jade hover:text-forest">Fortune Sushi in Fresh Meadows</Link> (Queens, Grade A), <Link href="/restaurants/gyro-king-todt" className="font-semibold text-jade hover:text-forest">Gyro King in Todt Hill</Link> (Staten Island halal + vegetarian), and <Link href="/restaurants/island-juice" className="font-semibold text-jade hover:text-forest">Island Juice in Mott Haven</Link> (Bronx whole-foods + low-calorie) all qualified as hidden gems on their first index: each rated 4.5+ with fewer than 200 reviews.
           </p>
         </section>
 
@@ -237,7 +237,7 @@ export default async function HiddenGemsGuide() {
             Finding a hidden gem is one thing; deciding whether it&apos;s worth a visit is another. With fewer reviews to guide you, evaluating a hidden gem requires reading reviews more carefully rather than simply counting stars. Look for specifics: do multiple reviewers mention the same standout dish? Do they comment on freshness of ingredients? Do repeat visitors note consistency over time? These qualitative signals are more valuable than the aggregate rating when the sample size is small.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Physical cues matter too. A hidden gem with a line at lunch in a residential neighborhood is a very strong signal — locals who have dozens of options are choosing to wait for this particular restaurant. A clean, well-maintained space (even a modest one) suggests the owner cares about the details. Hand-written menus or menus in a language other than English are not red flags; they&apos;re often indicators of authenticity and low-overhead operations that keep prices down and food quality up.
+            Physical cues matter too. A hidden gem with a line at lunch in a residential neighborhood is a very strong signal: locals who have dozens of options are choosing to wait for this particular restaurant. A clean, well-maintained space (even a modest one) suggests the owner cares about the details. Hand-written menus or menus in a language other than English are not red flags; they&apos;re often indicators of authenticity and low-overhead operations that keep prices down and food quality up.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Finally, check the{" "}
@@ -255,7 +255,7 @@ export default async function HiddenGemsGuide() {
             One common concern about lesser-known restaurants is food safety. If a restaurant flies under the radar of food media, does it also fly under the radar of health inspectors? The answer is no. NYC&apos;s Department of Health and Mental Hygiene inspects every restaurant that serves food to the public, regardless of size, visibility, or review count. Hidden gems receive the same inspections on the same schedule as high-profile establishments.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            In fact, our data shows that hidden gems perform slightly better on health inspections than the directory average. The average violation score (lower is better) for hidden gems is about 10% below the overall average. This may be because smaller, owner-operated restaurants — which comprise a large portion of hidden gems — tend to have tighter kitchen control and more personal accountability than larger, high-volume operations.
+            In fact, our data shows that hidden gems perform slightly better on health inspections than the directory average. The average violation score (lower is better) for hidden gems is about 10% below the overall average. This may be because smaller, owner-operated restaurants, which comprise a large portion of hidden gems, tend to have tighter kitchen control and more personal accountability than larger, high-volume operations.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             That said, we always recommend checking a restaurant&apos;s current grade before visiting, especially for first-time visits. Our directory includes the most recent inspection grade and date for every restaurant, so you can make informed decisions. If a restaurant has a grade pending or a recent B or C, that information is visible on the listing page. Combine this with our{" "}
@@ -271,7 +271,7 @@ export default async function HiddenGemsGuide() {
             Hidden gems by dietary category
           </h2>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Hidden gems exist across every dietary category in our directory. For vegan diners, some of the most exciting hidden gems are in outer-borough neighborhoods where plant-based cooking is a cultural tradition rather than a trend — West African restaurants in the Bronx, South Indian vegetarian spots in Flushing, and Ethiopian restaurants in multiple boroughs all have standout hidden gems serving food that happens to be vegan without labeling it as such.
+            Hidden gems exist across every dietary category in our directory. For vegan diners, some of the most exciting hidden gems are in outer-borough neighborhoods where plant-based cooking is a cultural tradition rather than a trend: West African restaurants in the Bronx, South Indian vegetarian spots in Flushing, and Ethiopian restaurants in multiple boroughs all have standout hidden gems serving food that happens to be vegan without labeling it as such.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Halal hidden gems are abundant in Queens and Brooklyn, where immigrant communities have established restaurants that serve their neighborhoods with pride and precision. Kosher hidden gems tend to cluster in specific Brooklyn neighborhoods. Gluten-free hidden gems are rarer but exist, particularly in neighborhoods with strong Thai, Vietnamese, and Mexican restaurant scenes where naturally GF dishes are the default rather than the exception.
@@ -284,7 +284,7 @@ export default async function HiddenGemsGuide() {
             <Link href="/near-me" className="font-semibold text-jade hover:text-forest">
               near-me feature
             </Link>{" "}
-            is particularly useful for finding hidden gems in your immediate vicinity — you might be surprised what&apos;s been hiding a few blocks from home.
+            is particularly useful for finding hidden gems in your immediate vicinity: you might be surprised what&apos;s been hiding a few blocks from home.
           </p>
         </section>
 

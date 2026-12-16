@@ -8,7 +8,7 @@ import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 
 export const metadata: Metadata = pageMeta({
   path: "/about",
-  title: "About — NYC Healthy Restaurant Directory",
+  title: "About: NYC Healthy Restaurant Directory",
   description:
     "A curated NYC healthy restaurant directory built on real Health Department inspection data. Our mission, methodology, and team.",
 })
@@ -93,13 +93,13 @@ export default async function AboutPage() {
             The problem with finding healthy food in NYC
           </h2>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            New York City has more restaurants per square mile than almost any city on earth. It also has one of the most rigorous restaurant health inspection systems in the country — the NYC Department of Health inspects every restaurant at least once per year and assigns a public letter grade. But that critical health data is buried in a government database most diners never see.
+            New York City has more restaurants per square mile than almost any city on earth. It also has one of the most rigorous restaurant health inspection systems in the country: the NYC Department of Health inspects every restaurant at least once per year and assigns a public letter grade. But that critical health data is buried in a government database most diners never see.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            At the same time, the platforms people actually use to find restaurants — Yelp, Google Maps, TripAdvisor — are built around reviews and paid promotion. The health-conscious diner who needs to know whether a restaurant is genuinely halal-certified, operates a gluten-free kitchen, or has maintained a Grade A health inspection for the past two years has no good tool designed for them.
+            At the same time, the platforms people actually use to find restaurants (Yelp, Google Maps, TripAdvisor), are built around reviews and paid promotion. The health-conscious diner who needs to know whether a restaurant is genuinely halal-certified, operates a gluten-free kitchen, or has maintained a Grade A health inspection for the past two years has no good tool designed for them.
           </p>
           <p className="text-lg leading-relaxed text-gray-700">
-            Eat Real Food NYC is that tool. We built it by pulling the NYC Health Department inspection database directly, enriching it with verified dietary information, and layering in a neighborhood-level curation system that surfaces the best healthy restaurants in every corner of the city — not the most promoted ones. The source file is the{" "}
+            Eat Real Food NYC is that tool. We built it by pulling the NYC Health Department inspection database directly, enriching it with verified dietary information, and layering in a neighborhood-level curation system that surfaces the best healthy restaurants in every corner of the city: not the most promoted ones. The source file is the{" "}
             <Link href="https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j" className="font-semibold text-jade hover:text-forest">
               DOHMH New York City Restaurant Inspection Results
             </Link>
@@ -115,9 +115,9 @@ export default async function AboutPage() {
           </h2>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
             {[
-              { icon: "🏥", title: "Health Department data, not opinions", body: "Every restaurant in our directory shows the actual NYC DOHMH inspection grade, score, and date — pulled directly from the city's open data portal. Not a summary. Not a badge. The real grade the inspector assigned." },
-              { icon: "🏷️", title: "Verified dietary tags, not guesswork", body: "Our 12 dietary tags — from vegan and halal to gluten-free and kosher — are applied conservatively. We only tag a restaurant when it genuinely specializes in or is certified for that dietary need." },
-              { icon: "💎", title: "Hidden gems, not paid rankings", body: "We identify hidden gem restaurants algorithmically — high ratings, lower review counts, currently operating. No restaurant pays to appear in our directory, and no restaurant can pay for hidden-gem status or a higher place in our default rankings. Some eligible restaurants may choose a clearly labeled Partner placement. Those placements are disclosed, optional, and kept separate from organic results. They never change a health grade, a Health Score, or a dietary tag." },
+              { icon: "🏥", title: "Health Department data, not opinions", body: "Every restaurant in our directory shows the actual NYC DOHMH inspection grade, score, and date: pulled directly from the city's open data portal. Not a summary. Not a badge. The real grade the inspector assigned." },
+              { icon: "🏷️", title: "Verified dietary tags, not guesswork", body: "Our 12 dietary tags, from vegan and halal to gluten-free and kosher, are applied conservatively. We only tag a restaurant when it genuinely specializes in or is certified for that dietary need." },
+              { icon: "💎", title: "Hidden gems, not paid rankings", body: "We identify hidden gem restaurants algorithmically: high ratings, lower review counts, currently operating. No restaurant pays to appear in our directory, and no restaurant can pay for hidden-gem status or a higher place in our default rankings. Some eligible restaurants may choose a clearly labeled Partner placement. Those placements are disclosed, optional, and kept separate from organic results. They never change a health grade, a Health Score, or a dietary tag." },
               { icon: "📊", title: "Neighborhood-level health data", body: "Eat Real Food NYC is an NYC healthy restaurant directory that pairs official DOHMH inspection grades with neighborhood comparisons of grade rates, dietary tags, and ratings." },
             ].map((item) => (
               <div key={item.title} className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
@@ -137,7 +137,7 @@ export default async function AboutPage() {
           </h2>
           <div className="space-y-4">
             {[
-              { promise: "Rankings and grades are never for sale", detail: "Our default rankings are determined by data — health scores, ratings, and dietary relevance. Health grades come from official NYC Department of Health records. Partner and sponsor placements, when we offer them, are clearly labeled and do not affect grades or organic rankings." },
+              { promise: "Rankings and grades are never for sale", detail: "Our default rankings are determined by data: health scores, ratings, and dietary relevance. Health grades come from official NYC Department of Health records. Partner and sponsor placements, when we offer them, are clearly labeled and do not affect grades or organic rankings." },
               { promise: "No fake reviews or fabricated content", detail: "The only reviews on our site come from real diners who submit through our experience form and are manually reviewed before publishing." },
               { promise: "Data sourced from official government records", detail: "Our health inspection data is sourced directly from the NYC DOHMH Open Data portal. We only show verified official records." },
               { promise: "Regular data updates", detail: "We refresh our health inspection data regularly to reflect the latest NYC DOHMH records." },

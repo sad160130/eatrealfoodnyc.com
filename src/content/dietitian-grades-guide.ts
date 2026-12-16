@@ -28,14 +28,14 @@ export const NYNG_CONTACT = "https://www.nynutritiongroup.com/contact"
 export const DIETITIAN_GUIDE_FAQS = [
   {
     question: "What does the letter in the window actually mean?",
-    answer: `New York City restaurant grades come from the Department of Health and Mental Hygiene. Inspectors add points for sanitary violations. A lower score is better: 0 to 13 points is a Grade A. 14 to 27 points is a Grade B. 28 or more points is a Grade C. One caveat matters in practice: an initial inspection that scores 14 or more is not graded right away. The restaurant posts a grade-pending card until a re-inspection, when a B or C — or an A, if the kitchen has cleaned up — goes in the window. A busy place can look ungraded even after inspectors have already visited. A grade is a record of food safety on the day of the inspection. It is not a nutrition rating, a taste score, or a verdict on how "healthy" the menu is. "${LISA_QUOTE_GRADE}" — ${LISA_ATTR_FULL}`,
+    answer: `New York City restaurant grades come from the Department of Health and Mental Hygiene. Inspectors add points for sanitary violations. A lower score is better: 0 to 13 points is a Grade A. 14 to 27 points is a Grade B. 28 or more points is a Grade C. One caveat matters in practice: an initial inspection that scores 14 or more is not graded right away. The restaurant posts a grade-pending card until a re-inspection, when a B or C (or an A, if the kitchen has cleaned up), goes in the window. A busy place can look ungraded even after inspectors have already visited. A grade is a record of food safety on the day of the inspection. It is not a nutrition rating, a taste score, or a verdict on how "healthy" the menu is. "${LISA_QUOTE_GRADE}" (${LISA_ATTR_FULL})`,
   },
   {
-    question: "What can menu tags tell you — and what can they not?",
-    answer: `Dietary tags on a menu, and the tags on Eat Real Food NYC, are a different tool. They can help you find a vegan kitchen, a dedicated gluten-free restaurant, or a counter where you can build a bowl with a choice of proteins. They do not replace reading the actual dish, and they are not a substitute for the city's grade. "${LISA_QUOTE_TAGS}" — ${LISA_ATTR_SHORT}`,
+    question: "What can menu tags tell you, and what can they not?",
+    answer: `Dietary tags on a menu, and the tags on Eat Real Food NYC, are a different tool. They can help you find a vegan kitchen, a dedicated gluten-free restaurant, or a counter where you can build a bowl with a choice of proteins. They do not replace reading the actual dish, and they are not a substitute for the city's grade. "${LISA_QUOTE_TAGS}" (${LISA_ATTR_SHORT})`,
   },
   {
     question: "What is one rule for ordering well near the office?",
-    answer: `"${LISA_QUOTE_ORDER}" — ${LISA_ATTR_SHORT}`,
+    answer: `"${LISA_QUOTE_ORDER}" (${LISA_ATTR_SHORT})`,
   },
 ] as const

@@ -182,7 +182,7 @@ export default function TeamPage() {
                     and promotes.
                   </p>
                   <p>
-                    At Eat Real Food NYC, Rohan leads all marketing strategy —
+                    At Eat Real Food NYC, Rohan leads all marketing strategy:
                     from how the brand speaks to health-conscious New Yorkers, to
                     the content and community channels that drive awareness across
                     the city&apos;s five boroughs. His work ensures that the directory
@@ -192,7 +192,7 @@ export default function TeamPage() {
                   </p>
                   <p>
                     Rohan believes that great healthy food should be easy to find
-                    for everyone in New York City — not just those who know where
+                    for everyone in New York City: not just those who know where
                     to look.
                   </p>
                 </div>
@@ -266,8 +266,8 @@ export default function TeamPage() {
           </h2>
           <p className="mx-auto mt-3 max-w-lg text-base text-white/60">
             Eat Real Food NYC is a living project. If you have local knowledge about a restaurant
-            in our directory — a dietary tag we missed, a grade that has changed, a restaurant that
-            has closed — your input directly improves the resource for everyone.
+            in our directory: a dietary tag we missed, a grade that has changed, a restaurant that
+            has closed: your input directly improves the resource for everyone.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-4 sm:flex-row">
             <Link

@@ -261,7 +261,7 @@ function HostKitchenRecord({
             <ul className="list-disc space-y-2 pl-5">
               {note.violations.map((row) => (
                 <li key={row.code}>
-                  <span className="tabular">{row.code}</span> {row.critical} — {row.summary}
+                  <span className="tabular">{row.code}</span> {row.critical}: {row.summary}
                 </li>
               ))}
             </ul>

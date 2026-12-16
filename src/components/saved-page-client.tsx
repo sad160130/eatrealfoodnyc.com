@@ -85,7 +85,7 @@ export default function SavedPageClient({ sharedRestaurants }: SavedPageClientPr
             Your saved list is empty
           </h1>
           <p className="mx-auto mt-4 max-w-md text-lg" style={{ color: "var(--color-muted)" }}>
-            Tap the heart icon on any restaurant to save it here. No account needed — your list is
+            Tap the heart icon on any restaurant to save it here. No account needed: your list is
             stored on this device.
           </p>
           <Link
@@ -242,7 +242,7 @@ export default function SavedPageClient({ sharedRestaurants }: SavedPageClientPr
                   {restaurant.photo ? (
                     <Image
                       src={restaurant.photo}
-                      alt={`${restaurant.name} — ${restaurant.neighborhood ?? restaurant.borough ?? "NYC"}`}
+                      alt={`${restaurant.name}: ${restaurant.neighborhood ?? restaurant.borough ?? "NYC"}`}
                       fill
                       className="object-cover"
                       unoptimized

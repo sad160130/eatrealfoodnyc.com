@@ -1116,6 +1116,11 @@ function dashFinding(text) {
   return null
 }
 
+function isDashDetector(src, text) {
+  const before = src.slice(Math.max(0, text.rawStart - 48), text.rawStart)
+  return /(?:===|!==|==|!=)\s*$/.test(before) || /\.(?:includes|replace|replaceAll|match|split|search|startsWith|endsWith)\(\s*$/.test(before)
+}
+
 function dashSuggestion(text) {
   const pair = /(\S)\s*\u2014\s*([^\u2014.!?]{1,120}?)\s*\u2014\s*(\S)/.exec(text)
   if (pair) return "Paired dashes around an aside: use commas or parentheses."
@@ -1177,8 +1182,17 @@ function lintDoc(doc, cfg, ctx) {
   const blocks = blockTexts(doc)
   const pageCfg = cfg.pages?.[rel] || {}
 
-  // EL001
-  for (const t of doc.proseTexts) {
+  // EL001. Review text and dash detectors stay verbatim. A bare em dash in a
+  // template string is still a finding, so an empty table cell cannot sneak back in.
+  const reviewCalls = new Set(["stripReviewMarkup", ...(cfg.emDashIgnoreCalls || [])])
+  const reviewKeys = new Set(["ownerResponse", "owner_response", "reviewText", ...(cfg.emDashIgnoreKeys || [])])
+  for (const t of doc.b.texts) {
+    if (t.call && (cfg.nonProseCalls.includes(t.call) || reviewCalls.has(t.call))) continue
+    if (t.key && (cfg.nonProseKeys.includes(t.key) || reviewKeys.has(t.key))) continue
+    if (t.attr && !isProseAttr(t.attr, doc.kind, cfg)) continue
+    const anc = t.ancestors.map((a) => (doc.els[a] && doc.els[a].tag ? doc.els[a].tag.toLowerCase() : ""))
+    if (anc.some((tag) => tag === "script" || tag === "style" || tag === "code" || tag === "pre" || tag === "svg")) continue
+    if (isDashDetector(doc.src, t)) continue
     const kindOfDash = dashFinding(t.text)
     if (kindOfDash) {
       const snippet = t.text.replace(/\s+/g, " ").trim().slice(0, 90)
@@ -1767,7 +1781,27 @@ function lintFiles(root, cfg, files, opts) {
     const doc = analyze(rel, src, cfg, ctx)
     doc.isPage = matchesAny(rel, cfg.pageGlobs)
     doc.url = fileUrl(rel, cfg)
-    findings.push(...lintDoc(doc, cfg, ctx))
+    let fileFindings = lintDoc(doc, cfg, ctx)
+    const dashOnly = (cfg.dashGlobs || []).length && matchesAny(rel, cfg.dashGlobs) && !matchesAny(rel, cfg.contentGlobs)
+    if (dashOnly) fileFindings = fileFindings.filter((f) => f.rule === "EL001")
+    findings.push(...fileFindings)
+  }
+  if (opts.newOnly && ctx.git) {
+    const prior = new Set()
+    for (const rel of files) {
+      const baseSrc = gitShow(ctx, ctx.gitBase, rel)
+      if (baseSrc == null) continue
+      const baseDoc = analyze(rel, baseSrc, cfg, ctx)
+      baseDoc.isPage = matchesAny(rel, cfg.pageGlobs)
+      baseDoc.url = fileUrl(rel, cfg)
+      for (const f of lintDoc(baseDoc, cfg, ctx)) {
+        if (f.rule === "EL001") continue
+        prior.add(`${f.file}\0${f.rule}\0${f.message}`)
+      }
+    }
+    const kept = findings.filter((f) => f.rule === "EL001" || !prior.has(`${f.file}\0${f.rule}\0${f.message}`))
+    findings.length = 0
+    findings.push(...kept)
   }
   // content plan: one URL per query, checked once per run
   if (ctx.plan && cfg.contentPlan && typeof cfg.contentPlan === "string") {
@@ -1855,13 +1889,14 @@ function expandArgs(root, cfg, args) {
 }
 
 async function main(argv) {
-  const opts = { json: false, fix: false, changed: false, net: false, url: null, selfTest: false, config: null, root: process.cwd() }
+  const opts = { json: false, fix: false, changed: false, net: false, newOnly: false, url: null, selfTest: false, config: null, root: process.cwd() }
   const positional = []
   for (let k = 0; k < argv.length; k++) {
     const a = argv[k]
     if (a === "--json") opts.json = true
     else if (a === "--fix") opts.fix = true
     else if (a === "--changed") opts.changed = true
+    else if (a === "--new-only") opts.newOnly = true
     else if (a === "--net") opts.net = true
     else if (a === "--self-test") opts.selfTest = true
     else if (a === "--url") opts.url = argv[++k]
@@ -1893,9 +1928,10 @@ async function main(argv) {
     }
   } else {
     let files
-    if (opts.changed) files = changedFiles(root, cfg).filter((f) => matchesAny(f, cfg.contentGlobs))
+    const wanted = (rel) => matchesAny(rel, cfg.contentGlobs) || matchesAny(rel, cfg.dashGlobs || [])
+    if (opts.changed) files = changedFiles(root, cfg).filter(wanted)
     else if (positional.length) files = expandArgs(root, cfg, positional)
-    else files = walk(root, root).filter((f) => matchesAny(f, cfg.contentGlobs))
+    else files = walk(root, root).filter(wanted)
     if (!files.length) {
       if (!opts.json) console.log(opts.changed ? "No changed content files." : "No content files matched.")
       else console.log("[]")

@@ -291,11 +291,11 @@ export function buildTitle(
   maxLength: number = 60
 ): string {
   const { name, location, suffix } = parts
-  const full = [name, location, suffix].filter(Boolean).join(" — ")
+  const full = [name, location, suffix].filter(Boolean).join(": ")
   if (full.length <= maxLength) return full
-  const withoutSuffix = [name, location].filter(Boolean).join(" — ")
+  const withoutSuffix = [name, location].filter(Boolean).join(": ")
   if (withoutSuffix.length <= maxLength) return withoutSuffix
-  const locationPart = location ? ` — ${location}` : ""
+  const locationPart = location ? `: ${location}` : ""
   const maxName = maxLength - locationPart.length - 3
   return `${name.slice(0, maxName)}...${locationPart}`
 }

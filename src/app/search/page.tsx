@@ -4,7 +4,7 @@ import { pageMeta } from "@/lib/page-meta"
 
 export const metadata = pageMeta({
   path: "/search",
-  title: "Search Healthy Restaurants — NYC",
+  title: "Search Healthy Restaurants: NYC",
   description: "Search and filter healthy restaurants across New York City.",
   index: false,
 })

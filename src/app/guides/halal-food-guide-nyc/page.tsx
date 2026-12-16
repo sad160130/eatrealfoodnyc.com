@@ -45,11 +45,11 @@ const GUIDE_FAQS = [
   },
   {
     question: "Can halal food also be healthy?",
-    answer: "Absolutely. Halal food encompasses every cuisine and cooking style — it simply refers to how the food is sourced and prepared according to Islamic law. Many halal restaurants in NYC specialize in Mediterranean, Middle Eastern, and South Asian cuisines that emphasize grilled proteins, fresh vegetables, whole grains, and legumes. Our directory lets you filter for halal restaurants that also meet other dietary needs like low-calorie or whole-foods focused.",
+    answer: "Absolutely. Halal food encompasses every cuisine and cooking style: it simply refers to how the food is sourced and prepared according to Islamic law. Many halal restaurants in NYC specialize in Mediterranean, Middle Eastern, and South Asian cuisines that emphasize grilled proteins, fresh vegetables, whole grains, and legumes. Our directory lets you filter for halal restaurants that also meet other dietary needs like low-calorie or whole-foods focused.",
   },
   {
     question: "Is halal the same as kosher?",
-    answer: "While halal and kosher share some similarities — both prohibit pork and require specific slaughter methods — they differ in important ways. Kosher law prohibits mixing meat and dairy, requires separate kitchen equipment, and has specific rules about shellfish. Halal law prohibits alcohol but does not restrict mixing meat and dairy. Some items are acceptable under one system but not the other, so the two are not interchangeable.",
+    answer: "While halal and kosher share some similarities, both prohibit pork and require specific slaughter methods, they differ in important ways. Kosher law prohibits mixing meat and dairy, requires separate kitchen equipment, and has specific rules about shellfish. Halal law prohibits alcohol but does not restrict mixing meat and dairy. Some items are acceptable under one system but not the other, so the two are not interchangeable.",
   },
 ]
 
@@ -101,7 +101,7 @@ export default async function HalalFoodGuide() {
         />
 
         <DataCallout
-          heading="Halal Restaurants in NYC — Directory Data"
+          heading="Halal Restaurants in NYC: Directory Data"
           intro={`Eat Real Food NYC tracks ${stats.dietary.counts["halal"].toLocaleString()} halal restaurants across all five NYC boroughs. Here is the borough-by-borough distribution.`}
           dataPoints={[
             {
@@ -120,7 +120,7 @@ export default async function HalalFoodGuide() {
             {
               stat: stats.dietary.topNeighborhoodsByTag["halal"]?.[0]?.neighborhood ?? "",
               label: "Top neighborhood for halal dining",
-              source: `${stats.dietary.topNeighborhoodsByTag["halal"]?.[0]?.count ?? 0} halal restaurants — ${stats.dietary.topNeighborhoodsByTag["halal"]?.[0]?.borough ?? ""}`,
+              source: `${stats.dietary.topNeighborhoodsByTag["halal"]?.[0]?.count ?? 0} halal restaurants: ${stats.dietary.topNeighborhoodsByTag["halal"]?.[0]?.borough ?? ""}`,
             },
           ]}
           sourceNote="Data: Eat Real Food NYC directory. Halal tag applied only when restaurant is certified or explicitly identifies as halal in public materials. Tags are reviewed editorially before they are applied."
@@ -135,10 +135,10 @@ export default async function HalalFoodGuide() {
             Halal is an Arabic word meaning &quot;permissible&quot; and refers to food and drink that adheres to Islamic dietary law as defined in the Quran. For meat to be considered halal, the animal must be healthy at the time of slaughter, a prayer must be spoken, and the blood must be fully drained. Pork and its by-products are strictly prohibited, as is any food prepared with alcohol.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Beyond the slaughter method, halal principles extend to the entire supply chain. Ingredients must be free from non-halal additives — this includes certain emulsifiers, gelatin derived from pork, and flavorings that contain alcohol. For NYC diners, understanding these basics helps when evaluating whether a restaurant genuinely meets halal standards or is simply using the label for marketing purposes.
+            Beyond the slaughter method, halal principles extend to the entire supply chain. Ingredients must be free from non-halal additives: this includes certain emulsifiers, gelatin derived from pork, and flavorings that contain alcohol. For NYC diners, understanding these basics helps when evaluating whether a restaurant genuinely meets halal standards or is simply using the label for marketing purposes.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            It&apos;s worth noting that halal is not a cuisine — it&apos;s a preparation standard. Halal restaurants in NYC serve everything from Bangladeshi biryanis to Turkish kebabs to West African jollof rice. The common thread is the sourcing and handling of ingredients, not the flavors on the plate. Our directory tracks{" "}
+            It&apos;s worth noting that halal is not a cuisine: it&apos;s a preparation standard. Halal restaurants in NYC serve everything from Bangladeshi biryanis to Turkish kebabs to West African jollof rice. The common thread is the sourcing and handling of ingredients, not the flavors on the plate. Our directory tracks{" "}
             <Link href="/healthy-restaurants/halal" className="font-semibold text-jade hover:text-forest">
               over 500 halal-friendly restaurants
             </Link>{" "}
@@ -157,7 +157,7 @@ export default async function HalalFoodGuide() {
             The growth of halal dining in NYC has been remarkable. What was once a niche market serving primarily Muslim communities has become mainstream, attracting diners of all backgrounds who appreciate the quality and flavor of halal-prepared food. This growth has been driven in part by the increasing awareness that halal standards often align with broader concerns about ethical sourcing and animal welfare.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            NYC&apos;s halal restaurants collectively represent dozens of culinary traditions. You&apos;ll find Yemeni, Egyptian, Pakistani, Bangladeshi, Turkish, Moroccan, Senegalese, Indonesian, and Afghan restaurants — all operating under halal guidelines. This incredible diversity means that eating halal in NYC is not a limitation but an invitation to explore the world&apos;s cuisines. Check the{" "}
+            NYC&apos;s halal restaurants collectively represent dozens of culinary traditions. You&apos;ll find Yemeni, Egyptian, Pakistani, Bangladeshi, Turkish, Moroccan, Senegalese, Indonesian, and Afghan restaurants: all operating under halal guidelines. This incredible diversity means that eating halal in NYC is not a limitation but an invitation to explore the world&apos;s cuisines. Check the{" "}
             <Link href="/guides/nyc-health-grades-explained" className="font-semibold text-jade hover:text-forest">
               NYC health grades guide
             </Link>{" "}
@@ -170,7 +170,7 @@ export default async function HalalFoodGuide() {
           <p className="text-base italic text-gray-600">
             Here&apos;s something you learn after cataloging 500+ halal restaurants: the word &quot;halal&quot;
             on a sign tells you about the sourcing. It tells you nothing about whether the food is
-            any good, or whether the kitchen is clean. That&apos;s what health grades and reviews are for —
+            any good, or whether the kitchen is clean. That&apos;s what health grades and reviews are for:
             and why we track both.
           </p>
         </div>
@@ -259,10 +259,10 @@ export default async function HalalFoodGuide() {
             South Asian halal restaurants dominate the NYC landscape in sheer numbers. Pakistani and Bangladeshi spots serve biryanis, tandoori meats, and curries that are often remarkably affordable. For health-conscious diners: tandoori-grilled options and dal-based dishes pack protein without excessive oil.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Middle Eastern and Mediterranean halal cuisine is arguably the most health-friendly category. Grilled chicken and lamb, fresh salads, hummus, baba ghanoush, tabbouleh, and whole-grain pita are staples. Turkish halal restaurants offer excellent grilled meats and vegetable-forward mezes, while Lebanese spots excel at fresh, herb-heavy preparations. Egyptian koshari — a vegan street food of lentils, rice, and pasta — is naturally halal and extremely budget-friendly.
+            Middle Eastern and Mediterranean halal cuisine is arguably the most health-friendly category. Grilled chicken and lamb, fresh salads, hummus, baba ghanoush, tabbouleh, and whole-grain pita are staples. Turkish halal restaurants offer excellent grilled meats and vegetable-forward mezes, while Lebanese spots excel at fresh, herb-heavy preparations. Egyptian koshari (a vegan street food of lentils, rice, and pasta), is naturally halal and extremely budget-friendly.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            West African halal cuisine is one of NYC&apos;s best-kept secrets. Senegalese restaurants serve thieboudienne (fish and rice) and yassa poulet (lemony grilled chicken) that are both flavorful and nutritious. Nigerian suya — grilled, spiced meat skewers — is a high-protein snack found at several Bronx and Brooklyn halal spots. These cuisines emphasize whole ingredients, slow cooking, and bold spice blends that make healthy eating genuinely exciting.
+            West African halal cuisine is one of NYC&apos;s best-kept secrets. Senegalese restaurants serve thieboudienne (fish and rice) and yassa poulet (lemony grilled chicken) that are both flavorful and nutritious. Nigerian suya (grilled, spiced meat skewers), is a high-protein snack found at several Bronx and Brooklyn halal spots. These cuisines emphasize whole ingredients, slow cooking, and bold spice blends that make healthy eating genuinely exciting.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Afghan cuisine deserves special mention. NYC&apos;s Afghan halal restaurants, concentrated in Flushing and parts of Brooklyn, serve outstanding kabuli pulao (lamb and rice), mantu (dumplings), and bolani (stuffed flatbread). The emphasis on slow-cooked meats, fresh herbs, and yogurt-based sauces makes Afghan food a natural fit for health-conscious diners seeking halal options.
@@ -280,7 +280,7 @@ export default async function HalalFoodGuide() {
             In NYC, many restaurants are certified by local mosque-affiliated organizations or community-based certifiers. Some restaurants are owned and operated by observant Muslims who follow halal guidelines without seeking formal third-party certification. This creates a spectrum: on one end, you have restaurants with prominent certification from recognized bodies; on the other, you have establishments that self-identify as halal based on the owner&apos;s personal adherence to Islamic dietary law.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            For diners who require strict halal compliance — for example, those who need assurance about the specific slaughter method (zabiha) or who want to verify that no alcohol is used in any sauces or marinades — asking directly is always the best approach. Most NYC halal restaurant owners are happy to discuss their sourcing and preparation methods. Don&apos;t hesitate to ask where they source their meat, whether they use a certified halal supplier, and whether their kitchen handles any non-halal items.
+            For diners who require strict halal compliance: for example, those who need assurance about the specific slaughter method (zabiha) or who want to verify that no alcohol is used in any sauces or marinades: asking directly is always the best approach. Most NYC halal restaurant owners are happy to discuss their sourcing and preparation methods. Don&apos;t hesitate to ask where they source their meat, whether they use a certified halal supplier, and whether their kitchen handles any non-halal items.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             Our directory includes both certified and self-identified halal restaurants. We note this distinction where possible so that diners can make informed decisions based on their own level of observance.
@@ -300,20 +300,20 @@ export default async function HalalFoodGuide() {
             Halal vs. kosher: key differences
           </h2>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Halal and kosher dietary laws share a common Abrahamic origin and overlap in several areas — both prohibit pork, both require specific slaughter methods, and both emphasize the humane treatment of animals. However, the differences are significant enough that the two systems are not interchangeable for observant diners.
+            Halal and kosher dietary laws share a common Abrahamic origin and overlap in several areas: both prohibit pork, both require specific slaughter methods, and both emphasize the humane treatment of animals. However, the differences are significant enough that the two systems are not interchangeable for observant diners.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            The most notable difference involves dairy and meat. Kosher law strictly prohibits mixing meat and dairy products, requiring separate cookware, utensils, and even sinks for each category. Halal law has no such restriction — a halal cheeseburger is perfectly permissible. Another key difference: kosher law prohibits shellfish entirely, while halal law permits most seafood (though there is scholarly debate about certain species like crab and lobster in some Islamic traditions).
+            The most notable difference involves dairy and meat. Kosher law strictly prohibits mixing meat and dairy products, requiring separate cookware, utensils, and even sinks for each category. Halal law has no such restriction: a halal cheeseburger is perfectly permissible. Another key difference: kosher law prohibits shellfish entirely, while halal law permits most seafood (though there is scholarly debate about certain species like crab and lobster in some Islamic traditions).
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Alcohol is prohibited in halal cooking but is permissible in kosher food preparation — kosher wine is even a ceremonial staple. This matters when evaluating sauces, marinades, and desserts, where wine or liquor might be used as an ingredient. For diners navigating both systems, our{" "}
+            Alcohol is prohibited in halal cooking but is permissible in kosher food preparation: kosher wine is even a ceremonial staple. This matters when evaluating sauces, marinades, and desserts, where wine or liquor might be used as an ingredient. For diners navigating both systems, our{" "}
             <Link href="/guides/kosher-dining-nyc-guide" className="font-semibold text-jade hover:text-forest">
               kosher dining guide
             </Link>{" "}
             offers a complementary perspective on the NYC scene.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            NYC is one of the few cities in the world where halal and kosher restaurants exist in such close proximity, and some neighborhoods — particularly in Brooklyn — have both types within the same block. For diners with friends or family who follow different dietary laws, finding a restaurant that satisfies both groups requires careful planning, and our directory can help with that.
+            NYC is one of the few cities in the world where halal and kosher restaurants exist in such close proximity, and some neighborhoods, particularly in Brooklyn, have both types within the same block. For diners with friends or family who follow different dietary laws, finding a restaurant that satisfies both groups requires careful planning, and our directory can help with that.
           </p>
         </section>
 
@@ -325,10 +325,10 @@ export default async function HalalFoodGuide() {
             One of the great advantages of halal dining in NYC is the range of price points available. At the budget end, street carts and counter-service spots in Queens and the Bronx serve complete meals for $6 to $10. A generous chicken-over-rice platter, a lamb gyro, or a plate of biryani can easily feed one person for under $10 in neighborhoods like Jackson Heights or Fordham.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Mid-range halal dining — sit-down restaurants with table service — typically runs $15 to $30 per person in outer boroughs and $20 to $40 in Manhattan. This category includes the majority of NYC&apos;s halal restaurants: Turkish grills, Pakistani buffets, Egyptian full-service spots, and Afghan family restaurants. Many offer lunch specials that bring per-person costs down significantly.
+            Mid-range halal dining, sit-down restaurants with table service, typically runs $15 to $30 per person in outer boroughs and $20 to $40 in Manhattan. This category includes the majority of NYC&apos;s halal restaurants: Turkish grills, Pakistani buffets, Egyptian full-service spots, and Afghan family restaurants. Many offer lunch specials that bring per-person costs down significantly.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            At the high end, NYC has a growing number of upscale halal restaurants where you can expect to spend $50 or more per person. These include contemporary Middle Eastern restaurants in Manhattan, upscale Turkish steakhouses, and modern South Asian fine-dining concepts. While these represent a small fraction of the overall halal scene, they demonstrate how far halal dining has come in NYC — from utilitarian to aspirational.
+            At the high end, NYC has a growing number of upscale halal restaurants where you can expect to spend $50 or more per person. These include contemporary Middle Eastern restaurants in Manhattan, upscale Turkish steakhouses, and modern South Asian fine-dining concepts. While these represent a small fraction of the overall halal scene, they demonstrate how far halal dining has come in NYC: from utilitarian to aspirational.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
             For more tips on stretching your budget while eating well, see our guide on{" "}

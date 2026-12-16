@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { restaurants } = await getPublishedDirectoryCounts()
   return pageMeta({
     path: "/map",
-    title: "NYC Healthy Restaurant Map — Health Grades by Location",
+    title: "NYC Healthy Restaurant Map: Health Grades by Location",
     description: `Interactive map of ${restaurants.toLocaleString()} published NYC healthy restaurants color-coded by health inspection grade. Filter by borough, dietary need, and find hidden gems near you.`,
   })
 }

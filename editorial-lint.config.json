@@ -7,6 +7,14 @@
     "src/config/dietary-tags.ts",
     "src/content/**/*.{ts,tsx,mdx}"
   ],
+  "dashGlobs": [
+    "src/app/**/*.tsx",
+    "src/components/**/*.tsx",
+    "src/lib/**/*.ts",
+    "src/content/**/*.ts",
+    "src/config/**/*.ts",
+    "public/**/*.txt"
+  ],
   "pageGlobs": [
     "src/app/**/page.tsx",
     "src/app/**/page.mdx"
