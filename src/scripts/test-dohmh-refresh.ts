@@ -30,7 +30,7 @@ import {
 } from "../lib/dohmh-refresh-marker"
 import { buildNewsletterIssue, type NewsletterSourceRow } from "../lib/newsletter-issue"
 import { handleDohmhRefreshCron } from "../app/api/cron/refresh-dohmh/route"
-import { pinnedCamisIds } from "../config/dohmh-camis-pins"
+import { pinnedCamisForSlug, pinnedCamisIds } from "../config/dohmh-camis-pins"
 import { inspectionRefreshPaths } from "../lib/inspection-revalidate"
 
 function assert(condition: boolean, message: string) {
@@ -695,7 +695,15 @@ const dry = await runDohmhRefresh({
 })
 assert(dry.dryRun && dry.restaurantsUpdated === 0 && dry.plannedUpdates === 1 && !dryApplied, "a dry run plans the write and does not apply it")
 
-assert(pinnedCamisIds().join("|") === "40373113", "the reviewed pin list is Astro's CAMIS")
+assert(
+  pinnedCamisIds().join("|") === "40373113|41577301|50035115|50153941|50100184",
+  "the reviewed pin list is the verified CAMIS ids"
+)
+assert(pinnedCamisForSlug("astro") === "40373113", "astro stays pinned to 40373113")
+assert(pinnedCamisForSlug("coppelia") === "41577301", "coppelia is pinned to 41577301")
+assert(pinnedCamisForSlug("cross-bay-deli-grill") === "50035115", "cross bay deli is pinned to 50035115")
+assert(pinnedCamisForSlug("broad-nosh-bagels-deli-catering-42nd-street") === "50153941", "broad nosh 42nd street is pinned to 50153941")
+assert(pinnedCamisForSlug("crab-house-nyc") === "50100184", "crab house nyc is pinned to 50100184")
 const pinWhere = dohmhPinnedCamisWhere(["40373113"])
 assert(pinWhere === "camis in('40373113')", "a pinned CAMIS filter lists that id")
 assert(!pinWhere.includes("inspection_date"), "the pinned CAMIS filter has no inspection date floor")
@@ -720,7 +728,10 @@ const pinFetched = await fetchDohmhInspections({
     ]), { status: 200 })
   },
 })
-assert(pinFetchWhere === "camis in('40373113')" && !pinFetchWhere.includes("inspection_date"), "the pin pull requests camis in (...) and no date window")
+assert(
+  pinFetchWhere === "camis in('40373113','41577301','50035115','50153941','50100184')" && !pinFetchWhere.includes("inspection_date"),
+  "the pin pull requests camis in (...) and no date window"
+)
 assert(pinFetched.length === 1 && pinFetched[0].camis === "40373113" && pinFetched[0].score === 12 && pinFetched[0].grade === "A", "the pin pull keeps the grade and score from the city row")
 assert(pinFetched[0].inspectionDate === "2026-01-27T00:00:00.000", "the pin pull keeps the inspection date from the city row")
 
