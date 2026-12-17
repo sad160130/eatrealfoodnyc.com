@@ -12,7 +12,7 @@ export const HOME_NEWSLETTER_HEADLINE = "This week's Grade A list"
 export const HOME_NEWSLETTER_BUTTON = "Get the weekly Grade A list"
 
 export const HOME_NEWSLETTER_TRUST =
-  "Free. One email a week, after you confirm. Unsubscribe anytime."
+  "Free. One email a week. Unsubscribe anytime."
 
 const WEEKLY_FROM_COUNT =
   "Thursday's email lists those with an inspection date in the last seven days, and the neighborhood with the most."

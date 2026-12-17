@@ -257,13 +257,16 @@ export async function unsubscribeNewsletterSubscriber(email: string): Promise<"r
 export async function insertNewsletterSubscriber(input: {
   email: string
   sourcePath: string
+  /** New signups are confirmed. A non-US/CA hold passes false. */
+  confirmed?: boolean
 }): Promise<"created" | "duplicate" | "failed"> {
+  const confirmed = input.confirmed !== false
   try {
     await prisma.newsletterSubscriber.create({
       data: {
         email: input.email,
         source_path: input.sourcePath,
-        confirmed: false,
+        confirmed,
       },
       select: { id: true },
     })
@@ -282,7 +285,7 @@ export async function insertNewsletterSubscriber(input: {
     try {
       await prisma.$executeRaw`
         INSERT INTO "newsletter_subscribers" ("email", "source_path", "confirmed")
-        VALUES (${input.email}, ${input.sourcePath}, false)
+        VALUES (${input.email}, ${input.sourcePath}, ${confirmed})
       `
       return "created"
     } catch (rawError) {

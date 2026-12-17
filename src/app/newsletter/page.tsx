@@ -10,7 +10,7 @@ export const metadata = pageMeta({
   path: "/newsletter",
   title: TITLE,
   description:
-    "A weekly email of NYC restaurants newly showing a NYC DOHMH Grade A, plus that week's neighborhood. Confirm by email.",
+    "A weekly email of NYC restaurants newly showing a NYC DOHMH Grade A, plus that week's neighborhood.",
 })
 
 export default function NewsletterPage() {
@@ -38,7 +38,7 @@ export default function NewsletterPage() {
             . The email edition started in November 2026.
           </p>
           <p>
-            Enter your email and tick the consent box. We store the address and the page you signed up from, then send a confirmation link from {GENERAL_CONTACT_EMAIL}. The link expires after 7 days. The weekly email starts after you confirm. Every email has an unsubscribe link, and you can leave the list anytime.
+            Enter your email and tick the consent box. We store the address and the page you signed up from, then send the weekly email from {GENERAL_CONTACT_EMAIL}. Every email has an unsubscribe link, and you can leave the list anytime.
           </p>
           <p>
             If an edition includes a sponsor, that block is labeled Sponsored. Grades, rankings, and which restaurants are listed stay independent of any sponsor.

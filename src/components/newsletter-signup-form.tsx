@@ -6,6 +6,7 @@ import Link from "next/link"
 import { track } from "@vercel/analytics"
 import { subscribeNewsletter } from "@/app/actions/newsletter"
 import NewsletterTurnstile from "@/components/newsletter-turnstile"
+import { NEWSLETTER_SIGNUP_SUCCESS } from "@/lib/newsletter-signup"
 import { NEWSLETTER_HONEYPOT_FIELD, normalizeNewsletterSource } from "@/lib/newsletter-trap"
 import type { WeeklyPicksPlacement } from "@/lib/weekly-grade-a-picks"
 
@@ -87,7 +88,7 @@ export default function NewsletterSignupForm({
       <p className="mt-2 text-sm leading-relaxed" style={{ color: muted }}>
         {subhead ?? (
           <>
-            New Grade A listings and the neighborhood with the most of them. One email a week, after you confirm. Unsubscribe anytime.{" "}
+            New Grade A listings and the neighborhood with the most of them. One email a week. Unsubscribe anytime.{" "}
             <Link href="/newsletter" className="underline underline-offset-4" style={{ color: dark ? "var(--color-sage)" : "var(--color-jade)" }}>
               What you get
             </Link>
@@ -101,9 +102,7 @@ export default function NewsletterSignupForm({
       ) : null}
       {status === "confirm" || status === "already" ? (
         <p role="status" className="mt-4 text-sm font-medium" style={{ color: dark ? "var(--color-sage)" : "var(--color-jade)" }}>
-          {status === "already"
-            ? "That email is already confirmed for Grade A Eats This Week."
-            : "Check your email for a confirmation link. It expires in 7 days."}
+          {NEWSLETTER_SIGNUP_SUCCESS}
         </p>
       ) : (
         <form action={onSubmit} className="mt-4" onFocus={stampIfEmpty} onPointerDown={stampIfEmpty} onKeyDown={stampIfEmpty}>

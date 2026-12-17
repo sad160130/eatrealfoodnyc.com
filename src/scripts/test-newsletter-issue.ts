@@ -208,7 +208,7 @@ assert(
 )
 assert(archivePageDescription().length <= DESCRIPTION_MAX, "archive description stays within 160 characters")
 assert(
-  "A weekly email of NYC restaurants newly showing a NYC DOHMH Grade A, plus that week's neighborhood. Confirm by email.".length <= DESCRIPTION_MAX,
+  "A weekly email of NYC restaurants newly showing a NYC DOHMH Grade A, plus that week's neighborhood.".length <= DESCRIPTION_MAX,
   "newsletter page description stays within 160 characters"
 )
 
