@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
+import { usablePhotoUrl } from "@/lib/photo-url"
 import { useSavedRestaurants } from "@/hooks/use-saved-restaurants"
 import { parseDietaryTags, formatDietaryTag } from "@/lib/utils"
 import { presentGrade } from "@/lib/grade-display"
@@ -239,9 +240,9 @@ export default function SavedPageClient({ sharedRestaurants }: SavedPageClientPr
               {/* Photo */}
               <Link href={`/restaurants/${restaurant.slug}`} className="flex-shrink-0">
                 <div className="relative h-36 w-40 bg-gradient-to-br from-sage/20 to-jade/10">
-                  {restaurant.photo ? (
+                  {usablePhotoUrl(restaurant.photo) ? (
                     <Image
-                      src={restaurant.photo}
+                      src={usablePhotoUrl(restaurant.photo)!}
                       alt={`${restaurant.name}: ${restaurant.neighborhood ?? restaurant.borough ?? "NYC"}`}
                       fill
                       className="object-cover"

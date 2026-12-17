@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db"
 import SavedPageClient from "@/components/saved-page-client"
 import { pageMeta } from "@/lib/page-meta"
+import { withUsablePhoto } from "@/lib/photo-url"
 
 export const metadata = pageMeta({
   path: "/saved",
@@ -37,7 +38,7 @@ export default async function SavedPage({
         is_hidden_gem: true,
       },
     })
-    sharedRestaurants = restaurants
+    sharedRestaurants = restaurants.map((restaurant) => withUsablePhoto(restaurant))
   }
 
   return (

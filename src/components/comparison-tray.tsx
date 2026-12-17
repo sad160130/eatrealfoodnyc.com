@@ -3,6 +3,7 @@
 import { useComparison } from "@/hooks/use-comparison"
 import { useRouter } from "next/navigation"
 import Image from "next/image"
+import { usablePhotoUrl } from "@/lib/photo-url"
 
 export default function ComparisonTray() {
   const { compared, remove, clearAll, count, isLoaded } = useComparison()
@@ -45,9 +46,9 @@ export default function ComparisonTray() {
                   className="flex min-w-0 items-center gap-2 rounded-xl bg-white/10 px-3 py-2"
                 >
                   <div className="h-8 w-8 flex-shrink-0 overflow-hidden rounded-lg bg-jade/30">
-                    {restaurant.photo ? (
+                    {usablePhotoUrl(restaurant.photo) ? (
                       <Image
-                        src={restaurant.photo}
+                        src={usablePhotoUrl(restaurant.photo)!}
                         alt=""
                         width={32}
                         height={32}

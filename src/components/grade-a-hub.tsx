@@ -6,6 +6,7 @@ import { gradeAHubTitle, gradeAPageDescription, gradeAPagedTitle, shortGradeMont
 import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
 import { withPartnerStatus } from "@/lib/partner-status-db"
 import RestaurantCard from "@/components/restaurant-card"
+import { withUsablePhoto } from "@/lib/photo-url"
 import FAQSection from "@/components/faq-section"
 import TopicalBreadcrumb from "@/components/topical-breadcrumb"
 import AboutThisData from "@/components/about-this-data"
@@ -314,7 +315,7 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
           {restaurants.map((restaurant) => (
             <RestaurantCard
               key={restaurant.slug}
-              restaurant={restaurant}
+              restaurant={withUsablePhoto(restaurant)}
               displayName={displayListingName(restaurant.name, restaurant.address, nameCounts)}
               gradeLinkLabel="NYC DOHMH grade"
               shownGrade={displayedGradeCode(restaurant)}

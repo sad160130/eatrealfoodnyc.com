@@ -5,6 +5,7 @@ import { inspectionCorrectionFor, notYetInspectedPresentation, notYetInspectedSt
 import { hostKitchenGradeValue, isHostKitchenPermit } from "@/lib/host-kitchen"
 import { officialGradeFacts } from "@/lib/official-grade"
 import { HEAVY_PLATE_PHOTO_CREDIT, HEAVY_PLATE_PHOTOS } from "@/lib/heavy-plate-photos"
+import { listingRecordPhoto, usablePhotoUrl } from "@/lib/photo-url"
 import { SOOM_SOOM_PHOTO_CREDIT, SOOM_SOOM_PHOTOS, SOOM_SOOM_SLUG } from "@/lib/soom-soom-photos"
 import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
 import { ownerLogo } from "@/config/listing-overrides"
@@ -148,7 +149,7 @@ function restaurantMedia(restaurant: { slug: string; photo?: string | null }) {
   if (restaurant.slug === "the-heavy-plate-midtown-east") return heavyPlateImages()
   if (restaurant.slug === SOOM_SOOM_SLUG) return soomSoomImages(restaurant.photo)
   const mark = ownerLogoImage(restaurant.slug)
-  const photo = restaurant.photo?.trim() || null
+  const photo = listingRecordPhoto(restaurant.slug, restaurant.photo)
   if (mark && photo) return { image: [photo, mark], logo: mark }
   if (mark) return { image: mark, logo: mark }
   if (photo) return { image: photo }
@@ -165,7 +166,7 @@ function soomSoomImages(photo: string | null | undefined) {
     description: item.alt,
   }))
   const mark = ownerLogoImage(SOOM_SOOM_SLUG)
-  const google = photo?.trim() || null
+  const google = usablePhotoUrl(photo)
   return {
     image: [...dishes, ...(google ? [google] : []), ...(mark ? [mark] : [])],
     ...(mark ? { logo: mark } : {}),
