@@ -42,7 +42,7 @@ assert.equal(page.includes('className="callout"'), false)
 assert.match(page, /homeHeroCopy/)
 assert.match(page, /HomeHeroCta/)
 assert.match(page, /HolidayCateringBanner/)
-assert.match(page, /NewsletterSignup/)
+assert.match(page, /WeeklyGradeAPicks/)
 assert.match(cta, /track\("home_hero_cta_click"\)/)
 assert.equal(cta.split("track(").length - 1, 1)
 

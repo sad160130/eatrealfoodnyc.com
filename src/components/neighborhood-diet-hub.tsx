@@ -25,6 +25,7 @@ import {
   neighborhoodDietPath,
   type NeighborhoodDietTag,
 } from "@/lib/neighborhood-diet"
+import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
 
 const CARD_CAP = 48
 
@@ -227,6 +228,7 @@ export async function NeighborhoodDietHub(input: {
       <div className="mx-auto max-w-3xl px-6 pb-16">
         <AboutThisData variant="hub" restaurantCount={restaurants.length} gradeACount={gradeA} dietaryTag={label} dietaryCount={restaurants.length} borough={input.boroughName} />
       </div>
+      <WeeklyGradeAPicks placement="neighborhood" sourcePath={path} />
     </div>
   )
 }

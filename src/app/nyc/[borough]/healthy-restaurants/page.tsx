@@ -30,7 +30,7 @@ import { withPartnerStatus } from "@/lib/partner-status-db"
 import { averageRating, formatAverageRating, roundAverage } from "@/lib/ratings"
 import DirectoryAsOf from "@/components/directory-as-of"
 import { presentGrade } from "@/lib/grade-display"
-import NewsletterSignup from "@/components/newsletter-signup"
+import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
 import { BoroughGradeContext } from "@/components/inspection-context"
 import { HubRecord } from "@/components/hub-record"
 import { hubStamp } from "@/lib/hub-record"
@@ -699,11 +699,7 @@ export default async function BoroughPage({
         subheading={`Counts from the published listings in ${spokenBorough(boroughName)}.`}
       />
 
-      <div className="border-t px-6 py-16" style={{ borderTopColor: "var(--hairline)", backgroundColor: "var(--color-cream)" }}>
-        <div className="mx-auto max-w-7xl">
-          <NewsletterSignup sourcePath={`/nyc/${boroughSlug}/healthy-restaurants`} />
-        </div>
-      </div>
+      <WeeklyGradeAPicks placement="neighborhood" sourcePath={`/nyc/${boroughSlug}/healthy-restaurants`} />
 
       <BackToTop />
     </>

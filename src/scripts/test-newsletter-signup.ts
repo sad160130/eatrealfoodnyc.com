@@ -418,12 +418,12 @@ const guidesIndex = readFileSync(new URL("../app/guides/page.tsx", import.meta.u
 assert.match(guidesIndex, /NewsletterSignup/)
 assert.match(guidesIndex, /sourcePath="\/guides"/)
 assert.match(guidesIndex, /Grade A Eats This Week/)
+assert.match(readFileSync(new URL("../app/restaurants/[slug]/page.tsx", import.meta.url), "utf8"), /<NewsletterSignup/)
 for (const file of [
-  "../app/restaurants/[slug]/page.tsx",
   "../app/nyc/[borough]/healthy-restaurants/page.tsx",
   "../app/nyc/[borough]/[neighborhood]/healthy-restaurants/page.tsx",
 ]) {
-  assert.match(readFileSync(new URL(file, import.meta.url), "utf8"), /<NewsletterSignup/)
+  assert.match(readFileSync(new URL(file, import.meta.url), "utf8"), /<WeeklyGradeAPicks/)
 }
 
 const vercel = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8")) as {

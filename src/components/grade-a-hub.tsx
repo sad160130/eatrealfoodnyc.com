@@ -41,6 +41,7 @@ import { GradeAListAnswer } from "@/components/grade-a-list-answer"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
 import { ExplainerAudio } from "@/components/explainer-audio"
+import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
 import {
   WilliamsburgCityFile,
   williamsburgCityFileFaqListings,
@@ -357,6 +358,9 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
       <div className="mx-auto max-w-3xl px-6 pb-16">
         <AboutThisData variant="hub" restaurantCount={total} gradeACount={total} />
       </div>
+      {scope.page <= 1 ? (
+        <WeeklyGradeAPicks placement="neighborhood" sourcePath={pathFor(scope)} />
+      ) : null}
     </div>
   )
 }

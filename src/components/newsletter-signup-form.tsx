@@ -7,6 +7,7 @@ import { track } from "@vercel/analytics"
 import { subscribeNewsletter } from "@/app/actions/newsletter"
 import NewsletterTurnstile from "@/components/newsletter-turnstile"
 import { NEWSLETTER_HONEYPOT_FIELD, normalizeNewsletterSource } from "@/lib/newsletter-trap"
+import type { WeeklyPicksPlacement } from "@/lib/weekly-grade-a-picks"
 
 function browserStartedAt(): string {
   if (typeof window === "undefined") return ""
@@ -21,6 +22,7 @@ export default function NewsletterSignupForm({
   buttonLabel = "Sign up",
   trustLine,
   compact = false,
+  placement,
 }: {
   tone?: "light" | "dark"
   sourcePath?: string
@@ -29,6 +31,7 @@ export default function NewsletterSignupForm({
   buttonLabel?: string
   trustLine?: string
   compact?: boolean
+  placement?: WeeklyPicksPlacement
 }) {
   const pathname = usePathname()
   const source = normalizeNewsletterSource(sourcePath ?? pathname ?? "/") ?? "/"
@@ -62,6 +65,7 @@ export default function NewsletterSignupForm({
       }
       // `delivery` is set only when a confirmation was sent or the address is already on the list.
       if (result.delivery) track("newsletter_signup", { source_path: source, delivery: result.delivery })
+      if (result.delivery && placement) track("newsletter_signup_submit", { placement })
       setStatus(result.status)
     } catch {
       fail("We couldn't save that signup. Please try again.")

@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import NewsletterSamplePreview from "@/components/newsletter-sample-preview"
 import NewsletterSignupForm from "@/components/newsletter-signup-form"
 import { newsletterSignupShowsPreview } from "@/lib/newsletter-signup"
+import type { WeeklyPicksPlacement } from "@/lib/weekly-grade-a-picks"
 
 export default function NewsletterSignup({
   tone = "light",
@@ -11,6 +12,7 @@ export default function NewsletterSignup({
   buttonLabel = "Sign up",
   trustLine,
   compact = false,
+  placement,
 }: {
   tone?: "light" | "dark"
   sourcePath?: string
@@ -19,6 +21,7 @@ export default function NewsletterSignup({
   buttonLabel?: string
   trustLine?: string
   compact?: boolean
+  placement?: WeeklyPicksPlacement
 }) {
   const form = (
     <NewsletterSignupForm
@@ -29,6 +32,7 @@ export default function NewsletterSignup({
       buttonLabel={buttonLabel}
       trustLine={trustLine}
       compact={compact}
+      placement={placement}
     />
   )
   if (!newsletterSignupShowsPreview({ tone, sourcePath, compact, trustLine })) return form

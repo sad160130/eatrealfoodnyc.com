@@ -15,11 +15,10 @@ import { isDirectoryEligible } from "@/config/publishable-types"
 import { DIET_CONFIG } from "@/config/dietary-tags"
 import { cityRecordsScreenedPhrase, dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
 import { homeHeroCopy } from "@/lib/home-hero"
-import { homeNewsletterCopy } from "@/lib/home-newsletter"
 import HomeHeroCta from "@/components/home-hero-cta"
 import { ClaimListingCta } from "@/components/product-ctas"
 import { LIST_CLAIM_LABEL } from "@/lib/partner-entry"
-import NewsletterSignup from "@/components/newsletter-signup"
+import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
 import { fitDescription, homeTitle } from "@/lib/seo-titles"
 import { getIndexableDietTags } from "@/lib/diet-hubs"
 import { homeFaqs } from "@/lib/money-pages"
@@ -190,10 +189,6 @@ export default async function HomePage() {
   const totalCount = stats.publishedListings
   const hero = homeHeroCopy({
     published: stats.publishedListings,
-    gradeA: stats.gradeAListings,
-    latestInspectionLabel: stats.dataAsOfLabel,
-  })
-  const newsletter = homeNewsletterCopy({
     gradeA: stats.gradeAListings,
     latestInspectionLabel: stats.dataAsOfLabel,
   })
@@ -832,16 +827,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-t px-6 py-16" style={{ borderColor: "var(--hairline)", backgroundColor: "var(--color-cream)" }}>
-        <div className="mx-auto max-w-7xl">
-          <NewsletterSignup
-            headline={newsletter.headline}
-            subhead={newsletter.subhead}
-            buttonLabel={newsletter.buttonLabel}
-            trustLine={newsletter.trustLine}
-          />
-        </div>
-      </section>
+      <WeeklyGradeAPicks placement="home" sourcePath="/" />
 
     </>
   )

@@ -2,7 +2,9 @@ import Link from "next/link"
 import { GuideArticle, getRelatedGuides } from "@/config/guides"
 import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 import NewsletterSignup from "@/components/newsletter-signup"
+import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
 import GoogleFavoritesLink from "@/components/google-favorites-link"
+import { weeklyPicksExcluded } from "@/lib/weekly-grade-a-picks"
 
 interface GuideLayoutProps {
   guide: GuideArticle
@@ -15,6 +17,7 @@ interface GuideLayoutProps {
 
 export default function GuideLayout({ guide, children, breadcrumbName, emitBreadcrumb = true }: GuideLayoutProps) {
   const relatedGuides = getRelatedGuides(guide.slug)
+  const showWeeklyPicks = guide.category === "Neighborhood Guides" && !weeklyPicksExcluded(guide.slug)
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: "var(--color-cream)" }}>
@@ -30,7 +33,16 @@ export default function GuideLayout({ guide, children, breadcrumbName, emitBread
 
       <div className="mx-auto max-w-4xl px-6 pb-12">
         <div className="mt-12 border-t pt-10" style={{ borderTopColor: "var(--hairline)" }}>
-          <NewsletterSignup compact sourcePath={`/guides/${guide.slug}`} headline="Grade A Eats This Week" />
+          {showWeeklyPicks ? (
+            <WeeklyGradeAPicks
+              framed={false}
+              placement="neighborhood"
+              sourcePath={`/guides/${guide.slug}`}
+              slug={guide.slug}
+            />
+          ) : (
+            <NewsletterSignup compact sourcePath={`/guides/${guide.slug}`} headline="Grade A Eats This Week" />
+          )}
         </div>
         <div className="mt-6">
           <GoogleFavoritesLink />

@@ -77,10 +77,10 @@ const TRAP_DETAILS = new Set(["empty", "malformed", "future", "stale"])
 /**
  * Sample issue next to the form on the homepage, /newsletter, the archive,
  * and issue pages. The footer passes tone dark. Guide forms pass compact.
- * Diet and hub pages pass neither a newsletter path nor a trust line.
- * The homepage is the only caller that passes trustLine and no sourcePath.
+ * Diet and hub pages pass a source path. A trust line with no source path
+ * still shows the sample, which is how the homepage used to opt in.
  * Reading the request path with headers() would make every page that renders
- * the form dynamic, so the homepage is recognized from that prop instead.
+ * the form dynamic, so callers pass sourcePath instead.
  */
 export function newsletterSignupShowsPreview(input: {
   tone?: "light" | "dark"
