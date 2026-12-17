@@ -1,0 +1,1 @@
+- 2026-12-17: /restaurants/coatzingo keyword is "Coatzingo Restaurant, 79-11 Roosevelt Ave". Stored CAMIS 41539593, Grade A, score 12, inspected November 21, 2025. fitTitle keeps "Coatzingo Restaurant, 79-11 Roosevelt Ave | Grade A" (51 characters). The "Grade A, Nov 2025" rung is 61 characters. Read Search Console on 2027-01-07.
