@@ -243,14 +243,14 @@ export default function CleanEatingManhattanGuide() {
           rows={[
             [
               <strong key="a" className="text-forest">Grade A</strong>,
-              "0–13 points",
+              "0 to 13 points",
               <>On the initial inspection <strong className="text-forest">or</strong> the re-inspection in a cycle</>,
               "Card posted right away. The next unannounced inspection comes in a later cycle.",
               "Inspection date, exact score, and any critical violation on that visit",
             ],
             [
               <strong key="b" className="text-forest">Grade B</strong>,
-              "14–27 points",
+              "14 to 27 points",
               "Only on a re-inspection. An initial score of 14+ is scored but not graded.",
               "Re-inspection is unannounced, typically within a month of the initial visit.",
               "Which violations drove the points, and whether they repeat",

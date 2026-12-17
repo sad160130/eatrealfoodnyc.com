@@ -17,6 +17,7 @@ import VerifiedBadge from "@/components/VerifiedBadge"
 import PartnerLabel from "@/components/partner-label"
 import { isPartnerStatus } from "@/lib/partner-status"
 import { presentGrade } from "@/lib/grade-display"
+import { normalizeDisplayDashes, visiblePlaque } from "@/lib/display-dashes"
 import { inspectionCorrectionFor, notYetInspectedPresentation } from "@/lib/inspection-correction"
 import { HOST_KITCHEN_CARD_NOTE, isHostKitchenPermit } from "@/lib/host-kitchen"
 import { HEAVY_PLATE_PHOTOS } from "@/lib/heavy-plate-photos"
@@ -54,7 +55,7 @@ interface RestaurantCardProps {
  */
 export default function RestaurantCard({ restaurant, priority = false, displayName, gradeLinkLabel, shownGrade }: RestaurantCardProps) {
   const [imageError, setImageError] = useState(false)
-  const name = displayName?.trim() || restaurant.name
+  const name = normalizeDisplayDashes(displayName?.trim() || restaurant.name)
   const price = formatPriceRange(restaurant.price_range)
   const tags = parseDietaryTags(restaurant.dietary_tags).slice(0, 3)
   const restaurantUrl = `/restaurants/${restaurant.slug}`
@@ -64,6 +65,7 @@ export default function RestaurantCard({ restaurant, priority = false, displayNa
   const gradeView = correction?.notYetInspected
     ? notYetInspectedPresentation(name, correction.camis)
     : presentGrade(shownGrade !== undefined ? shownGrade : restaurant.inspection_grade)
+  const plaque = visiblePlaque(gradeView.plaque)
 
   return (
     <article
@@ -120,8 +122,9 @@ export default function RestaurantCard({ restaurant, priority = false, displayNa
           data-grade={gradeView.dataGrade}
           aria-label={gradeView.ariaLabel}
           title={gradeView.explanation}
+          style={plaque.length > 1 ? { fontSize: "1rem", letterSpacing: "0" } : undefined}
         >
-          {gradeView.plaque}
+          {plaque}
         </span>
 
         {/* Action buttons — top-right corner of the photo */}
@@ -129,7 +132,7 @@ export default function RestaurantCard({ restaurant, priority = false, displayNa
           <SaveButton
             restaurant={{
               slug: restaurant.slug,
-              name: restaurant.name,
+              name,
               neighborhood: restaurant.neighborhood,
               borough: restaurant.borough,
               rating: restaurant.rating,
@@ -144,7 +147,7 @@ export default function RestaurantCard({ restaurant, priority = false, displayNa
           <CompareButton
             restaurant={{
               slug: restaurant.slug,
-              name: restaurant.name,
+              name,
               neighborhood: restaurant.neighborhood,
               borough: restaurant.borough,
               rating: restaurant.rating,
