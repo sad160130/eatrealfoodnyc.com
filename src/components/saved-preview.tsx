@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import Image from "next/image"
+import { usablePhotoUrl } from "@/lib/photo-url"
 import { useSavedRestaurants } from "@/hooks/use-saved-restaurants"
 import { presentGrade } from "@/lib/grade-display"
 
@@ -44,9 +45,9 @@ export default function SavedPreview() {
               className="w-56 flex-shrink-0 overflow-hidden rounded-2xl border border-gray-100 bg-white transition-shadow hover:shadow-md"
             >
               <div className="relative h-32 w-full bg-gradient-to-br from-sage/20 to-jade/10">
-                {restaurant.photo ? (
+                {usablePhotoUrl(restaurant.photo) ? (
                   <Image
-                    src={restaurant.photo}
+                    src={usablePhotoUrl(restaurant.photo)!}
                     alt={`${restaurant.name}, ${restaurant.neighborhood ?? "NYC"}`}
                     fill
                     className="object-cover"

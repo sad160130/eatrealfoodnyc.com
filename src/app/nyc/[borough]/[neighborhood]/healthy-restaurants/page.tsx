@@ -7,6 +7,7 @@ import { boroughToSlug, hrefWithQuery, neighborhoodToSlug, formatDietaryTag, par
 import { getCanonicalUrl } from "@/config/seo"
 import { BOROUGH_MAP } from "@/config/boroughs"
 import RestaurantCard from "@/components/restaurant-card"
+import { withUsablePhoto } from "@/lib/photo-url"
 import FAQSection from "@/components/faq-section"
 import TopicalBreadcrumb from "@/components/topical-breadcrumb"
 import ContextualLinks from "@/components/contextual-links"
@@ -390,7 +391,7 @@ export default async function NeighborhoodPage({
           </p>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {picks.map((r, i) => (
-              <RestaurantCard key={r.id} restaurant={r} displayName={displayListingName(r.name, r.address, nameCounts)} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" shownGrade={displayedGradeCode(r)} />
+              <RestaurantCard key={r.id} restaurant={withUsablePhoto(r)} displayName={displayListingName(r.name, r.address, nameCounts)} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" shownGrade={displayedGradeCode(r)} />
             ))}
           </div>
         </div>

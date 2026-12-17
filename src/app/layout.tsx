@@ -8,6 +8,7 @@ import ComparisonTray from "@/components/comparison-tray"
 import { SEO_CONFIG } from "@/config/seo"
 import SiteSchema from "@/components/site-schema"
 import { loadNavDietTags } from "@/lib/diet-hub-index"
+import GooglePhotoHints from "@/components/google-photo-hints"
 import "./globals.css"
 
 const dmSans = DM_Sans({
@@ -87,19 +88,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <meta name="color-scheme" content="light" />
         <meta name="msapplication-TileColor" content="#1B3A2D" />
-        {/* Restaurant photos all load from googleusercontent.com. Preconnect
-            saves ~150-300ms of TCP+TLS handshake before the first image
-            request; dns-prefetch is a fallback for browsers that ignore the
-            preconnect hint. */}
-        <link
-          rel="preconnect"
-          href="https://lh3.googleusercontent.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="dns-prefetch"
-          href="https://lh3.googleusercontent.com"
-        />
+        <GooglePhotoHints />
       </head>
       <body
         className={`${dmSans.className} antialiased`}

@@ -23,6 +23,7 @@ import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
 import { presentGrade } from "@/lib/grade-display"
 import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 import { DataSectionLink } from "@/components/data-section-link"
+import { usablePhotoUrl } from "@/lib/photo-url"
 
 const REPORT_URL = "https://www.eatrealfoodnyc.com/data/best-rated-restaurants"
 const PAGE_TITLE = `NYC's Best-Rated Healthy Restaurants 2026: ${bestRatedData.summary.total} Spots`
@@ -111,9 +112,9 @@ function FeaturedCard({ r, rank, links }: { r: RestaurantRow; rank?: number; lin
     >
       <MaybeLink href={listing} className="block" ariaLabel={`View ${r.name}`}>
         <div className="relative h-44 flex-shrink-0 bg-gradient-to-br from-amber/10 to-sage/10">
-          {r.photo ? (
+          {usablePhotoUrl(r.photo) ? (
             <Image
-              src={r.photo}
+              src={usablePhotoUrl(r.photo)!}
               alt={`${r.name}: best-rated restaurant in ${r.neighborhood ?? "NYC"}`}
               fill
               className="object-cover"

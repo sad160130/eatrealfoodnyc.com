@@ -5,6 +5,7 @@ import { isRestaurantOpenNow, getDistanceMiles } from "@/lib/utils";
 import { withPartnerStatus } from "@/lib/partner-status-db";
 import { closedSlugs } from "@/config/listing-overrides";
 import { applyInspectionCorrection, correctionSlugs } from "@/lib/inspection-correction";
+import { withUsablePhoto } from "@/lib/photo-url";
 
 const EXCLUDED_FIELDS = [
   "email",
@@ -371,7 +372,7 @@ async function handleGeoSearch(params: SearchParams & { lat: number; lng: number
 
 async function correctedResults<T extends { slug: string }>(rows: T[]) {
   const withStatus = await withPartnerStatus(rows);
-  return withStatus.map((row) => applyInspectionCorrection(row));
+  return withStatus.map((row) => withUsablePhoto(applyInspectionCorrection(row)));
 }
 
 function serializeRows(rows: Record<string, unknown>[]) {

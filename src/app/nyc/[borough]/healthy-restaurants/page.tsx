@@ -15,6 +15,7 @@ import { placeFaqs, placeIntro } from "@/lib/hub-copy"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
 import RestaurantCard from "@/components/restaurant-card"
+import { withUsablePhoto } from "@/lib/photo-url"
 import { HostKitchenMention } from "@/components/host-kitchen-mention"
 import { isHostKitchenPermit } from "@/lib/host-kitchen"
 import FAQSection from "@/components/faq-section"
@@ -468,7 +469,7 @@ export default async function BoroughPage({
                           {featured.map((restaurant, index) => (
                             <RestaurantCard
                               key={restaurant.id}
-                              restaurant={restaurant}
+                              restaurant={withUsablePhoto(restaurant)}
                               displayName={displayListingName(restaurant.name, restaurant.address, nameCounts)}
                               priority={neighborhoodIndex === 0 && index < 4}
                               gradeLinkLabel="NYC DOHMH grade"

@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Image from "next/image"
+import { usablePhotoUrl } from "@/lib/photo-url"
 
 interface Props {
   photo: string | null
@@ -15,18 +16,16 @@ interface Props {
 export default function RestaurantPhotoGallery({ photo, name, alt, neighborhood, borough, type }: Props) {
   const [mainError, setMainError] = useState(false)
   const [secondaryError, setSecondaryError] = useState(false)
-
-  const showMain = photo && !mainError
-  const showSecondary = photo && !secondaryError
+  const src = usablePhotoUrl(photo)
 
   return (
     <div className="mx-auto max-w-7xl px-6">
       <div className="grid h-96 grid-cols-2 gap-2">
         {/* Left — main photo */}
         <div className="relative col-span-1 overflow-hidden rounded-2xl">
-          {showMain ? (
+          {src && !mainError ? (
             <Image
-              src={photo}
+              src={src}
               alt={alt}
               fill
               className="object-cover"
@@ -53,9 +52,9 @@ export default function RestaurantPhotoGallery({ photo, name, alt, neighborhood,
         <div className="col-span-1 grid grid-rows-2 gap-2">
           {/* Top cell — same photo, different crop */}
           <div className="relative overflow-hidden rounded-2xl">
-            {showSecondary ? (
+            {src && !secondaryError ? (
               <Image
-                src={photo}
+                src={src}
                 alt={`${name} interior, ${neighborhood ?? "NYC"}`}
                 fill
                 className="object-cover object-top"

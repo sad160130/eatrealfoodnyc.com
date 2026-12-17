@@ -25,6 +25,7 @@ import { homeFaqs } from "@/lib/money-pages"
 import FAQSchema from "@/components/faq-schema"
 import { buildBreadcrumbList } from "@/lib/schema"
 import { skipImageOptimizer } from "@/lib/photo-src"
+import { usablePhotoUrl, withUsablePhoto } from "@/lib/photo-url"
 import HolidayCateringBanner from "@/components/holiday-catering-banner"
 import { UpdatedWebPage } from "@/components/updated-webpage"
 import { CLOSED_LISTINGS, pausedSlugs } from "@/config/listing-overrides"
@@ -367,15 +368,15 @@ export default async function HomePage() {
                 className="group relative row-span-2 overflow-hidden rounded-md lg:col-span-1"
                 style={{ minHeight: "320px" }}
               >
-                {featuredGem.photo ? (
+                {usablePhotoUrl(featuredGem.photo) ? (
                   <Image
-                    src={featuredGem.photo}
+                    src={usablePhotoUrl(featuredGem.photo)!}
                     alt={`${featuredGem.name}, ${featuredGem.neighborhood ?? featuredGem.borough ?? "NYC"} hidden gem restaurant`}
                     fill
                     className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                     sizes="(max-width: 1024px) 100vw, 25vw"
                     priority
-                    unoptimized={skipImageOptimizer(featuredGem.photo)}
+                    unoptimized={skipImageOptimizer(usablePhotoUrl(featuredGem.photo))}
                   />
                 ) : (
                   <div className="absolute inset-0 bg-forest" />
@@ -592,7 +593,7 @@ export default async function HomePage() {
           <div className="scrollbar-hide mt-10 -mx-6 flex gap-5 overflow-x-auto px-6 pb-4">
             {journalPicks.map((r) => (
               <div key={r.id} className="w-80 shrink-0 sm:w-72">
-                <RestaurantCard restaurant={r} displayName={displayListingName(r.name, r.address, nameCounts)} priority={false} shownGrade={displayedGradeCode(r)} />
+                <RestaurantCard restaurant={withUsablePhoto(r)} displayName={displayListingName(r.name, r.address, nameCounts)} priority={false} shownGrade={displayedGradeCode(r)} />
               </div>
             ))}
           </div>

@@ -81,6 +81,7 @@ import { CallLink, DirectionsLink, OutboundWebsiteLink } from "@/components/trac
 import { formatRestaurantPhone } from "@/lib/phone"
 import { isClosedSlug, pausedNotice } from "@/config/listing-overrides"
 import { OwnerLogoMark } from "@/components/owner-logo"
+import { listingRecordPhoto, usablePhotoUrl } from "@/lib/photo-url"
 
 export const revalidate = 86400
 export const dynamicParams = true
@@ -266,6 +267,7 @@ export async function generateMetadata({
   }))
 
   const canonicalUrl = getCanonicalUrl(`/restaurants/${restaurant.slug}`)
+  const headPhoto = listingRecordPhoto(restaurant.slug, restaurant.photo)
 
   return {
     title: { absolute: title },
@@ -278,8 +280,8 @@ export async function generateMetadata({
       type: "website",
       ...(restaurant.slug === HEAVY_PLATE.slug
         ? { images: [{ url: HEAVY_PLATE_PHOTOS.hero.src, width: HEAVY_PLATE_PHOTOS.hero.width, height: HEAVY_PLATE_PHOTOS.hero.height, alt: HEAVY_PLATE_PHOTOS.hero.alt }] }
-        : restaurant.photo
-          ? { images: [{ url: restaurant.photo, alt: restaurant.name }] }
+        : headPhoto
+          ? { images: [{ url: headPhoto, alt: restaurant.name }] }
           : { images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: restaurant.name }] }),
     },
     robots: { index: true, follow: true },
@@ -682,7 +684,7 @@ export default async function RestaurantPage({
                 rating: restaurant.rating,
                 inspection_grade: restaurant.inspection_grade,
                 dietary_tags: restaurant.dietary_tags,
-                photo: restaurant.photo,
+                photo: usablePhotoUrl(restaurant.photo),
                 is_hidden_gem: restaurant.is_hidden_gem,
                 savedAt: "",
               }}
@@ -699,7 +701,7 @@ export default async function RestaurantPage({
                 inspection_grade: restaurant.inspection_grade,
                 inspection_score: restaurant.inspection_score,
                 dietary_tags: restaurant.dietary_tags,
-                photo: restaurant.photo,
+                photo: usablePhotoUrl(restaurant.photo),
                 price_range: restaurant.price_range,
                 is_hidden_gem: restaurant.is_hidden_gem,
                 type: restaurant.type,
@@ -730,7 +732,7 @@ export default async function RestaurantPage({
         <HeavyPlatePhotos />
       ) : (
         <RestaurantPhotoGallery
-          photo={restaurant.photo}
+          photo={usablePhotoUrl(restaurant.photo)}
           name={restaurant.name}
           alt={getRestaurantImageAlt({ name: restaurant.name, type: restaurant.type, neighborhood: restaurant.neighborhood, borough: restaurant.borough })}
           neighborhood={restaurant.neighborhood}

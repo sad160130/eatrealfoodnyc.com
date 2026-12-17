@@ -23,6 +23,7 @@ import { HOST_KITCHEN_CARD_NOTE, isHostKitchenPermit } from "@/lib/host-kitchen"
 import { HEAVY_PLATE_PHOTOS } from "@/lib/heavy-plate-photos"
 import OfficialGradeLink from "@/components/official-grade-link"
 import { skipImageOptimizer } from "@/lib/photo-src"
+import { usablePhotoUrl } from "@/lib/photo-url"
 
 interface RestaurantCardProps {
   restaurant: Restaurant
@@ -66,6 +67,7 @@ export default function RestaurantCard({ restaurant, priority = false, displayNa
     ? notYetInspectedPresentation(name, correction.camis)
     : presentGrade(shownGrade !== undefined ? shownGrade : restaurant.inspection_grade)
   const plaque = visiblePlaque(gradeView.plaque)
+  const photo = usablePhotoUrl(restaurant.photo)
 
   return (
     <article
@@ -79,11 +81,11 @@ export default function RestaurantCard({ restaurant, priority = false, displayNa
           aria-label={`View full listing for ${name}`}
           className="block h-full w-full"
         >
-          {restaurant.photo && !imageError ? (
+          {photo && !imageError ? (
             <Image
-              src={restaurant.photo}
+              src={photo}
               alt={
-                restaurant.photo === HEAVY_PLATE_PHOTOS.hero.src
+                photo === HEAVY_PLATE_PHOTOS.hero.src
                   ? HEAVY_PLATE_PHOTOS.hero.alt
                   : getRestaurantImageAlt({
                       name,
@@ -96,7 +98,7 @@ export default function RestaurantCard({ restaurant, priority = false, displayNa
               className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               priority={priority}
-              unoptimized={skipImageOptimizer(restaurant.photo)}
+              unoptimized={skipImageOptimizer(photo)}
               onError={() => setImageError(true)}
             />
           ) : (
@@ -138,7 +140,7 @@ export default function RestaurantCard({ restaurant, priority = false, displayNa
               rating: restaurant.rating,
               inspection_grade: restaurant.inspection_grade,
               dietary_tags: restaurant.dietary_tags,
-              photo: restaurant.photo,
+              photo,
               is_hidden_gem: restaurant.is_hidden_gem,
               savedAt: "",
             }}
@@ -155,7 +157,7 @@ export default function RestaurantCard({ restaurant, priority = false, displayNa
               inspection_grade: restaurant.inspection_grade,
               inspection_score: restaurant.inspection_score,
               dietary_tags: restaurant.dietary_tags,
-              photo: restaurant.photo,
+              photo,
               price_range: restaurant.price_range,
               is_hidden_gem: restaurant.is_hidden_gem,
               type: restaurant.type,

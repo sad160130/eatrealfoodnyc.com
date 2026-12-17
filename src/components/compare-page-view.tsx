@@ -1,6 +1,7 @@
 "use client"
 
 import Image from "next/image"
+import { usablePhotoUrl } from "@/lib/photo-url"
 import Link from "next/link"
 import { track } from "@vercel/analytics"
 import type { Restaurant } from "@/types"
@@ -256,9 +257,9 @@ export default function ComparePageView({ restaurants }: ComparePageViewProps) {
               className="overflow-hidden rounded-2xl border border-gray-100 bg-white"
             >
               <div className="relative h-48 bg-gradient-to-br from-sage/20 to-jade/10">
-                {r.photo ? (
+                {usablePhotoUrl(r.photo) ? (
                   <Image
-                    src={r.photo}
+                    src={usablePhotoUrl(r.photo)!}
                     alt={`${r.name}: ${r.neighborhood ?? r.borough ?? "NYC"}`}
                     fill
                     className="object-cover"
