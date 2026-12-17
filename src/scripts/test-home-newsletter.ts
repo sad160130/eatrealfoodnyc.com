@@ -21,7 +21,7 @@ assert.equal(
 assert.equal(live.buttonLabel, HOME_NEWSLETTER_BUTTON)
 assert.equal(live.buttonLabel, "Get the weekly Grade A list")
 assert.equal(live.trustLine, HOME_NEWSLETTER_TRUST)
-assert.equal(live.trustLine, "Free. One email a week, after you confirm. Unsubscribe anytime.")
+assert.equal(live.trustLine, "Free. One email a week. Unsubscribe anytime.")
 assert.equal(live.subhead.includes("$"), false)
 assert.equal(live.subhead.toLowerCase().includes("subscriber"), false)
 

@@ -108,8 +108,10 @@ assert.equal(filled.ok ? "" : filled.reason, "honeypot")
 
 const tracked = new Map<NewsletterSignupOutcome, "sent" | "skipped" | null>([
   ["created_sent", "sent"],
+  ["created_held", null],
   ["duplicate_resent", "sent"],
   ["duplicate_resend_limited", "skipped"],
+  ["duplicate_unchanged", "skipped"],
   ["already_confirmed", "skipped"],
   ["created_send_failed", null],
   ["honeypot", null],
@@ -133,7 +135,7 @@ for (const outcome of NEWSLETTER_SIGNUP_OUTCOMES) {
   assert.equal(logged.detail, null)
   assert.equal("email" in logged, false)
   assert.deepEqual(Object.keys(logged), ["event", "outcome", "source", "detail"])
-  if (outcome === "honeypot") {
+  if (outcome === "honeypot" || outcome === "created_held") {
     assert.equal(result.ok, true)
     assert.equal(result.ok && result.status, "confirm")
     assert.equal("delivery" in result, false)
@@ -165,7 +167,7 @@ assert.equal(newsletterSignupShowsPreview({ sourcePath: "/guides/vegan", compact
 assert.equal(newsletterSignupShowsPreview({ tone: "dark" }), false)
 assert.equal(newsletterSignupShowsPreview({ sourcePath: "/restaurants/example" }), false)
 assert.equal(newsletterSignupShowsPreview({}), false)
-assert.equal(newsletterSignupShowsPreview({ trustLine: "Free. One email a week, after you confirm. Unsubscribe anytime." }), true)
+assert.equal(newsletterSignupShowsPreview({ trustLine: "Free. One email a week. Unsubscribe anytime." }), true)
 assert.equal(newsletterPreviewText("Grade A Eats This Week \u2014 December 10, 2026"), "Grade A Eats This Week: December 10, 2026")
 assert.equal(newsletterPreviewText("Cafe -- East").includes(" -- "), false)
 
@@ -429,8 +431,7 @@ for (const file of [
 const vercel = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8")) as {
   crons: Array<{ path: string; schedule: string }>
 }
-const reconfirmCron = vercel.crons.find((cron) => cron.path === "/api/cron/newsletter-reconfirm")
-assert.equal(reconfirmCron?.schedule, "0 14 * * *")
+assert.equal(vercel.crons.find((cron) => cron.path === "/api/cron/newsletter-reconfirm"), undefined)
 assert.equal(vercel.crons.find((cron) => cron.path === "/api/cron/newsletter-weekly")?.schedule, "0 14 * * 4")
 
 console.log("newsletter signup and reconfirm tests passed")

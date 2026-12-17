@@ -8,6 +8,7 @@ import {
   releaseNewsletterSendQuota,
   takeNewsletterSendQuota,
 } from "@/lib/newsletter-quota"
+import { currentIssueDate } from "@/lib/newsletter-issue"
 import {
   isNewsletterEmail,
   signNewsletterToken,
@@ -16,6 +17,7 @@ import {
 
 const FROM = `Eat Real Food NYC <${GENERAL_CONTACT_EMAIL}>`
 const CONFIRM_SUBJECT = "Confirm your Grade A Eats This Week email"
+const WELCOME_SUBJECT = "You're subscribed to Weekly NYC Grade A Picks"
 const CONFIRM_TIMEOUT_MS = 8_000
 const ISSUE_TIMEOUT_MS = 15_000
 /** At most 4 Resend calls per second. */
@@ -104,6 +106,36 @@ export function confirmationContent(confirmUrl: string, unsubscribeUrl: string):
     `</div>`,
   ].join("")
   return { html, text }
+}
+
+export function welcomeContent(issueUrl: string, unsubscribeUrl: string): { html: string; text: string } {
+  const issueHref = escapeAttr(issueUrl)
+  const unsubscribeHref = escapeAttr(unsubscribeUrl)
+  const text = [
+    "You're subscribed to Weekly NYC Grade A Picks from Eat Real Food NYC.",
+    "",
+    "This week's issue:",
+    issueUrl,
+    "",
+    "Unsubscribe:",
+    unsubscribeUrl,
+    "",
+    "Eat Real Food NYC",
+    getCanonicalUrl("/"),
+  ].join("\n")
+  const html = [
+    `<div style="margin:0;padding:24px;background:#F8F6F1;color:#1B3A2D;font-family:Georgia,serif;">`,
+    `<p style="margin:0 0 12px;font-size:22px;font-weight:bold;">You're subscribed</p>`,
+    `<p style="margin:0 0 16px;font-size:16px;line-height:1.5;">Weekly NYC Grade A Picks is one email a week from Eat Real Food NYC.</p>`,
+    `<p style="margin:0 0 16px;font-size:16px;line-height:1.5;"><a href="${issueHref}" style="color:#2D6A4F;">This week's issue</a></p>`,
+    `<p style="margin:24px 0 0;font-size:14px;line-height:1.5;"><a href="${unsubscribeHref}" style="color:#2D6A4F;">Unsubscribe</a></p>`,
+    `</div>`,
+  ].join("")
+  return { html, text }
+}
+
+export function latestNewsletterIssuePath(now = new Date()): string {
+  return `/newsletter/issues/${currentIssueDate(now)}`
 }
 
 function appendUnsubscribe(html: string, text: string, unsubscribeUrl: string): { html: string; text: string } {
@@ -211,6 +243,58 @@ export async function sendNewsletterConfirmation(email: string): Promise<Confirm
   applyResendQuota(posted)
   console.error(JSON.stringify({
     event: "newsletter_confirm_email_failed",
+    status: posted.status,
+    errorName: posted.errorName ?? null,
+    errorMessage: posted.errorMessage ?? null,
+  }))
+  if (posted.status === 429 && !posted.dailyExceeded) return "rate_limited"
+  return "failed"
+}
+
+/**
+ * Welcome mail for a new confirmed signup. Does not ask the reader to confirm.
+ * Never throws.
+ */
+export async function sendNewsletterWelcome(email: string, now = new Date()): Promise<ConfirmSendResult> {
+  const unsubscribe = tokenFor(email, "unsubscribe")
+  if (!unsubscribe) {
+    console.error("newsletter welcome email skipped: token unavailable")
+    return "skipped"
+  }
+  if (!process.env.RESEND_API_KEY) {
+    console.error("newsletter welcome email skipped: sender unavailable")
+    return "skipped"
+  }
+  const granted = takeNewsletterSendQuota(1)
+  if (granted < 1) {
+    console.error("newsletter welcome email skipped: daily limit")
+    return "skipped"
+  }
+  const issueUrl = getCanonicalUrl(latestNewsletterIssuePath(now))
+  const unsubscribeUrl = newsletterLink("/newsletter/unsubscribe", unsubscribe)
+  const oneClickUrl = newsletterLink("/api/newsletter/unsubscribe", unsubscribe)
+  const content = welcomeContent(issueUrl, unsubscribeUrl)
+  const posted = await postResend(
+    "/emails",
+    {
+      from: FROM,
+      to: [email],
+      subject: WELCOME_SUBJECT,
+      html: content.html,
+      text: content.text,
+      reply_to: GENERAL_CONTACT_EMAIL,
+      headers: listUnsubscribeHeader(oneClickUrl),
+    },
+    CONFIRM_TIMEOUT_MS
+  )
+  if (posted.status !== null && posted.status >= 200 && posted.status < 300) {
+    applyResendQuota(posted)
+    return "sent"
+  }
+  releaseNewsletterSendQuota(1)
+  applyResendQuota(posted)
+  console.error(JSON.stringify({
+    event: "newsletter_welcome_email_failed",
     status: posted.status,
     errorName: posted.errorName ?? null,
     errorMessage: posted.errorMessage ?? null,

@@ -2,9 +2,11 @@ export const NEWSLETTER_SIGNUP_EVENT = "newsletter_signup_outcome" as const
 
 export const NEWSLETTER_SIGNUP_OUTCOMES = [
   "created_sent",
+  "created_held",
   "created_send_failed",
   "duplicate_resent",
   "duplicate_resend_limited",
+  "duplicate_unchanged",
   "already_confirmed",
   "honeypot",
   "too_fast",
@@ -31,12 +33,15 @@ export type NewsletterResult =
   | { ok: true; status: "already"; delivery: "skipped" }
   | { ok: false; error: string }
 
-const CONFIRM_SEND_ERROR = "We couldn't send the confirmation email. Please try again."
+const WELCOME_SEND_ERROR = "We couldn't send the welcome email. Please try again."
 const SAVE_ERROR = "We couldn't save that signup. Please try again."
+
+export const NEWSLETTER_SIGNUP_SUCCESS = "You're subscribed. Check your inbox for this week's picks."
 
 export function newsletterSignupResult(outcome: NewsletterSignupOutcome): NewsletterResult {
   switch (outcome) {
     case "honeypot":
+    case "created_held":
       return { ok: true, status: "confirm" }
     case "created_sent":
     case "duplicate_resent":
@@ -44,6 +49,7 @@ export function newsletterSignupResult(outcome: NewsletterSignupOutcome): Newsle
     case "duplicate_resend_limited":
       return { ok: true, status: "confirm", delivery: "skipped" }
     case "already_confirmed":
+    case "duplicate_unchanged":
       return { ok: true, status: "already", delivery: "skipped" }
     case "too_fast":
       return { ok: false, error: "Please wait a moment and try the form again." }
@@ -58,7 +64,7 @@ export function newsletterSignupResult(outcome: NewsletterSignupOutcome): Newsle
     case "turnstile_failed":
       return { ok: false, error: "Please complete the verification and try again." }
     case "created_send_failed":
-      return { ok: false, error: CONFIRM_SEND_ERROR }
+      return { ok: false, error: WELCOME_SEND_ERROR }
     case "insert_failed":
     case "action_failed":
       return { ok: false, error: SAVE_ERROR }
