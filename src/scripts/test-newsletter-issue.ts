@@ -118,7 +118,8 @@ assert(week.text.includes("A & B <Cafe>"), "the plain-text version keeps the res
 assert(week.html.includes("inspection score 9"), "a real inspection score is included")
 assert(week.html.includes("New Grade A"), "a non-empty grade A section is labeled")
 assert(!week.html.includes("Grade change") && !week.text.includes("Grade change"), "no grade-change section is rendered")
-assert(!week.html.includes("$") && !week.text.includes("$"), "the issue has no prices")
+assert(week.text.includes("$109 neighborhood inspection report"), "the report CTA names the $109 price")
+assert(!week.text.replaceAll("$109", "").includes("$") && !week.html.replaceAll("$109", "").includes("$"), "the issue has no other prices")
 assert(week.html.includes("Sponsored") && week.text.includes("Sponsored"), "the sponsor slot is labeled Sponsored")
 assert(week.html.includes(NEWSLETTER_SPONSOR_TEXT), "the unsold slot is the house ad")
 assert(week.sponsored.href.includes("/partner-with-us") && week.sponsored.href.includes("#more-ways"), "the house ad links to the partner anchor")
@@ -133,7 +134,7 @@ assert(
 )
 assert(week.neighborhoodPick?.neighborhood === "Hell's Kitchen", "the pick is the neighborhood with the most new Grade A listings")
 assert(week.neighborhoodPick?.count === 2, "East Village has one listing and Hell's Kitchen has two")
-assert(week.subject === `Grade A Eats This Week: ${week.issueDateLabel}`, "the weekly subject uses a colon and the issue date")
+assert(week.subject === `Weekly NYC Grade A Picks: ${week.issueDateLabel}`, "the weekly subject uses a colon and the issue date")
 assert(!week.subject.includes("\u2014"), "the weekly subject has no em dash")
 assert(!week.subject.includes(" -- "), "the weekly subject has no spaced double hyphen")
 
@@ -223,16 +224,18 @@ assert(!JSON.stringify(schema).includes("Organization"), "archive schema does no
 assert(!JSON.stringify(schema).includes('"@type":"Article"'), "archive schema is not an Article")
 
 const markup = renderToStaticMarkup(createElement(NewsletterIssueView, { issue: week }))
-assert(markup.includes("Grade A Eats This Week"), "the archive view renders the issue title")
+assert(markup.includes("Weekly NYC Grade A Picks"), "the archive view renders the issue title")
 assert(markup.includes("A &amp; B &lt;Cafe&gt;"), "the archive view includes the restaurant name")
 assert(markup.includes(">Sponsored<"), "the archive view labels the sponsor slot")
 assert(markup.includes(NEWSLETTER_SPONSOR_TEXT), "the archive view shows the house ad")
 assert(markup.includes("hells-kitchen/healthy-restaurants"), "the archive view links the neighborhood hub")
 assert(!markup.includes("utm_medium"), "the archive page links are clean, without email campaign parameters")
 assert(markup.includes('href="/partner-with-us#more-ways"'), "the archive house ad uses the partner anchor")
-assert(!markup.includes("Grade change") && !markup.includes("$"), "the archive view has no grade changes and no prices")
+assert(!markup.includes("Grade change"), "the archive view has no grade changes")
+assert(markup.includes("$109 neighborhood inspection report"), "the archive view names the $109 report")
+assert(!markup.replaceAll("$109", "").includes("$"), "the archive view has no other prices")
 const emptyMarkup = renderToStaticMarkup(createElement(NewsletterIssueView, { issue: empty }))
-assert(!emptyMarkup.includes("New Grade A") && !emptyMarkup.includes("Neighborhood pick"), "the archive view omits empty sections")
+assert(!emptyMarkup.includes("New Grade A") && !emptyMarkup.includes("Neighborhood guide"), "the archive view omits empty sections")
 assert(emptyMarkup.includes("Sponsored"), "the archive view keeps the sponsor slot when the week is empty")
 
 const partnerPage = readFileSync(new URL("../app/partner-with-us/page.tsx", import.meta.url), "utf8")
@@ -315,8 +318,9 @@ let sendThrew = false
 try {
   const failedRun = await runNewsletterWeekly({
     now: new Date("2026-11-19T14:00:00.000Z"),
-    loadRestaurants: async () => [],
+    loadRestaurants: async () => [row({ name: "Fail Cafe", slug: "fail-cafe", created_at: "2026-11-19" })],
     loadConfirmedEmails: async () => ["reader@example.com"],
+    checkLink: async () => true,
     deliver: async () => {
       throw new Error("resend down")
     },
