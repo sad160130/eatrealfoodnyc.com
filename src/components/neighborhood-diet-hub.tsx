@@ -8,6 +8,7 @@ import { buildPipeTitle, kosherNeighborhoodTitle } from "@/lib/seo-titles"
 import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
 import { parseDietaryTags, boroughToSlug, neighborhoodToSlug, spokenBorough } from "@/lib/utils"
 import { displayListingName } from "@/lib/listing-display-name"
+import { normalizeDisplayDashes } from "@/lib/display-dashes"
 import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
 import { formatAverageRating, roundAverage } from "@/lib/ratings"
 import { withPartnerStatus } from "@/lib/partner-status-db"
@@ -188,7 +189,7 @@ export async function NeighborhoodDietHub(input: {
             {restaurants.slice(CARD_CAP).map((restaurant) => (
               <li key={restaurant.slug}>
                 <Link href={`/restaurants/${restaurant.slug}`} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
-                  {restaurant.name}
+                  {normalizeDisplayDashes(displayListingName(restaurant.name, restaurant.address, nameCounts))}
                 </Link>
               </li>
             ))}

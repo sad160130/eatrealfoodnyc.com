@@ -142,7 +142,7 @@ export default function DietitianGradesGuide() {
         subtitle={DIETITIAN_GUIDE_LEDE}
         note="The most recent inspection date in that file is November 28, 2026. A grade stands until the next inspection."
         stats={[
-          { stat: "0–13", label: "Points for a Grade A" },
+          { stat: "0 to 13", label: "Points for a Grade A" },
           { stat: "6", label: "Grade A stops in this guide" },
           { stat: "Nov 28", label: "Newest date in the city file" },
           { stat: "Dec 1", label: "Listings checked in 2026" },
@@ -201,8 +201,8 @@ export default function DietitianGradesGuide() {
           heading="NYC grade cutoffs"
           intro="Inspectors add points for sanitary violations. A lower score is better."
           dataPoints={[
-            { stat: "0–13", label: "Grade A", source: "0 to 13 points" },
-            { stat: "14–27", label: "Grade B", source: "14 to 27 points" },
+            { stat: "0 to 13", label: "Grade A", source: "0 to 13 points" },
+            { stat: "14 to 27", label: "Grade B", source: "14 to 27 points" },
             { stat: "28+", label: "Grade C", source: "28 or more points" },
             { stat: "6", label: "Grade A stops in this guide", source: "Checked December 1, 2026" },
           ]}

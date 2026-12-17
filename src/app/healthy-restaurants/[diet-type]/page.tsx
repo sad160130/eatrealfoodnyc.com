@@ -4,6 +4,7 @@ import type { Metadata } from "next"
 import { prisma } from "@/lib/db"
 import { boroughToSlug } from "@/lib/utils"
 import { displayListingName } from "@/lib/listing-display-name"
+import { normalizeDisplayDashes } from "@/lib/display-dashes"
 import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
 import { getCanonicalUrl } from "@/config/seo"
 import { DIET_CONFIG, COMBO_MIN_RESTAURANTS } from "@/config/dietary-tags"
@@ -547,7 +548,7 @@ export default async function DietTypePage({
                       textDecoration: "none",
                     }}
                   >
-                    {displayListingName(row.name, row.address, nameCounts)}
+                    {normalizeDisplayDashes(displayListingName(row.name, row.address, nameCounts))}
                   </a>
                 </li>
               ))}
