@@ -49,11 +49,9 @@ assert.equal(
 )
 
 const page = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8")
-assert.match(page, /homeNewsletterCopy/)
-assert.match(page, /headline=\{newsletter\.headline\}/)
-assert.match(page, /subhead=\{newsletter\.subhead\}/)
-assert.match(page, /buttonLabel=\{newsletter\.buttonLabel\}/)
-assert.match(page, /trustLine=\{newsletter\.trustLine\}/)
+assert.match(page, /WeeklyGradeAPicks/)
+assert.match(page, /placement="home"/)
+assert.equal(page.includes("homeNewsletterCopy"), false)
 assert.equal(page.split("<h1").length - 1, 1)
 
 const signup = readFileSync(new URL("../components/newsletter-signup-form.tsx", import.meta.url), "utf8")

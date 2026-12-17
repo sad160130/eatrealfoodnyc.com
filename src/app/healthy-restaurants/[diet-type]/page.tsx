@@ -27,7 +27,7 @@ import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { dietCapsule } from "@/lib/answer-capsule"
 import { selectTopPicks, TOP_PICKS_EXPLAINER } from "@/lib/top-picks"
 import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
-import NewsletterSignup from "@/components/newsletter-signup"
+import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
 import { ClaimListingCta } from "@/components/product-ctas"
 import { LIST_CLAIM_LABEL } from "@/lib/partner-entry"
 
@@ -738,11 +738,7 @@ export default async function DietTypePage({
         heading={tag === "kosher" ? "Kosher restaurant health grades in NYC" : tag === "low-calorie" ? "Low calorie food near me in NYC" : `${config.label} restaurants in NYC`}
         subheading="Counts from the published listings."
       />
-      <div className="border-t px-6 py-16" style={{ borderTopColor: "var(--hairline)", backgroundColor: "var(--color-cream)" }}>
-        <div className="mx-auto max-w-7xl">
-          <NewsletterSignup />
-        </div>
-      </div>
+      <WeeklyGradeAPicks placement="neighborhood" sourcePath={`/healthy-restaurants/${tag}`} />
     </>
   )
 }

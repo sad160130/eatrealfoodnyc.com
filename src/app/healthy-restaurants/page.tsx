@@ -7,6 +7,7 @@ import TopicalBreadcrumb from "@/components/topical-breadcrumb"
 import AboutThisData from "@/components/about-this-data"
 import PillarVideo from "@/components/pillar-video"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
+import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
 
 export const revalidate = 86400
 
@@ -117,6 +118,7 @@ export default async function HealthyRestaurantsIndexPage() {
       <div className="mx-auto max-w-3xl px-6 pb-16">
         <AboutThisData variant="hub" />
       </div>
+      <WeeklyGradeAPicks placement="neighborhood" sourcePath="/healthy-restaurants" />
     </div>
   )
 }

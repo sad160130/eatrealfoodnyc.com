@@ -24,6 +24,7 @@ import { withPartnerStatus } from "@/lib/partner-status-db"
 import { formatAverageRating, roundAverage } from "@/lib/ratings"
 import { selectTopPicks, TOP_PICKS_EXPLAINER } from "@/lib/top-picks"
 import { HubRecord } from "@/components/hub-record"
+import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
 import { hubStamp } from "@/lib/hub-record"
 
 // This route serves the diet+borough combo pages, e.g. /nyc/brooklyn/vegan-restaurants.
@@ -374,6 +375,7 @@ export default async function DietBoroughPage({
         heading={`${config.label} Restaurants in ${boroughName}: FAQ`}
         subheading={`Common questions about finding ${dietLower} restaurants in ${boroughName}, NYC.`}
       />
+      <WeeklyGradeAPicks placement="neighborhood" sourcePath={`/nyc/${boroughSlug}/${tag}-restaurants`} />
     </>
   )
 }

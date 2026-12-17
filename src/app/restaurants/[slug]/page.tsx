@@ -65,6 +65,8 @@ import ClaimListing from "@/components/claim-listing"
 import BadgeReferral from "@/components/badge-referral"
 import BookingActions from "@/components/booking-actions"
 import NewsletterSignup from "@/components/newsletter-signup"
+import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
+import { weeklyPicksExcluded } from "@/lib/weekly-grade-a-picks"
 import NearbyGradeAList from "@/components/nearby-grade-a"
 import FAQSection from "@/components/faq-section"
 import { nearbyGradeA } from "@/lib/nearby-grade-a"
@@ -1113,11 +1115,15 @@ export default async function RestaurantPage({
         </div>
       </div>
 
-      <div className="border-t px-6 py-16" style={{ borderTopColor: "var(--hairline)", backgroundColor: "var(--color-cream)" }}>
-        <div className="mx-auto max-w-7xl">
-          <NewsletterSignup sourcePath={`/restaurants/${restaurant.slug}`} />
+      {weeklyPicksExcluded(restaurant.slug) ? (
+        <div className="border-t px-6 py-16" style={{ borderTopColor: "var(--hairline)", backgroundColor: "var(--color-cream)" }}>
+          <div className="mx-auto max-w-7xl">
+            <NewsletterSignup sourcePath={`/restaurants/${restaurant.slug}`} />
+          </div>
         </div>
-      </div>
+      ) : (
+        <WeeklyGradeAPicks placement="restaurant" sourcePath={`/restaurants/${restaurant.slug}`} slug={restaurant.slug} />
+      )}
     </>
   )
 }

@@ -6,6 +6,7 @@ import { NEIGHBORHOOD_HUB_MIN_RESTAURANTS } from "@/lib/neighborhood-hubs"
 import { neighborhoodIndexPath } from "@/lib/restaurant-index"
 import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
 import type { HubListingLine } from "@/lib/hub-record"
+import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
 
 export default function NeighborhoodRestaurantList({
   borough,
@@ -141,6 +142,9 @@ export default function NeighborhoodRestaurantList({
           </nav>
         )}
       </div>
+      {page === 1 ? (
+        <WeeklyGradeAPicks placement="neighborhood" sourcePath={neighborhoodIndexPath(borough, neighborhood)} />
+      ) : null}
     </div>
   )
 }

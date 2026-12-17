@@ -28,7 +28,7 @@ import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { gradeACapsule, neighborhoodCapsule } from "@/lib/answer-capsule"
 import { selectTopPicks, TOP_PICKS_EXPLAINER } from "@/lib/top-picks"
 import { buildHubItemList } from "@/lib/schema"
-import NewsletterSignup from "@/components/newsletter-signup"
+import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
 import NeighborhoodSponsorSlot from "@/components/neighborhood-sponsor-slot"
 import { ClaimListingCta } from "@/components/product-ctas"
 import { LIST_CLAIM_LABEL } from "@/lib/partner-entry"
@@ -593,11 +593,10 @@ export default async function NeighborhoodPage({
         heading={`Healthy Restaurants in ${neighborhoodName}: FAQ`}
         subheading={`Common questions about dining in ${neighborhoodName}, ${boroughName}.`}
       />
-      <div className="border-t px-6 py-16" style={{ borderTopColor: "var(--hairline)", backgroundColor: "var(--color-cream)" }}>
-        <div className="mx-auto max-w-7xl">
-          <NewsletterSignup />
-        </div>
-      </div>
+      <WeeklyGradeAPicks
+        placement="neighborhood"
+        sourcePath={`/nyc/${boroughSlug}/${neighborhoodSlug}/healthy-restaurants`}
+      />
     </>
   )
 }
