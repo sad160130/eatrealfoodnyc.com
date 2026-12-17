@@ -16,6 +16,12 @@ export const NEWSLETTER_ROLE_LOCALS = [
 
 const GMAIL_DOMAINS = new Set(["gmail.com", "googlemail.com"])
 
+/** US and CA are subscribed. Any other country, including a missing header, is held. */
+export function newsletterCountryConfirmed(country: string | null): boolean {
+  const code = country?.trim().toUpperCase() ?? ""
+  return code === "US" || code === "CA"
+}
+
 function localPart(email: string): string {
   return email.split("@")[0]?.split("+")[0]?.trim().toLowerCase() ?? ""
 }

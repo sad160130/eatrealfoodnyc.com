@@ -3,7 +3,7 @@
 import { headers } from "next/headers"
 import { Prisma } from "@prisma/client"
 import { sendNewsletterWelcome } from "@/lib/newsletter-mail"
-import { newsletterDomainHasMx, newsletterGmailDotBomb, newsletterRoleLocal } from "@/lib/newsletter-mx"
+import { newsletterCountryConfirmed, newsletterDomainHasMx, newsletterGmailDotBomb, newsletterRoleLocal } from "@/lib/newsletter-mx"
 import { allowNewsletterConfirmResend, allowNewsletterSignup, releaseNewsletterConfirmResend } from "@/lib/newsletter-rate-limit"
 import {
   newsletterSignupLog,
@@ -38,12 +38,6 @@ async function deliverWelcome(email: string, releaseSlotOnSkip: boolean): Promis
     if (releaseSlotOnSkip) releaseNewsletterConfirmResend(email)
     return "failed"
   }
-}
-
-/** US and CA are subscribed. Any other country, including a missing header, is held. */
-export function newsletterCountryConfirmed(country: string | null): boolean {
-  const code = country?.trim().toUpperCase() ?? ""
-  return code === "US" || code === "CA"
 }
 
 export async function subscribeNewsletter(formData: FormData): Promise<NewsletterResult> {

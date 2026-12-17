@@ -1,9 +1,9 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
-import { newsletterCountryConfirmed } from "../app/actions/newsletter"
 import { NEWSLETTER_SIGNUP_SUCCESS } from "../lib/newsletter-signup"
 import { latestNewsletterIssuePath, welcomeContent } from "../lib/newsletter-mail"
 import {
+  newsletterCountryConfirmed,
   newsletterDomainHasMx,
   newsletterGmailDotBomb,
   newsletterRoleLocal,
