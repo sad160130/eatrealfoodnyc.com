@@ -222,3 +222,20 @@ model UserSubmission {
   @@index([status])
   @@map("user_submissions")
 }
+
+/// One email alert per address and restaurant. A repeat signup is ignored.
+/// unsubscribed_at stays null until the reader unsubscribes.
+model GradeChangeAlert {
+  id               Int       @id @default(autoincrement())
+  email            String
+  restaurant_slug  String
+  restaurant_camis String?
+  source_path      String
+  grade_at_signup  String?
+  created_at       DateTime  @default(now())
+  unsubscribed_at  DateTime?
+
+  @@unique([email, restaurant_slug], map: "grade_change_alerts_email_restaurant_slug_key")
+  @@index([restaurant_slug], map: "grade_change_alerts_restaurant_slug_idx")
+  @@map("grade_change_alerts")
+}
