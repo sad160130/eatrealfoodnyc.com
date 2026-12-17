@@ -394,6 +394,7 @@ export function uninspectedReviewsTitle(input: {
  */
 export const LISTING_QUERY_KEYWORDS = {
   astro: "Astro Diner New York",
+  coatzingo: "Coatzingo Restaurant, 79-11 Roosevelt Ave",
 } as const
 
 export function listingQueryKeyword(slug: string | null | undefined): string | null {

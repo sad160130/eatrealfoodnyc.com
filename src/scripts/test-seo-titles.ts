@@ -778,6 +778,27 @@ assert.equal(
 )
 assert.ok((astroGradedMeta ?? "").length <= 155, astroGradedMeta ?? "")
 assert.equal(listingQueryTitle({ slug: "astro", grade: "B", inspectionDate: "8/14/2024" }), "Astro Diner New York | Grade B, Aug 2024")
+const coatzingoTitle = listingQueryTitle({ slug: "coatzingo", grade: "A", inspectionDate: "11/21/2025" })
+assert.equal(coatzingoTitle, "Coatzingo Restaurant, 79-11 Roosevelt Ave | Grade A")
+assert.equal((coatzingoTitle ?? "").length <= TITLE_MAX, true)
+assert.equal(coatzingoTitle?.includes("\u2014"), false)
+assert.equal(coatzingoTitle?.includes("\u2013"), false)
+assert.equal(listingQueryTitle({ slug: "coatzingo", grade: "A", inspectionDate: "2025-11-21" }), coatzingoTitle)
+const coatzingoMeta = listingQueryDescription({
+  slug: "coatzingo",
+  neighborhood: "Jackson Heights",
+  borough: "Queens",
+  grade: "A",
+  score: 12,
+  inspectionDate: "11/21/2025",
+})
+assert.equal(
+  coatzingoMeta,
+  "Coatzingo Restaurant, 79-11 Roosevelt Ave in Jackson Heights, Queens. NYC DOHMH Grade A, score 12, inspected Nov 2025."
+)
+assert.ok((coatzingoMeta ?? "").length <= DESCRIPTION_MAX, coatzingoMeta ?? "")
+assert.equal(coatzingoMeta?.includes("\u2014"), false)
+assert.equal(coatzingoMeta?.includes("\u2013"), false)
 assert.equal(listingQueryTitle({ slug: "annapurna-bhavan", grade: "A", inspectionDate: "8/25/2026" }), null)
 assert.equal(listingQueryTitle({ slug: "boon-dee-moo-ka-ta-thai-bbq", grade: "A", inspectionDate: "10/21/2024" }), null)
 assert.equal(listingQueryTitle({ slug: "charcoal-grill-modern-buffet", grade: "C", inspectionDate: "8/17/2026" }), null)
