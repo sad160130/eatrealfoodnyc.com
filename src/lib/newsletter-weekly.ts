@@ -1,12 +1,13 @@
 import { cache } from "react"
 import { prisma } from "@/lib/db"
-import { currentGradeAWhere } from "@/lib/current-grade-a-query"
 import { deliverNewsletterIssue, type NewsletterIssueResult } from "@/lib/newsletter-mail"
 import { loadMailingNewsletterEmails } from "@/lib/newsletter-subscribers"
 import {
   buildNewsletterIssue,
   currentIssueDate,
   isIssueDate,
+  newsletterIssueBlockers,
+  newsletterIssueLinks,
   summarizeNewsletterArchive,
   type NewsletterArchiveEntry,
   type NewsletterIssue,
@@ -23,6 +24,7 @@ const ROW_SELECT = {
   latest_inspection_date: true,
   inspection_score: true,
   is_published: true,
+  created_at: true,
 } as const
 
 export type NewsletterWeeklyResult = {
@@ -34,6 +36,7 @@ export type NewsletterWeeklyResult = {
   failed: number
   skipped: number
   capped: boolean
+  aborted: boolean
   gradeACount: number
   neighborhoodPick: NewsletterIssue["neighborhoodPick"]
   gradeChanges: null
@@ -47,8 +50,6 @@ export async function loadNewsletterRestaurants(): Promise<NewsletterSourceRow[]
   return prisma.restaurant.findMany({
     where: {
       is_published: true,
-      ...(await currentGradeAWhere()),
-      inspection_date: { not: null },
     },
     select: ROW_SELECT,
   })
@@ -84,6 +85,7 @@ export async function runNewsletterWeekly(options?: {
   loadRestaurants?: () => Promise<NewsletterSourceRow[]>
   loadConfirmedEmails?: () => Promise<string[]>
   deliver?: (input: { emails: string[]; subject: string; html: string; text: string }) => Promise<NewsletterIssueResult>
+  checkLink?: (url: string) => Promise<boolean>
 }): Promise<NewsletterWeeklyResult> {
   const now = options?.now ?? new Date()
   const dry = options?.dry === true
@@ -113,6 +115,7 @@ export async function runNewsletterWeekly(options?: {
       failed: 0,
       skipped: 0,
       capped: false,
+      aborted: false,
     }
   }
 
@@ -125,6 +128,28 @@ export async function runNewsletterWeekly(options?: {
       failed: 0,
       skipped: 0,
       capped: false,
+      aborted: false,
+    }
+  }
+
+  const blockers = newsletterIssueBlockers(issue)
+  const checkLink = options?.checkLink ?? linkResponds
+  if (blockers.length === 0) {
+    for (const url of newsletterIssueLinks(issue)) {
+      if (!(await checkLink(url))) blockers.push(`link failed: ${url}`)
+    }
+  }
+  if (blockers.length > 0) {
+    console.error(JSON.stringify({ event: "newsletter_weekly_aborted", issueDate, blockers }))
+    return {
+      ...base,
+      noop: false,
+      confirmed: emails.length,
+      sent: 0,
+      failed: 0,
+      skipped: emails.length,
+      capped: false,
+      aborted: true,
     }
   }
 
@@ -146,5 +171,15 @@ export async function runNewsletterWeekly(options?: {
     failed: delivery.failed,
     skipped: delivery.skipped,
     capped: delivery.capped,
+    aborted: false,
+  }
+}
+
+async function linkResponds(url: string): Promise<boolean> {
+  try {
+    const response = await fetch(url, { method: "GET", redirect: "follow", cache: "no-store", signal: AbortSignal.timeout(8000) })
+    return response.ok
+  } catch {
+    return false
   }
 }

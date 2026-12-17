@@ -56,9 +56,23 @@ async function withNewsletterColumns<T>(run: () => Promise<T>, fallback: () => P
   }
 }
 
+/** Addresses that must never receive the weekly issue. */
+export const NEWSLETTER_NEVER_MAIL_IDS = [
+  4, 5, 14, 15, 17, 18, 20, 21, 23, 24, 25, 27, 28, 32, 33, 39, 40, 41, 43, 44, 47, 48, 50, 54, 55, 56, 57, 58, 61, 62, 65, 67, 68,
+] as const
+
+/** Held for review. They are also left out of the weekly send. */
+export const NEWSLETTER_HOLD_IDS = [34, 42, 52] as const
+
+const NEWSLETTER_SUPPRESSED_IDS = new Set<number>([...NEWSLETTER_NEVER_MAIL_IDS, ...NEWSLETTER_HOLD_IDS])
+
+export function newsletterMailingEmails(rows: Array<{ id: number; email: string }>): string[] {
+  return rows.filter((row) => !NEWSLETTER_SUPPRESSED_IDS.has(row.id)).map((row) => row.email)
+}
+
 /**
- * Confirmed readers who have not unsubscribed. Before the timestamp columns
- * exist, this is every confirmed row, which is the previous recipient set.
+ * Confirmed readers who have not unsubscribed, minus the never-mail and hold ids.
+ * Before the timestamp columns exist, this is every confirmed row except those ids.
  */
 export async function loadMailingNewsletterEmails(orderBy: "id" | "created_at" = "id"): Promise<string[]> {
   const order = orderBy === "id" ? { id: "asc" as const } : { created_at: "asc" as const }
@@ -66,18 +80,18 @@ export async function loadMailingNewsletterEmails(orderBy: "id" | "created_at" =
     async () => {
       const rows = await prisma.newsletterSubscriber.findMany({
         where: { confirmed: true, unsubscribed_at: null },
-        select: { email: true },
+        select: { id: true, email: true },
         orderBy: order,
       })
-      return rows.map((row) => row.email)
+      return newsletterMailingEmails(rows)
     },
     async () => {
       const rows = await prisma.newsletterSubscriber.findMany({
         where: { confirmed: true },
-        select: { email: true },
+        select: { id: true, email: true },
         orderBy: order,
       })
-      return rows.map((row) => row.email)
+      return newsletterMailingEmails(rows)
     }
   )
 }

@@ -1,3 +1,4 @@
+import { NEIGHBORHOOD_INSPECTION_REPORT } from "@/config/data-product"
 import { getCanonicalUrl } from "@/config/seo"
 import { hasPendingReinspection } from "@/lib/latest-city-inspection"
 import { ANCHOR_TEXT } from "@/lib/internal-links"
@@ -30,6 +31,7 @@ export type NewsletterSourceRow = {
   inspection_score?: number | null
   /** Omitted rows are treated as published. Explicit false is excluded. */
   is_published?: boolean
+  created_at?: string | Date | null
 }
 
 export type NewsletterGradeAItem = {
@@ -53,6 +55,21 @@ export type NewsletterNeighborhoodPick = {
   href: string
 }
 
+export type NewsletterListingItem = {
+  name: string
+  slug: string
+  borough: string | null
+  neighborhood: string | null
+  path: string
+  href: string
+}
+
+export type NewsletterCta = {
+  label: string
+  path: string
+  href: string
+}
+
 export type NewsletterSponsoredSlot = {
   label: typeof NEWSLETTER_SPONSOR_LABEL
   text: typeof NEWSLETTER_SPONSOR_TEXT
@@ -68,7 +85,9 @@ export type NewsletterIssue = {
   windowLabel: string
   campaign: string
   gradeA: NewsletterGradeAItem[]
+  newListings: NewsletterListingItem[]
   neighborhoodPick: NewsletterNeighborhoodPick | null
+  ctas: NewsletterCta[]
   /** Always null. Grade changes are not derivable from the current row. */
   gradeChanges: null
   sponsored: NewsletterSponsoredSlot
@@ -256,10 +275,63 @@ function placeLine(item: { neighborhood: string | null; borough: string | null }
   return item.neighborhood ?? item.borough
 }
 
+function createdDay(value: string | Date | null | undefined): string | null {
+  if (!value) return null
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return null
+    return value.toISOString().slice(0, 10)
+  }
+  const iso = value.trim().slice(0, 10)
+  return parseInspectionDay(iso)
+}
+
+function newListingsFor(
+  rows: NewsletterSourceRow[],
+  issueDate: string,
+  window: { start: string; end: string }
+): NewsletterListingItem[] {
+  const listings: NewsletterListingItem[] = []
+  const seen = new Set<string>()
+  for (const row of rows) {
+    if (row.is_published === false) continue
+    const slug = row.slug.trim()
+    const name = row.name.trim()
+    if (!slug || !name || seen.has(slug)) continue
+    const created = createdDay(row.created_at)
+    if (!created || created < window.start || created > window.end) continue
+    seen.add(slug)
+    listings.push({
+      name,
+      slug,
+      borough: row.borough?.trim() || null,
+      neighborhood: row.neighborhood?.trim() || null,
+      path: `/restaurants/${slug}`,
+      href: newsletterTrackedUrl(`/restaurants/${slug}`, issueDate),
+    })
+  }
+  listings.sort((a, b) => a.name.localeCompare(b.name) || a.slug.localeCompare(b.slug))
+  return listings
+}
+
+function newsletterCtas(issueDate: string): NewsletterCta[] {
+  const links: Array<{ label: string; path: string }> = [
+    { label: "Featured placement", path: "/partner-with-us#optional-paid-placement" },
+    { label: "Spotlight", path: "/partner-with-us" },
+    { label: "Claim a listing", path: "/claim" },
+    { label: "Grade A badge", path: "/badge" },
+    { label: `$${NEIGHBORHOOD_INSPECTION_REPORT.priceUsd} neighborhood inspection report`, path: "/data#neighborhood-report" },
+  ]
+  return links.map((link) => ({
+    label: link.label,
+    path: link.path,
+    href: newsletterTrackedUrl(link.path, issueDate),
+  }))
+}
+
 function renderEmail(issue: Omit<NewsletterIssue, "subject" | "html" | "text"> & { subject: string }): { html: string; text: string } {
   const intro = `Published restaurants whose current NYC DOHMH grade is A and whose inspection date falls in the seven days ending ${issue.issueDateLabel}.`
   const text: string[] = [
-    "Grade A Eats This Week",
+    "Weekly NYC Grade A Picks",
     `Week ending ${issue.issueDateLabel}`,
     "",
     intro,
@@ -267,7 +339,7 @@ function renderEmail(issue: Omit<NewsletterIssue, "subject" | "html" | "text"> &
   ]
   const html: string[] = [
     `<div style="margin:0;padding:24px;background:#F8F6F1;color:#1B3A2D;font-family:Georgia,serif;">`,
-    `<p style="margin:0 0 8px;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#2D6A4F;">Grade A Eats This Week</p>`,
+    `<p style="margin:0 0 8px;font-size:12px;letter-spacing:0.14em;text-transform:uppercase;color:#2D6A4F;">Weekly NYC Grade A Picks</p>`,
     `<p style="margin:0 0 12px;font-size:28px;font-weight:bold;line-height:1.2;">Week ending ${escapeHtml(issue.issueDateLabel)}</p>`,
     `<p style="margin:0 0 20px;font-size:16px;line-height:1.5;">${escapeHtml(intro)}</p>`,
   ]
@@ -296,15 +368,42 @@ function renderEmail(issue: Omit<NewsletterIssue, "subject" | "html" | "text"> &
     html.push(`<p style="margin:0 0 16px;font-size:16px;line-height:1.5;">${escapeHtml(empty)}</p>`)
   }
 
+  if (issue.newListings.length > 0) {
+    text.push("New listings", "")
+    html.push(`<p style="margin:24px 0 8px;font-size:20px;font-weight:bold;">New listings</p>`)
+    for (const item of issue.newListings) {
+      const place = placeLine(item)
+      text.push(item.name)
+      if (place) text.push(place)
+      text.push(item.href)
+      text.push("")
+      html.push(
+        `<p style="margin:0 0 4px;font-size:16px;line-height:1.5;"><a href="${escapeHtml(item.href)}" style="color:#2D6A4F;font-weight:bold;">${escapeHtml(item.name)}</a></p>`
+      )
+      if (place) html.push(`<p style="margin:0 0 16px;font-size:14px;line-height:1.5;">${escapeHtml(place)}</p>`)
+    }
+  }
+
   if (issue.neighborhoodPick) {
     const pick = issue.neighborhoodPick
-    const sentence = `The neighborhood with the most new Grade A listings this week is ${pick.neighborhood}, ${pick.borough}: ${listingCount(pick.count)}.`
-    text.push("Neighborhood pick", sentence, pick.href, "")
-    html.push(`<p style="margin:24px 0 8px;font-size:20px;font-weight:bold;">Neighborhood pick</p>`)
+    const sentence = `The neighborhood guide this week is ${pick.neighborhood}, ${pick.borough}: ${listingCount(pick.count)}.`
+    text.push("Neighborhood guide", sentence, pick.href, "")
+    html.push(`<p style="margin:24px 0 8px;font-size:20px;font-weight:bold;">Neighborhood guide</p>`)
     html.push(`<p style="margin:0 0 8px;font-size:16px;line-height:1.5;">${escapeHtml(sentence)}</p>`)
     html.push(
       `<p style="margin:0 0 16px;font-size:16px;line-height:1.5;"><a href="${escapeHtml(pick.href)}" style="color:#2D6A4F;">${escapeHtml(pick.anchor)}</a></p>`
     )
+  }
+
+  if (issue.ctas.length > 0) {
+    text.push("More from the directory", "")
+    html.push(`<p style="margin:24px 0 8px;font-size:20px;font-weight:bold;">More from the directory</p>`)
+    for (const cta of issue.ctas) {
+      text.push(cta.label, cta.href, "")
+      html.push(
+        `<p style="margin:0 0 8px;font-size:16px;line-height:1.5;"><a href="${escapeHtml(cta.href)}" style="color:#2D6A4F;">${escapeHtml(cta.label)}</a></p>`
+      )
+    }
   }
 
   text.push(
@@ -412,10 +511,35 @@ export function buildNewsletterIssue(rows: NewsletterSourceRow[], issueDate: str
     neighborhoodPick: ranked[0] ?? null,
     gradeChanges: null,
     sponsored,
-    subject: `Grade A Eats This Week: ${issueDateLabel}`,
+    newListings: newListingsFor(rows, issueDate, window),
+    ctas: newsletterCtas(issueDate),
+    subject: `Weekly NYC Grade A Picks: ${issueDateLabel}`,
   }
   const rendered = renderEmail(draft)
   return { ...draft, html: rendered.html, text: rendered.text }
+}
+
+/** Reasons a live send must stop. An empty section or a dash blocks the mailing. */
+export function newsletterIssueBlockers(issue: NewsletterIssue): string[] {
+  const blockers: string[] = []
+  if (issue.gradeA.length === 0) blockers.push("new Grade A section is empty")
+  if (issue.newListings.length === 0) blockers.push("new listings section is empty")
+  if (!issue.neighborhoodPick) blockers.push("neighborhood guide is empty")
+  if (issue.ctas.length === 0) blockers.push("calls to action are empty")
+  const copy = `${issue.subject}\n${issue.text}\n${issue.html}`
+  if (copy.includes("\u2014") || copy.includes("\u2013")) blockers.push("copy contains a dash")
+  return blockers
+}
+
+export function newsletterIssueLinks(issue: NewsletterIssue): string[] {
+  const links = [
+    ...issue.gradeA.map((item) => item.href),
+    ...issue.newListings.map((item) => item.href),
+    ...(issue.neighborhoodPick ? [issue.neighborhoodPick.href] : []),
+    ...issue.ctas.map((cta) => cta.href),
+    issue.sponsored.href,
+  ]
+  return [...new Set(links)]
 }
 
 export function newsletterWebPageSchema(input: { name: string; description: string; path: string }) {

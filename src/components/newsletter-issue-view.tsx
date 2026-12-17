@@ -15,7 +15,7 @@ export default function NewsletterIssueView({ issue }: { issue: NewsletterIssue 
 
   return (
     <article>
-      <p className="eyebrow">Grade A Eats This Week</p>
+      <p className="eyebrow">Weekly NYC Grade A Picks</p>
       <h1 className="display-2 mt-4">Week ending {issue.issueDateLabel}</h1>
       <p className="mt-4 max-w-[62ch] text-base leading-relaxed" style={{ color: "var(--color-text)" }}>
         Published restaurants whose current NYC DOHMH grade is A and whose inspection date falls in the seven days ending {issue.issueDateLabel}. Grades and dates are the current NYC Department of Health and Mental Hygiene record on each listing.
@@ -60,9 +60,24 @@ export default function NewsletterIssueView({ issue }: { issue: NewsletterIssue 
         </p>
       )}
 
+      {issue.newListings.length > 0 ? (
+        <section className="mt-12" aria-labelledby="new-listings">
+          <h2 id="new-listings" className="h2-serif">New listings</h2>
+          <ul className="mt-6">
+            {issue.newListings.map((item) => (
+              <li key={item.slug} className="border-b border-hairline py-4">
+                <Link href={item.path} className="text-lg font-semibold underline-offset-4 hover:underline" style={{ fontFamily: "Georgia, serif", color: "var(--color-jade)" }}>
+                  {item.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
       {pick ? (
-        <section className="mt-12" aria-labelledby="neighborhood-pick">
-          <h2 id="neighborhood-pick" className="h2-serif">Neighborhood pick</h2>
+        <section className="mt-12" aria-labelledby="neighborhood-guide">
+          <h2 id="neighborhood-guide" className="h2-serif">Neighborhood guide</h2>
           <p className="mt-4 max-w-[62ch] text-base leading-relaxed" style={{ color: "var(--color-text)" }}>
             The neighborhood with the most new Grade A listings this week is {pick.neighborhood}, {pick.borough}: {pick.count === 1 ? "1 new Grade A listing" : `${pick.count} new Grade A listings`}.
           </p>
@@ -71,6 +86,21 @@ export default function NewsletterIssueView({ issue }: { issue: NewsletterIssue 
               {pick.anchor}
             </Link>
           </p>
+        </section>
+      ) : null}
+
+      {issue.ctas.length > 0 ? (
+        <section className="mt-12" aria-labelledby="issue-ctas">
+          <h2 id="issue-ctas" className="h2-serif">More from the directory</h2>
+          <ul className="mt-4 space-y-2">
+            {issue.ctas.map((cta) => (
+              <li key={cta.path}>
+                <Link href={cta.path} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+                  {cta.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
 
