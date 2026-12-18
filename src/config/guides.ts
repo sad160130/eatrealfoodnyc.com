@@ -186,7 +186,7 @@ export const GUIDES: GuideArticle[] = [
     title: "How the NYC Restaurant Inspection Process Works: A Diner's Guide",
     metaTitle: guideTitle("nyc-restaurant-inspection-process", "NYC Inspections"),
     shortTitle: "NYC Restaurant Inspection Process",
-    description: "NYC inspects restaurants at least once a year. Under 14 points is a Grade A. A first-visit score of 14 or more is ungraded until reinspection.",
+    description: GUIDE_DESCRIPTIONS["nyc-restaurant-inspection-process"],
     category: "Health & Safety",
     emoji: "📋",
     readTime: "7 min read",

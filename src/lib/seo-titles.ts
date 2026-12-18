@@ -263,7 +263,10 @@ export function restaurantMetaDescription(input: {
 
 /** Guide title inners. Benefit phrases state what the page actually explains. */
 export const GUIDE_TITLE_PARTS: Record<string, { keyword: string; benefit: string }> = {
-  "nyc-restaurant-inspection-process": { keyword: "NYC Inspections", benefit: "How a Visit Works" },
+  "nyc-restaurant-inspection-process": {
+    keyword: "NYC Restaurant Inspection Process: DOHMH Scoring & Grades",
+    benefit: "",
+  },
   "vegan-nyc-borough-guide": { keyword: "Vegan Restaurants NYC", benefit: "By Borough" },
   "halal-food-guide-nyc": { keyword: "Halal Restaurants NYC", benefit: "Five Boroughs" },
   "gluten-free-dining-nyc": { keyword: "Gluten-Free NYC", benefit: "What We Tag" },
@@ -281,7 +284,8 @@ export const GUIDE_TITLE_PARTS: Record<string, { keyword: string; benefit: strin
 export function guideTitle(slug: string, fallback: string): string {
   const parts = GUIDE_TITLE_PARTS[slug]
   if (!parts) return fitTitle([fallback], { allowBrand: true })
-  return fitTitle([`${parts.keyword} | ${parts.benefit}`, parts.keyword], { allowBrand: false })
+  const exact = parts.benefit ? `${parts.keyword} | ${parts.benefit}` : parts.keyword
+  return fitTitle([exact, parts.keyword], { allowBrand: false })
 }
 
 const LETTERS = new Set(["A", "B", "C"])
@@ -974,17 +978,13 @@ export function kosherNeighborhoodTitle(neighborhood: string, gradeA: number): s
 }
 
 export function kosherGuideDescription(count: number): string {
-  const listed = count === 1 ? "listing is" : "listings are"
-  const lead = count > 0
-    ? `Kosher Restaurants NYC: ${formatCount(count)} published ${listed} tagged kosher and listed by borough.`
-    : "Kosher Restaurants NYC: published listings tagged kosher, listed by borough."
-  return fitDescription(
-    [lead],
-    [
-      "The tag is not a certification this directory issues.",
-      "NYC DOHMH grades for these listings are on the health-grades page.",
-    ],
-  )
+  const lead = count === 1
+    ? "Kosher Restaurants NYC: 1 published listing, listed by borough, with its matched NYC DOHMH grade."
+    : count > 0
+      ? `Kosher Restaurants NYC: ${formatCount(count)} published listings by borough, each with its matched NYC DOHMH grade.`
+      : "Kosher Restaurants NYC: published listings by borough, each with its matched NYC DOHMH grade."
+  const text = `${lead} Grade A is 0-13 points.`
+  return text.length < 155 ? text : lead
 }
 
 /**
@@ -1284,7 +1284,7 @@ export const GUIDE_DESCRIPTIONS: Record<string, string> = {
   "how-a-dietitian-reads-nyc-restaurant-grades": DIETITIAN_GRADES_GUIDE_DESCRIPTION,
   "how-to-choose-clean-eating-restaurants-manhattan": CLEAN_EATING_MANHATTAN_GUIDE_DESCRIPTION,
   "nyc-restaurant-inspection-process":
-    "NYC inspects restaurants at least once a year. Under 14 points is a Grade A. A first-visit score of 14 or more is ungraded until reinspection.",
+    "NYC DOHMH: 0-13 pts is Grade A. On reinspection, 14-27 pts is B and 28+ pts is C. First visits of 14+ stay ungraded until then, no sooner than 7 days.",
   "vegan-nyc-borough-guide":
     "How Eat Real Food NYC tags vegan restaurants, and how those tagged kitchens are spread across the five boroughs.",
   "halal-food-guide-nyc":
@@ -1298,7 +1298,7 @@ export const GUIDE_DESCRIPTIONS: Record<string, string> = {
   "hidden-gem-restaurants-nyc":
     "Hidden gems here are restaurants rated 4.5 or higher with fewer than 200 reviews. This page explains that rule.",
   "kosher-dining-nyc-guide":
-    "Kosher Restaurants NYC, listed by borough from the published kosher tag. The tag is not a certification this directory issues.",
+    "Kosher Restaurants NYC, listed by borough. Each published listing shows its matched NYC DOHMH grade. Grade A is 0-13 points.",
   "late-night-healthy-eating-nyc":
     "Healthy Food Open Late in NYC means a meal after 10pm. Published listings store working hours and an official NYC DOHMH grade when one is matched.",
   "seafood-healthy-restaurants-nyc":
