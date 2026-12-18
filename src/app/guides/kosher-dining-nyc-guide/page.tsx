@@ -10,6 +10,7 @@ import GuideHero from "@/components/guide-hero"
 import GuideTOC from "@/components/guide-toc"
 import GuideCTA from "@/components/guide-cta"
 import AboutThisData from "@/components/about-this-data"
+import GuideOwnerOffers from "@/components/guide-owner-offers"
 import GuideReportNote from "@/components/guide-report-note"
 import DataCallout from "@/components/data-callout"
 import { getLiveGuideStats } from "@/lib/live-guide-stats"
@@ -148,11 +149,18 @@ export default async function KosherGuide() {
           </ul>
         </nav>
         <p className="mb-10 text-lg leading-relaxed" style={{ color: "var(--color-text)" }}>
-          NYC DOHMH letter grades for these listings are on the{" "}
+          NYC DOHMH letter grades for these listings, including Grade A, are on the{" "}
           <Link href="/healthy-restaurants/kosher" className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
             kosher restaurant health grades
           </Link>{" "}
-          page.
+          page. Borough hubs:{" "}
+          <Link href="/nyc/manhattan/healthy-restaurants" className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
+            healthy restaurants in Manhattan
+          </Link>{" "}
+          and{" "}
+          <Link href="/nyc/brooklyn/healthy-restaurants" className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
+            healthy restaurants in Brooklyn
+          </Link>.
         </p>
         <GuideTOC
           items={[
@@ -203,14 +211,18 @@ export default async function KosherGuide() {
             Kosher restaurants in Manhattan
           </h2>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            {publishedIn(manhattan, "Manhattan")}
+            {publishedIn(manhattan, "Manhattan")} Open{" "}
+            <Link href="/nyc/manhattan/healthy-restaurants" className="font-semibold text-jade hover:text-forest">
+              healthy restaurants in Manhattan
+            </Link>{" "}
+            for the full borough hub.
             {manhattan >= COMBO_MIN_RESTAURANTS ? (
               <>
                 {" "}
                 <Link href="/nyc/manhattan/kosher-restaurants" className="font-semibold text-jade hover:text-forest">
-                  Kosher listings in Manhattan
+                  Kosher restaurants in Manhattan
                 </Link>{" "}
-                open the borough page.
+                opens the kosher slice of that borough.
               </>
             ) : null}
           </p>
@@ -221,17 +233,22 @@ export default async function KosherGuide() {
             Kosher restaurants in Brooklyn
           </h2>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            {publishedIn(brooklyn, "Brooklyn")}
+            {publishedIn(brooklyn, "Brooklyn")} Open{" "}
+            <Link href="/nyc/brooklyn/healthy-restaurants" className="font-semibold text-jade hover:text-forest">
+              healthy restaurants in Brooklyn
+            </Link>{" "}
+            for the full borough hub.
             {brooklyn >= COMBO_MIN_RESTAURANTS ? (
               <>
                 {" "}
                 <Link href="/nyc/brooklyn/kosher-restaurants" className="font-semibold text-jade hover:text-forest">
-                  Kosher listings in Brooklyn
+                  Kosher restaurants in Brooklyn
                 </Link>{" "}
-                open the borough page.
+                opens the kosher slice of that borough.
               </>
             ) : null}
           </p>
+          <GuideOwnerOffers />
         </section>
 
         <section id="what-is-kosher" className="mb-16 scroll-mt-24">
