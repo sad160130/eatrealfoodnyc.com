@@ -24,6 +24,7 @@ import { latestStamp, listingStamp } from "@/lib/listing-stamp"
 import { gradeStatsFor } from "@/lib/hub-grade-stats"
 import { dietCtrDescription, dietCtrTitle, dietHubTitle, fitDescription, kosherHealthGradesDescription, kosherHealthGradesTitle, LOW_CALORIE_NEAR_ME_LEAD, lowCalorieNearMeDescription, lowCalorieNearMeTitle, shortMonth } from "@/lib/seo-titles"
 import { calorieMenuParts, dietFaqs, dietIntro, kosherGradeFaqs, lowCalorieNearMeFaqs, NYC_CALORIE_LABELING_URL, pluralVerb } from "@/lib/hub-copy"
+import { veganBestFaq } from "@/lib/vegan-best-faq"
 import { FOOD_SAFETY_SENTENCE } from "@/lib/nta-grade-share"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { dietCapsule } from "@/lib/answer-capsule"
@@ -209,6 +210,52 @@ export default async function DietTypePage({
     .map((row) => ({ name: row.neighborhood as string, borough: row.borough as string, count: row._count.id }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name) || a.borough.localeCompare(b.borough))
   const calorieCopy = calorieMenuParts()
+  const sharedFaqs = tag === "low-calorie"
+    ? lowCalorieNearMeFaqs({
+        count: totalCount,
+        gradeA: gradeSplit.gradeA,
+        gradeB: gradeSplit.gradeB,
+        gradeC: gradeSplit.gradeC,
+        graded: gradeSplit.graded,
+        boroughs: nearBoroughs,
+        neighborhoods: nearNeighborhoods,
+        latestDate: lowCalorieDate,
+      })
+    : tag === "kosher"
+      ? kosherGradeFaqs({
+          count: totalCount,
+          gradeA: gradeSplit.gradeA,
+          gradeB: gradeSplit.gradeB,
+          gradeC: gradeSplit.gradeC,
+          graded: gradeSplit.graded,
+        })
+      : dietFaqs({
+          label: config.label,
+          place: "NYC",
+          count: totalCount,
+          gradeA: gradeSplit.gradeA,
+          graded: gradeSplit.graded,
+          topBorough: boroughBreakdown[0]?.borough
+            ? { name: boroughBreakdown[0].borough, count: boroughBreakdown[0]._count.id }
+            : null,
+          topNeighborhood: topNeighborhood,
+          policy: `We tag a restaurant ${config.label.toLowerCase()} only when it identifies that way or has substantial ${config.label.toLowerCase()} menu coverage. A single dish is not enough, and a missing grade is not a dietary claim.`,
+        })
+  // Shared diet template. This exact question stays on the vegan hub only.
+  let faqs = sharedFaqs
+  if (tag === "vegan") {
+    faqs = [
+      veganBestFaq({
+        count: totalCount,
+        gradeA: gradeSplit.gradeA,
+        graded: gradeSplit.graded,
+        names: restaurants
+          .filter((row) => displayedGradeCode(row) === "A")
+          .map((row) => displayListingName(row.name, row.address, nameCounts)),
+      }),
+      ...sharedFaqs,
+    ]
+  }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
 
@@ -706,37 +753,7 @@ export default async function DietTypePage({
 
       {/* ─── FAQ ─── */}
       <FAQSection
-        faqs={tag === "low-calorie"
-          ? lowCalorieNearMeFaqs({
-              count: totalCount,
-              gradeA: gradeSplit.gradeA,
-              gradeB: gradeSplit.gradeB,
-              gradeC: gradeSplit.gradeC,
-              graded: gradeSplit.graded,
-              boroughs: nearBoroughs,
-              neighborhoods: nearNeighborhoods,
-              latestDate: lowCalorieDate,
-            })
-          : tag === "kosher"
-          ? kosherGradeFaqs({
-              count: totalCount,
-              gradeA: gradeSplit.gradeA,
-              gradeB: gradeSplit.gradeB,
-              gradeC: gradeSplit.gradeC,
-              graded: gradeSplit.graded,
-            })
-          : dietFaqs({
-              label: config.label,
-              place: "NYC",
-              count: totalCount,
-              gradeA: gradeSplit.gradeA,
-              graded: gradeSplit.graded,
-              topBorough: boroughBreakdown[0]?.borough
-                ? { name: boroughBreakdown[0].borough, count: boroughBreakdown[0]._count.id }
-                : null,
-              topNeighborhood: topNeighborhood,
-              policy: `We tag a restaurant ${config.label.toLowerCase()} only when it identifies that way or has substantial ${config.label.toLowerCase()} menu coverage. A single dish is not enough, and a missing grade is not a dietary claim.`,
-            })}
+        faqs={faqs}
         heading={tag === "kosher" ? "Kosher restaurant health grades in NYC" : tag === "low-calorie" ? "Low calorie food near me in NYC" : `${config.label} restaurants in NYC`}
         subheading="Counts from the published listings."
       />
