@@ -66,6 +66,8 @@ import BadgeReferral from "@/components/badge-referral"
 import BookingActions from "@/components/booking-actions"
 import NewsletterSignup from "@/components/newsletter-signup"
 import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
+import GradeChangeAlertForm from "@/components/grade-change-alert-form"
+import { gradeAlertGradeCode } from "@/lib/grade-alert-copy"
 import { weeklyPicksExcluded } from "@/lib/weekly-grade-a-picks"
 import NearbyGradeAList from "@/components/nearby-grade-a"
 import FAQSection from "@/components/faq-section"
@@ -508,6 +510,14 @@ export default async function RestaurantPage({
                 recordDate={series?.recordDate ?? null}
                 historyTruncated={series?.truncated ?? false}
               />
+              {!weeklyPicksExcluded(restaurant.slug) && (
+                <GradeChangeAlertForm
+                  restaurantSlug={restaurant.slug}
+                  restaurantCamis={correction ? correction.camis : restaurant.inspection_camis}
+                  gradeAtSignup={gradeAlertGradeCode(gradeView.dataGrade, current.status)}
+                  sourcePath={`/restaurants/${restaurant.slug}`}
+                />
+              )}
               <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2" style={{ maxWidth: "62ch" }}>
                 <div>
                   <dt className="eyebrow">Grade</dt>
