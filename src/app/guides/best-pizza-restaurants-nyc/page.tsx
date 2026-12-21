@@ -9,6 +9,7 @@ import GuideHero from "@/components/guide-hero"
 import GuideTOC from "@/components/guide-toc"
 import GuideCTA from "@/components/guide-cta"
 import AboutThisData from "@/components/about-this-data"
+import GuideOwnerOffers from "@/components/guide-owner-offers"
 import {
   BEST_PIZZA_DESCRIPTION,
   BEST_PIZZA_EXCLUDED,
@@ -131,6 +132,7 @@ export default function BestPizzaRestaurantsNyc() {
             </Link>{" "}
             hubs.
           </p>
+          <GuideOwnerOffers />
         </section>
 
         <section id="the-list" className="mb-16 scroll-mt-24">

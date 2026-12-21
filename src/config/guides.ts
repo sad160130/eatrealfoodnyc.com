@@ -349,8 +349,8 @@ export const GUIDES: GuideArticle[] = [
   },
   {
     slug: "late-night-healthy-eating-nyc",
-    title: lateNightGuideTitle(0),
-    metaTitle: lateNightGuideTitle(0),
+    title: lateNightGuideTitle(),
+    metaTitle: lateNightGuideTitle(),
     shortTitle: "Healthy Food Open Late in NYC",
     description: GUIDE_DESCRIPTIONS["late-night-healthy-eating-nyc"],
     category: "Dining Situations",

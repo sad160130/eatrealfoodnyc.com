@@ -39,6 +39,12 @@ export default function GuideOwnerOffers() {
           </Link>
           {". One email a week."}
         </li>
+        <li>
+          <Link href="/partner-with-us#first-10-paying-accounts" className="font-semibold text-jade hover:text-forest">
+            First 10 paying accounts
+          </Link>
+          {". 30-day refundable first month, plus a 12-month price lock."}
+        </li>
       </ul>
     </aside>
   )
