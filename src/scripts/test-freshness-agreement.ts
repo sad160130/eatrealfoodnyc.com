@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { getGuideBySlug, GUIDES } from "../config/guides"
 import { calendarDay, freshnessAgrees, guideContentDate, laterDay } from "../lib/content-date"
+import { comboPageStamp, freshnessMismatches, pageFreshnessDate } from "../lib/page-freshness"
 import { hubStamp, isoDay } from "../lib/hub-record"
 import { latestStamp, listingStamp } from "../lib/listing-stamp"
 import { articleSchema as bagelArticle } from "../data/best-bagels-nyc"
@@ -73,8 +74,16 @@ assert.match(sitemap, /closureLastMod/)
 assert.doesNotMatch(sitemap, /isClosureBoroughPath\(path\) \? closureLastMod : undefined/)
 
 const neighborhood = read("../app/nyc/[borough]/[neighborhood]/healthy-restaurants/page.tsx")
-assert.match(neighborhood, /updated=\{hubStamp\(restaurants\)\}/)
+assert.match(neighborhood, /updated=\{listingUpdated\}/)
+assert.match(neighborhood, /pageUpdated=\{pageUpdated\}/)
+assert.match(neighborhood, /pageFreshnessDate\(hubPath, listingUpdated\)/)
 assert.doesNotMatch(neighborhood, /updated=\{snapshot\.latestInspectionAt\}/)
+
+const combo = read("../app/nyc/[borough]/[neighborhood]/page.tsx")
+assert.match(combo, /updated=\{comboPageStamp\(restaurantRows\)\}/)
+assert.doesNotMatch(combo, /updated=\{hubStamp\(restaurants\)\}/)
+assert.match(sitemap, /latest\(combo\.dates\)/)
+assert.match(sitemap, /pageFreshnessDate\(path, latest\(hood\.dates\)\)/)
 
 const upperEastSide = [
   { inspection_date: "11/17/2026", updated_at: "2026-12-02T00:00:00.000Z" },
@@ -104,5 +113,47 @@ assert.equal(laterDay("2026-12-09", new Date(Date.UTC(2026, 11, 4))), "2026-12-0
 assert.equal(laterDay("2026-12-04", new Date(Date.UTC(2026, 11, 4))), "2026-12-04")
 assert.equal(laterDay("2026-11-30", null), "2026-11-30")
 assert.equal(laterDay(null, null), null)
+
+const comboListings = [
+  { inspection_date: "11/18/2026", updated_at: "2026-11-20T00:00:00.000Z" },
+  { inspection_date: "12/14/2026", updated_at: "2026-12-14T00:00:00.000Z" },
+]
+const comboSitemapDay = comboPageStamp(comboListings)
+const comboPageDay = comboPageStamp(comboListings)
+assert.ok(comboSitemapDay && comboPageDay)
+assert.equal(freshnessAgrees(comboSitemapDay, comboPageDay), true)
+assert.equal(calendarDay(comboSitemapDay), "2026-12-14")
+
+const williamsburgLastmod = pageFreshnessDate(
+  "/nyc/brooklyn/williamsburg/healthy-restaurants",
+  new Date("2026-12-16T00:00:00.000Z")
+)
+const sohoLastmod = pageFreshnessDate(
+  "/nyc/manhattan/soho/restaurants",
+  new Date("2026-11-24T00:00:00.000Z")
+)
+assert.equal(
+  freshnessMismatches(
+    {
+      "/nyc/manhattan/low-calorie-restaurants": "2026-12-14",
+      "/nyc/brooklyn/williamsburg/healthy-restaurants": williamsburgLastmod,
+      "/nyc/manhattan/soho/restaurants": sohoLastmod,
+    },
+    {
+      "/nyc/manhattan/low-calorie-restaurants": "2026-12-14",
+      "/nyc/brooklyn/williamsburg/healthy-restaurants": "2026-12-21",
+      "/nyc/manhattan/soho/restaurants": "2026-12-21",
+    }
+  ).length,
+  0
+)
+const knownMismatch = freshnessMismatches(
+  { "/nyc/manhattan/low-calorie-restaurants": "2026-12-14" },
+  { "/nyc/manhattan/low-calorie-restaurants": "2026-11-18" }
+)
+assert.equal(knownMismatch.length, 1)
+assert.equal(knownMismatch[0].path, "/nyc/manhattan/low-calorie-restaurants")
+assert.equal(knownMismatch[0].lastmod, "2026-12-14")
+assert.equal(knownMismatch[0].dateModified, "2026-11-18")
 
 console.log("freshness agreement tests passed")

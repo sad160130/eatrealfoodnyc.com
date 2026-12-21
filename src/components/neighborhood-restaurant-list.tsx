@@ -7,6 +7,8 @@ import { neighborhoodIndexPath } from "@/lib/restaurant-index"
 import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
 import type { HubListingLine } from "@/lib/hub-record"
 import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
+import NeighborhoodGradeBreakdownTable from "@/components/neighborhood-grade-breakdown"
+import { neighborhoodGradeFaqs, type NeighborhoodGradeBreakdown } from "@/lib/neighborhood-grade-breakdown"
 
 export default function NeighborhoodRestaurantList({
   borough,
@@ -21,6 +23,8 @@ export default function NeighborhoodRestaurantList({
   updated,
   listings,
   afterRecord,
+  pageUpdated,
+  gradeBreakdown,
 }: {
   borough: string
   neighborhood: string
@@ -34,6 +38,8 @@ export default function NeighborhoodRestaurantList({
   updated: Date | null
   listings: HubListingLine[]
   afterRecord?: ReactNode
+  pageUpdated?: Date | null
+  gradeBreakdown?: NeighborhoodGradeBreakdown
 }) {
   const boroughSlug = boroughToSlug(borough)
   const pageLinks = Array.from({ length: pages }, (_, index) => index + 1)
@@ -51,6 +57,7 @@ export default function NeighborhoodRestaurantList({
         ? `The ${neighborhood} hub is the page of healthy restaurants in ${neighborhood}. This page is the full name list.`
         : `${neighborhood} does not have a separate healthy-restaurant hub. This page is the name list for its ${total.toLocaleString("en-US")} published ${total === 1 ? "listing" : "listings"}.`,
     },
+    ...(gradeBreakdown ? neighborhoodGradeFaqs(neighborhood, gradeBreakdown) : []),
   ]
 
   return (
@@ -73,6 +80,7 @@ export default function NeighborhoodRestaurantList({
             gradeB={gradeB}
             gradeC={gradeC}
             updated={updated}
+            pageUpdated={pageUpdated}
             mode="all"
             listings={listings}
           />
@@ -103,6 +111,9 @@ export default function NeighborhoodRestaurantList({
             </li>
           ))}
         </ul>
+        {gradeBreakdown ? (
+          <NeighborhoodGradeBreakdownTable neighborhood={neighborhood} breakdown={gradeBreakdown} />
+        ) : null}
         <section className="mt-12" aria-labelledby="neighborhood-index-faq">
           <h2 id="neighborhood-index-faq" className="h2-serif">Questions about this list</h2>
           <script

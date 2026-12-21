@@ -23,6 +23,7 @@ import { HOLIDAY_CATERING_PATH } from "@/lib/holiday-catering"
 import { neighborhoodGradeALastMod } from "@/lib/grade-a-freshness"
 import { listingStamp, latestStamp } from "@/lib/listing-stamp"
 import { guideContentDate } from "@/lib/content-date"
+import { pageFreshnessDate } from "@/lib/page-freshness"
 import { OUR_DATA_PAGE_DATE, TEAM_PAGE_DATE } from "@/lib/visible-dates"
 import pestReport from "@/data/nyc-restaurant-pest-report.json"
 import { omitFromSitemap } from "@/lib/sitemap-policy"
@@ -229,15 +230,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const neighborhoodPages = [...byNeighborhood.values()]
     .filter((hood) => hood.count >= NEIGHBORHOOD_HUB_MIN_RESTAURANTS)
-    .map((hood) =>
-      entry(
+    .map((hood) => {
+      const path = `/nyc/${boroughToSlug(hood.borough)}/${neighborhoodToSlug(hood.neighborhood)}/healthy-restaurants`
+      return entry(
         siteUrl,
-        `/nyc/${boroughToSlug(hood.borough)}/${neighborhoodToSlug(hood.neighborhood)}/healthy-restaurants`,
+        path,
         0.85,
         "weekly",
-        latest(hood.dates)
+        pageFreshnessDate(path, latest(hood.dates))
       )
-    )
+    })
 
   const comboPages = [...byCombo.values()]
     .filter((combo) => combo.count >= COMBO_MIN_RESTAURANTS)
@@ -286,15 +288,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const indexPages = [...byNeighborhood.values()].flatMap((hood) => {
     const pages = pageCount(hood.count)
-    return Array.from({ length: pages }, (_, index) =>
-      entry(
+    return Array.from({ length: pages }, (_, index) => {
+      const path = neighborhoodIndexPath(hood.borough, hood.neighborhood, index + 1)
+      return entry(
         siteUrl,
-        neighborhoodIndexPath(hood.borough, hood.neighborhood, index + 1),
+        path,
         0.6,
         "weekly",
-        latest(hood.dates)
+        pageFreshnessDate(path, latest(hood.dates))
       )
-    )
+    })
   })
 
   const gradeATotal = await countGradeA({})

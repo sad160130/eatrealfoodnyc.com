@@ -44,6 +44,8 @@ import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { LocalInspectionFacts } from "@/components/neighborhood-scorecard"
 import { getNearbyNeighborhoodLinks, type NearbyNeighborhoodLink } from "@/lib/nearby-neighborhoods"
+import { pageFreshnessDate } from "@/lib/page-freshness"
+import WilliamsburgGradeShort from "@/components/williamsburg-grade-short"
 
 export async function generateStaticParams() {
   const results = await prisma.restaurant.groupBy({
@@ -170,6 +172,8 @@ export default async function NeighborhoodPage({
   const factsGradeB = restaurants.filter((row) => row.inspection_grade === "B").length
   const factsGradeC = restaurants.filter((row) => row.inspection_grade === "C").length
   const listingUpdated = hubStamp(restaurants)
+  const hubPath = `/nyc/${boroughSlug}/${neighborhoodSlug}/healthy-restaurants`
+  const pageUpdated = pageFreshnessDate(hubPath, listingUpdated) ?? listingUpdated
   const inspectedCount = restaurants.filter((row) => parseInspectionDate(row.inspection_date) != null).length
   const nearby = await getNearbyNeighborhoodLinks(boroughName, neighborhoodName)
   const taggedCount = restaurants.filter((row) => row.dietary_tags?.trim()).length
@@ -251,12 +255,13 @@ export default async function NeighborhoodPage({
           </h1>
           <HubRecord
             place={`${neighborhoodName}, ${boroughName}`}
-            urlPath={`/nyc/${boroughSlug}/${neighborhoodSlug}/healthy-restaurants`}
+            urlPath={hubPath}
             total={restaurants.length}
             gradeA={factsGradeA}
             gradeB={factsGradeB}
             gradeC={factsGradeC}
-            updated={hubStamp(restaurants)}
+            updated={listingUpdated}
+            pageUpdated={pageUpdated}
             mode="all"
           />
 
@@ -380,6 +385,8 @@ export default async function NeighborhoodPage({
           </div>
         </div>
       </header>
+
+      {boroughSlug === "brooklyn" && neighborhoodSlug === "williamsburg" ? <WilliamsburgGradeShort /> : null}
 
       <main className="mx-auto max-w-7xl px-6 py-12">
         {/* ─── Restaurant grid ─── */}

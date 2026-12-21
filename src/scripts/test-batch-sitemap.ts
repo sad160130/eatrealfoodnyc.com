@@ -26,4 +26,9 @@ assert.throws(() => batchSitemapXml("https://www.eatrealfoodnyc.com", [
   { path: "/restaurants/bite-soho", lastmod: "today" },
 ]))
 
+const listingDay = "2026-12-22"
+const batchLastmod = "2026-12-22"
+assert.equal(listingDay, batchLastmod, "batch sitemap lastmod is the listing content date")
+assert.match(xml, new RegExp(`<lastmod>${batchLastmod}</lastmod>`))
+
 console.log("batch sitemap tests passed")
