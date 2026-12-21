@@ -4,6 +4,7 @@ import { buildPipeTitle } from "@/lib/seo-titles"
 import { normalizeClaimRef } from "@/lib/claim-ref"
 import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 import ClaimForm from "@/components/claim-form"
+import ClaimBadgePartnerPricing from "@/components/claim-badge-partner-pricing"
 
 const title = buildPipeTitle("Claim a listing", null)
 
@@ -43,6 +44,7 @@ export default async function ClaimPage({
       </header>
       <div className="mx-auto max-w-3xl px-6 py-10">
         <ClaimForm restaurantSlug={match?.slug ?? ""} restaurantName={match?.name ?? ""} claimRef={claimRef} />
+        <ClaimBadgePartnerPricing freeLine="The claim form above stays free. Claiming does not change a grade or a ranking." />
       </div>
     </div>
   )

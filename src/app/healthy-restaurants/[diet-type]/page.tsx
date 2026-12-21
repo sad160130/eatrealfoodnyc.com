@@ -33,6 +33,8 @@ import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
 import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
 import { ClaimListingCta } from "@/components/product-ctas"
 import { LIST_CLAIM_LABEL } from "@/lib/partner-entry"
+import PublisherAttribution from "@/components/publisher-attribution"
+import { showsPublisherAttribution } from "@/lib/publisher-attribution"
 
 const THIN_DIET_DATA_DATE = new Set(["keto", "paleo", "raw-food"])
 
@@ -356,6 +358,9 @@ export default async function DietTypePage({
                 ? LOW_CALORIE_NEAR_ME_LEAD
                 : `${config.label} restaurants in NYC`}
           </h1>
+          {showsPublisherAttribution(`/healthy-restaurants/${tag}`) ? (
+            <PublisherAttribution />
+          ) : null}
           <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
             {tag === "low-calorie"
               ? lowCalorieNearMeDescription({ gradeA: gradeSplit.gradeA, latestDate: lowCalorieDate })

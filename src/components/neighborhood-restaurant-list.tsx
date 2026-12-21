@@ -9,6 +9,8 @@ import type { HubListingLine } from "@/lib/hub-record"
 import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
 import NeighborhoodGradeBreakdownTable from "@/components/neighborhood-grade-breakdown"
 import { neighborhoodGradeFaqs, type NeighborhoodGradeBreakdown } from "@/lib/neighborhood-grade-breakdown"
+import PublisherAttribution from "@/components/publisher-attribution"
+import { showsPublisherAttribution } from "@/lib/publisher-attribution"
 
 export default function NeighborhoodRestaurantList({
   borough,
@@ -72,6 +74,9 @@ export default function NeighborhoodRestaurantList({
         <div className="mx-auto max-w-3xl px-6 pb-10 pt-8">
           <p className="eyebrow">{borough}</p>
           <h1 className="display-1 mt-3">All restaurants in {neighborhood}</h1>
+          {page === 1 && showsPublisherAttribution(neighborhoodIndexPath(borough, neighborhood)) ? (
+            <PublisherAttribution />
+          ) : null}
           <HubRecord
             place={`${neighborhood}, ${borough}`}
             urlPath={neighborhoodIndexPath(borough, neighborhood, page)}
