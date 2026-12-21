@@ -26,7 +26,7 @@ import { formatAverageRating, roundAverage } from "@/lib/ratings"
 import { selectTopPicks, TOP_PICKS_EXPLAINER } from "@/lib/top-picks"
 import { HubRecord } from "@/components/hub-record"
 import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
-import { hubStamp } from "@/lib/hub-record"
+import { comboPageStamp } from "@/lib/page-freshness"
 
 // This route serves the diet+borough combo pages, e.g. /nyc/brooklyn/vegan-restaurants.
 // It lives under the [neighborhood] dynamic segment because Next.js requires a single
@@ -226,7 +226,7 @@ export default async function DietBoroughPage({
             urlPath={`/nyc/${boroughSlug}/${tag}-restaurants`}
             total={totalCount}
             gradeA={gradeACount}
-            updated={hubStamp(restaurants)}
+            updated={comboPageStamp(restaurantRows)}
             mode="diet"
             dietLabel={config.label}
           />

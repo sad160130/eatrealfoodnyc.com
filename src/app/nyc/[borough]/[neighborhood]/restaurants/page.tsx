@@ -11,6 +11,8 @@ import { LocalInspectionFacts } from "@/components/neighborhood-scorecard"
 import { getNearbyNeighborhoodLinks, type NearbyNeighborhoodLink } from "@/lib/nearby-neighborhoods"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
+import { neighborhoodGradeBreakdown } from "@/lib/neighborhood-grade-breakdown"
+import { isEnrichedNeighborhoodRestaurantPath, pageFreshnessDate } from "@/lib/page-freshness"
 
 export const revalidate = 86400
 
@@ -60,6 +62,9 @@ export default async function NeighborhoodRestaurantsPage({
   const gradeB = grade("B")
   const gradeC = grade("C")
   const updated = hubStamp(roster)
+  const indexPath = neighborhoodIndexPath(resolved.boroughName, resolved.neighborhoodName)
+  const enrich = isEnrichedNeighborhoodRestaurantPath(indexPath)
+  const pageUpdated = enrich ? pageFreshnessDate(indexPath, updated) ?? updated : undefined
   const nearby = await getNearbyNeighborhoodLinks(resolved.boroughName, resolved.neighborhoodName)
   const pageRows = roster.slice(0, RESTAURANT_INDEX_PAGE_SIZE)
   return (
@@ -74,6 +79,8 @@ export default async function NeighborhoodRestaurantsPage({
       gradeB={gradeB}
       gradeC={gradeC}
       updated={updated}
+      pageUpdated={pageUpdated}
+      gradeBreakdown={enrich ? neighborhoodGradeBreakdown(roster) : undefined}
       listings={pageRows.map((row) => ({ name: row.name, grade: row.inspection_grade }))}
       afterRecord={
         <>

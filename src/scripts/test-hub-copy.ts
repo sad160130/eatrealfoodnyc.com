@@ -76,7 +76,8 @@ assert.match(directory, /The newest inspection date on file is November 28, 2026
 assert.doesNotMatch(directory, /record edit/)
 
 const page = readFileSync(new URL("../app/nyc/[borough]/[neighborhood]/healthy-restaurants/page.tsx", import.meta.url), "utf8")
-assert.match(page, /updated=\{hubStamp\(restaurants\)\}/)
+assert.match(page, /updated=\{listingUpdated\}/)
+assert.match(page, /const listingUpdated = hubStamp\(restaurants\)/)
 assert.doesNotMatch(page, /updated=\{snapshot\.latestInspectionAt\}/)
 assert.doesNotMatch(page, /asOf="directory"/)
 assert.match(page, /latestMonth: snapshot\.latestInspectionLabel/)
