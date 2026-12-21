@@ -270,17 +270,26 @@ assert.match(longNeighborhood, /Staten Island/)
 assert.doesNotMatch(longNeighborhood, /Very Long Neighborhood/)
 assert.match(breakfastGuideDescription({ earlyOpeners: 1, gradeA: 1 }), /1 Grade A breakfast spot open/)
 
-for (const neighborhoods of hoods) {
-  for (const restaurants of counts) {
-    const lateTitle = lateNightGuideTitle(neighborhoods)
-    const lateDescription = lateNightGuideDescription({ restaurants, neighborhoods })
+for (const openLate of counts) {
+  for (const gradeA of counts) {
+    if (gradeA > openLate) continue
+    const lateTitle = lateNightGuideTitle()
+    const lateDescription = lateNightGuideDescription({ openLate, gradeA })
+    assert.equal(lateTitle, "Healthy Food Open Late in NYC (2026): DOHMH Grade A")
     assert.ok(lateTitle.startsWith("Healthy Food Open Late in NYC"), lateTitle)
-    assert.match(lateTitle, /10pm/)
-    if (neighborhoods > 0 && restaurants > 0) {
-      expectCtr("late night", lateTitle, lateDescription)
-      assert.match(lateDescription, /^Healthy Food Open Late in NYC/)
-      assert.match(lateDescription, /10pm/)
-    } else assert.ok(lateTitle.length <= TITLE_MAX, lateTitle)
+    assert.match(lateTitle, /2026/)
+    assert.match(lateTitle, /DOHMH Grade A/)
+    expectCtr("late night", lateTitle, lateDescription)
+    assert.match(lateDescription, /10pm|past 10pm/)
+    assert.match(lateDescription, /2026/)
+    assert.doesNotMatch(lateDescription, /published listings across/)
+    assert.doesNotMatch(lateDescription, /neighborhoods include hours/)
+    if (openLate > 0) {
+      assert.match(lateDescription, new RegExp(openLate.toLocaleString("en-US")))
+      assert.match(lateDescription, new RegExp(`${gradeA.toLocaleString("en-US")} of them`))
+    } else {
+      assert.doesNotMatch(lateDescription, /\b0 published/)
+    }
   }
 }
 const gradesTitle = healthGradesGuideTitle()
@@ -367,11 +376,14 @@ assert.match(kosherPage, /href="\/healthy-restaurants\/kosher"/)
 assert.match(kosherPage, /href="\/nyc\/manhattan\/healthy-restaurants"/)
 assert.match(kosherPage, /href="\/nyc\/brooklyn\/healthy-restaurants"/)
 assert.match(kosherPage, /<GuideOwnerOffers \/>/)
-for (const href of ["/badge", "/partner-with-us", "/newsletter", "/data#neighborhood-report"]) {
+for (const href of ["/badge", "/partner-with-us", "/newsletter", "/data#neighborhood-report", "/partner-with-us#first-10-paying-accounts"]) {
   assert.match(ownerOffers, new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
 }
 assert.match(ownerOffers, /partnerTierPrice/)
 assert.match(ownerOffers, /NEIGHBORHOOD_INSPECTION_REPORT/)
+assert.match(ownerOffers, /First 10 paying accounts/)
+assert.match(ownerOffers, /30-day refundable first month/)
+assert.match(ownerOffers, /12-month price lock/)
 assert.equal(ownerOffers.includes("\u2013"), false)
 assert.equal(ownerOffers.includes("\u2014"), false)
 assert.equal(inspectionPage.includes("\u2013"), false)

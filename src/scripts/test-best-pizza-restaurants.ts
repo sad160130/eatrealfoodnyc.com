@@ -139,6 +139,12 @@ assert.match(pageSource, /DOHMH_MAX_INSPECTION_DATE_LABEL/)
 assert.doesNotMatch(pageSource, /\(2027\)/)
 assert.doesNotMatch(pageSource, /YoutubeLongformEmbed|YoutubeShort/)
 assert.doesNotMatch(pageSource, /export const revalidate/)
+assert.match(pageSource, /<GuideOwnerOffers \/>/)
+assert.equal(BEST_PIZZA_TITLE, "Best Pizza Restaurants in NYC (2026): Top 10 Ranked")
+assert.equal(
+  BEST_PIZZA_DESCRIPTION,
+  "The best pizza restaurants in NYC, ranked by current NYC Health Department Grade A scores and violation counts, verified against official DOHMH Open Data.",
+)
 
 assert.equal(neighborhoodHref("Staten Island", "Willowbrook"), "/nyc/staten-island/willowbrook/healthy-restaurants")
 assert.equal(neighborhoodHref("Queens", "Kew Gardens"), "/nyc/queens/kew-gardens/healthy-restaurants")

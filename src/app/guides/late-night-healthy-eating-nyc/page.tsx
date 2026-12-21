@@ -9,6 +9,7 @@ import GuideLayout from "@/components/guide-layout"
 import GuideHero from "@/components/guide-hero"
 import GuideTOC from "@/components/guide-toc"
 import AboutThisData from "@/components/about-this-data"
+import GuideOwnerOffers from "@/components/guide-owner-offers"
 import { getLateNightGuideData, LATE_HOURS_RULE, type LateBorough, type LateNightGuideData } from "@/lib/late-night-guide"
 import { pageMeta } from "@/lib/page-meta"
 import { lateNightGuideDescription, lateNightGuideLede, lateNightGuideTitle } from "@/lib/seo-titles"
@@ -56,13 +57,13 @@ function countAnswer(data: LateNightGuideData): string {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  const stats = await getSiteStats()
+  const data = await getLateNightGuideData()
   return pageMeta({
     path: `/guides/${guide.slug}`,
-    title: lateNightGuideTitle(stats.neighborhoods),
+    title: lateNightGuideTitle(),
     description: lateNightGuideDescription({
-      restaurants: stats.publishedListings,
-      neighborhoods: stats.neighborhoods,
+      openLate: data.openLate,
+      gradeA: data.gradeA,
     }),
     type: "article",
     brand: false,
@@ -73,10 +74,10 @@ const linkClass = "font-medium text-jade underline underline-offset-2 hover:text
 
 export default async function LateNightGuide() {
   const [data, siteStats] = await Promise.all([getLateNightGuideData(), getSiteStats()])
-  const title = lateNightGuideTitle(siteStats.neighborhoods)
+  const title = lateNightGuideTitle()
   const description = lateNightGuideDescription({
-    restaurants: siteStats.publishedListings,
-    neighborhoods: siteStats.neighborhoods,
+    openLate: data.openLate,
+    gradeA: data.gradeA,
   })
   const asOf = dataAsOfSentence(siteStats.dataAsOfLabel)
   const gradeHref = "/guides/nyc-health-grades-explained"
@@ -181,6 +182,7 @@ export default async function LateNightGuide() {
             {asOf} Hours are the working hours stored on the published listing. The grade and inspection date are the matched record from{" "}
             <a href={DOHMH_INSPECTION_DATASET_URL} className={linkClass}>NYC Open Data dataset 43nn-pn8j</a>. {FOOD_SAFETY_SENTENCE}
           </p>
+          <GuideOwnerOffers />
         </section>
 
         <section id="by-borough" className="mb-16 scroll-mt-24">
