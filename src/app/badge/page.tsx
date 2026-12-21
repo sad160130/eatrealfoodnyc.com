@@ -2,6 +2,7 @@ import Link from "next/link"
 import { pageMeta } from "@/lib/page-meta"
 import { buildPipeTitle } from "@/lib/seo-titles"
 import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
+import ClaimBadgePartnerPricing from "@/components/claim-badge-partner-pricing"
 
 const title = buildPipeTitle("Free Grade A badge", null)
 
@@ -12,7 +13,7 @@ export const metadata = pageMeta({
     "A free badge for a restaurant that currently holds a Grade A. It shows the official NYC grade and updates when the grade does.",
 })
 
-export default function BadgeIndexPage() {
+export default async function BadgeIndexPage() {
   return (
     <div style={{ backgroundColor: "var(--color-cream)" }}>
       <BreadcrumbJsonLd items={[{ name: "Grade A badge", path: "/badge" }]} />
@@ -37,6 +38,7 @@ export default function BadgeIndexPage() {
             Claim your free listing
           </Link>
         </p>
+        <ClaimBadgePartnerPricing freeLine="The Grade A badge above stays free. A restaurant that currently holds a Grade A can embed it." />
       </div>
     </div>
   )

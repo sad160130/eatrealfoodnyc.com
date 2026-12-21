@@ -31,6 +31,8 @@ import { UpdatedWebPage } from "@/components/updated-webpage"
 import { CLOSED_LISTINGS, pausedSlugs } from "@/config/listing-overrides"
 import { IMPRESSION_404_RESTAURANT_SLUGS } from "@/lib/impression-404-redirects"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
+import PublisherAttribution from "@/components/publisher-attribution"
+import { showsPublisherAttribution } from "@/lib/publisher-attribution"
 
 export async function generateMetadata(): Promise<Metadata> {
   const stats = await getSiteStats()
@@ -243,6 +245,7 @@ export default async function HomePage() {
           <p className="dek mt-5 max-w-[42rem]">
             {hero.subhead}
           </p>
+          {showsPublisherAttribution("/") ? <PublisherAttribution /> : null}
 
           <div className="mt-8">
             <HomeHeroCta href={hero.ctaHref}>{hero.ctaLabel}</HomeHeroCta>
@@ -617,7 +620,7 @@ export default async function HomePage() {
             <div className="lg:col-span-7">
               <p className="eyebrow">The directory, in numbers</p>
               <h2 className="display-2 mt-3">
-                Real data. No bylines.
+                Real data. Official grades.
               </h2>
               <p className="dek mt-5" style={{ maxWidth: "58ch" }}>
                 We don&apos;t pay critics, and we don&apos;t sell grades or rankings.

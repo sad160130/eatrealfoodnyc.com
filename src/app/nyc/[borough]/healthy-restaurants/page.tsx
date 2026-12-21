@@ -43,6 +43,8 @@ import { ClaimListingCta } from "@/components/product-ctas"
 import { LIST_CLAIM_LABEL } from "@/lib/partner-entry"
 import { displayListingName } from "@/lib/listing-display-name"
 import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
+import PublisherAttribution from "@/components/publisher-attribution"
+import { showsPublisherAttribution } from "@/lib/publisher-attribution"
 
 export async function generateStaticParams() {
   return ["manhattan", "brooklyn", "queens", "bronx", "staten-island"].map((borough) => ({
@@ -258,6 +260,9 @@ export default async function BoroughPage({
           <h1 className="display-1 mt-3">
             Healthy restaurants in {spokenBorough(boroughName)}
           </h1>
+          {showsPublisherAttribution(`/nyc/${boroughSlug}/healthy-restaurants`) ? (
+            <PublisherAttribution />
+          ) : null}
           <HubRecord
             place={boroughName}
             urlPath={`/nyc/${boroughSlug}/healthy-restaurants`}
