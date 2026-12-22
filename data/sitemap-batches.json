@@ -3,7 +3,608 @@
   "batches": [
     {
       "date": "2026-12-22",
-      "urls": []
+      "urls": [
+        {
+          "path": "/restaurants/spicy-moon-west-village",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/turkuaz-halal-turkish-mediterranean",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/zou-zous",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/electric-lemon",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/wok-to-walk-new-york",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/cha-an",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/sabai-thai",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/antalia-nyc-restaurantcaterer",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/black-fox-coffee",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/turco-mediterranean-grill",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/liebmans-deli-kingsbridge",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/abaita-kosher-dairy",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/gracie-mews-diner",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/estiatorio-milos-hudson-yards",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/wok-wok-noodle-house",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/omar-mediterranean-cuisine",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/punjabi-dhaba-original-2006",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/jacxco-food-hall",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/tarallucci-e-vino-union-square",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/ariana-afghan-kebab",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/spicy-moon-east-village",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/risotteria-melotti-nyc",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/ruzana-middle-eastern-restaurant-arabic-shawarma-falafel",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/levantine",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/frame-gourmet-eatery",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/charoen-krung-thai",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/westville-hells-kitchen",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/shiraz-kitchen-wine-bar-flatiron",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/bens-kosher-delicatessen-restaurant-caterers-bayside",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/forgione",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/milk-honey",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/lattanzi-cucina-italiana",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/abracadabra-magic-diner",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/little-rubys-west-village",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/7th-street-burger-financial-district",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/jojo-by-jean-georges",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/momentea-kitchen-time-square",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/nar-modern-turkish-mediterranean",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/mughlai-grill",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/bluestone-lane-times-square-coffee-shop",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/eko-restaurant",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/gigino-trattoria",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/syko",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/tsion-cafe",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/sp-lunch",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/duke-eatery-park-ave",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/gyro-king-staten-island-forest-ave",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/kolkata-chai-co-east-village",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/bg",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/happy-zoe-vegan-bakery",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/yemen-whdah-restaurant",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/yia-yias-homemade-greek-food",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/tasty-picks",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/ishq",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/pita-hot",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/medusa-the-greek",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/patoug-persian-cuisine",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/green-streets",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/desi-bites-cafe-s-richmond-hill",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/stage-door-pizzeria",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/tandoori-pizza-bellerose",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/mamar-bari-indian-cuisine",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/rajs",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/sarava-the-modern-bistro",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/bowery-road-union-square",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/salute-restaurant",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/vegan-ginger-root",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/il-falco-restaurant",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/olive-tree-cafe",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/arbuz-cafe",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/nyc-vegan-bistro",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/taste-of-kerala-kitchen",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/lilyas-restaurant-grill-cafe-gourmand",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/lucky-dhaba-indian-restaurant",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/annam-brahma",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/fresh-healthy-187-inc",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/indika-house",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/sido-falafel-more",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/greek-express",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/the-pine-tree-cafe",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/thai-hot-box",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/montagus-gusto",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/ic-brooklyn-cafe",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/south-slope-restaurant-bar",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/fuel",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/fuel-fever",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/golda",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/annies-kitchen-kosher-chinese-food-11367-sushi-11367",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/thaism",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/verdure",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/thai-diva-cuisine",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/don-pepe-tortas-y-jugos",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/oven-grill-chill",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/wild-ginger-greenpoint",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/halal-dynasty-restaurant",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/punjabi-spice",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/batata",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/presto-fresh-cafe",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/bati-ethiopian-kitchen",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/telio-restaurant",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/pahal-zan",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/woodside-cafe",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/lebanese-eatery",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/green-kitchen-70th-street",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/the-picnic-basket",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/bluestone-lane-manhattan-west-cafe",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/amituofo",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/casa-carmen-tribeca",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/kossars-bagels-bialys",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/by-the-way-bakery-upper",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/brookside-market-cafe-bistro",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/om",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/11th-street-cafe",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/newtown",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/flames-indian-aroma",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/na-rath-restaurant",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/tandoor-restaurant",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/halal-kitchen",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/milk-crate-coffee",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/muse-cafe-and-tea",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/subsational",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/51st-bakery-cafe",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/brooklyn-standard-deli-the-standard",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/pantry-market-eatery",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/hug-esan",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/yemen-cafe-restaurant",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/afghan-kebab-house",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/neem-indian-cuisine",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/cafe-alula",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/mis-antojitos-juice-bar",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/carlos-and-gabbys",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/rana-fifteen",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/muffins-cafe",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/oh-calcutta",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/poke-burrito-astoria",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/holy-pita",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/nisi-estiatorio",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/ground-central-coffee-company",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/a-saffron-thread",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/wonder-downtown-brooklyn",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/sami-susu",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/java-girl",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/fuel-health-food-ii",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/xe-may-sandwich-shop",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/stocked-cafe-burgers",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/xochitl-taqueria",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/jacks-stir-brew-coffee-greenwich",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/fortune-glatt-kosher-chinese-take-out",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/nepali-momo-cafe",
+          "lastmod": "2026-12-22"
+        },
+        {
+          "path": "/restaurants/astoria-taco-factory",
+          "lastmod": "2026-12-22"
+        }
+      ]
     }
   ]
 }

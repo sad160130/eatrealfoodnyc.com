@@ -1,8 +1,8 @@
 # Weekly publish
 
-The last batch committed on main was **15 November 2026: 400 restaurants** (PR #24, commit `0e6efb8`, rollback `data/published-batch-2026-11-15-1.json`). An earlier batch on 6 October 2026 published 100 restaurants. October 6 is not the last batch. The site must not claim a new batch went out unless this process actually ran.
+The last batch is **22 December 2026: 150 Grade A restaurants** (rollback `data/published-batch-2026-12-22.json`). The previous batch committed on main was 15 November 2026: 400 restaurants (PR #24, commit `0e6efb8`, rollback `data/published-batch-2026-11-15-1.json`). An earlier batch on 6 October 2026 published 100 restaurants. October 6 is not the last batch. The site must not claim a new batch went out unless this process actually ran.
 
-The December 2026 prep does not publish restaurants. `publish-batch.ts` and `classify-publish-tiers.ts` are dry runs unless `--apply` is passed, and the tier script refuses `--apply`. Do not pass `--apply` until a Tuesday batch is approved.
+`publish-batch.ts` and `classify-publish-tiers.ts` are dry runs unless `--apply` is passed, and the tier script refuses `--apply`. Do not pass `--apply` until a Tuesday batch is approved. The 22 December 2026 pilot used the live Tier A1 Grade A list, not `publish-batch.ts --apply`.
 
 Deploys happen only by pushing `main`. Vercel builds that branch. Do not run `vercel --prod`. Do not deploy on Fridays.
 
@@ -27,7 +27,7 @@ Do not noindex, unpublish, or redirect a live URL unless Snket Desai has approve
 
 ### Per-batch sitemap
 
-`data/sitemap-batches.json` lists one child sitemap per batch, for example `/sitemap-batch-2026-12-22.xml`. `lastmod` on each URL is the publish date, or the date the inspection data or the visible body actually changed. The generator does not use the build clock. An empty batch is not linked from `robots.txt` and its route returns 404, so the 22 December file submits nothing until that batch is live. Do not add a slug until `is_published` is already true.
+`data/sitemap-batches.json` lists one child sitemap per batch, for example `/sitemap-batch-2026-12-22.xml`. `lastmod` on each URL is the publish date, or the date the inspection data or the visible body actually changed. The generator does not use the build clock. An empty batch is not linked from `robots.txt` and its route returns 404. The 22 December 2026 batch lists 150 restaurant URLs with lastmod `2026-12-22`. Do not add a slug until `is_published` is already true.
 
 ## 1. Clean tree
 
