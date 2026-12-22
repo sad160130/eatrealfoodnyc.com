@@ -37,6 +37,12 @@ import {
   clipListingTitle,
   dietHubTitle,
   dietBoroughHubTitle,
+  statenIslandHealthyTitle,
+  statenIslandHealthyDescription,
+  halalHubTitle,
+  halalHubDescription,
+  sohoHalalTitle,
+  sohoHalalDescription,
   LOW_CALORIE_NEAR_ME_LEAD,
   lowCalorieNearMeDescription,
   lowCalorieNearMeTitle,
@@ -370,6 +376,12 @@ const inspectionPage = readFileSync(new URL("../app/guides/nyc-restaurant-inspec
 const kosherPage = readFileSync(new URL("../app/guides/kosher-dining-nyc-guide/page.tsx", import.meta.url), "utf8")
 const ownerOffers = readFileSync(new URL("../components/guide-owner-offers.tsx", import.meta.url), "utf8")
 assert.match(inspectionPage, /How does a restaurant with 28 or more points, or a Grade C, get inspected and reinspected\?/)
+assert.match(inspectionPage, /How can a NYC Grade A restaurant still have pest citations or a high earlier score\?/)
+assert.match(inspectionPage, /0 to 13 points/)
+assert.match(inspectionPage, /5 to 8 points/)
+assert.match(inspectionPage, /OATH Health Tribunal/)
+assert.match(inspectionPage, /href="\/map"/)
+assert.match(inspectionPage, /href="\/partner-with-us"/)
 assert.match(inspectionPage, /90 to 150 days/)
 assert.match(inspectionPage, /<GuideOwnerOffers \/>/)
 assert.match(kosherPage, /href="\/healthy-restaurants\/kosher"/)
@@ -1241,6 +1253,64 @@ for (const count of [2212, 9999]) {
   const description = `How Eat Real Food NYC sources, verifies, and scores ${count.toLocaleString("en-US")} published restaurants using NYC Health Department data and dietary tags.`
   assert.ok(description.length <= DESCRIPTION_MAX, `${description.length}: ${description}`)
 }
+
+const statenIslandTitle = statenIslandHealthyTitle(34, 73)
+assert.equal(statenIslandTitle, "Healthy Restaurants in Staten Island: 34 NYC Grade A")
+assert.ok(statenIslandTitle.length <= TITLE_MAX, statenIslandTitle)
+assert.equal(statenIslandTitle.includes("\u2014"), false)
+const statenIslandDescription = statenIslandHealthyDescription({ count: 73, gradeA: 34, dataMonth: "Dec 2026" })
+assert.match(statenIslandDescription, /73 healthy restaurants in Staten Island/)
+assert.match(statenIslandDescription, /34 hold an official NYC DOHMH Grade A/)
+assert.ok(statenIslandDescription.length <= DESCRIPTION_MAX, `${statenIslandDescription.length}: ${statenIslandDescription}`)
+assert.equal(statenIslandDescription.includes("\u2014"), false)
+
+const halalTitle = halalHubTitle(239, 156)
+assert.equal(halalTitle, "Halal Restaurants NYC: 156 of 239 Grade A")
+assert.ok(halalTitle.length <= TITLE_MAX, halalTitle)
+const halalDescription = halalHubDescription({
+  count: 239,
+  gradeA: 156,
+  graded: 172,
+  split: "Manhattan 85, Brooklyn 79, Queens 59, Bronx 8, Staten Island 8",
+  dataMonth: "Dec 2026",
+})
+assert.match(halalDescription, /156 of 172 graded halal restaurants in NYC hold a NYC DOHMH Grade A/)
+assert.match(halalDescription, /239 published listings/)
+assert.ok(halalDescription.length <= DESCRIPTION_MAX, `${halalDescription.length}: ${halalDescription}`)
+assert.equal(halalDescription.includes("\u2014"), false)
+
+const sohoTitle = sohoHalalTitle(8, 6)
+assert.equal(sohoTitle, "Halal Food in SoHo | 6 NYC Grade A")
+assert.ok(sohoTitle.length <= TITLE_MAX, sohoTitle)
+const sohoDescription = sohoHalalDescription({ count: 8, gradeA: 6 })
+assert.match(sohoDescription, /Halal food in SoHo: 8 published halal restaurants/)
+assert.match(sohoDescription, /6 hold a NYC DOHMH Grade A/)
+assert.ok(sohoDescription.length <= DESCRIPTION_MAX, `${sohoDescription.length}: ${sohoDescription}`)
+assert.equal(sohoDescription.includes("\u2014"), false)
+
+const statenIslandPage = readFileSync(new URL("../app/nyc/[borough]/healthy-restaurants/page.tsx", import.meta.url), "utf8")
+const halalPage = readFileSync(new URL("../app/healthy-restaurants/[diet-type]/page.tsx", import.meta.url), "utf8")
+const sohoHub = readFileSync(new URL("../components/neighborhood-diet-hub.tsx", import.meta.url), "utf8")
+const ownerCallout = readFileSync(new URL("../components/hub-owner-callout.tsx", import.meta.url), "utf8")
+assert.match(statenIslandPage, /statenIslandHealthyTitle/)
+assert.match(statenIslandPage, /Grade A restaurants in Staten Island/)
+assert.match(statenIslandPage, /href="\/nyc\/staten-island\/grade-a-restaurants"/)
+assert.match(statenIslandPage, /href="\/healthy-restaurants\/grade-a"/)
+assert.match(statenIslandPage, /<HubOwnerCallout place="Staten Island" \/>/)
+assert.match(halalPage, /halalHubTitle/)
+assert.match(halalPage, /href="\/nyc\/manhattan\/soho\/halal-restaurants"/)
+assert.match(halalPage, /halal food in SoHo/)
+assert.match(halalPage, /<HubOwnerCallout place="NYC halal" \/>/)
+assert.match(sohoHub, /sohoHalalTitle/)
+assert.match(sohoHub, /<HubOwnerCallout place="SoHo" \/>/)
+assert.match(ownerCallout, /Own a Grade A restaurant here\?/)
+assert.match(ownerCallout, /href="\/partner-with-us"/)
+assert.match(ownerCallout, /href="\/badge"/)
+assert.match(ownerCallout, /FIRST_TEN_HEADING/)
+assert.match(ownerCallout, /30-day refundable first month/)
+assert.match(ownerCallout, /12-month price lock/)
+assert.equal(ownerCallout.includes("\u2014"), false)
+assert.equal(ownerCallout.includes("\u2013"), false)
 
 console.log("seo title tests passed")
 for (const guide of GUIDES) {

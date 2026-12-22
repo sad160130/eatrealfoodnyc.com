@@ -22,6 +22,23 @@ export function neighborhoodDietPath(borough: string, neighborhood: string, tag:
   return `/nyc/${boroughToSlug(borough)}/${neighborhoodToSlug(neighborhood)}/${tag}-restaurants`
 }
 
+/** Highest-count neighborhood diet hubs, with SoHo kept when that combo exists. */
+export function topNeighborhoodDietHubs(
+  combos: NeighborhoodDietCombo[],
+  tag: NeighborhoodDietTag,
+  limit = 8,
+): NeighborhoodDietCombo[] {
+  const ranked = combos
+    .filter((combo) => combo.tag === tag)
+    .sort((a, b) => b.count - a.count || a.neighborhood.localeCompare(b.neighborhood) || a.borough.localeCompare(b.borough))
+  const top = ranked.slice(0, limit)
+  const soho = ranked.find((combo) => combo.neighborhood === "SoHo" && combo.borough === "Manhattan")
+  if (soho && !top.some((combo) => combo.neighborhood === "SoHo" && combo.borough === "Manhattan")) {
+    return [...top.slice(0, Math.max(0, limit - 1)), soho]
+  }
+  return top
+}
+
 export interface NeighborhoodDietCombo {
   borough: string
   neighborhood: string

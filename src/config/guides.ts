@@ -192,7 +192,7 @@ export const GUIDES: GuideArticle[] = [
     readTime: "7 min read",
     featured: false,
     publishedDate: "2026-03-27",
-    updatedDate: "2026-12-04",
+    updatedDate: "2026-12-22",
     keywords: ["nyc restaurant inspection", "how restaurant inspections work nyc", "nyc dohmh inspection"],
     relatedGuides: [
       "what-does-grade-pending-mean",

@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import { COMBO_MIN_RESTAURANTS, DIET_CONFIG } from "@/config/dietary-tags"
 import { pageMeta } from "@/lib/page-meta"
-import { buildPipeTitle, kosherNeighborhoodTitle } from "@/lib/seo-titles"
+import { buildPipeTitle, kosherNeighborhoodTitle, sohoHalalDescription, sohoHalalTitle } from "@/lib/seo-titles"
 import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
 import { parseDietaryTags, boroughToSlug, neighborhoodToSlug, spokenBorough } from "@/lib/utils"
 import { displayListingName } from "@/lib/listing-display-name"
@@ -28,6 +28,7 @@ import {
   type NeighborhoodDietTag,
 } from "@/lib/neighborhood-diet"
 import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
+import HubOwnerCallout from "@/components/hub-owner-callout"
 
 const CARD_CAP = 48
 
@@ -40,15 +41,20 @@ export async function neighborhoodDietMetadata(input: {
   if (listed.length < COMBO_MIN_RESTAURANTS) return { title: "Not Found" }
   const gradeA = listed.filter((row) => isCurrentGradeA(row)).length
   const label = dietLabel(input.tag)
+  const sohoHalal = input.tag === "halal" && input.neighborhoodName === "SoHo" && input.boroughName === "Manhattan"
   const title = input.tag === "kosher"
     ? kosherNeighborhoodTitle(input.neighborhoodName, gradeA)
-    : buildPipeTitle(
+    : sohoHalal
+      ? sohoHalalTitle(listed.length, gradeA)
+      : buildPipeTitle(
         `${label} restaurants in ${input.neighborhoodName}`,
         gradeA > 0 ? `${gradeA.toLocaleString("en-US")} Grade A` : null
       )
   const description = input.tag === "kosher"
     ? `${input.neighborhoodName} kosher restaurants: ${listed.length.toLocaleString("en-US")} published in ${input.neighborhoodName}, ${input.boroughName}. ${gradeA.toLocaleString("en-US")} hold a NYC DOHMH Grade A.`
-    : `${listed.length.toLocaleString("en-US")} published ${label.toLowerCase()} restaurants in ${input.neighborhoodName}, ${input.boroughName}. ${gradeA.toLocaleString("en-US")} hold a NYC DOHMH Grade A.`
+    : sohoHalal
+      ? sohoHalalDescription({ count: listed.length, gradeA })
+      : `${listed.length.toLocaleString("en-US")} published ${label.toLowerCase()} restaurants in ${input.neighborhoodName}, ${input.boroughName}. ${gradeA.toLocaleString("en-US")} hold a NYC DOHMH Grade A.`
   return pageMeta({
     path: neighborhoodDietPath(input.boroughName, input.neighborhoodName, input.tag),
     title,
@@ -225,6 +231,11 @@ export async function NeighborhoodDietHub(input: {
             </Link>
           )}
         </p>
+        {input.tag === "halal" && input.neighborhoodName === "SoHo" && input.boroughName === "Manhattan" ? (
+          <div className="mt-10">
+            <HubOwnerCallout place="SoHo" />
+          </div>
+        ) : null}
       </section>
       <FAQSection faqs={faqs} heading={pageName} />
       <div className="mx-auto max-w-3xl px-6 pb-16">

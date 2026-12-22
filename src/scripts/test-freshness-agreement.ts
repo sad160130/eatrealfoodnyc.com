@@ -62,7 +62,7 @@ for (const guide of GUIDES) {
 }
 
 assert.equal(guideContentDate(getGuideBySlug("kosher-dining-nyc-guide")!), "2026-12-02")
-assert.equal(guideContentDate(getGuideBySlug("nyc-restaurant-inspection-process")!), "2026-12-04")
+assert.equal(guideContentDate(getGuideBySlug("nyc-restaurant-inspection-process")!), "2026-12-22")
 assert.equal(guideContentDate(getGuideBySlug("grade-a-restaurants-by-borough-nyc")!), "2026-12-02")
 assert.equal(gradeAArticle(SITE).dateModified, "2026-12-02")
 assert.equal(gradeAArticle(SITE).datePublished, "2026-11-24")
