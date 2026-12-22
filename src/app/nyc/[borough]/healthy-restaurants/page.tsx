@@ -46,6 +46,8 @@ import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
 import PublisherAttribution from "@/components/publisher-attribution"
 import { showsPublisherAttribution } from "@/lib/publisher-attribution"
 import HubOwnerCallout from "@/components/hub-owner-callout"
+import PilotGradeALinks from "@/components/pilot-grade-a-links"
+import { pilotLinksAllowedOnPath } from "@/lib/pilot-internal-links"
 
 export async function generateStaticParams() {
   return ["manhattan", "brooklyn", "queens", "bronx", "staten-island"].map((borough) => ({
@@ -358,6 +360,13 @@ export default async function BoroughPage({
           </div>
         </div>
       </header>
+
+      {boroughSlug !== "manhattan" && pilotLinksAllowedOnPath(`/nyc/${boroughSlug}/healthy-restaurants`) ? (
+        <PilotGradeALinks
+          path={`/nyc/${boroughSlug}/healthy-restaurants`}
+          borough={boroughName}
+        />
+      ) : null}
 
       {/* ─── STICKY JUMP NAV ─── */}
       <div

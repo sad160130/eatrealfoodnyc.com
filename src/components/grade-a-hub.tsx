@@ -43,6 +43,7 @@ import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
 import { ExplainerAudio } from "@/components/explainer-audio"
 import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
+import PilotGradeALinks from "@/components/pilot-grade-a-links"
 import {
   WilliamsburgCityFile,
   williamsburgCityFileFaqListings,
@@ -259,6 +260,14 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
           </p>
         </div>
       </header>
+      {scope.page <= 1 ? (
+        <PilotGradeALinks
+          path={pathFor({ ...scope, page: 1 })}
+          borough={scope.boroughName}
+          neighborhood={scope.neighborhoodName}
+          citywide={!scope.boroughName && !scope.neighborhoodName}
+        />
+      ) : null}
       <section className="mx-auto max-w-7xl px-6 py-12">
         {citywide ? (
           <div className="mb-12 max-w-3xl">
