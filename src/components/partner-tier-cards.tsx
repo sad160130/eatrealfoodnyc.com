@@ -49,7 +49,7 @@ export default function PartnerTierCards() {
             </PartnerCta>
             <p className="mt-3 text-xs leading-relaxed" style={{ color: "var(--color-muted)" }}>
               {tier.stripePaymentLink
-                ? "Opens a Stripe Payment Link."
+                ? "Opens Stripe checkout."
                 : `Email ${PARTNER_INQUIRY_EMAIL}. The subject line is “${tier.name} partnership”.`}
             </p>
           </article>

@@ -239,7 +239,7 @@ export default async function PartnerWithUsPage() {
                 "Readers and AI-assisted search tools looking for a source that cites official inspection data",
               ].map((item) => (
                 <li key={item} className="flex gap-3">
-                  <span className="flex-shrink-0 text-sage" aria-hidden="true">–</span>
+                  <span className="flex-shrink-0 text-sage" aria-hidden="true">-</span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -364,10 +364,10 @@ export default async function PartnerWithUsPage() {
           </div>
         </section>
 
-        <section className="mb-16">
+        <section className="mb-16 scroll-mt-24">
           <FAQSchema faqs={focusedFaqs} />
           <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-sage">FAQ</p>
-          <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+          <h2 id="partner-faq" className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
             Questions restaurants ask
           </h2>
           <div className="space-y-4">

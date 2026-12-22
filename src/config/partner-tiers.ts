@@ -1,11 +1,14 @@
 import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
 
 /**
- * Paid advertising tiers. A Stripe Payment Link replaces the mailto.
+ * Paid advertising tiers. Checkout goes through /api/partner-checkout so
+ * Stripe can return a canceled buyer to this page. stripePaymentLink stays
+ * as the zero-downtime fallback when Checkout Sessions cannot be created.
  * After checkout, Stripe returns the buyer to
- * /partner-with-us?status=success&tier=<featured|spotlight|neighborhood_sponsor|group_pack_6|group_pack_12|agency>.
+ * /partner-with-us?status=success&tier=<featured|spotlight|neighborhood_sponsor|group_pack_6|group_pack_12|agency>
+ * or /partner-with-us?status=canceled&tier=<same>.
  * Plan ids use hyphens (group-pack-6, neighborhood-sponsor). The return query uses underscores.
- * partnerPlanFromCheckoutTier() accepts both, so the success message still shows.
+ * partnerPlanFromCheckoutTier() accepts both, so the success and canceled notices still show.
  * Payment never changes a grade, a Health Score, a dietary tag, or organic rank.
  * A null link uses the mailto inquiry fallback in partnerTierHref().
  */
@@ -89,7 +92,17 @@ export function partnerTierPriceSentence(): string {
   return `${featured.name} is $${featured.priceMonthlyUsd} a month, ${spotlight.name} is $${spotlight.priceMonthlyUsd} a month, and ${neighborhood.name} is $${neighborhood.priceMonthlyUsd} a month`
 }
 
-export function partnerTierHref(tier: Pick<PaidPlanFields, "name" | "stripePaymentLink">): string {
+/** Stripe return query uses underscores. Plan ids use hyphens. */
+export function partnerCheckoutTierParam(id: string): string {
+  return id.trim().toLowerCase().replace(/-/g, "_")
+}
+
+export function partnerTierHref(
+  tier: Pick<PaidPlanFields, "name" | "stripePaymentLink"> & { id?: string },
+): string {
+  if (tier.stripePaymentLink && tier.id) {
+    return `/api/partner-checkout?tier=${partnerCheckoutTierParam(tier.id)}`
+  }
   if (tier.stripePaymentLink) return tier.stripePaymentLink
   const subject = encodeURIComponent(`${tier.name} partnership`)
   return `mailto:${PARTNER_INQUIRY_EMAIL}?subject=${subject}`
@@ -193,15 +206,23 @@ export function partnerPlanFromCheckoutTier(
 export const PARTNER_PURCHASE_SUCCESS =
   "Thanks! Your placement is confirmed. We'll email you within 1 business day to set it up."
 
+export const PARTNER_PURCHASE_CANCELED =
+  "Checkout was canceled. No charge was made. You can claim your free listing, read the questions restaurants ask, or email us."
+
+export const PARTNER_CLAIM_PATH = "/claim-your-restaurant"
+export const PARTNER_FAQ_HASH = "#partner-faq"
+
 /**
- * Banner for /partner-with-us?status=success&tier=...
- * A blank tier still confirms, for a return URL that only sends status.
- * A tier that is present has to map. Hyphen ids and underscore query values both map.
+ * Banner for /partner-with-us?status=success&tier=... or ?status=canceled.
+ * A blank success tier still confirms, for a return URL that only sends status.
+ * A success tier that is present has to map. Hyphen ids and underscore query values both map.
+ * A canceled return shows the notice with or without a valid tier.
  */
 export function partnerPurchaseNotice(
   status: string | null | undefined,
   tier: string | null | undefined,
 ): string | null {
+  if (status === "canceled") return PARTNER_PURCHASE_CANCELED
   if (status !== "success") return null
   const trimmed = tier?.trim() ?? ""
   if (trimmed && !partnerPlanFromCheckoutTier(trimmed)) return null
@@ -256,7 +277,7 @@ export const FIRST_TEN_FAQ = {
 
 export function groupPlanFinePrint(plan: Pick<PaidPlanFields, "name" | "stripePaymentLink">): string {
   const opening = plan.stripePaymentLink
-    ? "Opens a Stripe Payment Link."
+    ? "Opens Stripe checkout."
     : `Email ${PARTNER_INQUIRY_EMAIL}. The subject line is "${plan.name} partnership".`
   return `${opening} Month to month. ${FIRST_TEN_CARD_NOTE}`
 }
