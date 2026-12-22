@@ -15,7 +15,15 @@ assert.match(xml, /<lastmod>2026-12-22<\/lastmod>/)
 assert.doesNotMatch(xml, /2026-12-09/)
 assert.equal(batchSitemapPath("2026-12-22"), "/sitemap-batch-2026-12-22.xml")
 assert.equal(batchDateFromXmlPath("/sitemap-batch-2026-12-22.xml"), "2026-12-22")
-assert.equal(publishedBatchSitemapPaths(manifest).length, 0)
+assert.deepEqual(publishedBatchSitemapPaths(manifest), ["/sitemap-batch-2026-12-22.xml"])
+const liveBatch = manifest.batches.find((batch) => batch.date === "2026-12-22")
+assert.ok(liveBatch)
+assert.equal(liveBatch.urls.length, 150)
+assert.equal(new Set(liveBatch.urls.map((entry) => entry.path)).size, 150)
+for (const entry of liveBatch.urls) {
+  assert.equal(entry.lastmod, "2026-12-22")
+  assert.match(entry.path, /^\/restaurants\/[a-z0-9][a-z0-9-]*$/)
+}
 assert.deepEqual(
   publishedBatchSitemapPaths({
     batches: [{ date: "2026-12-22", urls: [{ path: "/restaurants/bite-soho", lastmod: "2026-12-22" }] }],
