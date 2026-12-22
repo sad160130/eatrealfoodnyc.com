@@ -37,6 +37,7 @@ import PublisherAttribution from "@/components/publisher-attribution"
 import { showsPublisherAttribution } from "@/lib/publisher-attribution"
 import HubOwnerCallout from "@/components/hub-owner-callout"
 import { listNeighborhoodDietCombos, neighborhoodDietPath, topNeighborhoodDietHubs } from "@/lib/neighborhood-diet"
+import PilotGradeALinks from "@/components/pilot-grade-a-links"
 
 const THIN_DIET_DATA_DATE = new Set(["keto", "paleo", "raw-food"])
 
@@ -564,6 +565,8 @@ export default async function DietTypePage({
           </div>
         </div>
       </header>
+
+      <PilotGradeALinks path={`/healthy-restaurants/${tag}`} dietTag={tag} />
 
       <main className="mx-auto max-w-7xl px-6 py-12">
         {/* ─── Restaurant grid ─── */}

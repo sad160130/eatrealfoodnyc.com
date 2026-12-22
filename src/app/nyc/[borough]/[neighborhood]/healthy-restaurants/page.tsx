@@ -46,6 +46,7 @@ import { LocalInspectionFacts } from "@/components/neighborhood-scorecard"
 import { getNearbyNeighborhoodLinks, type NearbyNeighborhoodLink } from "@/lib/nearby-neighborhoods"
 import { pageFreshnessDate } from "@/lib/page-freshness"
 import WilliamsburgGradeShort from "@/components/williamsburg-grade-short"
+import PilotGradeALinks from "@/components/pilot-grade-a-links"
 
 export async function generateStaticParams() {
   const results = await prisma.restaurant.groupBy({
@@ -387,6 +388,12 @@ export default async function NeighborhoodPage({
       </header>
 
       {boroughSlug === "brooklyn" && neighborhoodSlug === "williamsburg" ? <WilliamsburgGradeShort /> : null}
+
+      <PilotGradeALinks
+        path={hubPath}
+        borough={boroughName}
+        neighborhood={neighborhoodName}
+      />
 
       <main className="mx-auto max-w-7xl px-6 py-12">
         {/* ─── Restaurant grid ─── */}
