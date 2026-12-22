@@ -209,7 +209,7 @@ export const PARTNER_PURCHASE_SUCCESS =
 export const PARTNER_PURCHASE_CANCELED =
   "Checkout was canceled. No charge was made. You can claim your free listing, read the questions restaurants ask, or email us."
 
-export const PARTNER_CLAIM_PATH = "/claim-your-restaurant"
+export const PARTNER_CLAIM_PATH = "/claim"
 export const PARTNER_FAQ_HASH = "#partner-faq"
 
 /**

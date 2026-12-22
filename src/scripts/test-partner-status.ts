@@ -423,7 +423,7 @@ assert(!PARTNER_PURCHASE_CANCELED.includes("\u2014") && !PARTNER_PURCHASE_CANCEL
 assert(partnerPage.includes('id="partner-faq"'), "partner FAQ heading has the canceled-banner anchor")
 const purchaseNotice = sourceFile("../components/partner-query-notes.tsx")
 assert(purchaseNotice.includes("partnerPurchaseNotice"), "partner page success state uses the tier map")
-assert(PARTNER_CLAIM_PATH === "/claim-your-restaurant", "canceled banner claim path")
+assert(PARTNER_CLAIM_PATH === "/claim", "canceled banner claim path")
 assert(PARTNER_FAQ_HASH === "#partner-faq", "canceled banner FAQ hash")
 assert(purchaseNotice.includes("PARTNER_CLAIM_PATH"), "canceled banner links to the free claim")
 assert(purchaseNotice.includes("PARTNER_FAQ_HASH"), "canceled banner links to the FAQ")
