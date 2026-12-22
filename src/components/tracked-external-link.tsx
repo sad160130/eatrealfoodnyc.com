@@ -90,7 +90,7 @@ export function PartnerCta({
     onClick?.(event)
     trackClick()
   }
-  if (href.startsWith("/")) {
+  if (href.startsWith("/") && !href.startsWith("/api/")) {
     return (
       <Link href={href} {...rest} onClick={handleClick}>
         {children}

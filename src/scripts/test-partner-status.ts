@@ -15,6 +15,9 @@ import {
   GROUP_AND_AGENCY_PLANS,
   PARTNER_CANCEL_SENTENCE,
   PARTNER_INQUIRY_OFFERS,
+  PARTNER_CLAIM_PATH,
+  PARTNER_FAQ_HASH,
+  PARTNER_PURCHASE_CANCELED,
   PARTNER_PURCHASE_SUCCESS,
   PARTNER_TIERS,
   SPOTLIGHT_INQUIRY_LINE,
@@ -153,9 +156,14 @@ assert(partnerTierPrice(PARTNER_TIERS[1]) === "$149/month", "Spotlight price is 
 assert(partnerTierPrice(PARTNER_TIERS[2]) === "$299/month", "Neighborhood Sponsor price is one text string")
 assert(PARTNER_TIERS.map((tier) => tier.name).join("|") === "Featured|Spotlight|Neighborhood Sponsor", "tier names")
 assert(
-  partnerTierHref(PARTNER_TIERS[0]) === "https://buy.stripe.com/4gM4gzgNt7Is3cab9HcV200" &&
-    partnerTierHref(PARTNER_TIERS[2]) === "https://buy.stripe.com/dRmdR9gNtfaUcMKfpXcV202",
+  PARTNER_TIERS[0].stripePaymentLink === "https://buy.stripe.com/4gM4gzgNt7Is3cab9HcV200" &&
+    PARTNER_TIERS[2].stripePaymentLink === "https://buy.stripe.com/dRmdR9gNtfaUcMKfpXcV202",
   "Featured and Neighborhood Sponsor Stripe Payment Links are unchanged"
+)
+assert(
+  partnerTierHref(PARTNER_TIERS[0]) === "/api/partner-checkout?tier=featured" &&
+    partnerTierHref(PARTNER_TIERS[2]) === "/api/partner-checkout?tier=neighborhood_sponsor",
+  "Featured and Neighborhood Sponsor checkout buttons use the checkout route"
 )
 assert(PARTNER_TIERS[1].stripePaymentLink === null, "Spotlight has no Stripe Payment Link on the page")
 assert(
@@ -251,6 +259,7 @@ assert(noBadgeHtml.indexOf(CLAIM_BAND_LINK) < noBadgeHtml.indexOf(listingOwnerPa
 
 const tracked = readFileSync(new URL("../components/tracked-external-link.tsx", import.meta.url), "utf8")
 assert(tracked.includes('track(name, { tier: tierValue, source })') || tracked.includes("partner_cta_click"), "PartnerCta fires partner_cta_click")
+assert(tracked.includes('href.startsWith("/api/")'), "PartnerCta does not prefetch checkout API routes")
 const header = readFileSync(new URL("../components/header.tsx", import.meta.url), "utf8")
 const footer = readFileSync(new URL("../components/footer.tsx", import.meta.url), "utf8")
 assert(header.includes("HEADER_PARTNER_TRACK"), "header partner links use the header source")
@@ -302,8 +311,9 @@ assert(tierHtml.includes("mailto:partner@eatrealfoodnyc.com?subject=Spotlight%20
 assert(tierHtml.includes(SPOTLIGHT_INQUIRY_LINE), "spotlight card states the inquiry")
 assert(tierHtml.includes(">$149/month<"), "spotlight price stays on the card")
 assert(!tierHtml.includes("14A28r40H8Mw7sqelTcV201"), "spotlight Stripe Payment Link is not rendered")
-assert(tierHtml.includes("https://buy.stripe.com/4gM4gzgNt7Is3cab9HcV200"), "featured card still opens Stripe")
-assert(tierHtml.includes("https://buy.stripe.com/dRmdR9gNtfaUcMKfpXcV202"), "neighborhood sponsor card still opens Stripe")
+assert(tierHtml.includes("/api/partner-checkout?tier=featured"), "featured card opens the checkout route")
+assert(tierHtml.includes("/api/partner-checkout?tier=neighborhood_sponsor"), "neighborhood sponsor card opens the checkout route")
+assert(!tierHtml.includes("https://buy.stripe.com/"), "single-listing cards do not link straight to a Payment Link")
 
 assert(GROUP_AND_AGENCY_PLANS.map((plan) => plan.id).join("|") === "group-pack-6|group-pack-12|agency", "group and agency ids")
 assert(partnerTierPrice(GROUP_AND_AGENCY_PLANS[0]) === "$249/month", "group pack 6 price is one text string")
@@ -317,9 +327,12 @@ assert(
 )
 assert(GROUP_AND_AGENCY_PLANS[2].priceMonthlyUsd === PARTNER_TIERS[0].priceMonthlyUsd, "agency price matches Featured, no discount")
 for (const plan of GROUP_AND_AGENCY_PLANS) {
-  assert(partnerTierHref(plan) === plan.stripePaymentLink, "payment link is the checkout href: " + plan.id)
+  assert(
+    partnerTierHref(plan) === "/api/partner-checkout?tier=" + plan.id.replace(/-/g, "_"),
+    "checkout route is the checkout href: " + plan.id,
+  )
   assert(partnerTierCta(plan) === plan.checkoutCta, "payment button uses the checkout label: " + plan.id)
-  assert(groupPlanFinePrint(plan).startsWith("Opens a Stripe Payment Link."), "fine print names Stripe: " + plan.id)
+  assert(groupPlanFinePrint(plan).startsWith("Opens Stripe checkout."), "fine print names Stripe: " + plan.id)
   assert(groupPlanFinePrint(plan).includes("Month to month."), "group cards say month to month")
   assert(groupPlanFinePrint(plan).includes("first 10 paying accounts"), "group cards repeat the first-10 note")
   const copy = [plan.name, plan.summary, ...plan.includes, groupPlanFinePrint(plan)].join(" ")
@@ -334,9 +347,10 @@ assert(groupHtml.includes(">$249/month<"), "group pack 6 price is one text node"
 assert(groupHtml.includes(">$449/month<"), "group pack 12 price is one text node")
 assert(groupHtml.includes(">$49/month per client listing<"), "agency price is one text node")
 assert(groupHtml.includes('href="/agency-terms"'), "agency card links to agency terms")
-assert(groupHtml.includes("https://buy.stripe.com/5kQ9AT54Ld2MfYW91zcV208"), "group pack 6 card opens its Stripe link")
-assert(groupHtml.includes("https://buy.stripe.com/cNidR9ap5geYcMK2DbcV209"), "group pack 12 card opens its Stripe link")
-assert(groupHtml.includes("https://buy.stripe.com/fZu9AT68Pd2MdQO91zcV20a"), "agency card opens its Stripe link")
+assert(groupHtml.includes("/api/partner-checkout?tier=group_pack_6"), "group pack 6 card opens the checkout route")
+assert(groupHtml.includes("/api/partner-checkout?tier=group_pack_12"), "group pack 12 card opens the checkout route")
+assert(groupHtml.includes("/api/partner-checkout?tier=agency"), "agency card opens the checkout route")
+assert(!groupHtml.includes("https://buy.stripe.com/"), "group cards do not link straight to a Payment Link")
 assert(!groupHtml.includes("mailto:"), "group cards no longer use the inquiry fallback")
 assert(!groupHtml.includes("\u2014"), "group card html has no em dash")
 assert(groupHtml.includes(FIRST_TEN_FAQ.answer) === false, "card small print is the short note, not the full FAQ")
@@ -400,9 +414,20 @@ assert(partnerPurchaseNotice("success", null) === PARTNER_PURCHASE_SUCCESS, "suc
 assert(partnerPurchaseNotice("success", "  GROUP_PACK_6 ") === PARTNER_PURCHASE_SUCCESS, "checkout tier ignores case and space")
 assert(partnerPurchaseNotice("success", "not-a-plan") === null, "unknown tier does not confirm")
 assert(partnerPurchaseNotice("cancel", "group_pack_6") === null, "a non-success status does not confirm")
+assert(partnerPurchaseNotice("canceled", "featured") === PARTNER_PURCHASE_CANCELED, "canceled featured shows the canceled notice")
+assert(partnerPurchaseNotice("canceled", null) === PARTNER_PURCHASE_CANCELED, "canceled with no tier shows the canceled notice")
+assert(partnerPurchaseNotice("canceled", "not-a-plan") === PARTNER_PURCHASE_CANCELED, "canceled with an unknown tier still shows the notice")
+assert(partnerPurchaseNotice("success", "featured") === PARTNER_PURCHASE_SUCCESS, "success still confirms after the canceled notice")
 assert(!PARTNER_PURCHASE_SUCCESS.includes("\u2014"), "success message has no em dash")
+assert(!PARTNER_PURCHASE_CANCELED.includes("\u2014") && !PARTNER_PURCHASE_CANCELED.includes("\u2013"), "canceled message has no dash")
+assert(partnerPage.includes('id="partner-faq"'), "partner FAQ heading has the canceled-banner anchor")
 const purchaseNotice = sourceFile("../components/partner-query-notes.tsx")
 assert(purchaseNotice.includes("partnerPurchaseNotice"), "partner page success state uses the tier map")
+assert(PARTNER_CLAIM_PATH === "/claim", "canceled banner claim path")
+assert(PARTNER_FAQ_HASH === "#partner-faq", "canceled banner FAQ hash")
+assert(purchaseNotice.includes("PARTNER_CLAIM_PATH"), "canceled banner links to the free claim")
+assert(purchaseNotice.includes("PARTNER_FAQ_HASH"), "canceled banner links to the FAQ")
+assert(purchaseNotice.includes("PARTNER_INQUIRY_EMAIL"), "canceled banner links to the partner inbox")
 
 if (process.exitCode) {
   console.error("\nPartner-status tests failed")
