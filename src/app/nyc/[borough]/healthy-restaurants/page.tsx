@@ -10,7 +10,7 @@ import { BOROUGH_MAP } from "@/config/boroughs"
 import { gradeStatsFor } from "@/lib/hub-grade-stats"
 import { displayedGradeCode } from "@/lib/current-inspection-status"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
-import { boroughHubTitle, fitDescription, manhattanHubDescription, shortMonth } from "@/lib/seo-titles"
+import { boroughHubTitle, fitDescription, manhattanHubDescription, shortMonth, statenIslandHealthyDescription, statenIslandHealthyTitle } from "@/lib/seo-titles"
 import { placeFaqs, placeIntro } from "@/lib/hub-copy"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
@@ -45,6 +45,7 @@ import { displayListingName } from "@/lib/listing-display-name"
 import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
 import PublisherAttribution from "@/components/publisher-attribution"
 import { showsPublisherAttribution } from "@/lib/publisher-attribution"
+import HubOwnerCallout from "@/components/hub-owner-callout"
 
 export async function generateStaticParams() {
   return ["manhattan", "brooklyn", "queens", "bronx", "staten-island"].map((borough) => ({
@@ -88,10 +89,14 @@ export async function generateMetadata({
   const snapshot = await getDirectorySnapshot()
   const year = (snapshot.lastPublishAt ?? new Date()).getUTCFullYear()
   const dataMonth = shortMonth(snapshot.latestInspectionAt)
-  const title = boroughHubTitle(name, stats.gradeA, year, stats.count, dataMonth)
+  const title = borough === "staten-island"
+    ? statenIslandHealthyTitle(stats.gradeA, stats.count)
+    : boroughHubTitle(name, stats.gradeA, year, stats.count, dataMonth)
   const description = name === "Manhattan"
     ? manhattanHubDescription(stats.count, stats.gradeA)
-    : fitDescription(
+    : borough === "staten-island"
+      ? statenIslandHealthyDescription({ count: stats.count, gradeA: stats.gradeA, dataMonth })
+      : fitDescription(
         [`${stats.count.toLocaleString("en-US")} healthy restaurants in ${spokenBorough(name)} for ${year}. ${stats.gradeA.toLocaleString("en-US")} hold an official NYC DOHMH Grade A.`],
         [dataMonth ? `Matched inspections as of ${dataMonth}.` : ""].filter(Boolean)
       )
@@ -635,11 +640,55 @@ export default async function BoroughPage({
           </Link>{" "}
           lists published Grade A restaurants open by 8 AM, with the NYC DOHMH grade on each listing.
         </p>
+        {boroughName === "Staten Island" ? (
+          <p
+            className="mb-4"
+            style={{
+              fontFamily: "var(--font-body)",
+              fontSize: "1rem",
+              lineHeight: 1.6,
+              color: "var(--color-text)",
+              maxWidth: "62ch",
+            }}
+          >
+            Filter this borough to{" "}
+            <Link
+              href="/nyc/staten-island/grade-a-restaurants"
+              className="font-medium underline underline-offset-2"
+              style={{ color: "var(--color-jade)" }}
+            >
+              Grade A restaurants in Staten Island
+            </Link>
+            {", or compare "}
+            <Link
+              href="/healthy-restaurants/grade-a"
+              className="font-medium underline underline-offset-2"
+              style={{ color: "var(--color-jade)" }}
+            >
+              Grade A restaurants in NYC
+            </Link>
+            {" and "}
+            <Link
+              href="/nyc/staten-island/halal-restaurants"
+              className="font-medium underline underline-offset-2"
+              style={{ color: "var(--color-jade)" }}
+            >
+              halal restaurants in Staten Island
+            </Link>
+            .
+          </p>
+        ) : null}
         <ContextualLinks
           intro="Learn more about our data and methodology:"
           links={getBoroughContextualLinks(boroughName)}
         />
       </div>
+
+      {boroughName === "Staten Island" ? (
+        <div className="mx-auto max-w-3xl px-4 pb-12 md:px-6">
+          <HubOwnerCallout place="Staten Island" />
+        </div>
+      ) : null}
 
       {/* ─── COMPARE CTA — editorial card ─── */}
       <div className="mx-auto max-w-7xl px-4 pb-12 md:px-6">

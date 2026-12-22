@@ -1233,6 +1233,99 @@ export function dietHubTitle(label: string, count: number, gradeA: number, year:
   )
 }
 
+/**
+ * Staten Island borough hub only. Other boroughs stay on boroughHubTitle.
+ * Counts come from the hub's published Grade A query.
+ */
+export function statenIslandHealthyTitle(gradeA: number, count: number): string {
+  const nycGrade = gradeA > 0 ? `${formatCount(gradeA)} NYC Grade A` : null
+  const listed = count > 0 && gradeA > 0 ? `${formatCount(count)} Listed, ${formatCount(gradeA)} Grade A` : null
+  return fitTitle(
+    [
+      nycGrade ? `Healthy Restaurants in Staten Island: ${nycGrade}` : null,
+      listed ? `Healthy Restaurants Staten Island | ${listed}` : null,
+      gradeA > 0 ? `Healthy Restaurants in Staten Island | ${formatCount(gradeA)} Grade A` : null,
+      "Healthy Restaurants in Staten Island",
+    ],
+    { allowBrand: false },
+  )
+}
+
+export function statenIslandHealthyDescription(input: {
+  count: number
+  gradeA: number
+  dataMonth: string | null
+}): string {
+  const listed = `${formatCount(input.count)} healthy restaurants in Staten Island.`
+  const grade = input.gradeA > 0
+    ? `${formatCount(input.gradeA)} hold an official NYC DOHMH Grade A.`
+    : "A NYC DOHMH grade is shown when a record is matched."
+  return fitDescription(
+    [`${listed} ${grade} Browse by neighborhood and inspection letter.`],
+    [input.dataMonth ? `Matched inspections as of ${input.dataMonth}.` : ""].filter(Boolean),
+  )
+}
+
+/**
+ * Citywide halal hub only. Other diet hubs stay on dietHubTitle or dietCtrTitle.
+ */
+export function halalHubTitle(count: number, gradeA: number): string {
+  const ratio = count > 0 && gradeA > 0 ? `${formatCount(gradeA)} of ${formatCount(count)} Grade A` : null
+  const nycGrade = gradeA > 0 ? `${formatCount(gradeA)} NYC Grade A` : null
+  return fitTitle(
+    [
+      ratio ? `Halal Restaurants NYC: ${ratio}` : null,
+      nycGrade ? `Halal Restaurants NYC | ${nycGrade}` : null,
+      "Halal Restaurants NYC",
+    ],
+    { allowBrand: false },
+  )
+}
+
+export function halalHubDescription(input: {
+  count: number
+  gradeA: number
+  graded: number
+  split: string
+  dataMonth: string | null
+}): string {
+  const grade = input.graded > 0 && input.gradeA > 0
+    ? `${formatCount(input.gradeA)} of ${formatCount(input.graded)} graded halal restaurants in NYC hold a NYC DOHMH Grade A.`
+    : `${formatCount(input.count)} halal restaurants in NYC.`
+  const listed = input.split
+    ? `${formatCount(input.count)} published listings: ${input.split}.`
+    : `${formatCount(input.count)} published listings.`
+  return fitDescription(
+    [grade, listed],
+    [input.dataMonth ? `Data as of ${input.dataMonth}.` : ""].filter(Boolean),
+  )
+}
+
+/** SoHo neighborhood halal hub only. Other neighborhood diet pages stay on buildPipeTitle. */
+export function sohoHalalTitle(count: number, gradeA: number): string {
+  const nycGrade = gradeA > 0 ? `${formatCount(gradeA)} NYC Grade A` : null
+  const listed = count > 0 && gradeA > 0 ? `${formatCount(count)} Listed, ${formatCount(gradeA)} Grade A` : null
+  return fitTitle(
+    [
+      nycGrade ? `Halal Food in SoHo | ${nycGrade}` : null,
+      listed ? `Halal Food in SoHo: ${listed}` : null,
+      "Halal Food in SoHo",
+    ],
+    { allowBrand: false },
+  )
+}
+
+export function sohoHalalDescription(input: { count: number; gradeA: number }): string {
+  const listed = `${formatCount(input.count)} published halal ${input.count === 1 ? "restaurant" : "restaurants"}`
+  const grade = input.gradeA > 0
+    ? `${formatCount(input.gradeA)} hold a NYC DOHMH Grade A.`
+    : "A NYC DOHMH grade is shown when a record is matched."
+  return fitDescription(
+    [`Halal food in SoHo: ${listed}. ${grade} See inspection grades and ratings on each listing.`],
+    [],
+  )
+}
+
 /** Paginated Grade A title. Includes "| Page N" and stays within 60 characters. */
 export function gradeAPagedTitle(place: string, page: number): string {
   const pageLabel = `Page ${page}`

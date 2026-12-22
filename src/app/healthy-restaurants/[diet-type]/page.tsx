@@ -22,7 +22,7 @@ import DirectoryAsOf from "@/components/directory-as-of"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { latestStamp, listingStamp } from "@/lib/listing-stamp"
 import { gradeStatsFor } from "@/lib/hub-grade-stats"
-import { dietCtrDescription, dietCtrTitle, dietHubTitle, fitDescription, kosherHealthGradesDescription, kosherHealthGradesTitle, LOW_CALORIE_NEAR_ME_LEAD, lowCalorieNearMeDescription, lowCalorieNearMeTitle, shortMonth } from "@/lib/seo-titles"
+import { dietCtrDescription, dietCtrTitle, dietHubTitle, fitDescription, halalHubDescription, halalHubTitle, kosherHealthGradesDescription, kosherHealthGradesTitle, LOW_CALORIE_NEAR_ME_LEAD, lowCalorieNearMeDescription, lowCalorieNearMeTitle, shortMonth } from "@/lib/seo-titles"
 import { calorieMenuParts, dietFaqs, dietIntro, kosherGradeFaqs, lowCalorieNearMeFaqs, NYC_CALORIE_LABELING_URL, pluralVerb } from "@/lib/hub-copy"
 import { veganBestFaq } from "@/lib/vegan-best-faq"
 import { FOOD_SAFETY_SENTENCE } from "@/lib/nta-grade-share"
@@ -35,6 +35,8 @@ import { ClaimListingCta } from "@/components/product-ctas"
 import { LIST_CLAIM_LABEL } from "@/lib/partner-entry"
 import PublisherAttribution from "@/components/publisher-attribution"
 import { showsPublisherAttribution } from "@/lib/publisher-attribution"
+import HubOwnerCallout from "@/components/hub-owner-callout"
+import { listNeighborhoodDietCombos, neighborhoodDietPath, topNeighborhoodDietHubs } from "@/lib/neighborhood-diet"
 
 const THIN_DIET_DATA_DATE = new Set(["keto", "paleo", "raw-food"])
 
@@ -90,9 +92,11 @@ export async function generateMetadata({
     ? kosherHealthGradesTitle(stats.gradeA, stats.graded)
     : tag === "low-calorie"
       ? lowCalorieNearMeTitle(stats.gradeA, stats.count)
-      : ctrDiet
-        ? dietCtrTitle(config.label, stats.gradeA, stats.count)
-        : dietHubTitle(config.label, stats.count, stats.gradeA, year)
+      : tag === "halal"
+        ? halalHubTitle(stats.count, stats.gradeA)
+        : ctrDiet
+          ? dietCtrTitle(config.label, stats.gradeA, stats.count)
+          : dietHubTitle(config.label, stats.count, stats.gradeA, year)
   const dataMonth = shortMonth(snapshot.latestInspectionAt)
   const split = boroughs
     .filter((row) => row.borough && row._count.id > 0)
@@ -103,6 +107,8 @@ export async function generateMetadata({
     ? lowCalorieNearMeDescription({ gradeA: stats.gradeA, latestDate: inspectionDayLabel(stats.latestIso) })
     : tag === "kosher"
     ? kosherHealthGradesDescription({ count: stats.count, gradeA: stats.gradeA, graded: stats.graded })
+    : tag === "halal"
+    ? halalHubDescription({ count: stats.count, gradeA: stats.gradeA, graded: stats.graded, split, dataMonth })
     : ctrDiet
     ? dietCtrDescription(config.label, stats.count, stats.gradeA)
     : fitDescription(
@@ -155,7 +161,7 @@ export default async function DietTypePage({
     is_published: true,
     dietary_tags: { contains: tag },
   }
-  const [restaurantRows, totalCount, boroughBreakdown, ratingAgg, neighborhoodBreakdown, gradeSplit, snapshot] = await Promise.all([
+  const [restaurantRows, totalCount, boroughBreakdown, ratingAgg, neighborhoodBreakdown, gradeSplit, snapshot, dietCombos] = await Promise.all([
     // Full ordered set, then selectTopPicks. A take: 24 here would keep a
     // Grade C or unrated row that sorts first and drop a later Grade A.
     prisma.restaurant.findMany({
@@ -184,7 +190,9 @@ export default async function DietTypePage({
     }),
     gradeStatsFor({ dietary_tags: { contains: tag } }),
     getDirectorySnapshot(),
+    tag === "halal" ? listNeighborhoodDietCombos() : Promise.resolve([]),
   ])
+  const halalNeighborhoodHubs = tag === "halal" ? topNeighborhoodDietHubs(dietCombos, "halal") : []
   const [partnerRows, nameCounts] = await Promise.all([
     withPartnerStatus(restaurantRows),
     getSharedDisplayNameCounts(),
@@ -672,6 +680,55 @@ export default async function DietTypePage({
               })}
           </div>
         </section>
+
+        {halalNeighborhoodHubs.length > 0 ? (
+          <section className="mt-16 border-t pt-10" style={{ borderTopColor: "var(--hairline)" }}>
+            <p className="eyebrow">By neighborhood</p>
+            <h2 className="h2-serif mt-2">Halal restaurants by neighborhood</h2>
+            <p className="dek mt-2" style={{ fontSize: "0.95rem" }}>
+              Neighborhoods with {COMBO_MIN_RESTAURANTS}+ published halal listings. Counts are the published totals.
+            </p>
+            <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {halalNeighborhoodHubs.map((combo) => (
+                <li key={`${combo.borough}-${combo.neighborhood}`}>
+                  <Link
+                    href={neighborhoodDietPath(combo.borough, combo.neighborhood, combo.tag)}
+                    className="block border p-4"
+                    style={{
+                      backgroundColor: "#FFFFFF",
+                      borderColor: "var(--hairline)",
+                      borderRadius: "4px",
+                    }}
+                  >
+                    <p style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "1rem", lineHeight: 1.2, color: "var(--color-forest)" }}>
+                      Halal restaurants in {combo.neighborhood}
+                    </p>
+                    <p className="tabular mt-1.5 text-xs" style={{ color: "var(--color-muted)" }}>
+                      {combo.borough} · {combo.count.toLocaleString("en-US")} {combo.count === 1 ? "restaurant" : "restaurants"}
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-sm" style={{ maxWidth: "62ch" }}>
+              SoHo diners can open{" "}
+              <Link href="/nyc/manhattan/soho/halal-restaurants" className="font-medium underline underline-offset-2" style={{ color: "var(--color-jade)" }}>
+                halal food in SoHo
+              </Link>
+              {", and Manhattan diners can open "}
+              <Link href="/nyc/manhattan/halal-restaurants" className="font-medium underline underline-offset-2" style={{ color: "var(--color-jade)" }}>
+                halal restaurants in Manhattan
+              </Link>
+              .
+            </p>
+          </section>
+        ) : null}
+
+        {tag === "halal" ? (
+          <div className="mt-12">
+            <HubOwnerCallout place="NYC halal" />
+          </div>
+        ) : null}
       </main>
 
       {/* ─── Contextual links ─── */}

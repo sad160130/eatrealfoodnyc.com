@@ -28,6 +28,9 @@ export const metadata: Metadata = {
   openGraph: { title: guide.metaTitle, description: guide.description, type: "article", url: `${siteUrl}/guides/${guide.slug}`, images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: guide.metaTitle }] },
 }
 
+const GRADE_A_PEST_FAQ_ANSWER =
+  "A NYC DOHMH Grade A is 0 to 13 points, so one pest citation of 5 to 8 points can still leave the total inside Grade A. Appendix 23-A scores mice violation 4L at 5, 6, 7, or 8 points for conditions I through IV, and 28 points only at condition V. The posted letter is the grade from the latest graded inspection. An initial score of 0 to 13 earns A. An initial score of 14 or more stays ungraded until a reinspection, which can still earn A at 0 to 13 even when the earlier score was higher. An OATH Health Tribunal hearing can dismiss violations or reduce points, and the grade is adjusted if the total falls. Check the current letter on the NYC health grade map. Restaurant owners with Grade A can partner with us."
+
 const GUIDE_FAQS = [
   { question: "What does Grade Pending mean?", answer: "Grade Pending means the letter grade for the current cycle is still being determined. When a reinspection scores 14 or more and the restaurant is not closed, the Department issues both the letter-grade card for that score and a Grade Pending card. The restaurant may post either card until it has a chance to be heard at the OATH Health Tribunal. A first inspection of 14 or more does not itself issue a Grade Pending card. In the DOHMH open dataset, Z means Grade Pending, and P means Grade Pending issued on re-opening after an initial inspection that resulted in a closure." },
   { question: "How does a restaurant with 28 or more points, or a Grade C, get inspected and reinspected?", answer: "The Health Department issues a Grade C on the reinspection when the score is 28 or more. That letter does not come from the first visit of the cycle. If the initial inspection scores 14 or more and the restaurant stays open, the Department does not issue a letter yet. It schedules a reinspection no sooner than 7 days later. On that reinspection, 28 or more points is a Grade C. The Department also issues a Grade Pending card with that Grade C card. The restaurant may post either card until the OATH Health Tribunal hearing. The higher of the initial score and the reinspection score sets the next cycle. When that higher score is 28 or more, the next cycle starts about 3 to 5 months later (90 to 150 days). After a score of 28 or more, the Department may conduct a compliance inspection. That compliance score does not change the letter grade for the cycle." },
@@ -36,6 +39,19 @@ const GUIDE_FAQS = [
   { question: "What happens if a business fails a health & safety inspection?", answer: "New York City restaurants are not graded on a simple pass/fail. The inspection score becomes a letter: A is 0 to 13 points; a reinspection of 14 to 27 is a B; a reinspection of 28 or more is a C. If the initial inspection scores 14 or more, no letter is issued yet and a reinspection is scheduled no sooner than 7 days later. The Department may order a restaurant to close to correct a public health hazard that cannot be corrected immediately, or when it is operating without a valid permit. A restaurant can contest the results at the OATH Health Tribunal. After a score of 28 or more, a compliance inspection may be conducted; that score does not change the letter grade for the cycle." },
   { question: "How long does a health inspection take?", answer: "The Health Department does not publish a standard length of time for a sanitary inspection, so this page does not invent one. Inspections are unannounced and may take place any time the restaurant is receiving, preparing, storing, or serving food, or is open to the public. The visit covers food handling, temperatures, personal hygiene, facility and equipment maintenance, and vermin control." },
   { question: "How do I report a restaurant to the health department in New York?", answer: "The Health Department's ABCEats FAQ says you can submit a complaint online through NYC 311 at https://portal.311.nyc.gov/article/?kanumber=KA-01111 (HTTP 200 on 2026-11-29). That form is for suspected food poisoning from a restaurant, a missing, fake, or incorrect letter grade, mice or rats observed in a restaurant, or inadequate food safety practices. Include a description of the problem and the restaurant's name and address. Inspection records are public on ABCEats and in NYC Open Data dataset 43nn-pn8j." },
+  {
+    question: "How can a NYC Grade A restaurant still have pest citations or a high earlier score?",
+    answer: GRADE_A_PEST_FAQ_ANSWER,
+    answerContent: (
+      <>
+        A NYC DOHMH Grade A is 0 to 13 points, so one pest citation of 5 to 8 points can still leave the total inside Grade A. Appendix 23-A scores mice violation 4L at 5, 6, 7, or 8 points for conditions I through IV, and 28 points only at condition V. The posted letter is the grade from the latest graded inspection. An initial score of 0 to 13 earns A. An initial score of 14 or more stays ungraded until a reinspection, which can still earn A at 0 to 13 even when the earlier score was higher. An OATH Health Tribunal hearing can dismiss violations or reduce points, and the grade is adjusted if the total falls. Check the current letter on the{" "}
+        <Link href="/map" className="font-semibold text-jade hover:text-forest">NYC health grade map</Link>
+        . Restaurant owners with Grade A can{" "}
+        <Link href="/partner-with-us" className="font-semibold text-jade hover:text-forest">partner with us</Link>
+        .
+      </>
+    ),
+  },
 ]
 
 export default async function InspectionProcessGuide() {
@@ -264,7 +280,7 @@ export default async function InspectionProcessGuide() {
               <FAQItem
                 key={i}
                 question={faq.question}
-                answer={faq.answer}
+                answer={"answerContent" in faq && faq.answerContent ? faq.answerContent : faq.answer}
                 isLast={i === GUIDE_FAQS.length - 1}
               />
             ))}
