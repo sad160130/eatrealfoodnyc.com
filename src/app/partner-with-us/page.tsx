@@ -22,6 +22,13 @@ export const metadata: Metadata = {
   description:
     "A listing, a claim, and a Grade A badge are free. Paid Partner placements are optional and never change a grade or a ranking.",
   alternates: { canonical: getCanonicalUrl("/partner-with-us") },
+  openGraph: {
+    title: PARTNER_TITLE,
+    description:
+      "A listing, a claim, and a Grade A badge are free. Paid Partner placements are optional and never change a grade or a ranking.",
+    url: getCanonicalUrl("/partner-with-us"),
+    type: "website",
+  },
   robots: { index: true, follow: true },
 }
 

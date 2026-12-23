@@ -5,6 +5,7 @@ import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
 import { COMBO_MIN_RESTAURANTS, DIET_CONFIG } from "@/config/dietary-tags"
 import { GUIDES } from "@/config/guides"
 import { NEIGHBORHOOD_HUB_MIN_RESTAURANTS } from "@/lib/neighborhood-hubs"
+import { isRedirectedNeighborhoodHubPath } from "@/lib/neighborhood-hub-redirects"
 import { neighborhoodIndexPath, pageCount } from "@/lib/restaurant-index"
 import { htmlSitemapPaths } from "@/lib/html-sitemap"
 import {
@@ -240,6 +241,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         pageFreshnessDate(path, latest(hood.dates))
       )
     })
+    .filter((item) => !isRedirectedNeighborhoodHubPath(item.url.replace(siteUrl, "")))
 
   const comboPages = [...byCombo.values()]
     .filter((combo) => combo.count >= COMBO_MIN_RESTAURANTS)

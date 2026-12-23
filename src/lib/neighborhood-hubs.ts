@@ -1,3 +1,4 @@
+import { isRedirectedNeighborhoodHubPath } from "./neighborhood-hub-redirects"
 import { boroughToSlug, neighborhoodToSlug } from "./utils"
 
 // NOTE: `./db` is deliberately NOT imported at module scope. internal-links.ts
@@ -19,6 +20,9 @@ import { boroughToSlug, neighborhoodToSlug } from "./utils"
  *   - api/neighborhood-stats/route.ts
  *   - scripts/pull-best-rated-restaurants.ts
  *   - every internal-link emitter, via getBuiltNeighborhoodHubs()
+ *
+ * A hub that 301s elsewhere is also excluded, even if it clears the count.
+ * See neighborhood-hub-redirects.ts.
  *
  * NOTE: pull-health-grade-report.ts uses a separate >= 10 threshold for
  * statistical significance. That is deliberately independent of this value.
@@ -62,6 +66,7 @@ async function loadHubList(): Promise<BuiltNeighborhoodHub[]> {
       const key = hubKey(r.borough!, r.neighborhood!)
       return { borough: r.borough!, neighborhood: r.neighborhood!, key, path: `/nyc/${key}/healthy-restaurants` }
     })
+    .filter((hub) => !isRedirectedNeighborhoodHubPath(hub.path))
     .sort((a, b) => a.borough.localeCompare(b.borough) || a.neighborhood.localeCompare(b.neighborhood))
 }
 
