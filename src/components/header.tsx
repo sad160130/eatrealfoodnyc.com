@@ -40,6 +40,7 @@ const DATA_LINKS = [
   { label: "Health Grade Report", href: "/data/nyc-restaurant-health-grade-report" },
   { label: "Pest Report", href: "/data/nyc-restaurant-pest-report" },
   { label: "Best-Rated Restaurants", href: "/data/best-rated-restaurants" },
+  { label: "Grade Lookup", href: "/nyc/grade-lookup" },
 ]
 
 const ABOUT_LINKS = [

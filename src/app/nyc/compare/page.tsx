@@ -54,6 +54,13 @@ export default function ComparePage() {
             </Link>
           ))}
         </div>
+        <p className="mt-6 text-sm leading-relaxed">
+          Look up one restaurant grade on the{" "}
+          <Link href="/nyc/grade-lookup" className="font-semibold underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+            NYC inspection grade lookup
+          </Link>
+          .
+        </p>
       </section>
     </div>
   )

@@ -19,6 +19,7 @@ import AboutThisData from "@/components/about-this-data"
 import { withPartnerStatus } from "@/lib/partner-status-db"
 import { formatAverageRating, roundAverage } from "@/lib/ratings"
 import DirectoryAsOf from "@/components/directory-as-of"
+import InspectionRefreshStamp from "@/components/inspection-refresh-stamp"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { latestStamp, listingStamp } from "@/lib/listing-stamp"
 import { gradeStatsFor } from "@/lib/hub-grade-stats"
@@ -367,6 +368,7 @@ export default async function DietTypePage({
                 ? LOW_CALORIE_NEAR_ME_LEAD
                 : `${config.label} restaurants in NYC`}
           </h1>
+          <InspectionRefreshStamp path={`/healthy-restaurants/${tag}`} />
           {showsPublisherAttribution(`/healthy-restaurants/${tag}`) ? (
             <PublisherAttribution />
           ) : null}
