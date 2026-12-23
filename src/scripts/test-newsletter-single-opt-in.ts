@@ -8,6 +8,7 @@ import {
   newsletterGmailDotBomb,
   newsletterRoleLocal,
 } from "../lib/newsletter-mx"
+import { newsletterSignupEmailOk } from "../lib/newsletter-email"
 
 assert.equal(NEWSLETTER_SIGNUP_SUCCESS, "You're subscribed. Check your inbox for this week's picks.")
 assert.equal(NEWSLETTER_SIGNUP_SUCCESS.includes("\u2014"), false)
@@ -29,6 +30,9 @@ assert.equal(newsletterRoleLocal("reader@example.com"), false)
 
 assert.equal(newsletterGmailDotBomb("a.b.c.d.e@gmail.com"), true)
 assert.equal(newsletterGmailDotBomb("a.b.c.d@gmail.com"), false)
+assert.equal(newsletterSignupEmailOk("a.b.c.d@gmail.com"), false)
+assert.equal(newsletterSignupEmailOk("a.b.c@gmail.com"), true)
+assert.equal(newsletterSignupEmailOk("a..b@gmail.com"), false)
 assert.equal(newsletterGmailDotBomb("a.b.c.d.e@googlemail.com"), true)
 assert.equal(newsletterGmailDotBomb("a.b.c.d.e@example.com"), false)
 
@@ -55,6 +59,8 @@ assert.equal(action.includes(".update"), false)
 assert.match(action, /duplicate_unchanged/)
 assert.match(action, /created_held/)
 assert.match(action, /newsletterDomainHasMx/)
+assert.match(action, /newsletterSignupEmailOk/)
+assert.match(action, /x-vercel-ip-country/)
 assert.match(action, /turnstileMode\.mode !== "enforced" && trap\.detail === "empty"/)
 assert.match(subscribers, /confirmed,/)
 assert.match(subscribers, /\$\{confirmed\}/)

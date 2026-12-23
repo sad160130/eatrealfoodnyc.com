@@ -26,6 +26,7 @@ async function main() {
   const sent: string[] = []
   const paced = await runNewsletterReconfirm({
     now,
+    allowLive: true,
     load: async () => picks,
     clock: () => clockMs,
     sleep: async (ms) => {
@@ -47,6 +48,7 @@ async function main() {
   let attempts = 0
   const retried = await runNewsletterReconfirm({
     now,
+    allowLive: true,
     load: async () => [picks[0]!],
     clock: () => 0,
     sleep: async (ms) => {
@@ -65,6 +67,7 @@ async function main() {
   let secondAttempts = 0
   const failedRetry = await runNewsletterReconfirm({
     now,
+    allowLive: true,
     load: async () => [picks[0]!],
     clock: () => 0,
     sleep: async () => {},
@@ -82,6 +85,7 @@ async function main() {
   let cappedSends = 0
   const capped = await runNewsletterReconfirm({
     now,
+    allowLive: true,
     budgetMs: 400,
     load: async () => picks.concat([row("reader-3@example.com", signedUp), row("reader-4@example.com", signedUp)]),
     clock: () => cappedSleeps.reduce((sum, ms) => sum + ms, 0),

@@ -241,7 +241,7 @@ assert(emptyMarkup.includes("Sponsored"), "the archive view keeps the sponsor sl
 const partnerPage = readFileSync(new URL("../app/partner-with-us/page.tsx", import.meta.url), "utf8")
 assert(partnerPage.includes('id="more-ways"'), "the partner page exposes the more-ways anchor")
 const vercel = readFileSync(new URL("../../vercel.json", import.meta.url), "utf8")
-assert(vercel.includes('"/api/cron/newsletter-weekly"') && vercel.includes('"0 14 * * 4"'), "Thursday 14:00 UTC is scheduled")
+assert(!vercel.includes('"/api/cron/newsletter-weekly"'), "weekly automated sends stay off")
 
 resetNewsletterQuotaForTests()
 const calls: unknown[] = []
@@ -318,6 +318,7 @@ let sendThrew = false
 try {
   const failedRun = await runNewsletterWeekly({
     now: new Date("2026-11-19T14:00:00.000Z"),
+    allowLive: true,
     loadRestaurants: async () => [row({ name: "Fail Cafe", slug: "fail-cafe", created_at: "2026-11-19" })],
     loadConfirmedEmails: async () => ["reader@example.com"],
     checkLink: async () => true,

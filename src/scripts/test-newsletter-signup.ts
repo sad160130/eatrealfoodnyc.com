@@ -65,7 +65,7 @@ assert.equal(signup.includes('result.status === "confirm") track'), false)
 
 assert.match(action, /NEWSLETTER_HONEYPOT_FIELD/)
 assert.equal(action.includes("company_website"), false)
-assert.match(action, /console\.info\(JSON\.stringify\(newsletterSignupLog\(outcome, source, detail\)\)\)/)
+assert.match(action, /console\.info\(JSON\.stringify\(newsletterSignupLog\(outcome, source, detail, country, region\)\)\)/)
 assert.match(action, /trap\.reason === "too_fast" \? "too_fast" : "invalid_trap"/)
 assert.match(action, /action_failed/)
 assert.match(action, /started_at/)
@@ -133,8 +133,10 @@ for (const outcome of NEWSLETTER_SIGNUP_OUTCOMES) {
   assert.equal(logged.outcome, outcome)
   assert.equal(logged.source, "/newsletter")
   assert.equal(logged.detail, null)
+  assert.equal(logged.country, null)
+  assert.equal(logged.region, null)
   assert.equal("email" in logged, false)
-  assert.deepEqual(Object.keys(logged), ["event", "outcome", "source", "detail"])
+  assert.deepEqual(Object.keys(logged), ["event", "outcome", "source", "detail", "country", "region"])
   if (outcome === "honeypot" || outcome === "created_held") {
     assert.equal(result.ok, true)
     assert.equal(result.ok && result.status, "confirm")
@@ -243,6 +245,7 @@ async function main() {
   const dry = await runNewsletterReconfirm({
     now: firstRun,
     dry: true,
+    allowLive: true,
     load: async () => backfillRows,
     send: async (email) => {
       drySends.push(email)
@@ -267,6 +270,7 @@ async function main() {
   const live = await runNewsletterReconfirm({
     now: firstRun,
     dry: false,
+    allowLive: true,
     load: async () => mixed,
     send: async () => outcomes[liveCalls++] ?? "sent",
   })
@@ -279,6 +283,7 @@ async function main() {
 
   const thrown = await runNewsletterReconfirm({
     now: firstRun,
+    allowLive: true,
     load: async () => [backfillRows[0]!],
     send: async () => {
       throw new Error("resend down")
@@ -292,6 +297,7 @@ async function main() {
   let quotaCalls = 0
   const capped = await runNewsletterReconfirm({
     now: firstRun,
+    allowLive: true,
     load: async () => backfillRows,
     send: async () => {
       quotaCalls += 1
@@ -343,6 +349,7 @@ try {
     assert.equal(options?.dry, true)
     return {
       dryRun: true,
+      gated: false,
       backfill: 7,
       reminder: 0,
       selected: 7,
@@ -367,6 +374,7 @@ try {
     assert.equal(options?.dry, false)
     return {
       dryRun: false,
+      gated: true,
       backfill: 0,
       reminder: 0,
       selected: 0,
@@ -402,6 +410,7 @@ assert.equal(logs.some((line) => line.includes(secret) || line.includes("@")), f
 
 const summary = newsletterReconfirmPublic({
   dryRun: true,
+  gated: false,
   backfill: 7,
   reminder: 0,
   selected: 7,
@@ -409,7 +418,7 @@ const summary = newsletterReconfirmPublic({
   failed: 0,
   skipped: 0,
 })
-assert.deepEqual(Object.keys(summary), ["dryRun", "backfill", "reminder", "selected", "sent", "failed", "skipped"])
+assert.deepEqual(Object.keys(summary), ["dryRun", "gated", "backfill", "reminder", "selected", "sent", "failed", "skipped"])
 
 const layout = readFileSync(new URL("../components/guide-layout.tsx", import.meta.url), "utf8")
 assert.match(layout, /NewsletterSignup/)
@@ -432,7 +441,7 @@ const vercel = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.
   crons: Array<{ path: string; schedule: string }>
 }
 assert.equal(vercel.crons.find((cron) => cron.path === "/api/cron/newsletter-reconfirm"), undefined)
-assert.equal(vercel.crons.find((cron) => cron.path === "/api/cron/newsletter-weekly")?.schedule, "0 14 * * 4")
+assert.equal(vercel.crons.find((cron) => cron.path === "/api/cron/newsletter-weekly"), undefined)
 
 console.log("newsletter signup and reconfirm tests passed")
 }

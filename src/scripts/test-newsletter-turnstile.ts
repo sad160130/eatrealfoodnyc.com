@@ -133,6 +133,13 @@ async function main() {
     fetchImpl: async () => new Response(JSON.stringify({ success: true, hostname: "evil.example" }), { status: 200 }),
   })
   assert.equal(badHost, "failed")
+  const apexHost = await verifyNewsletterTurnstile({
+    token,
+    remoteIp: "203.0.113.8",
+    env: enforced,
+    fetchImpl: async () => new Response(JSON.stringify({ success: true, hostname: "eatrealfoodnyc.com" }), { status: 200 }),
+  })
+  assert.equal(apexHost, "passed")
 
   const httpError = await verifyNewsletterTurnstile({
     token,

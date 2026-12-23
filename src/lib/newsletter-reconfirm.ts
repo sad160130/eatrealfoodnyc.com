@@ -1,7 +1,7 @@
 import { sendNewsletterConfirmation, NEWSLETTER_RATE_LIMIT_WAIT_MS, NEWSLETTER_SEND_GAP_MS, type ConfirmSendResult } from "@/lib/newsletter-mail"
+import { newsletterSignupEmailOk } from "@/lib/newsletter-email"
 import { newsletterQuotaRemaining } from "@/lib/newsletter-quota"
 import { loadUnconfirmedNewsletterRows } from "@/lib/newsletter-subscribers"
-import { isNewsletterEmail } from "@/lib/newsletter-token"
 
 /**
  * Unconfirmed rows created before the honeypot deploy (PR #105, merged
@@ -28,6 +28,15 @@ const BACKFILL_BEFORE_MS = Date.parse(NEWSLETTER_RECONFIRM_BACKFILL_BEFORE)
 
 /** Stay under the cron route's maxDuration of 60 seconds. */
 export const NEWSLETTER_RECONFIRM_BUDGET_MS = 55_000
+/** Hard cap so one run cannot mail a bot dump of unconfirmed rows. */
+export const NEWSLETTER_RECONFIRM_MAX_SENDS = 20
+
+type Env = Record<string, string | undefined>
+
+/** Live reconfirm stays off unless the owner sets the flag. Dry runs still count. */
+export function newsletterReconfirmLiveEnabled(env: Env = process.env): boolean {
+  return env.NEWSLETTER_RECONFIRM_LIVE === "1"
+}
 
 export type NewsletterReconfirmRow = {
   email: string
@@ -46,6 +55,7 @@ export type NewsletterReconfirmPick = {
 
 export type NewsletterReconfirmResult = {
   dryRun: boolean
+  gated: boolean
   backfill: number
   reminder: number
   selected: number
@@ -75,7 +85,7 @@ export function selectNewsletterReconfirm(rows: NewsletterReconfirmRow[], now: D
     if (row.confirmed) continue
     if (row.unsubscribedAt) continue
     const email = row.email.trim().toLowerCase()
-    if (!isNewsletterEmail(email) || seen.has(email)) continue
+    if (!newsletterSignupEmailOk(email) || seen.has(email)) continue
     const createdMs = row.createdAt.getTime()
     if (!Number.isFinite(createdMs)) continue
     const age = nowMs - createdMs
@@ -94,7 +104,7 @@ export function selectNewsletterReconfirm(rows: NewsletterReconfirmRow[], now: D
     if (left.cohort !== right.cohort) return left.cohort === "backfill" ? -1 : 1
     return left.createdAt.getTime() - right.createdAt.getTime()
   })
-  return picks
+  return picks.slice(0, NEWSLETTER_RECONFIRM_MAX_SENDS)
 }
 
 export async function loadUnconfirmedNewsletterSubscribers(): Promise<NewsletterReconfirmRow[]> {
@@ -128,9 +138,13 @@ export async function runNewsletterReconfirm(options?: {
   sleep?: (ms: number) => Promise<void>
   clock?: () => number
   budgetMs?: number
+  /** Tests pass true. Production live sends also need NEWSLETTER_RECONFIRM_LIVE=1. */
+  allowLive?: boolean
 }): Promise<NewsletterReconfirmResult> {
   const now = options?.now ?? new Date()
   const dry = options?.dry === true
+  const liveAllowed = options?.allowLive === true || newsletterReconfirmLiveEnabled()
+  const gated = !dry && !liveAllowed
   const load = options?.load ?? loadUnconfirmedNewsletterSubscribers
   const send = options?.send ?? sendNewsletterConfirmation
   const sleep = options?.sleep ?? defaultSleep
@@ -140,13 +154,14 @@ export async function runNewsletterReconfirm(options?: {
   const { backfill, reminder } = counts(picks)
   const base = {
     dryRun: dry,
+    gated,
     backfill,
     reminder,
     selected: picks.length,
   }
 
-  if (dry) {
-    return { ...base, sent: 0, failed: 0, skipped: 0 }
+  if (dry || gated) {
+    return { ...base, sent: 0, failed: 0, skipped: gated ? picks.length : 0 }
   }
 
   let sent = 0

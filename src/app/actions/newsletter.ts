@@ -3,7 +3,8 @@
 import { headers } from "next/headers"
 import { Prisma } from "@prisma/client"
 import { sendNewsletterWelcome } from "@/lib/newsletter-mail"
-import { newsletterCountryConfirmed, newsletterDomainHasMx, newsletterGmailDotBomb, newsletterRoleLocal } from "@/lib/newsletter-mx"
+import { newsletterCountryCode, newsletterRegionCode, newsletterSignupEmailOk } from "@/lib/newsletter-email"
+import { newsletterCountryConfirmed, newsletterDomainHasMx } from "@/lib/newsletter-mx"
 import { allowNewsletterConfirmResend, allowNewsletterSignup, releaseNewsletterConfirmResend } from "@/lib/newsletter-rate-limit"
 import {
   newsletterSignupLog,
@@ -13,7 +14,6 @@ import {
 } from "@/lib/newsletter-signup"
 import { insertNewsletterSubscriber, readNewsletterSubscriber } from "@/lib/newsletter-subscribers"
 import { NEWSLETTER_HONEYPOT_FIELD, inspectNewsletterTrap, normalizeNewsletterSource, type NewsletterTrapDetail } from "@/lib/newsletter-trap"
-import { isNewsletterEmail } from "@/lib/newsletter-token"
 import { newsletterClientIp, newsletterTurnstileMode, verifyNewsletterTurnstile } from "@/lib/newsletter-turnstile"
 
 function text(formData: FormData, name: string): string {
@@ -62,9 +62,12 @@ async function subscribeNewsletterInner(formData: FormData): Promise<NewsletterR
     honeypot: text(formData, NEWSLETTER_HONEYPOT_FIELD),
     startedAt: text(formData, "started_at"),
   })
+  const headerList = await headers()
+  const country = newsletterCountryCode(headerList.get("x-vercel-ip-country"))
+  const region = newsletterRegionCode(headerList.get("x-vercel-ip-country-region"))
 
   const finish = (outcome: NewsletterSignupOutcome, detail: NewsletterTrapDetail | null = null): NewsletterResult => {
-    console.info(JSON.stringify(newsletterSignupLog(outcome, source, detail)))
+    console.info(JSON.stringify(newsletterSignupLog(outcome, source, detail, country, region)))
     return newsletterSignupResult(outcome)
   }
 
@@ -72,14 +75,12 @@ async function subscribeNewsletterInner(formData: FormData): Promise<NewsletterR
   // The result omits `delivery`, so the client does not count it as a signup.
   if (!trap.ok && trap.reason === "honeypot") return finish("honeypot")
   if (!consent) return finish("no_consent")
-  if (!isNewsletterEmail(email)) return finish("invalid_email")
-  if (newsletterRoleLocal(email) || newsletterGmailDotBomb(email)) return finish("invalid_email")
+  if (!newsletterSignupEmailOk(email)) return finish("invalid_email")
   // too_fast only for a present, well formed stamp younger than the minimum.
   // Malformed, future, and stale still stop here.
   if (!trap.ok) return finish(trap.reason === "too_fast" ? "too_fast" : "invalid_trap", trap.reason === "invalid" ? trap.detail : null)
   if (!source) return finish("invalid_trap")
 
-  const headerList = await headers()
   const forwarded = headerList.get("x-forwarded-for")
   const turnstileMode = newsletterTurnstileMode()
   const turnstile = await verifyNewsletterTurnstile({
@@ -97,10 +98,9 @@ async function subscribeNewsletterInner(formData: FormData): Promise<NewsletterR
   const ip = newsletterClientIp(forwarded) || "unknown"
   if (!allowNewsletterSignup(ip)) return finish("rate_limited", emptyDetail)
 
-  const country = headerList.get("x-vercel-ip-country")
   const confirmed = newsletterCountryConfirmed(country)
   if (!confirmed) {
-    console.info(JSON.stringify({ event: "newsletter_signup_held", country: country?.trim().toUpperCase() || null }))
+    console.info(JSON.stringify({ event: "newsletter_signup_held", country }))
   }
 
   const inserted = await insertNewsletterSubscriber({ email, sourcePath: source, confirmed })
