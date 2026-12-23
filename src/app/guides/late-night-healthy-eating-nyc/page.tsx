@@ -17,6 +17,7 @@ import { buildArticleSchema, buildHubItemList, DOHMH_INSPECTION_DATASET_URL } fr
 import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
 import { FOOD_SAFETY_SENTENCE } from "@/lib/nta-grade-share"
 import { boroughToSlug } from "@/lib/utils"
+import { PARTNER_TIERS } from "@/config/partner-tiers"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
 const guide = getGuideBySlug("late-night-healthy-eating-nyc")!
@@ -56,6 +57,10 @@ function countAnswer(data: LateNightGuideData): string {
   return `${countPhrase(data.openLate, "published listing is", "published listings are")} open past 10pm on at least one day. ${countPhrase(data.gradeA, "of them holds", "of them hold")} a matched Grade A.`
 }
 
+function boroughAnchor(borough: string): string {
+  return `late-${boroughToSlug(borough)}`
+}
+
 export async function generateMetadata(): Promise<Metadata> {
   const data = await getLateNightGuideData()
   return pageMeta({
@@ -71,6 +76,107 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const linkClass = "font-medium text-jade underline underline-offset-2 hover:text-forest"
+
+function LateNightBoroughJumps({ boroughs }: { boroughs: LateBorough[] }) {
+  return (
+    <nav aria-label="Jump to a borough" className="mt-6">
+      <p className="eyebrow" style={{ color: "var(--color-muted)" }}>Jump to a borough</p>
+      <ul className="mt-3 flex flex-wrap gap-2">
+        {boroughs.map((borough) => (
+          <li key={borough.borough}>
+            <a
+              href={`#${boroughAnchor(borough.borough)}`}
+              className="inline-flex items-center border px-3 py-2 text-sm font-semibold"
+              style={{
+                backgroundColor: "#FFFFFF",
+                borderColor: "var(--hairline)",
+                borderRadius: "3px",
+                color: "var(--color-jade)",
+              }}
+            >
+              {boroughSubject(borough.borough)}
+              <span className="ml-2 tabular font-medium" style={{ color: "var(--color-muted)" }}>
+                {borough.gradeA.toLocaleString("en-US")} Grade A
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+function LateNightQuickPicks({ data }: { data: LateNightGuideData }) {
+  return (
+    <section id="quick-picks" className="mt-8" aria-labelledby="quick-picks-heading">
+      <h2 id="quick-picks-heading" className="h2-serif">Quick Late-Night Grade A Picks (Open Past 10 PM)</h2>
+      <p className="mt-3 text-base leading-relaxed" style={{ color: "var(--color-text)" }}>
+        {countAnswer(data)} Each row is the highest-rated published Grade A listing open past 10pm in that borough, taken from the same live rows as the tables below. Closing time is the latest stored close among the days that qualify.
+      </p>
+      <ul className="mt-4 divide-y border" style={{ borderColor: "var(--hairline)", backgroundColor: "#fff" }}>
+        {data.boroughs.map((borough) => {
+          const pick = borough.shown[0]
+          return (
+            <li key={borough.borough} className="px-4 py-3 text-sm" style={{ borderColor: "var(--hairline)" }}>
+              <p className="font-semibold" style={{ color: "var(--color-forest)" }}>
+                {boroughSubject(borough.borough)}
+                {": "}
+                {countPhrase(borough.gradeA, "Grade A listing", "Grade A listings")} open past 10pm
+              </p>
+              {pick ? (
+                <p className="mt-1" style={{ color: "var(--color-text)" }}>
+                  <Link href={`/restaurants/${pick.slug}`} className={linkClass}>{pick.name}</Link>
+                  {pick.neighborhood ? `, ${pick.neighborhood}` : ""}
+                  {". Closes "}
+                  {pick.closeLabel}
+                  {"."}
+                </p>
+              ) : (
+                <p className="mt-1" style={{ color: "var(--color-text)" }}>
+                  {borough.openLate === 0
+                    ? `No published listing in ${boroughIn(borough.borough)} is open past 10pm.`
+                    : `None of the late listings in ${boroughIn(borough.borough)} hold Grade A.`}
+                </p>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+function LateNightOwnerCta() {
+  const [featured, spotlight, neighborhood] = PARTNER_TIERS
+  return (
+    <aside
+      id="for-owners"
+      aria-label="For restaurant owners"
+      className="mb-16 scroll-mt-24 rounded-2xl border px-5 py-5"
+      style={{ borderColor: "var(--hairline)", backgroundColor: "#fff" }}
+    >
+      <p className="eyebrow">For restaurant owners</p>
+      <h2 className="h2-serif mt-3">Hold Grade A and stay open past 10pm?</h2>
+      <p className="mt-3 text-base leading-relaxed" style={{ color: "var(--color-text)" }}>
+        Diners use this page to find healthy restaurants open late. If your kitchen holds a current Grade A, you can claim the free badge. Paid placements are labeled, and payment does not change a grade.
+      </p>
+      <ul className="mt-4 space-y-2 text-sm leading-relaxed" style={{ color: "var(--color-text)" }}>
+        <li>
+          <Link href="/badge" className="font-semibold text-jade hover:text-forest">
+            Free Grade A badge
+          </Link>
+          {". Embed it when the restaurant currently holds Grade A."}
+        </li>
+        <li>
+          <Link href="/partner-with-us" className="font-semibold text-jade hover:text-forest">
+            Partner with us
+          </Link>
+          {`: ${featured.name} $${featured.priceMonthlyUsd}/mo, ${spotlight.name} $${spotlight.priceMonthlyUsd}/mo, ${neighborhood.name} $${neighborhood.priceMonthlyUsd}/mo.`}
+        </li>
+      </ul>
+    </aside>
+  )
+}
 
 export default async function LateNightGuide() {
   const [data, siteStats] = await Promise.all([getLateNightGuideData(), getSiteStats()])
@@ -155,6 +261,12 @@ export default async function LateNightGuide() {
         heading={title}
         subtitle={lateNightGuideLede({ openLate: data.openLate, gradeA: data.gradeA })}
         note={asOf}
+        afterAnswer={
+          <>
+            <LateNightBoroughJumps boroughs={data.boroughs} />
+            <LateNightQuickPicks data={data} />
+          </>
+        }
         stats={[
           { stat: data.openLate.toLocaleString("en-US"), label: "Open past 10pm" },
           { stat: data.gradeA.toLocaleString("en-US"), label: "Grade A among them" },
@@ -163,8 +275,12 @@ export default async function LateNightGuide() {
       />
 
       <div className="mx-auto max-w-4xl px-6 py-16">
+        <LateNightOwnerCta />
+
         <GuideTOC
           items={[
+            { href: "#quick-picks", label: "Quick Grade A picks" },
+            { href: "#for-owners", label: "For restaurant owners" },
             { href: "#how-many", label: "How many are open past 10pm" },
             { href: "#by-borough", label: "By borough" },
             { href: "#grade-a", label: "Grade A places" },
@@ -226,8 +342,8 @@ export default async function LateNightGuide() {
           </p>
           <div className="mt-10 space-y-12">
             {data.boroughs.map((borough) => (
-              <section key={borough.borough} aria-labelledby={`late-${boroughToSlug(borough.borough)}`}>
-                <h3 id={`late-${boroughToSlug(borough.borough)}`} className="text-2xl font-bold" style={{ fontFamily: "Georgia, serif", color: "var(--color-forest)" }}>
+              <section key={borough.borough} aria-labelledby={boroughAnchor(borough.borough)}>
+                <h3 id={boroughAnchor(borough.borough)} className="scroll-mt-24 text-2xl font-bold" style={{ fontFamily: "Georgia, serif", color: "var(--color-forest)" }}>
                   <Link href={borough.href} className="underline-offset-4 hover:underline" style={{ color: "var(--color-jade)" }}>
                     Healthy restaurants in {boroughIn(borough.borough)}
                   </Link>

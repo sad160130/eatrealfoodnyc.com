@@ -281,13 +281,16 @@ for (const openLate of counts) {
     if (gradeA > openLate) continue
     const lateTitle = lateNightGuideTitle()
     const lateDescription = lateNightGuideDescription({ openLate, gradeA })
-    assert.equal(lateTitle, "Healthy Food Open Late in NYC (2026): DOHMH Grade A")
-    assert.ok(lateTitle.startsWith("Healthy Food Open Late in NYC"), lateTitle)
+    assert.equal(lateTitle, "Healthy Restaurants Open Late in NYC (2026): DOHMH Grade A")
+    assert.ok(lateTitle.startsWith("Healthy Restaurants Open Late in NYC"), lateTitle)
     assert.match(lateTitle, /2026/)
     assert.match(lateTitle, /DOHMH Grade A/)
     expectCtr("late night", lateTitle, lateDescription)
     assert.match(lateDescription, /10pm|past 10pm/)
     assert.match(lateDescription, /2026/)
+    assert.match(lateDescription, /takeout/i)
+    assert.match(lateDescription, /fast-casual/)
+    assert.match(lateDescription, /5 boroughs/)
     assert.doesNotMatch(lateDescription, /published listings across/)
     assert.doesNotMatch(lateDescription, /neighborhoods include hours/)
     if (openLate > 0) {
