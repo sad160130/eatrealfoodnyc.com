@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import Link from "next/link"
 import { DOHMH_DATASET } from "@/config/data-product"
 import { currentInspectionStatus } from "@/lib/current-inspection-status"
@@ -65,11 +66,13 @@ export default function UpperEastSideGradeAAnswer({
   asOf,
   listings,
   nameCounts,
+  afterIntro,
 }: {
   count: number
   asOf: string | null
   listings: UpperEastSideGradeARow[]
   nameCounts: ReadonlyMap<string, number>
+  afterIntro?: ReactNode
 }) {
   const countLabel = count.toLocaleString("en-US")
   const dated = asOf
@@ -97,6 +100,7 @@ export default function UpperEastSideGradeAAnswer({
         </a>
         , DOHMH New York City Restaurant Inspection Results.
       </p>
+      {afterIntro}
 
       <h2 className="h2-serif mt-10">Upper East Side Grade A comparison</h2>
       <p className="mt-3">
