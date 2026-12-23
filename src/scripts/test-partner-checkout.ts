@@ -1,4 +1,4 @@
-import { GET } from "../app/api/partner-checkout/route"
+import { GET, POST } from "../app/api/partner-checkout/route"
 import {
   GROUP_AND_AGENCY_PLANS,
   PARTNER_TIERS,
@@ -126,12 +126,24 @@ for (const body of [featuredBody, neighborhoodBody, pack6Body, buildCheckoutSess
   assert(!text.includes("\u2014") && !text.includes("\u2013"), "checkout body has no dash")
 }
 
-async function locationOf(path: string): Promise<{ status: number; location: string | null; cache: string | null }> {
-  const response = await GET(new Request("https://www.eatrealfoodnyc.com" + path))
+async function locationOf(
+  path: string,
+  init?: RequestInit,
+): Promise<{ status: number; location: string | null; cache: string | null }> {
+  const request = new Request("https://www.eatrealfoodnyc.com" + path, init)
+  const response = init?.method === "POST" ? await POST(request) : await GET(request)
   return {
     status: response.status,
     location: response.headers.get("Location"),
     cache: response.headers.get("Cache-Control"),
+  }
+}
+
+function postTier(tier: string): RequestInit {
+  return {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ tier }).toString(),
   }
 }
 
@@ -164,6 +176,13 @@ async function runRouteTests() {
       "hyphen tier falls back to the neighborhood Payment Link",
     )
 
+    const missingPost = await locationOf("/api/partner-checkout", postTier("featured"))
+    assert(missingPost.status === 303, "POST without a key still redirects")
+    assert(
+      missingPost.location === "https://buy.stripe.com/4gM4gzgNt7Is3cab9HcV200",
+      "POST without a key falls back to the featured Payment Link",
+    )
+
     const invalid = await locationOf("/api/partner-checkout?tier=not-a-plan")
     assert(invalid.status === 303, "invalid tier redirects")
     assert(
@@ -192,14 +211,22 @@ async function runRouteTests() {
       })
     }) as typeof fetch
 
-    const created = await locationOf("/api/partner-checkout?tier=featured")
+    const getWithKey = await locationOf("/api/partner-checkout?tier=featured")
+    assert(getWithKey.status === 303, "GET with a key still redirects")
+    assert(
+      getWithKey.location === "https://buy.stripe.com/4gM4gzgNt7Is3cab9HcV200",
+      "GET with a key does not create a Checkout Session",
+    )
+    assert(captured.length === 0, "GET with a key does not call Stripe")
+
+    const created = await locationOf("/api/partner-checkout", postTier("featured"))
     assert(created.status === 303, "created session redirects")
     assert(
       created.location === "https://checkout.stripe.com/c/pay/cs_test_partner",
       "created session redirects to session.url",
     )
     assert(created.cache === "no-store", "session redirect is not cached")
-    assert(captured.length === 1, "checkout key posts one Stripe session")
+    assert(captured.length === 1, "POST with a checkout key posts one Stripe session")
     assert(captured[0].url === "https://api.stripe.com/v1/checkout/sessions", "posts to Checkout Sessions")
     assert(captured[0].auth === "Bearer sk_test_checkout_placeholder", "uses the checkout secret")
     const posted = new URLSearchParams(captured[0].body)
@@ -215,7 +242,7 @@ async function runRouteTests() {
     )
 
     captured.length = 0
-    const createdAgency = await locationOf("/api/partner-checkout?tier=agency")
+    const createdAgency = await locationOf("/api/partner-checkout", postTier("agency"))
     assert(createdAgency.location === "https://checkout.stripe.com/c/pay/cs_test_partner", "agency session redirects")
     const agencyPosted = new URLSearchParams(captured[0].body)
     assert(
@@ -226,7 +253,7 @@ async function runRouteTests() {
     assert(agencyPosted.get("line_items[0][adjustable_quantity][enabled]") === "true", "agency posts adjustable quantity")
 
     globalThis.fetch = (async () => new Response("nope", { status: 401 })) as typeof fetch
-    const failed = await locationOf("/api/partner-checkout?tier=group_pack_6")
+    const failed = await locationOf("/api/partner-checkout", postTier("group_pack_6"))
     assert(
       failed.location === "https://buy.stripe.com/5kQ9AT54Ld2MfYW91zcV208",
       "Stripe error falls back to the group pack 6 Payment Link",

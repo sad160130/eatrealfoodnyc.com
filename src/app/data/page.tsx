@@ -20,6 +20,7 @@ import FAQSchema from "@/components/faq-schema"
 import { DATA_PRODUCT, DOHMH_DATASET, NEIGHBORHOOD_INSPECTION_REPORT } from "@/config/data-product"
 import { dataHeroCopy } from "@/lib/data-hero"
 import { dataPageIndex } from "@/lib/data-pages"
+import InlinePartnerPricing from "@/components/inline-partner-pricing"
 
 export const revalidate = 86400
 
@@ -196,6 +197,10 @@ export default async function DataProductPage({
               Buy the report
             </a>
           </section>
+          <InlinePartnerPricing
+            showComplianceWeekly
+            lead={`${DATA_PRODUCT.name} stays $${DATA_PRODUCT.priceMonthlyUsd} a month or $${DATA_PRODUCT.priceYearlyUsd} a year. Restaurant owners can also buy a labeled Partner placement.`}
+          />
         </div>
       </header>
       <div className="mx-auto max-w-3xl px-6 pt-8">

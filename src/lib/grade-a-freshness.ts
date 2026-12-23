@@ -11,9 +11,13 @@ import { latestStamp, listingStamp } from "@/lib/listing-stamp"
  * /nyc/brooklyn/williamsburg/grade-a-restaurants, clarified December 4, 2026
  * so the published-listing count, the November 27 BK72+BK73 extract, and the
  * November 30 graphic (which adds East Williamsburg) stay separate.
+ *
+ * Upper East Side: the answer-first Grade A block and comparison table on
+ * /nyc/manhattan/upper-east-side/grade-a-restaurants, added December 23, 2026.
  */
 const NEIGHBORHOOD_GRADE_A_CONTENT_UPDATED: Record<string, string> = {
   "Brooklyn|Williamsburg": "2026-12-04",
+  "Manhattan|Upper East Side": "2026-12-23",
 }
 
 function contentKey(borough: string, neighborhood: string): string {
