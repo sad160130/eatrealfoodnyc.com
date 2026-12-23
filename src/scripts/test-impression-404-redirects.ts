@@ -9,7 +9,7 @@ import {
 const redirects = impression404Redirects()
 assert.equal(IMPRESSION_404_RESTAURANT_SLUGS.length, 127)
 assert.equal(new Set(IMPRESSION_404_RESTAURANT_SLUGS).size, 127)
-assert.equal(redirects.length, 129)
+assert.equal(redirects.length, 128)
 
 assert.equal(
   impressionRestaurantDestination("balaji-bhavan-pure-vegetarian-south-indian-restaurant"),
@@ -25,7 +25,7 @@ assert.equal(
   bySource.get("/nyc/manhattan/lower-east-side/vegan-restaurants"),
   "/nyc/manhattan/lower-east-side/healthy-restaurants"
 )
-assert.equal(bySource.get("/nyc/bronx/soundview/healthy-restaurants"), "/nyc/bronx/healthy-restaurants")
+assert.equal(bySource.has("/nyc/bronx/soundview/healthy-restaurants"), false)
 assert.equal(
   bySource.get("/restaurants/balaji-bhavan"),
   bySource.get("/restaurants/balaji-bhavan-pure-vegetarian-south-indian-restaurant")

@@ -6,6 +6,7 @@ import { HtmlSitemapShell, SitemapLinkList } from "@/components/html-sitemap-she
 import { prisma } from "@/lib/db"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import { NEIGHBORHOOD_HUB_MIN_RESTAURANTS } from "@/lib/neighborhood-hubs"
+import { isRedirectedNeighborhoodHub } from "@/lib/neighborhood-hub-redirects"
 import { boroughSitemapPath, neighborhoodHubPath } from "@/lib/html-sitemap"
 import { buildPipeTitle, withBrand } from "@/lib/seo-titles"
 
@@ -54,6 +55,7 @@ export default async function BoroughSitemapPage({
   })
   const neighborhoods = groups
     .filter((row) => row.neighborhood && row._count.id >= NEIGHBORHOOD_HUB_MIN_RESTAURANTS)
+    .filter((row) => !isRedirectedNeighborhoodHub(name, row.neighborhood as string))
     .map((row) => row.neighborhood as string)
     .sort((a, b) => a.localeCompare(b))
 

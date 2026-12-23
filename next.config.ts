@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import { removedListingRedirects } from "./src/lib/removed-listings";
 import { closedListingRedirects } from "./src/config/listing-overrides";
 import { impression404Redirects } from "./src/lib/impression-404-redirects";
+import { CONFIG_NEIGHBORHOOD_HUB_REDIRECTS } from "./src/lib/neighborhood-hub-redirects";
 
 const nextConfig: NextConfig = {
   async rewrites() {
@@ -36,17 +37,19 @@ const nextConfig: NextConfig = {
 
       // ── NEIGHBORHOOD SLUG FIXES ──
       // Apostrophe bug produced wrong slugs (hell-s-kitchen → hells-kitchen)
+      { source: "/nyc/manhattan/hell-s-kitchen", destination: "/nyc/manhattan/hells-kitchen/healthy-restaurants", permanent: true },
       { source: "/nyc/manhattan/hell-s-kitchen/:path*", destination: "/nyc/manhattan/hells-kitchen/:path*", permanent: true },
       // The DOHMH and directory name is "Flatiron District", so its hub lives at
-      // flatiron-district. The short slug returned 404.
-      { source: "/nyc/manhattan/flatiron", destination: "/nyc/manhattan/flatiron-district", permanent: true },
+      // flatiron-district. Bare neighborhood paths 404, so the short slug lands
+      // on the hub.
+      { source: "/nyc/manhattan/flatiron", destination: "/nyc/manhattan/flatiron-district/healthy-restaurants", permanent: true },
       { source: "/nyc/manhattan/flatiron/:path*", destination: "/nyc/manhattan/flatiron-district/:path*", permanent: true },
 
       // ── ABOUT (1 RD, DR54) ──
       { source: "/about/", destination: "/about", permanent: true },
 
       // Fordham has no neighborhood hub. The Bronx hub is the live parent page.
-      { source: "/nyc/bronx/fordham/healthy-restaurants", destination: "/nyc/bronx/healthy-restaurants", statusCode: 301 },
+      ...CONFIG_NEIGHBORHOOD_HUB_REDIRECTS,
 
       // Delisted listings. Borough comes from data/unpublished-2026-11-15.json.
       ...removedListingRedirects(),

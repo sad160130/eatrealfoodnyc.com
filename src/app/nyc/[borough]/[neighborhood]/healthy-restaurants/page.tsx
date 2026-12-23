@@ -13,6 +13,7 @@ import TopicalBreadcrumb from "@/components/topical-breadcrumb"
 import ContextualLinks from "@/components/contextual-links"
 import { getNeighborhoodContextualLinks } from "@/lib/internal-links"
 import { NEIGHBORHOOD_HUB_MIN_RESTAURANTS, getBuiltNeighborhoodHubs } from "@/lib/neighborhood-hubs"
+import { isRedirectedNeighborhoodHubPath } from "@/lib/neighborhood-hub-redirects"
 import { currentGradeAWhere } from "@/lib/current-grade-a-query"
 import { currentInspectionStatus, displayedGradeCode } from "@/lib/current-inspection-status"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
@@ -66,6 +67,7 @@ export async function generateStaticParams() {
       borough: boroughToSlug(r.borough!),
       neighborhood: neighborhoodToSlug(r.neighborhood!),
     }))
+    .filter((params) => !isRedirectedNeighborhoodHubPath(`/nyc/${params.borough}/${params.neighborhood}/healthy-restaurants`))
 }
 
 export const revalidate = 86400

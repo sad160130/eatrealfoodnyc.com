@@ -176,10 +176,5 @@ export function impression404Redirects(): Array<{ source: string; destination: s
       destination: "/nyc/manhattan/lower-east-side/healthy-restaurants",
       statusCode: 301,
     },
-    {
-      source: "/nyc/bronx/soundview/healthy-restaurants",
-      destination: "/nyc/bronx/healthy-restaurants",
-      statusCode: 301,
-    },
   ]
 }
