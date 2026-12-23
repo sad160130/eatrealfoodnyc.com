@@ -274,7 +274,7 @@ export const GUIDE_TITLE_PARTS: Record<string, { keyword: string; benefit: strin
   "best-healthy-neighborhoods-nyc": { keyword: "Healthy NYC Neighborhoods 2026", benefit: "Ranked" },
   "hidden-gem-restaurants-nyc": { keyword: "Hidden Gems NYC", benefit: "How We Find Them" },
   "kosher-dining-nyc-guide": { keyword: "Kosher Restaurants NYC", benefit: "By Borough" },
-  "late-night-healthy-eating-nyc": { keyword: "Healthy Food Open Late in NYC", benefit: "2026 Grade A" },
+  "late-night-healthy-eating-nyc": { keyword: "Healthy Restaurants Open Late in NYC", benefit: "2026 Grade A" },
   "seafood-healthy-restaurants-nyc": { keyword: "Healthy Seafood NYC", benefit: "A Diner's Guide" },
   "healthy-breakfast-nyc": { keyword: "Healthy Breakfast Near Me", benefit: "NYC" },
   "high-protein-meals-nyc": { keyword: "High Protein Meals NYC", benefit: "Grade A Picks" },
@@ -837,9 +837,9 @@ export function breakfastGuideTitle(gradeA: number): string {
 export function lateNightGuideTitle(_neighborhoods?: number): string {
   return fitTitle(
     [
-      "Healthy Food Open Late in NYC (2026): DOHMH Grade A",
-      "Healthy Food Open Late NYC (2026): DOHMH Grade A",
-      "Healthy Food Open Late in NYC: DOHMH Grade A",
+      "Healthy Restaurants Open Late in NYC (2026): DOHMH Grade A",
+      "Healthy Restaurants Open Late NYC (2026): DOHMH Grade A",
+      "Healthy Restaurants Open Late in NYC: DOHMH Grade A",
     ],
     { allowBrand: false },
   )
@@ -932,11 +932,11 @@ export function lateNightGuideLede(input: { openLate: number; gradeA: number }):
   const hold = input.gradeA === 1 ? "holds" : "hold"
   const openLate = input.openLate.toLocaleString("en-US")
   const gradeA = input.gradeA.toLocaleString("en-US")
-  return `Healthy food open late in NYC means a meal after 10pm. ${openLate} ${listings} open past 10pm on at least one day, and ${gradeA} of them ${hold} a matched Grade A. Grade A is a food-safety grade, not a health claim. Hours are the working hours stored on the listing. A close at exactly 10:00 PM does not count.`
+  return `Healthy restaurants open late in NYC means a meal after 10pm. ${openLate} ${listings} open past 10pm on at least one day, and ${gradeA} of them ${hold} a matched Grade A. Grade A is a food-safety grade, not a health claim. Hours are the working hours stored on the listing. A close at exactly 10:00 PM does not count.`
 }
 
 const LATE_NIGHT_GUIDE_DESCRIPTION_FALLBACK =
-  "Healthy food open late in NYC in 2026: published listings open past 10pm, each with its matched official NYC DOHMH grade. Grade A is 0-13 points."
+  "Healthy restaurants open late in NYC in 2026: listings open past 10pm, late-night takeout and fast-casual across all 5 boroughs, official NYC DOHMH grades."
 
 export function lateNightGuideDescription(input?: { openLate?: number; gradeA?: number }): string {
   const openLate = input?.openLate ?? 0
@@ -945,9 +945,23 @@ export function lateNightGuideDescription(input?: { openLate?: number; gradeA?: 
   const listings = openLate === 1 ? "published listing is" : "published listings are"
   const hold = gradeA === 1 ? "holds" : "hold"
   const counted = `${formatCount(openLate)} ${listings} open past 10pm in NYC in 2026. ${formatCount(gradeA)} of them ${hold} a matched official NYC DOHMH Grade A.`
-  const withHours = `${counted} Listed by borough. Hours after 10pm.`
-  if (withHours.length >= 140 && withHours.length <= 155) return withHours
-  if (counted.length >= 140 && counted.length <= 155) return counted
+  const shorter = openLate === 1
+    ? `${formatCount(openLate)} listing is open past 10pm in NYC in 2026. ${formatCount(gradeA)} of them ${hold} official NYC DOHMH Grade A.`
+    : `${formatCount(openLate)} listings open past 10pm in NYC in 2026. ${formatCount(gradeA)} of them ${hold} official NYC DOHMH Grade A.`
+  const candidates = [
+    `${counted} Late-night takeout and fast-casual across all 5 boroughs.`,
+    `${shorter} Late-night takeout and fast-casual across all 5 boroughs.`,
+    `${counted} Takeout and fast-casual across all 5 boroughs.`,
+    `${counted} Late-night takeout and fast-casual, 5 boroughs.`,
+    `${shorter} Late-night takeout and fast-casual, 5 boroughs.`,
+    `${counted} Takeout and fast-casual, 5 boroughs.`,
+    `${shorter} Takeout and fast-casual, 5 boroughs.`,
+    `${counted} Takeout, 5 boroughs.`,
+    counted,
+  ]
+  for (const text of candidates) {
+    if (text.length >= 140 && text.length <= CTR_DESCRIPTION_MAX) return text
+  }
   return LATE_NIGHT_GUIDE_DESCRIPTION_FALLBACK
 }
 
@@ -1400,7 +1414,7 @@ export const GUIDE_DESCRIPTIONS: Record<string, string> = {
   "kosher-dining-nyc-guide":
     "Kosher Restaurants NYC, listed by borough. Each published listing shows its matched NYC DOHMH grade. Grade A is 0-13 points.",
   "late-night-healthy-eating-nyc":
-    "Healthy food open late in NYC in 2026: published listings open past 10pm, each with its matched official NYC DOHMH grade. Grade A is 0-13 points.",
+    "Healthy restaurants open late in NYC in 2026: listings open past 10pm, late-night takeout and fast-casual across all 5 boroughs, official NYC DOHMH grades.",
   "seafood-healthy-restaurants-nyc":
     "Seafood-focused listings in the NYC directory, with the matched NYC DOHMH grade shown when we have one.",
   "healthy-breakfast-nyc":
