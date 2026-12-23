@@ -264,7 +264,7 @@ export function restaurantMetaDescription(input: {
 /** Guide title inners. Benefit phrases state what the page actually explains. */
 export const GUIDE_TITLE_PARTS: Record<string, { keyword: string; benefit: string }> = {
   "nyc-restaurant-inspection-process": {
-    keyword: "NYC Restaurant Inspection Process: DOHMH Scoring & Grades",
+    keyword: "NYC Restaurant Inspection Process & Grade Pending Meaning",
     benefit: "",
   },
   "vegan-nyc-borough-guide": { keyword: "Vegan Restaurants NYC", benefit: "By Borough" },
@@ -1384,7 +1384,7 @@ export const GUIDE_DESCRIPTIONS: Record<string, string> = {
   "how-a-dietitian-reads-nyc-restaurant-grades": DIETITIAN_GRADES_GUIDE_DESCRIPTION,
   "how-to-choose-clean-eating-restaurants-manhattan": CLEAN_EATING_MANHATTAN_GUIDE_DESCRIPTION,
   "nyc-restaurant-inspection-process":
-    "NYC DOHMH: 0-13 pts is Grade A. On reinspection, 14-27 pts is B and 28+ pts is C. First visits of 14+ stay ungraded until then, no sooner than 7 days.",
+    "NYC DOHMH restaurant inspections in 2026: 0-13 pts is Grade A, 14-27 is B, 28+ is C. What Grade Pending means after a 14+ reinspection.",
   "vegan-nyc-borough-guide":
     "How Eat Real Food NYC tags vegan restaurants, and how those tagged kitchens are spread across the five boroughs.",
   "halal-food-guide-nyc":

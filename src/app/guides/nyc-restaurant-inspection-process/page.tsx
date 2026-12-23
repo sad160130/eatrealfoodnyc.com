@@ -16,6 +16,8 @@ import GuideLinkIndex from "@/components/guide-link-index"
 import GuideOwnerOffers from "@/components/guide-owner-offers"
 import { getLiveGuideStats } from "@/lib/live-guide-stats"
 import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
+import { NEIGHBORHOOD_INSPECTION_REPORT } from "@/config/data-product"
+import { PARTNER_TIERS } from "@/config/partner-tiers"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
 const guide = getGuideBySlug("nyc-restaurant-inspection-process")!
@@ -28,11 +30,14 @@ export const metadata: Metadata = {
   openGraph: { title: guide.metaTitle, description: guide.description, type: "article", url: `${siteUrl}/guides/${guide.slug}`, images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: guide.metaTitle }] },
 }
 
+const GRADE_PENDING_FAQ_ANSWER =
+  "Grade Pending means the Health Department is still determining the letter grade for the current cycle. Under 24 RCNY section 23-07(c), a reinspection of 14 or more issues two cards when the Department does not close the restaurant. Those cards are the letter grade for that score and a Grade Pending card. The restaurant may post either card until it has a chance to be heard at the OATH Health Tribunal. A first inspection of 14 or more does not itself issue a Grade Pending card. In the DOHMH open dataset, Z means Grade Pending, and P means Grade Pending issued on re-opening after an initial inspection that resulted in a closure."
+
 const GRADE_A_PEST_FAQ_ANSWER =
-  "A NYC DOHMH Grade A is 0 to 13 points, so one pest citation of 5 to 8 points can still leave the total inside Grade A. Appendix 23-A scores mice violation 4L at 5, 6, 7, or 8 points for conditions I through IV, and 28 points only at condition V. The posted letter is the grade from the latest graded inspection. An initial score of 0 to 13 earns A. An initial score of 14 or more stays ungraded until a reinspection, which can still earn A at 0 to 13 even when the earlier score was higher. An OATH Health Tribunal hearing can dismiss violations or reduce points, and the grade is adjusted if the total falls. Check the current letter on the NYC health grade map. Restaurant owners with Grade A can partner with us."
+  "A NYC DOHMH Grade A is 0 to 13 points, so one pest citation of 5 to 8 points can still leave the total inside Grade A. Appendix 23-A scores mice violation 4L at 5, 6, 7, or 8 points for conditions I through IV, and 28 points only at condition V. A critical violation can sit on a Grade A when the inspection total stays at 13 or below. The posted letter is the grade from the latest graded inspection. An initial score of 0 to 13 earns A. An initial score of 14 or more stays ungraded until a reinspection, which can still earn A at 0 to 13 even when the earlier score was higher. An OATH Health Tribunal hearing can dismiss violations or reduce points. The Department then adjusts the grade if the total falls. Check the current letter on the NYC health grade map. Restaurant owners with Grade A can claim the free Grade A badge."
 
 const GUIDE_FAQS = [
-  { question: "What does Grade Pending mean?", answer: "Grade Pending means the letter grade for the current cycle is still being determined. When a reinspection scores 14 or more and the restaurant is not closed, the Department issues both the letter-grade card for that score and a Grade Pending card. The restaurant may post either card until it has a chance to be heard at the OATH Health Tribunal. A first inspection of 14 or more does not itself issue a Grade Pending card. In the DOHMH open dataset, Z means Grade Pending, and P means Grade Pending issued on re-opening after an initial inspection that resulted in a closure." },
+  { question: "What Does Grade Pending Mean in NYC?", answer: GRADE_PENDING_FAQ_ANSWER },
   { question: "How does a restaurant with 28 or more points, or a Grade C, get inspected and reinspected?", answer: "The Health Department issues a Grade C on the reinspection when the score is 28 or more. That letter does not come from the first visit of the cycle. If the initial inspection scores 14 or more and the restaurant stays open, the Department does not issue a letter yet. It schedules a reinspection no sooner than 7 days later. On that reinspection, 28 or more points is a Grade C. The Department also issues a Grade Pending card with that Grade C card. The restaurant may post either card until the OATH Health Tribunal hearing. The higher of the initial score and the reinspection score sets the next cycle. When that higher score is 28 or more, the next cycle starts about 3 to 5 months later (90 to 150 days). After a score of 28 or more, the Department may conduct a compliance inspection. That compliance score does not change the letter grade for the cycle." },
   { question: "How often do restaurants get inspected?", answer: "The Health Department inspects every restaurant in New York City on an unannounced schedule at least once a year. How soon the next cycle begins depends on the score. The Department's inspection-cycle overview says an initial score of 0 to 13 points leads to the next initial inspection in about 11 to 13 months. If the initial score is 14 or more, a reinspection is scheduled no sooner than 7 days later. The next cycle then starts about 5 to 7 months later (150 to 210 days) if the higher of the initial or reinspection scores is 14 to 27 points, or about 3 to 5 months later (90 to 150 days) if that higher score is 28 or more. After a Department closure, a new cycle's initial inspection is conducted within 60 to 120 days of authorized reopening. The Department may also inspect sooner when it believes there is an increased risk to public health, including complaints. Do not describe a general \"30 to 45 day\" reinspection rule; that figure is not in these official documents." },
   { question: "Who does health inspections for restaurants?", answer: "In New York City, the Department of Health and Mental Hygiene (DOHMH) conducts the sanitary inspections that produce letter grades. Inspectors check compliance with City and State food safety regulations." },
@@ -40,14 +45,16 @@ const GUIDE_FAQS = [
   { question: "How long does a health inspection take?", answer: "The Health Department does not publish a standard length of time for a sanitary inspection, so this page does not invent one. Inspections are unannounced and may take place any time the restaurant is receiving, preparing, storing, or serving food, or is open to the public. The visit covers food handling, temperatures, personal hygiene, facility and equipment maintenance, and vermin control." },
   { question: "How do I report a restaurant to the health department in New York?", answer: "The Health Department's ABCEats FAQ says you can submit a complaint online through NYC 311 at https://portal.311.nyc.gov/article/?kanumber=KA-01111 (HTTP 200 on 2026-11-29). That form is for suspected food poisoning from a restaurant, a missing, fake, or incorrect letter grade, mice or rats observed in a restaurant, or inadequate food safety practices. Include a description of the problem and the restaurant's name and address. Inspection records are public on ABCEats and in NYC Open Data dataset 43nn-pn8j." },
   {
-    question: "How can a NYC Grade A restaurant still have pest citations or a high earlier score?",
+    question: "Why Can a Grade A Restaurant Still Have Pest or Critical Violations?",
     answer: GRADE_A_PEST_FAQ_ANSWER,
     answerContent: (
       <>
-        A NYC DOHMH Grade A is 0 to 13 points, so one pest citation of 5 to 8 points can still leave the total inside Grade A. Appendix 23-A scores mice violation 4L at 5, 6, 7, or 8 points for conditions I through IV, and 28 points only at condition V. The posted letter is the grade from the latest graded inspection. An initial score of 0 to 13 earns A. An initial score of 14 or more stays ungraded until a reinspection, which can still earn A at 0 to 13 even when the earlier score was higher. An OATH Health Tribunal hearing can dismiss violations or reduce points, and the grade is adjusted if the total falls. Check the current letter on the{" "}
+        A NYC DOHMH Grade A is 0 to 13 points, so one pest citation of 5 to 8 points can still leave the total inside Grade A. Appendix 23-A scores mice violation 4L at 5, 6, 7, or 8 points for conditions I through IV, and 28 points only at condition V. A critical violation can sit on a Grade A when the inspection total stays at 13 or below. The posted letter is the grade from the latest graded inspection. An initial score of 0 to 13 earns A. An initial score of 14 or more stays ungraded until a reinspection, which can still earn A at 0 to 13 even when the earlier score was higher. An OATH Health Tribunal hearing can dismiss violations or reduce points. The Department then adjusts the grade if the total falls. Check the current letter on the{" "}
         <Link href="/map" className="font-semibold text-jade hover:text-forest">NYC health grade map</Link>
-        . Restaurant owners with Grade A can{" "}
-        <Link href="/partner-with-us" className="font-semibold text-jade hover:text-forest">partner with us</Link>
+        {" "}or the{" "}
+        <Link href="/data/nyc-restaurant-health-grade-report" className="font-semibold text-jade hover:text-forest">NYC restaurant health grade report</Link>
+        . Restaurant owners with Grade A can claim the{" "}
+        <Link href="/badge" className="font-semibold text-jade hover:text-forest">free Grade A badge</Link>
         .
       </>
     ),
@@ -76,7 +83,7 @@ export default async function InspectionProcessGuide() {
 
       <GuideHero
         guide={guide}
-        subtitle="The NYC Department of Health and Mental Hygiene inspects restaurants at least once a year. Under 14 points is a Grade A. A first visit that scores 14 or more does not issue a new letter until the reinspection."
+        subtitle="The NYC Department of Health and Mental Hygiene inspects restaurants at least once a year. A score of 0 to 13 is Grade A. Grade Pending is the card a restaurant may post after a reinspection of 14 or more, until the OATH hearing."
         stats={[
           { stat: stats.global.totalPublished.toLocaleString(), label: "Published listings" },
           { stat: "2 chances", label: "To earn a Grade A" },
@@ -103,7 +110,9 @@ export default async function InspectionProcessGuide() {
           { href: "#what-happens", label: "What happens during an inspection" },
           { href: "#violation-types", label: "Critical vs general violations" },
           { href: "#scoring-system", label: "How the point scoring system works" },
+          { href: "#grade-a-pests", label: "Why a Grade A can still have pest citations" },
           { href: "#after-inspection", label: "What happens after a bad score" },
+          { href: "#grade-pending", label: "What Grade Pending means in NYC" },
           { href: "#appeal-process", label: "Can restaurants appeal their grade?" },
           { href: "#faq", label: "Frequently asked questions" },
         ]} />
@@ -219,8 +228,16 @@ export default async function InspectionProcessGuide() {
               </div>
             ))}
           </div>
-          <p className="text-lg leading-relaxed text-gray-700">Open <Link href="/nyc/queens/healthy-restaurants" className="font-semibold text-jade hover:text-forest">healthy restaurants in Queens</Link> or the <Link href="/map" className="font-semibold text-jade hover:text-forest">NYC health grade map</Link> to see the grade stored on each listing.</p>
+          <p className="text-lg leading-relaxed text-gray-700">Open <Link href="/nyc/queens/healthy-restaurants" className="font-semibold text-jade hover:text-forest">healthy restaurants in Queens</Link> or the <Link href="/map" className="font-semibold text-jade hover:text-forest">NYC health grade map</Link> to see the grade stored on each listing. Citywide totals sit in the <Link href="/data/nyc-restaurant-health-grade-report" className="font-semibold text-jade hover:text-forest">NYC restaurant health grade report</Link>.</p>
           <GuideOwnerOffers />
+        </section>
+
+        <section id="grade-a-pests" className="mb-16 scroll-mt-24">
+          <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>Why Can a Grade A Restaurant Still Have Pest or Critical Violations? (0-13 Point Math)</h2>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">A NYC DOHMH Grade A is 0 to 13 points. The inspector adds points, and the letter follows that total. One critical pest citation can still leave the total inside Grade A.</p>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">Appendix 23-A scores mice violation 4L at 5, 6, 7, or 8 points for conditions I through IV, and 28 points only at condition V. A condition I mice citation is 5 points. If that is the only scored violation, the total is 5, which earns Grade A. Condition IV is 8 points, still inside 0 to 13. Condition V is 28 points, which is Grade C territory on a reinspection. Other critical violations use the same additive rule: the posted letter follows the total, not the presence of a single citation.</p>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">The posted letter is the grade from the latest graded inspection. An initial score of 0 to 13 earns A. An initial score of 14 or more stays ungraded until a reinspection, which can still earn A at 0 to 13 even when the earlier score was higher. An OATH Health Tribunal hearing can dismiss violations or reduce points. The Department then adjusts the grade if the total falls.</p>
+          <p className="text-lg leading-relaxed text-gray-700">In this directory, {stats.global.gradeAPercent}% of published listings hold Grade A ({stats.letters.A.toLocaleString()} of {stats.global.totalPublished.toLocaleString()}). Check the current letter on the <Link href="/map" className="font-semibold text-jade hover:text-forest">NYC health grade map</Link>, or read the <Link href="/data/nyc-restaurant-health-grade-report" className="font-semibold text-jade hover:text-forest">NYC restaurant health grade report</Link>.</p>
         </section>
 
         <section id="after-inspection" className="mb-16 scroll-mt-24">
@@ -230,9 +247,16 @@ export default async function InspectionProcessGuide() {
           <p className="text-lg leading-relaxed text-gray-700">However, if violations found during any inspection pose an imminent danger to public health, such as a severe pest infestation or sewage backup, the DOHMH has the authority to order an immediate closure. The restaurant cannot reopen until the hazard is resolved and the department approves reopening.</p>
         </section>
 
+        <section id="grade-pending" className="mb-16 scroll-mt-24">
+          <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>What Does Grade Pending Mean in NYC?</h2>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">Grade Pending means the Health Department is still determining the letter grade for the current cycle. Under 24 RCNY section 23-07(c), a reinspection of 14 or more points issues two cards when the Department does not close the restaurant. Those cards are the letter grade for that score and a Grade Pending card. The restaurant may post either card until it has a chance to be heard at the OATH Health Tribunal.</p>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">A first inspection of 14 or more does not issue a Grade Pending card. The restaurant keeps posting its previous grade, or posts nothing if it has never had one, until the reinspection. Grade Pending is not a letter grade, and it is not a new-restaurant label. In NYC Open Data dataset 43nn-pn8j, Z means Grade Pending. P means Grade Pending issued on re-opening after an initial inspection that resulted in a closure.</p>
+          <p className="text-lg leading-relaxed text-gray-700"><Link href="/guides/what-does-grade-pending-mean" className="font-semibold text-jade hover:text-forest">What does Grade Pending mean</Link> covers how long the card can stay up, including the hearing, a settlement, and a missed date. The <Link href="/map" className="font-semibold text-jade hover:text-forest">NYC health grade map</Link> shows current letters and pending cards on published listings.</p>
+        </section>
+
         <section id="appeal-process" className="mb-16 scroll-mt-24">
           <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>Can restaurants appeal their grade?</h2>
-          <p className="mb-4 text-lg leading-relaxed text-gray-700">Yes. NYC restaurants have the right to contest their inspection results through a formal hearing at the Office of Administrative Trials and Hearings (OATH). During the appeal process, the restaurant displays a &quot;Grade Pending&quot; sign rather than its letter grade. <Link href="/guides/what-does-grade-pending-mean" className="font-semibold text-jade hover:text-forest">What does Grade Pending mean</Link> explains when that card is issued and when it comes down.</p>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">Yes. NYC restaurants have the right to contest their inspection results through a formal hearing at the Office of Administrative Trials and Hearings (OATH). During the appeal process, the restaurant may post the Grade Pending card instead of the reinspection letter. The subsection above explains when that card is issued. <Link href="/guides/what-does-grade-pending-mean" className="font-semibold text-jade hover:text-forest">What does Grade Pending mean</Link> explains when it comes down.</p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">At the OATH hearing, an administrative law judge reviews the inspection report and hears testimony from both the health inspector and the restaurant operator. The judge can dismiss violations, reduce point values, or uphold the original findings. If the appeal results in a lower total score, the restaurant&apos;s grade is adjusted accordingly.</p>
           <p className="text-lg leading-relaxed text-gray-700">The appeals process is an important safeguard that ensures restaurants have due process. In this directory, {stats.global.gradeAPercent}% of published listings hold Grade A ({stats.letters.A.toLocaleString()} of {stats.global.totalPublished.toLocaleString()}).</p>
         </section>
@@ -266,7 +290,10 @@ export default async function InspectionProcessGuide() {
               title: "Related guides",
               links: [
                 { href: "/guides/nyc-health-grades-explained", label: "What NYC restaurant grades A, B, and C mean" },
+                { href: "/guides/what-does-grade-pending-mean", label: "What does Grade Pending mean" },
                 { href: "/data/nyc-restaurant-health-grade-report", label: "NYC restaurant health grade report" },
+                { href: "/map", label: "NYC health grade map" },
+                { href: "/badge", label: "Free Grade A badge" },
                 { href: "/healthy-restaurants/low-calorie", label: "Low-calorie restaurants in NYC" },
               ],
             },
@@ -297,6 +324,16 @@ export default async function InspectionProcessGuide() {
             <li><a href="https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j" className="font-semibold text-jade hover:text-forest">NYC Open Data dataset 43nn-pn8j</a></li>
             <li><a href="https://www.eatrealfoodnyc.com/about/our-data" className="font-semibold text-jade hover:text-forest">Eat Real Food NYC, Our Data</a></li>
           </ol>
+        </section>
+
+        <section id="owner-cta" className="mb-16 scroll-mt-24" aria-labelledby="owner-cta-heading">
+          <h2 id="owner-cta-heading" className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>For restaurant owners</h2>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">A restaurant that currently holds a Grade A can embed the <Link href="/badge" className="font-semibold text-jade hover:text-forest">free Grade A badge</Link>. Paid placement is optional. Payment never changes a grade.</p>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">
+            <Link href="/partner-with-us" className="font-semibold text-jade hover:text-forest">Partner with us</Link>
+            {` for Featured $${PARTNER_TIERS[0].priceMonthlyUsd}/mo, Spotlight $${PARTNER_TIERS[1].priceMonthlyUsd}/mo, Neighborhood Sponsor $${PARTNER_TIERS[2].priceMonthlyUsd}/mo, and the $${NEIGHBORHOOD_INSPECTION_REPORT.priceUsd} Neighborhood Inspection Report.`}
+          </p>
+          <p className="text-lg leading-relaxed text-gray-700">Payment does not change a grade, a Health Score, a dietary tag, or organic rank.</p>
         </section>
 
         <GuideCTA

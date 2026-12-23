@@ -192,8 +192,8 @@ export const GUIDES: GuideArticle[] = [
     readTime: "7 min read",
     featured: false,
     publishedDate: "2026-03-27",
-    updatedDate: "2026-12-22",
-    keywords: ["nyc restaurant inspection", "how restaurant inspections work nyc", "nyc dohmh inspection"],
+    updatedDate: "2026-12-23",
+    keywords: ["nyc restaurant inspection", "how restaurant inspections work nyc", "nyc dohmh inspection", "grade pending meaning", "doh restaurant inspections", "health code restaurants", "food safety inspections"],
     relatedGuides: [
       "what-does-grade-pending-mean",
       "how-to-choose-clean-eating-restaurants-manhattan",
@@ -202,6 +202,9 @@ export const GUIDES: GuideArticle[] = [
       "hidden-gem-restaurants-nyc",
     ],
     relatedHubPages: [
+      { label: "NYC health grade map", href: "/map" },
+      { label: "NYC restaurant health grade report", href: "/data/nyc-restaurant-health-grade-report" },
+      { label: "Free Grade A badge", href: "/badge" },
       { label: "Search Grade A restaurants", href: "/healthy-restaurants/grade-a" },
       { label: "Neighborhood health comparison", href: "/nyc/compare" },
     ],
