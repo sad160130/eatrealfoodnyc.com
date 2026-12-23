@@ -1,11 +1,12 @@
 "use client"
 
-import { useId, useState, type ReactNode } from "react"
+import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { usePathname } from "next/navigation"
 import Link from "next/link"
 import { track } from "@vercel/analytics"
 import { subscribeNewsletter } from "@/app/actions/newsletter"
 import NewsletterTurnstile from "@/components/newsletter-turnstile"
+import { NEWSLETTER_PROMPT_SIGNED_UP_KEY } from "@/lib/newsletter-prompt"
 import { NEWSLETTER_SIGNUP_SUCCESS } from "@/lib/newsletter-signup"
 import { NEWSLETTER_HONEYPOT_FIELD, normalizeNewsletterSource } from "@/lib/newsletter-trap"
 import type { WeeklyPicksPlacement } from "@/lib/weekly-grade-a-picks"
@@ -24,6 +25,7 @@ export default function NewsletterSignupForm({
   trustLine,
   compact = false,
   placement,
+  onSuccess,
 }: {
   tone?: "light" | "dark"
   sourcePath?: string
@@ -33,6 +35,7 @@ export default function NewsletterSignupForm({
   trustLine?: string
   compact?: boolean
   placement?: WeeklyPicksPlacement
+  onSuccess?: () => void
 }) {
   const pathname = usePathname()
   const source = normalizeNewsletterSource(sourcePath ?? pathname ?? "/") ?? "/"
@@ -40,13 +43,24 @@ export default function NewsletterSignupForm({
   const [status, setStatus] = useState<"idle" | "submitting" | "confirm" | "already" | "error">("idle")
   const [error, setError] = useState("")
   const [startedAt, setStartedAt] = useState(browserStartedAt)
+  const startedAtRef = useRef(startedAt)
   const [turnstileReset, setTurnstileReset] = useState(0)
+
+  useEffect(() => {
+    if (startedAtRef.current.length > 0) return
+    const stamp = String(Date.now())
+    startedAtRef.current = stamp
+    setStartedAt(stamp)
+  }, [])
   const dark = tone === "dark"
   const text = dark ? "rgba(248, 246, 241, 0.82)" : "var(--color-text)"
   const muted = dark ? "rgba(248, 246, 241, 0.62)" : "var(--color-muted)"
 
   function stampIfEmpty() {
-    setStartedAt((current) => (current.length > 0 ? current : String(Date.now())))
+    if (startedAtRef.current.length > 0) return
+    const stamp = String(Date.now())
+    startedAtRef.current = stamp
+    setStartedAt(stamp)
   }
 
   function fail(message: string) {
@@ -58,6 +72,9 @@ export default function NewsletterSignupForm({
   async function onSubmit(formData: FormData) {
     setStatus("submitting")
     setError("")
+    stampIfEmpty()
+    const stamp = startedAtRef.current || String(Date.now())
+    formData.set("started_at", stamp)
     try {
       const result = await subscribeNewsletter(formData)
       if (!result.ok) {
@@ -67,6 +84,14 @@ export default function NewsletterSignupForm({
       // `delivery` is set only when a confirmation was sent or the address is already on the list.
       if (result.delivery) track("newsletter_signup", { source_path: source, delivery: result.delivery })
       if (result.delivery && placement) track("newsletter_signup_submit", { placement })
+      if (result.ok) {
+        try {
+          window.localStorage.setItem(NEWSLETTER_PROMPT_SIGNED_UP_KEY, "1")
+        } catch {
+          // Storage can be blocked. The prompt still hides for this page view.
+        }
+      }
+      onSuccess?.()
       setStatus(result.status)
     } catch {
       fail("We couldn't save that signup. Please try again.")

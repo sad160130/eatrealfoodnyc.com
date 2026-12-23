@@ -28,7 +28,10 @@ export function resetNewsletterColumnLogForTests(): void {
 }
 
 export function isNewsletterColumnMissing(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2022"
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2022") return true
+  const message = error instanceof Error ? error.message : String(error)
+  if (/\b42703\b/.test(message)) return true
+  return /column .* does not exist/i.test(message)
 }
 
 export function logNewsletterColumnsMissing(): void {
@@ -38,12 +41,16 @@ export function logNewsletterColumnsMissing(): void {
 }
 
 function isDuplicateEmail(error: unknown): boolean {
-  if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return false
-  if (error.code === "P2002") return true
-  if (error.code !== "P2010") return false
-  const meta = error.meta
-  if (meta && typeof meta === "object" && "code" in meta && (meta as { code?: unknown }).code === "23505") return true
-  return error.message.includes("23505") || error.message.includes("newsletter_subscribers_email_key")
+  if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    if (error.code === "P2002") return true
+    if (error.code === "P2010") {
+      const meta = error.meta
+      if (meta && typeof meta === "object" && "code" in meta && (meta as { code?: unknown }).code === "23505") return true
+    }
+  }
+  if (error && typeof error === "object" && "code" in error && (error as { code?: unknown }).code === "23505") return true
+  const message = error instanceof Error ? error.message : String(error)
+  return message.includes("23505") || message.includes("newsletter_subscribers_email_key")
 }
 
 async function withNewsletterColumns<T>(run: () => Promise<T>, fallback: () => Promise<T>): Promise<T> {
@@ -268,6 +275,12 @@ export async function unsubscribeNewsletterSubscriber(email: string): Promise<"r
   }
 }
 
+/**
+ * Write only the columns that exist on the live table:
+ * id, email, source_path, confirmed, created_at.
+ * Extra Prisma fields stay out of this INSERT so an unmigrated column cannot
+ * block a signup. Country is logged by the action, not stored here.
+ */
 export async function insertNewsletterSubscriber(input: {
   email: string
   sourcePath: string
@@ -276,40 +289,18 @@ export async function insertNewsletterSubscriber(input: {
 }): Promise<"created" | "duplicate" | "failed"> {
   const confirmed = input.confirmed !== false
   try {
-    await prisma.newsletterSubscriber.create({
-      data: {
-        email: input.email,
-        source_path: input.sourcePath,
-        confirmed,
-      },
-      select: { id: true },
-    })
+    await prisma.$executeRaw`
+      INSERT INTO "newsletter_subscribers" ("email", "source_path", "confirmed")
+      VALUES (${input.email}, ${input.sourcePath}, ${confirmed})
+    `
     return "created"
-  } catch (error) {
-    if (isDuplicateEmail(error)) return "duplicate"
-    if (!isNewsletterColumnMissing(error)) {
-      console.error(JSON.stringify({
-        event: "newsletter_signup_failed",
-        errorName: error instanceof Error ? error.name : "Error",
-        code: error instanceof Prisma.PrismaClientKnownRequestError ? error.code : null,
-      }))
-      return "failed"
-    }
-    logNewsletterColumnsMissing()
-    try {
-      await prisma.$executeRaw`
-        INSERT INTO "newsletter_subscribers" ("email", "source_path", "confirmed")
-        VALUES (${input.email}, ${input.sourcePath}, ${confirmed})
-      `
-      return "created"
-    } catch (rawError) {
-      if (isDuplicateEmail(rawError)) return "duplicate"
-      console.error(JSON.stringify({
-        event: "newsletter_signup_failed",
-        errorName: rawError instanceof Error ? rawError.name : "Error",
-        code: rawError instanceof Prisma.PrismaClientKnownRequestError ? rawError.code : null,
-      }))
-      return "failed"
-    }
+  } catch (rawError) {
+    if (isDuplicateEmail(rawError)) return "duplicate"
+    console.error(JSON.stringify({
+      event: "newsletter_signup_failed",
+      errorName: rawError instanceof Error ? rawError.name : "Error",
+      code: rawError instanceof Prisma.PrismaClientKnownRequestError ? rawError.code : null,
+    }))
+    return "failed"
   }
 }

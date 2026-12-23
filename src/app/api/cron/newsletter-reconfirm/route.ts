@@ -9,6 +9,7 @@ export const maxDuration = 60
 export function newsletterReconfirmPublic(result: NewsletterReconfirmResult) {
   return {
     dryRun: result.dryRun,
+    gated: result.gated,
     backfill: result.backfill,
     reminder: result.reminder,
     selected: result.selected,

@@ -896,11 +896,7 @@ const catchupCron = vercel.crons.find((cron) => cron.path === "/api/cron/refresh
 const newsletterCron = vercel.crons.find((cron) => cron.path === "/api/cron/newsletter-weekly")
 assert(refreshCron?.schedule === "0 12 * * *", "the refresh cron runs every day at 12:00 UTC")
 assert(catchupCron?.schedule === "0 16 * * *", "the catch-up cron runs every day at 16:00 UTC")
-assert(newsletterCron?.schedule === "0 14 * * 4", "the newsletter cron stays Thursday at 14:00 UTC")
-assert(
-  Number(refreshCron?.schedule.split(" ")[1]) < Number(newsletterCron?.schedule.split(" ")[1]),
-  "the refresh hour is before the newsletter hour"
-)
+assert(newsletterCron === undefined, "weekly newsletter sends stay off")
 
 process.env.CRON_SECRET = "cron-secret"
 let ranDry: boolean | null = null
