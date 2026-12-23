@@ -2,6 +2,8 @@ import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { getCanonicalUrl } from "@/config/seo"
 import { buildYoutubeShortVideoObject, getYoutubeShort } from "@/lib/youtube-shorts"
 import { YoutubeShortPlayer } from "@/components/youtube-short-player"
+import RestaurantListingShort from "@/components/restaurant-listing-short"
+import { getRestaurantListingShort } from "@/data/restaurant-listing-shorts"
 
 function officialInspectionDate(value: string | null): { text: string; dateTime: string | null } {
   const trimmed = value?.trim() ?? ""
@@ -12,7 +14,8 @@ function officialInspectionDate(value: string | null): { text: string; dateTime:
 }
 
 /**
- * One Short on a listing, rendered only when the slug is in the map.
+ * One Short on a listing, rendered only when the slug is in a Short map.
+ * Listing Shorts with a transcript use the neighborhood Grade A card.
  * Caption text is server HTML. The player is a facade until click.
  */
 export default function YoutubeShortEmbed({
@@ -37,6 +40,11 @@ export default function YoutubeShortEmbed({
   /** The listing link is the current page only on that listing. */
   markListingCurrent?: boolean
 }) {
+  const listingShort = getRestaurantListingShort(slug)
+  if (listingShort) {
+    return <RestaurantListingShort slug={slug} embedded />
+  }
+
   const short = getYoutubeShort(slug)
   if (!short) return null
 
