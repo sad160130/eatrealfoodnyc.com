@@ -49,6 +49,10 @@ import {
   williamsburgCityFileFaqListings,
   williamsburgCityFileFaqs,
 } from "@/components/williamsburg-city-file"
+import UpperEastSideGradeAAnswer, {
+  isUpperEastSideGradeAScope,
+  upperEastSideGradeAFaqs,
+} from "@/components/upper-east-side-grade-a"
 
 export interface GradeAScope {
   boroughName?: string
@@ -155,6 +159,7 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
   const geography = gradeAPlaceGeography(scope, place)
   const countAsOf = listingUpdated ? formatLongDate(listingUpdated) : null
   const isWilliamsburg = scope.boroughName === "Brooklyn" && scope.neighborhoodName === "Williamsburg" && scope.page === 1
+  const isUpperEastSide = isUpperEastSideGradeAScope(scope)
   const pageListings: GradeAFaqListing[] = restaurants.map((restaurant) => {
     const inspected = parseInspectionDate(restaurant.inspection_date)
     return {
@@ -219,7 +224,9 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
   ]
   const faqsForPage = isWilliamsburg
     ? mergeFaqs(faqs, williamsburgCityFileFaqs({ count: total, asOf: countAsOf }))
-    : faqs
+    : isUpperEastSide
+      ? mergeFaqs(faqs, upperEastSideGradeAFaqs(total, countAsOf))
+      : faqs
   const citywide = !scope.boroughName && !scope.neighborhoodName
   const cityIntro = citywide ? gradeACityIntro(total, latestMonth, siteStats) : []
   const crumbs = [
@@ -245,6 +252,14 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
           <h1 className="display-1 mt-3">Grade A restaurants in {place}</h1>
           {isWilliamsburg ? (
             <WilliamsburgCityFile publishedCount={total} publishedAsOf={countAsOf} />
+          ) : null}
+          {isUpperEastSide ? (
+            <UpperEastSideGradeAAnswer
+              count={total}
+              asOf={countAsOf}
+              listings={restaurants}
+              nameCounts={nameCounts}
+            />
           ) : null}
           <HubRecord
             place={place}

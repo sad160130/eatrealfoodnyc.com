@@ -3,6 +3,7 @@ import { pageMeta } from "@/lib/page-meta"
 import { buildPipeTitle } from "@/lib/seo-titles"
 import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 import ClaimBadgePartnerPricing from "@/components/claim-badge-partner-pricing"
+import InlinePartnerPricing from "@/components/inline-partner-pricing"
 
 const title = buildPipeTitle("Free Grade A badge", null)
 
@@ -39,6 +40,7 @@ export default async function BadgeIndexPage() {
           </Link>
         </p>
         <ClaimBadgePartnerPricing freeLine="The Grade A badge above stays free. A restaurant that currently holds a Grade A can embed it." />
+        <InlinePartnerPricing lead="The Grade A badge above stays free. A restaurant that currently holds a Grade A can embed it. Paid Partner placements are optional." />
       </div>
     </div>
   )

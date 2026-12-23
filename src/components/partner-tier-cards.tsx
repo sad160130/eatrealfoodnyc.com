@@ -15,6 +15,7 @@ import {
   PARTNER_TIERS,
 } from "@/config/partner-tiers"
 import { PartnerCta } from "@/components/tracked-external-link"
+import { PartnerCheckoutForm } from "@/components/partner-checkout-form"
 
 const cardClass = "flex flex-col rounded-md border bg-white p-6"
 const cardStyle = { borderColor: "var(--hairline)" } as const
@@ -40,13 +41,23 @@ export default function PartnerTierCards() {
                 <li key={item}>{item}</li>
               ))}
             </ul>
-            <PartnerCta
-              tier={tier.name}
-              href={partnerTierHref(tier)}
-              className="mt-8 inline-flex h-12 items-center justify-center rounded-md bg-forest px-5 text-sm font-semibold text-cream transition-colors hover:bg-jade"
-            >
-              {partnerTierCta(tier)}
-            </PartnerCta>
+            {tier.stripePaymentLink ? (
+              <PartnerCheckoutForm
+                tierId={tier.id}
+                tierLabel={tier.name}
+                className="mt-8 inline-flex h-12 items-center justify-center rounded-md bg-forest px-5 text-sm font-semibold text-cream transition-colors hover:bg-jade"
+              >
+                {partnerTierCta(tier)}
+              </PartnerCheckoutForm>
+            ) : (
+              <PartnerCta
+                tier={tier.name}
+                href={partnerTierHref(tier)}
+                className="mt-8 inline-flex h-12 items-center justify-center rounded-md bg-forest px-5 text-sm font-semibold text-cream transition-colors hover:bg-jade"
+              >
+                {partnerTierCta(tier)}
+              </PartnerCta>
+            )}
             <p className="mt-3 text-xs leading-relaxed" style={{ color: "var(--color-muted)" }}>
               {tier.stripePaymentLink
                 ? "Opens Stripe checkout."
@@ -95,13 +106,23 @@ export function GroupAgencyPlanCards() {
                 <li key={item}>{item}</li>
               ))}
             </ul>
-            <PartnerCta
-              tier={plan.name}
-              href={partnerTierHref(plan)}
-              className="mt-8 inline-flex h-12 items-center justify-center rounded-md bg-forest px-5 text-center text-sm font-semibold text-cream transition-colors hover:bg-jade"
-            >
-              {partnerTierCta(plan)}
-            </PartnerCta>
+            {plan.stripePaymentLink ? (
+              <PartnerCheckoutForm
+                tierId={plan.id}
+                tierLabel={plan.name}
+                className="mt-8 inline-flex h-12 items-center justify-center rounded-md bg-forest px-5 text-center text-sm font-semibold text-cream transition-colors hover:bg-jade"
+              >
+                {partnerTierCta(plan)}
+              </PartnerCheckoutForm>
+            ) : (
+              <PartnerCta
+                tier={plan.name}
+                href={partnerTierHref(plan)}
+                className="mt-8 inline-flex h-12 items-center justify-center rounded-md bg-forest px-5 text-center text-sm font-semibold text-cream transition-colors hover:bg-jade"
+              >
+                {partnerTierCta(plan)}
+              </PartnerCta>
+            )}
             <p className="mt-3 text-xs leading-relaxed" style={{ color: "var(--color-muted)" }}>
               {groupPlanFinePrint(plan)}
             </p>

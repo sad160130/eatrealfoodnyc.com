@@ -1,9 +1,10 @@
 import { PARTNER_INQUIRY_EMAIL } from "@/config/contact"
 
 /**
- * Paid advertising tiers. Checkout goes through /api/partner-checkout so
- * Stripe can return a canceled buyer to this page. stripePaymentLink stays
- * as the zero-downtime fallback when Checkout Sessions cannot be created.
+ * Paid advertising tiers. Checkout goes through POST /api/partner-checkout so
+ * Stripe can return a canceled buyer to this page. GET stays on the Payment
+ * Link fallback so crawlers do not create Checkout Sessions. stripePaymentLink
+ * stays as the zero-downtime fallback when Checkout Sessions cannot be created.
  * After checkout, Stripe returns the buyer to
  * /partner-with-us?status=success&tier=<featured|spotlight|neighborhood_sponsor|group_pack_6|group_pack_12|agency>
  * or /partner-with-us?status=canceled&tier=<same>.

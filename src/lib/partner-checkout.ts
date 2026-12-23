@@ -154,16 +154,34 @@ function warnFallback(reason: string, tier: string | null, status?: number) {
   console.warn(JSON.stringify(payload))
 }
 
+export async function readPartnerCheckoutTier(request: Request): Promise<string | null> {
+  const fromQuery = new URL(request.url).searchParams.get("tier")
+  if (request.method === "GET" || request.method === "HEAD") return fromQuery
+  const contentType = request.headers.get("content-type") ?? ""
+  if (contentType.includes("application/x-www-form-urlencoded") || contentType.includes("multipart/form-data")) {
+    try {
+      const form = await request.formData()
+      const fromForm = form.get("tier")
+      if (typeof fromForm === "string" && fromForm.trim()) return fromForm
+    } catch {
+      // Fall through to the query string when the body cannot be read.
+    }
+  }
+  return fromQuery
+}
+
 export async function createPartnerCheckoutRedirect(
   tierParam: string | null | undefined,
   fetchImpl: typeof fetch = fetch,
+  options: { createSession?: boolean } = {},
 ): Promise<Response> {
   const tier = resolvePaidCheckoutTier(tierParam)
   if (!tier) return noStoreRedirect(partnerCheckoutHomeUrl())
 
   const secret = checkoutSecretKey()
-  if (!secret) {
-    warnFallback("missing_checkout_key", tier.id)
+  const createSession = options.createSession !== false
+  if (!secret || !createSession) {
+    warnFallback(secret ? "get_skips_session" : "missing_checkout_key", tier.id)
     return noStoreRedirect(tier.fallbackPaymentLink)
   }
 

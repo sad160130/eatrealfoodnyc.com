@@ -75,7 +75,9 @@ assert.ok(claim.indexOf("<ClaimForm ") < claim.indexOf("<ClaimBadgePartnerPricin
 assert.match(claim, /index: false/)
 assert.match(badge, /Free Grade A badge/)
 assert.match(badge, /<ClaimBadgePartnerPricing /)
+assert.match(badge, /<InlinePartnerPricing /)
 assert.ok(badge.indexOf("Claim your free listing") < badge.indexOf("<ClaimBadgePartnerPricing "))
+assert.ok(badge.indexOf("<ClaimBadgePartnerPricing ") < badge.indexOf("<InlinePartnerPricing "))
 
 assert.match(pricing, /getPublishedDirectoryCounts/)
 assert.match(pricing, /partnerTierPriceSentence/)
