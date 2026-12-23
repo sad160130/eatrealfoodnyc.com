@@ -116,14 +116,27 @@ export function newsletterPreviewText(value: string): string {
 export function newsletterSignupLog(
   outcome: NewsletterSignupOutcome,
   source: string | null,
-  detail: string | null = null
+  detail: string | null = null,
+  country: string | null = null,
+  region: string | null = null
 ): {
   event: typeof NEWSLETTER_SIGNUP_EVENT
   outcome: NewsletterSignupOutcome
   source: string | null
   detail: string | null
+  country: string | null
+  region: string | null
 } {
   const safe = source && !source.includes("@") ? source : null
   const safeDetail = detail && TRAP_DETAILS.has(detail) ? detail : null
-  return { event: NEWSLETTER_SIGNUP_EVENT, outcome, source: safe, detail: safeDetail }
+  const safeCountry = country && /^[A-Z]{2}$/.test(country) ? country : null
+  const safeRegion = region && /^[A-Z0-9-]{1,8}$/.test(region) ? region : null
+  return {
+    event: NEWSLETTER_SIGNUP_EVENT,
+    outcome,
+    source: safe,
+    detail: safeDetail,
+    country: safeCountry,
+    region: safeRegion,
+  }
 }

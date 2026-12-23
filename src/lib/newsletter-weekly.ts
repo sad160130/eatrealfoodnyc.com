@@ -1,5 +1,6 @@
 import { cache } from "react"
 import { prisma } from "@/lib/db"
+import { newsletterSignupEmailOk } from "@/lib/newsletter-email"
 import { deliverNewsletterIssue, type NewsletterIssueResult } from "@/lib/newsletter-mail"
 import { loadMailingNewsletterEmails } from "@/lib/newsletter-subscribers"
 import {
@@ -59,6 +60,26 @@ export async function loadConfirmedNewsletterEmails(): Promise<string[]> {
   return loadMailingNewsletterEmails("id")
 }
 
+type Env = Record<string, string | undefined>
+
+/** Automated weekly sends stay off unless the owner sets the flag. Dry runs still render. */
+export function newsletterWeeklyLiveEnabled(env: Env = process.env): boolean {
+  return env.NEWSLETTER_WEEKLY_LIVE === "1"
+}
+
+/** Drop unconfirmed-looking junk before a weekly send. Empty means the run stays a no-op. */
+export function newsletterWeeklyMailingEmails(emails: string[]): string[] {
+  const seen = new Set<string>()
+  const kept: string[] = []
+  for (const value of emails) {
+    const email = value.trim().toLowerCase()
+    if (!newsletterSignupEmailOk(email) || seen.has(email)) continue
+    seen.add(email)
+    kept.push(email)
+  }
+  return kept
+}
+
 async function loadNewsletterIssueUncached(date: string, now = new Date()): Promise<NewsletterIssue | null> {
   if (!isIssueDate(date, now)) return null
   const rows = await loadNewsletterRestaurants()
@@ -86,13 +107,17 @@ export async function runNewsletterWeekly(options?: {
   loadConfirmedEmails?: () => Promise<string[]>
   deliver?: (input: { emails: string[]; subject: string; html: string; text: string }) => Promise<NewsletterIssueResult>
   checkLink?: (url: string) => Promise<boolean>
+  /** Tests pass true. Production live sends also need NEWSLETTER_WEEKLY_LIVE=1. */
+  allowLive?: boolean
 }): Promise<NewsletterWeeklyResult> {
   const now = options?.now ?? new Date()
   const dry = options?.dry === true
+  const liveAllowed = options?.allowLive === true || newsletterWeeklyLiveEnabled()
   const issueDate = currentIssueDate(now)
   const loadRestaurants = options?.loadRestaurants ?? loadNewsletterRestaurants
   const loadConfirmedEmails = options?.loadConfirmedEmails ?? loadConfirmedNewsletterEmails
-  const [rows, emails] = await Promise.all([loadRestaurants(), loadConfirmedEmails()])
+  const [rows, loaded] = await Promise.all([loadRestaurants(), loadConfirmedEmails()])
+  const emails = newsletterWeeklyMailingEmails(loaded)
   const issue = buildNewsletterIssue(rows, issueDate)
   const base = {
     dryRun: dry,
@@ -127,6 +152,20 @@ export async function runNewsletterWeekly(options?: {
       sent: 0,
       failed: 0,
       skipped: 0,
+      capped: false,
+      aborted: false,
+    }
+  }
+
+  if (!liveAllowed) {
+    console.info(JSON.stringify({ event: "newsletter_weekly_gated", confirmed: emails.length }))
+    return {
+      ...base,
+      noop: true,
+      confirmed: emails.length,
+      sent: 0,
+      failed: 0,
+      skipped: emails.length,
       capped: false,
       aborted: false,
     }

@@ -53,6 +53,7 @@ async function main() {
 let delivered = false
 const aborted = await runNewsletterWeekly({
   now,
+  allowLive: true,
   loadRestaurants: async () => [],
   loadConfirmedEmails: async () => ["reader@example.com"],
   deliver: async () => {
@@ -67,6 +68,7 @@ assert.equal(delivered, false)
 
 const brokenLink = await runNewsletterWeekly({
   now,
+  allowLive: true,
   loadRestaurants: async () => [{
     name: "Ready Cafe",
     slug: "ready-cafe",

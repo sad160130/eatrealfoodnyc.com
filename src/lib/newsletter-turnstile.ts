@@ -56,8 +56,16 @@ export function newsletterClientIp(forwardedFor: string | null | undefined): str
   return hop
 }
 
-function expectedHostname(env: Env): string {
-  return present(env.TURNSTILE_EXPECTED_HOSTNAME) || NEWSLETTER_TURNSTILE_DEFAULT_HOSTNAME
+const NEWSLETTER_TURNSTILE_HOSTNAMES = new Set([
+  NEWSLETTER_TURNSTILE_DEFAULT_HOSTNAME,
+  "eatrealfoodnyc.com",
+])
+
+function hostnameAllowed(hostname: unknown, env: Env): boolean {
+  if (typeof hostname !== "string" || hostname.trim().length === 0) return false
+  const expected = present(env.TURNSTILE_EXPECTED_HOSTNAME)
+  if (expected) return hostname === expected
+  return NEWSLETTER_TURNSTILE_HOSTNAMES.has(hostname)
 }
 
 /**
@@ -99,7 +107,7 @@ export async function verifyNewsletterTurnstile(input: {
     if (!response.ok) return "failed"
     const payload = (await response.json()) as { success?: unknown; hostname?: unknown }
     if (payload.success !== true) return "failed"
-    if (payload.hostname !== expectedHostname(env)) return "failed"
+    if (!hostnameAllowed(payload.hostname, env)) return "failed"
     return "passed"
   } catch {
     return "failed"

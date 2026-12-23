@@ -41,7 +41,15 @@ export async function handleNewsletterCron(
     const summary = publicResult(result)
     console.info(JSON.stringify({
       event: "newsletter_weekly",
-      message: result.noop ? "no confirmed subscribers" : dry ? "dry run" : result.sent === 0 && result.failed > 0 ? "send failed" : "sent",
+      message: result.noop
+        ? result.confirmed === 0
+          ? "no confirmed subscribers"
+          : "weekly send gated"
+        : dry
+          ? "dry run"
+          : result.sent === 0 && result.failed > 0
+            ? "send failed"
+            : "sent",
       ...summary,
     }))
     if (dry) {

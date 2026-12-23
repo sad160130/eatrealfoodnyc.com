@@ -5,6 +5,7 @@ import { SpeedInsights } from "@vercel/speed-insights/next"
 import Header from "@/components/header"
 import Footer from "@/components/footer"
 import ComparisonTray from "@/components/comparison-tray"
+import NewsletterPagePrompt from "@/components/newsletter-page-prompt"
 import { SEO_CONFIG } from "@/config/seo"
 import SiteSchema from "@/components/site-schema"
 import { loadNavDietTags } from "@/lib/diet-hub-index"
@@ -111,6 +112,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </main>
         <Footer />
         <ComparisonTray />
+        <NewsletterPagePrompt />
         <Analytics />
         <SpeedInsights />
       </body>
