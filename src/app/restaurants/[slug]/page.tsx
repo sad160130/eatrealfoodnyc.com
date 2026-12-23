@@ -84,6 +84,8 @@ import { formatRestaurantPhone } from "@/lib/phone"
 import { isClosedSlug, pausedNotice } from "@/config/listing-overrides"
 import { OwnerLogoMark } from "@/components/owner-logo"
 import { listingRecordPhoto, usablePhotoUrl } from "@/lib/photo-url"
+import OwnerPartnerPricing from "@/components/owner-partner-pricing"
+import ClaimedFeaturedPanel from "@/components/claimed-featured-panel"
 
 export const revalidate = 86400
 export const dynamicParams = true
@@ -502,6 +504,12 @@ export default async function RestaurantPage({
                 .
               </p>
               <ClaimListing restaurantSlug={restaurant.slug} restaurantName={restaurant.name} showBadge={current.status === "A"} />
+              <OwnerPartnerPricing path={`/restaurants/${restaurant.slug}`} place={restaurant.neighborhood ?? undefined} />
+              <ClaimedFeaturedPanel
+                path={`/restaurants/${restaurant.slug}`}
+                claimed={Boolean(restaurant.isVerified)}
+                restaurantName={shownName}
+              />
               <InspectionGlanceBlock
                 glance={glance}
                 name={correction ? shownName : restaurant.inspection_permit_dba || restaurant.name}

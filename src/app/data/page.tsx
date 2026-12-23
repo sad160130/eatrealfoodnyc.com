@@ -21,6 +21,8 @@ import { DATA_PRODUCT, DOHMH_DATASET, NEIGHBORHOOD_INSPECTION_REPORT } from "@/c
 import { dataHeroCopy } from "@/lib/data-hero"
 import { dataPageIndex } from "@/lib/data-pages"
 import InlinePartnerPricing from "@/components/inline-partner-pricing"
+import InspectionRefreshStamp from "@/components/inspection-refresh-stamp"
+import NewlyGradedASection from "@/components/newly-graded-a"
 
 export const revalidate = 86400
 
@@ -113,6 +115,7 @@ export default async function DataProductPage({
           <p className="eyebrow">{DATA_PRODUCT.name}</p>
           <h1 className="display-2 mt-3">{hero.heading}</h1>
           <p className="dek mt-4">{hero.subhead}</p>
+          <InspectionRefreshStamp path="/data" />
           <p className="mt-4 text-base leading-relaxed" style={{ maxWidth: "65ch" }}>
             {DATA_PRODUCT.name} emails two CSVs every Monday: inspection leads in one file and new openings in the other. A free {DATA_SAMPLE_LIMIT}-row sample is on this page, with no card.
           </p>
@@ -135,8 +138,13 @@ export default async function DataProductPage({
             <a href="/data/nyc-restaurant-pest-report" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>NYC Restaurant Pest Report 2026</a>
             , and the{" "}
             <a href="/data/best-rated-restaurants" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>best-rated ranking</a>
-            . Each of those pages links back to this section.
+            . Each of those pages links back to this section. Look up one restaurant on the{" "}
+            <Link href="/nyc/grade-lookup" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+              NYC inspection grade lookup
+            </Link>
+            .
           </p>
+          <NewlyGradedASection />
           <ExplainerAudio page="data" transcript={[...dataIntro, "The dated extracts are the Fall 2026 inspection report, the score 13 cliff, restaurants not yet inspected, NYC restaurant closures, the NYC Restaurant Pest Report 2026, and the best-rated ranking. Each of those pages links back to this section."].join("\n\n")} />
           <p className="dek mt-4">
             A Grade Pending sign, a score at the Grade C line, a closure, or a restaurant that has not been inspected yet is the week a vendor can still help. By the time that restaurant is in a directory roundup, the week is gone.

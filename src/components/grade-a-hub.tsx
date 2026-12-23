@@ -53,6 +53,8 @@ import UpperEastSideGradeAAnswer, {
   isUpperEastSideGradeAScope,
   upperEastSideGradeAFaqs,
 } from "@/components/upper-east-side-grade-a"
+import InspectionRefreshStamp from "@/components/inspection-refresh-stamp"
+import NewlyGradedASection from "@/components/newly-graded-a"
 
 export interface GradeAScope {
   boroughName?: string
@@ -250,6 +252,7 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
           <TopicalBreadcrumb items={crumbs} />
           <p className="eyebrow mt-6">NYC DOHMH Grade A</p>
           <h1 className="display-1 mt-3">Grade A restaurants in {place}</h1>
+          <InspectionRefreshStamp path={pathFor({ ...scope, page: scope.page })} />
           {isWilliamsburg ? (
             <WilliamsburgCityFile publishedCount={total} publishedAsOf={countAsOf} />
           ) : null}
@@ -284,6 +287,7 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
         />
       ) : null}
       <section className="mx-auto max-w-7xl px-6 py-12">
+        {citywide && scope.page <= 1 ? <NewlyGradedASection /> : null}
         {citywide ? (
           <div className="mb-12 max-w-3xl">
             <h2 className="h2-serif">What this Grade A list is</h2>

@@ -128,6 +128,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticPages = [
     entry(siteUrl, "/", 1, "daily", directoryUpdated),
     entry(siteUrl, "/data", 0.8, "weekly", directoryUpdated),
+    entry(siteUrl, "/nyc/grade-lookup", 0.7, "weekly", directoryUpdated),
     entry(siteUrl, "/catering", 0.6, "weekly", directoryUpdated),
     entry(siteUrl, "/partner-with-us", 0.6, "monthly", directoryUpdated),
     entry(siteUrl, "/badge", 0.6, "monthly", directoryUpdated),

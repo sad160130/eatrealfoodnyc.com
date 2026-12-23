@@ -48,6 +48,8 @@ import { getNearbyNeighborhoodLinks, type NearbyNeighborhoodLink } from "@/lib/n
 import { pageFreshnessDate } from "@/lib/page-freshness"
 import WilliamsburgGradeShort from "@/components/williamsburg-grade-short"
 import PilotGradeALinks from "@/components/pilot-grade-a-links"
+import OwnerPartnerPricing from "@/components/owner-partner-pricing"
+import InspectionRefreshStamp from "@/components/inspection-refresh-stamp"
 
 export async function generateStaticParams() {
   const results = await prisma.restaurant.groupBy({
@@ -256,6 +258,7 @@ export default async function NeighborhoodPage({
           <h1 className="display-1 mt-3">
             Healthy restaurants in {neighborhoodName}, {spokenBorough(boroughName)}
           </h1>
+          <InspectionRefreshStamp path={hubPath} />
           <HubRecord
             place={`${neighborhoodName}, ${boroughName}`}
             urlPath={hubPath}
@@ -470,6 +473,7 @@ export default async function NeighborhoodPage({
 
         {/* Paid slot sits below the organic list and is not part of ItemList JSON-LD. */}
         <NeighborhoodSponsorSlot neighborhoodSlug={neighborhoodSlug} />
+        <OwnerPartnerPricing path={hubPath} place={neighborhoodName} />
 
         {/* ─── Diet sub-links ─── */}
         <section

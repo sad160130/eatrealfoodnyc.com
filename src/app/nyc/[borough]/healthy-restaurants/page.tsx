@@ -48,6 +48,7 @@ import { showsPublisherAttribution } from "@/lib/publisher-attribution"
 import HubOwnerCallout from "@/components/hub-owner-callout"
 import PilotGradeALinks from "@/components/pilot-grade-a-links"
 import { pilotLinksAllowedOnPath } from "@/lib/pilot-internal-links"
+import InspectionRefreshStamp from "@/components/inspection-refresh-stamp"
 
 export async function generateStaticParams() {
   return ["manhattan", "brooklyn", "queens", "bronx", "staten-island"].map((borough) => ({
@@ -267,6 +268,7 @@ export default async function BoroughPage({
           <h1 className="display-1 mt-3">
             Healthy restaurants in {spokenBorough(boroughName)}
           </h1>
+          <InspectionRefreshStamp path={`/nyc/${boroughSlug}/healthy-restaurants`} />
           {showsPublisherAttribution(`/nyc/${boroughSlug}/healthy-restaurants`) ? (
             <PublisherAttribution />
           ) : null}

@@ -41,6 +41,7 @@ const TOOLS = [
   { label: "Best-Rated Restaurants", href: "/data/best-rated-restaurants" },
   { label: "Interactive Map", href: "/map" },
   { label: "Compare Neighborhoods", href: "/nyc/compare" },
+  { label: "Grade Lookup", href: "/nyc/grade-lookup" },
   { label: "Open Right Now", href: "/search?open=true" },
   { label: "Hidden Gems", href: "/guides/hidden-gem-restaurants-nyc" },
   { label: "Grade A Only", href: "/healthy-restaurants/grade-a" },
