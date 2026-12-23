@@ -55,6 +55,7 @@ import UpperEastSideGradeAAnswer, {
 } from "@/components/upper-east-side-grade-a"
 import InspectionRefreshStamp from "@/components/inspection-refresh-stamp"
 import NewlyGradedASection from "@/components/newly-graded-a"
+import NeighborhoodGradeAShort from "@/components/neighborhood-grade-a-short"
 
 export interface GradeAScope {
   boroughName?: string
@@ -262,6 +263,13 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
               asOf={countAsOf}
               listings={restaurants}
               nameCounts={nameCounts}
+              afterIntro={
+                <NeighborhoodGradeAShort
+                  boroughSlug="manhattan"
+                  neighborhoodSlug="upper-east-side"
+                  embedded
+                />
+              }
             />
           ) : null}
           <HubRecord
@@ -284,6 +292,12 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
           borough={scope.boroughName}
           neighborhood={scope.neighborhoodName}
           citywide={!scope.boroughName && !scope.neighborhoodName}
+        />
+      ) : null}
+      {scope.page <= 1 && scope.boroughName && scope.neighborhoodName && !isUpperEastSide ? (
+        <NeighborhoodGradeAShort
+          boroughSlug={boroughToSlug(scope.boroughName)}
+          neighborhoodSlug={neighborhoodToSlug(scope.neighborhoodName)}
         />
       ) : null}
       <section className="mx-auto max-w-7xl px-6 py-12">

@@ -122,8 +122,11 @@ export function validateJsonLd(
           thumbnail.length > 0 &&
           thumbnail.every((item) => typeof item === "string" && item.startsWith("https://")))
       if (!thumbnailOk) issues.push({ level: "error", message: "VideoObject is missing thumbnailUrl" })
-      if (typeof node.uploadDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(node.uploadDate)) {
-        issues.push({ level: "error", message: "VideoObject uploadDate must be a calendar date" })
+      if (
+        typeof node.uploadDate !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$/.test(node.uploadDate)
+      ) {
+        issues.push({ level: "error", message: "VideoObject uploadDate must be a calendar date or ISO datetime" })
       }
       if (node.duration != null) {
         if (
@@ -137,10 +140,14 @@ export function validateJsonLd(
       if (typeof node.embedUrl !== "string" || !node.embedUrl.startsWith("https://")) {
         issues.push({ level: "error", message: "VideoObject is missing embedUrl" })
       }
+      if ("transcript" in node) {
+        if (typeof node.transcript !== "string" || node.transcript.trim().length === 0) {
+          issues.push({ level: "error", message: "VideoObject transcript must be a non-empty string" })
+        }
+      }
       for (const banned of [
         "interactionStatistic",
         "aggregateRating",
-        "transcript",
         "interactionCount",
         "viewCount",
         "commentCount",

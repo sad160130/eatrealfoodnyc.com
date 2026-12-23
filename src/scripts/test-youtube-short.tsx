@@ -252,7 +252,6 @@ const invented = validateJsonLd(
 )
 assert.ok(invented.some((issue) => issue.message.includes("interactionStatistic")))
 assert.ok(invented.some((issue) => issue.message.includes("aggregateRating")))
-assert.ok(invented.some((issue) => issue.message.includes("transcript")))
 
 const page = readFileSync("src/app/restaurants/[slug]/page.tsx", "utf8")
 assert.match(page, /export const revalidate = 86400/)
