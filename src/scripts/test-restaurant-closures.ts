@@ -26,6 +26,8 @@ import {
   closureFaqs,
   closureMonthFaqs,
   boroughClosureWindow,
+  closuresNinetyDayAnswer,
+  closuresNinetyDaySummary,
   boroughEvents,
   boroughMonthRows,
   closureBoroughAnswer,
@@ -151,11 +153,15 @@ for (const label of ["November 2026", "September 2026", "December 2026"]) {
 assert.equal(CLOSURES_HUB_TITLE, "NYC Restaurants Closed by the Health Department This Week")
 assert.ok(CLOSURES_HUB_TITLE.length <= TITLE_MAX, CLOSURES_HUB_TITLE)
 const weekLead = closuresWeekLead(report)
-assert.match(weekLead, /2 closures Nov 24–Nov 30/)
+assert.match(weekLead, /2 closures Nov 24 to Nov 30/)
 assert.doesNotMatch(weekLead, /November 2026 has/)
+assert.equal(weekLead.includes("\u2013"), false)
+assert.equal(weekLead.includes("\u2014"), false)
 const hubDescription = closuresHubDescription(report)
 assert.ok(hubDescription.length <= DESCRIPTION_MAX, String(hubDescription.length))
 assert.ok(hubDescription.startsWith(weekLead), hubDescription)
+assert.equal(hubDescription.includes("\u2013"), false)
+assert.equal(hubDescription.includes("\u2014"), false)
 for (const month of ["2026-11", "2026-12", "2025-09"]) {
   assert.notEqual(hubDescription, monthAnswer(report, month, NOW))
 }
@@ -168,7 +174,18 @@ const emptyWeek = buildClosuresReport(
   [row({ camis: "8", inspectionDate: "2026-11-24T00:00:00.000", action: CLOSED_ACTION, dba: "LATEST" })],
   { recordDate: "2026-12-01T06:00:00.000", inspectionMax: "2026-11-24T00:00:00.000" }
 )
-assert.equal(closuresWeekLead(emptyWeek), "0 closures Nov 25–Dec 1; latest Nov 24")
+assert.equal(closuresWeekLead(emptyWeek), "0 closures Nov 25 to Dec 1; latest Nov 24")
+const ninety = closuresNinetyDaySummary(report)
+assert.deepEqual({ start: ninety.start, end: ninety.end }, boroughClosureWindow(report.recordDay))
+assert.equal(ninety.events, eventsInWindow(report.events, ninety.start, ninety.end).length)
+assert.equal(
+  ninety.byBorough.reduce((sum, row) => sum + row.events, 0),
+  ninety.events,
+)
+assert.match(closuresNinetyDayAnswer(report), /last 90 days/)
+assert.match(closuresNinetyDayAnswer(report), /43nn-pn8j/)
+assert.equal(closuresNinetyDayAnswer(report).includes("\u2013"), false)
+assert.equal(closuresNinetyDayAnswer(report).includes("\u2014"), false)
 
 const listings: ListingRef[] = [
   { slug: "empire-wok", name: "Empire Wok", borough: "Bronx", address: "1230 Castle Hill Avenue, Bronx, NY 10462", inspectionCamis: null },
@@ -203,6 +220,13 @@ for (const file of [
   const source = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8")
   assert.match(source, /export const revalidate = 86400/, `${file} revalidate must be a literal`)
 }
+const closuresHub = readFileSync(new URL("../../src/app/data/nyc-restaurant-closures/page.tsx", import.meta.url), "utf8")
+assert.match(closuresHub, /closuresNinetyDayAnswer/)
+assert.match(closuresHub, /closuresNinetyDaySummary/)
+assert.match(closuresHub, /href="\/nyc\/grade-lookup"/)
+assert.match(closuresHub, /OwnerPartnerCtaBar/)
+assert.equal(closuresHub.includes("\u2013"), false)
+assert.equal(closuresHub.includes("\u2014"), false)
 
 const sitemap = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8")
 assert.match(sitemap, /getClosuresRecordDay/)

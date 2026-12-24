@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { buildLlmsTxt } from "../lib/llms-txt"
 import { dietHubIsIndexable, indexableDietLinks } from "../lib/diet-hub-index"
 import { COMBO_MIN_RESTAURANTS } from "../config/dietary-tags"
@@ -23,6 +24,11 @@ const text = buildLlmsTxt({
 })
 assert.match(text, /## Key facts/)
 assert.match(text, /Published listings: 2,212/)
+const llmsRoute = readFileSync(new URL("../app/llms.txt/route.ts", import.meta.url), "utf8")
+assert.match(llmsRoute, /getPublishedDirectoryCounts/)
+assert.match(llmsRoute, /published: counts\.restaurants/)
+assert.match(llmsRoute, /gradeA: counts\.gradeA/)
+assert.doesNotMatch(llmsRoute, /2,363|2363|1,697|1697/)
 assert.match(text, /Founders: Snket Desai \(Sanket Desai\) and Rohan Kadam/)
 assert.match(text, /Only contact: partner@eatrealfoodnyc\.com/)
 assert.match(text, /Not affiliated with Eat Real \(eatreal\.org\) or Eat Real Halal/)
@@ -103,7 +109,7 @@ assert.match(partnerFaqs().map((faq) => faq.answer).join(" "), /\$249\/mo/)
 assert.match(partnerFaqs().map((faq) => faq.answer).join(" "), /\$449\/mo/)
 assert.equal(partnerFaqs().some((faq) => faq.question === "What is the first-10 offer?"), true)
 assert.doesNotMatch(partnerFaqs().map((faq) => `${faq.question} ${faq.answer}`).join("\n"), /\u2014/)
-assert.match(homeFaqs().map((faq) => faq.answer).join(" "), /0–13/)
+assert.match(homeFaqs().map((faq) => faq.answer).join(" "), /0\u201313/)
 
 const bare = buildLlmsTxt({
   published: 0,
