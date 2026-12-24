@@ -127,6 +127,8 @@ const guidePage = readFileSync(new URL("../app/guides/kosher-dining-nyc-guide/pa
 assert.match(guidePage, /publishedIn\(count, "NYC"\)/)
 assert.match(guidePage, /id="kosher-restaurants-manhattan"/)
 assert.match(guidePage, /id="kosher-restaurants-brooklyn"/)
+assert.match(guidePage, /kosher-restaurants-\$\{boroughToSlug\(borough\)\}|kosher-restaurants-queens/)
+assert.match(guidePage, /How does NYC DOHMH inspect kosher restaurants\?/)
 assert.match(guidePage, /Kosher restaurants in Manhattan/)
 assert.match(guidePage, /getSiteStats\(\)/)
 assert.match(guidePage, /recordDate=\{siteStats\.dataAsOfLabel\}/)

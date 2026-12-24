@@ -537,13 +537,13 @@ export function latestClosure(events: ClosureEvent[]): ClosureEvent | null {
   return [...events].sort((a, b) => b.closureDate.localeCompare(a.closureDate) || a.dba.localeCompare(b.dba) || a.camis.localeCompare(b.camis))[0] ?? null
 }
 
-/** Count-first line for the hub description. "0 closures Nov 25–Dec 1; latest Nov 24". */
+/** Count-first line for the hub description. "0 closures Nov 25 to Dec 1; latest Nov 24". */
 export function closuresWeekLead(report: ClosuresReport): string {
   const window = recentClosureWindow(report.recordDay)
   const recent = eventsInWindow(report.events, window.start, window.end)
   const count = recent.length
   const noun = count === 1 ? "closure" : "closures"
-  const range = `${shortDayLabel(window.start)}–${shortDayLabel(window.end)}`
+  const range = `${shortDayLabel(window.start)} to ${shortDayLabel(window.end)}`
   const latest = latestClosure(report.events)
   const latestBit = count === 0 && latest ? `; latest ${shortDayLabel(latest.closureDate)}` : ""
   return `${count.toLocaleString("en-US")} ${noun} ${range}${latestBit}`
@@ -822,6 +822,46 @@ export function closureBoroughHeading(borough: string, recordDay: string): strin
 
 export function boroughClosureWindow(recordDay: string): { start: string; end: string } {
   return { start: addCalendarDays(recordDay, -(CLOSURE_BOROUGH_WINDOW_DAYS - 1)), end: recordDay }
+}
+
+export interface ClosuresNinetyDaySummary {
+  start: string
+  end: string
+  events: number
+  restaurants: number
+  byBorough: BoroughClosureCount[]
+}
+
+/** Last 90 days ending on the file record date. Counts come from report.events only. */
+export function closuresNinetyDaySummary(
+  report: Pick<ClosuresReport, "events" | "recordDay">,
+): ClosuresNinetyDaySummary {
+  const window = boroughClosureWindow(report.recordDay)
+  const recent = eventsInWindow(report.events, window.start, window.end)
+  return {
+    start: window.start,
+    end: window.end,
+    events: recent.length,
+    restaurants: new Set(recent.map((event) => event.camis)).size,
+    byBorough: BOROUGHS.map((name) => {
+      const rows = recent.filter((event) => event.borough === name)
+      return {
+        name,
+        events: rows.length,
+        restaurants: new Set(rows.map((event) => event.camis)).size,
+      }
+    }),
+  }
+}
+
+export function closuresNinetyDayAnswer(report: ClosuresReport): string {
+  const summary = closuresNinetyDaySummary(report)
+  const eventNoun = summary.events === 1 ? "closure event" : "closure events"
+  const restaurantNoun = summary.restaurants === 1 ? "restaurant" : "restaurants"
+  const boroughBits = summary.byBorough
+    .map((row) => `${spokenBorough(row.name)} ${row.events.toLocaleString("en-US")}`)
+    .join(", ")
+  return `In the last 90 days, ${dayLabel(summary.start)} through ${dayLabel(summary.end)}, NYC DOHMH recorded ${summary.events.toLocaleString("en-US")} ${eventNoun} at ${summary.restaurants.toLocaleString("en-US")} ${restaurantNoun} on dataset ${DOHMH_DATASET_ID}, record date ${report.recordDateLabel}. Borough events: ${boroughBits}.`
 }
 
 export function closureBoroughMonths(now = new Date()): string[] {

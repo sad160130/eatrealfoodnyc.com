@@ -105,7 +105,7 @@ export function clipListingTitle(text: string, max = TITLE_MAX): string {
   const slice = cleaned.slice(0, max)
   const space = slice.lastIndexOf(" ")
   const base = (space > 12 ? slice.slice(0, space) : slice).trimEnd()
-  return base.replace(/[\s|–—-]+$/u, "").trim()
+  return base.replace(/[\s|\u2013\u2014-]+$/u, "").trim()
 }
 
 /** Clip on a word boundary and add an ellipsis when the text is too long. */
@@ -971,13 +971,12 @@ export function lateNightGuideDescription(input?: { openLate?: number; gradeA?: 
  * directory record date. A missing year drops the parenthetical. It is never
  * filled from the build clock.
  */
-export function kosherGuideTitle(count: number, year: number | null): string {
-  const listed = count > 0 && year != null ? `${formatCount(count)} Listed by Borough (${year})` : null
-  const short = count > 0 ? `${formatCount(count)} Listed` : null
+export function kosherGuideTitle(_count: number, year: number | null): string {
+  const yearBit = year != null ? ` (${year})` : ""
   return fitTitle(
     [
-      listed ? `Kosher Restaurants NYC: ${listed}` : null,
-      short ? `Kosher Restaurants NYC | ${short}` : null,
+      `Kosher Restaurants NYC: Grade A 0-13, by Borough${yearBit}`,
+      `Kosher Restaurants NYC: Grade A, 0-13 pts${yearBit}`,
       "Kosher Restaurants NYC",
     ],
     { allowBrand: false },
@@ -999,13 +998,14 @@ export function kosherNeighborhoodTitle(neighborhood: string, gradeA: number): s
 }
 
 export function kosherGuideDescription(count: number): string {
-  const lead = count === 1
-    ? "Kosher Restaurants NYC: 1 published listing, listed by borough, with its matched NYC DOHMH grade."
+  const listed = count === 1
+    ? "1 published listing"
     : count > 0
-      ? `Kosher Restaurants NYC: ${formatCount(count)} published listings by borough, each with its matched NYC DOHMH grade.`
-      : "Kosher Restaurants NYC: published listings by borough, each with its matched NYC DOHMH grade."
-  const text = `${lead} Grade A is 0-13 points.`
-  return text.length < 155 ? text : lead
+      ? `${formatCount(count)} published listings`
+      : "published listings"
+  const full = `Kosher Restaurants NYC: ${listed} by borough. Grade A NYC DOHMH inspection grades are 0-13 points. 2026 directory.`
+  if (full.length < 155) return full
+  return "Kosher Restaurants NYC: Grade A NYC DOHMH inspection grades, 0-13 points, listed by borough. 2026."
 }
 
 /**
@@ -1412,7 +1412,7 @@ export const GUIDE_DESCRIPTIONS: Record<string, string> = {
   "hidden-gem-restaurants-nyc":
     "Hidden gems here are restaurants rated 4.5 or higher with fewer than 200 reviews. This page explains that rule.",
   "kosher-dining-nyc-guide":
-    "Kosher Restaurants NYC, listed by borough. Each published listing shows its matched NYC DOHMH grade. Grade A is 0-13 points.",
+    "Kosher Restaurants NYC by borough. Grade A NYC DOHMH inspection grades are 0-13 points. 2026 directory.",
   "late-night-healthy-eating-nyc":
     "Healthy restaurants open late in NYC in 2026: listings open past 10pm, late-night takeout and fast-casual across all 5 boroughs, official NYC DOHMH grades.",
   "seafood-healthy-restaurants-nyc":

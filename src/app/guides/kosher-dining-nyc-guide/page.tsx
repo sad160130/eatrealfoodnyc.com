@@ -13,11 +13,18 @@ import AboutThisData from "@/components/about-this-data"
 import GuideOwnerOffers from "@/components/guide-owner-offers"
 import GuideReportNote from "@/components/guide-report-note"
 import DataCallout from "@/components/data-callout"
+import OwnerPartnerCtaBar from "@/components/owner-partner-cta-bar"
 import { getLiveGuideStats } from "@/lib/live-guide-stats"
 import { pageMeta } from "@/lib/page-meta"
 import { kosherGuideDescription, kosherGuideTitle } from "@/lib/seo-titles"
 import { getSiteStats } from "@/lib/site-stats"
 import { COMBO_MIN_RESTAURANTS } from "@/config/dietary-tags"
+import { boroughToSlug, spokenBorough } from "@/lib/utils"
+import { gradeANeighborhoodPath } from "@/lib/grade-a"
+
+const KOSHER_BOROUGHS = ["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"] as const
+const DOHMH_DATASET_URL =
+  "https://data.cityofnewyork.us/Health/DOHMH-New-York-City-Restaurant-Inspection-Results/43nn-pn8j"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
 const guide = getGuideBySlug("kosher-dining-nyc-guide")!
@@ -81,6 +88,16 @@ export default async function KosherGuide() {
   const count = stats.dietary.counts.kosher ?? 0
   const manhattan = stats.dietary.byBorough["Manhattan"]?.kosher ?? 0
   const brooklyn = stats.dietary.byBorough["Brooklyn"]?.kosher ?? 0
+  const queens = stats.dietary.byBorough["Queens"]?.kosher ?? 0
+  const bronx = stats.dietary.byBorough["Bronx"]?.kosher ?? 0
+  const statenIsland = stats.dietary.byBorough["Staten Island"]?.kosher ?? 0
+  const boroughCounts: Record<(typeof KOSHER_BOROUGHS)[number], number> = {
+    Manhattan: manhattan,
+    Brooklyn: brooklyn,
+    Queens: queens,
+    Bronx: bronx,
+    "Staten Island": statenIsland,
+  }
   const title = kosherGuideTitle(count, dataYear(siteStats.dataAsOf))
   const description = kosherGuideDescription(count)
   const listed = count === 1 ? "listing is" : "listings are"
@@ -92,6 +109,11 @@ export default async function KosherGuide() {
     {
       question: "How many kosher restaurants are in Manhattan?",
       answer: `${publishedIn(manhattan, "Manhattan")} ${publishedIn(brooklyn, "Brooklyn")}`,
+    },
+    {
+      question: "How does NYC DOHMH inspect kosher restaurants?",
+      answer:
+        "NYC DOHMH inspects kosher restaurants under the same letter-grade rules as every other restaurant. A score of 0 to 13 points is Grade A. Kosher certification is a separate religious standard. Source: NYC Open Data dataset 43nn-pn8j.",
     },
     ...GUIDE_FAQS,
   ]
@@ -118,54 +140,88 @@ export default async function KosherGuide() {
       <GuideHero
         guide={guide}
         heading={title}
-        subtitle={`Kosher Restaurants NYC: ${count.toLocaleString("en-US")} published ${listed} tagged kosher and listed by borough. The tag means the restaurant identifies as kosher or has substantial kosher menu coverage. It is not a certification this directory issues.`}
+        answerHeading="How does NYC DOHMH inspect kosher restaurants?"
+        answerHeadingId="how-nyc-dohmh-inspects-kosher-restaurants"
+        ledeStyle="answer"
+        subtitle="NYC DOHMH inspects kosher restaurants under the same letter-grade rules as every other restaurant. A score of 0 to 13 points is Grade A. Kosher certification is a separate religious standard and is not issued by the Health Department. Source: NYC Open Data dataset 43nn-pn8j."
         stats={[
           { label: "Kosher restaurants", stat: count.toLocaleString("en-US") },
           { label: "Manhattan", stat: manhattan.toLocaleString("en-US") },
           { label: "Brooklyn", stat: brooklyn.toLocaleString("en-US") },
-          { label: "Boroughs in the directory", stat: "5" },
+          { label: "Queens", stat: queens.toLocaleString("en-US") },
         ]}
       />
 
       <div className="mx-auto max-w-4xl px-6 py-16">
         <p className="mb-6 text-lg leading-relaxed" style={{ color: "var(--color-text)" }}>
-          {publishedIn(count, "NYC")}
+          {publishedIn(count, "NYC")} The tag means the restaurant identifies as kosher or has substantial kosher menu coverage. It is not a certification this directory issues.
+        </p>
+        <p className="mb-6 text-lg leading-relaxed" style={{ color: "var(--color-text)" }}>
+          The inspection record is NYC Open Data dataset{" "}
+          <a
+            href={DOHMH_DATASET_URL}
+            className="font-semibold text-jade underline underline-offset-2 hover:text-forest"
+          >
+            43nn-pn8j
+          </a>
+          .
         </p>
         <nav aria-label="Kosher restaurants by borough" className="mb-10 border-y py-4" style={{ borderColor: "var(--hairline)" }}>
           <p className="eyebrow mb-3">By borough</p>
-          <ul className="flex flex-col gap-2 text-lg sm:flex-row sm:gap-8">
-            <li>
-              <a href="#kosher-restaurants-manhattan" className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
-                Kosher restaurants in Manhattan
-              </a>
-              <span className="tabular"> ({manhattan.toLocaleString("en-US")})</span>
-            </li>
-            <li>
-              <a href="#kosher-restaurants-brooklyn" className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
-                Kosher restaurants in Brooklyn
-              </a>
-              <span className="tabular"> ({brooklyn.toLocaleString("en-US")})</span>
-            </li>
+          <ul className="flex flex-col gap-2 text-lg sm:flex-row sm:flex-wrap sm:gap-x-8 sm:gap-y-2">
+            {KOSHER_BOROUGHS.map((borough) => (
+              <li key={borough}>
+                <a
+                  href={`#kosher-restaurants-${boroughToSlug(borough)}`}
+                  className="font-semibold text-jade underline underline-offset-2 hover:text-forest"
+                >
+                  {borough === "Bronx" ? "Bronx" : borough}
+                </a>
+                <span className="tabular"> ({boroughCounts[borough].toLocaleString("en-US")})</span>
+              </li>
+            ))}
           </ul>
         </nav>
-        <p className="mb-10 text-lg leading-relaxed" style={{ color: "var(--color-text)" }}>
+        <p className="mb-6 text-lg leading-relaxed" style={{ color: "var(--color-text)" }}>
           NYC DOHMH letter grades for these listings, including Grade A, are on the{" "}
           <Link href="/healthy-restaurants/kosher" className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
             kosher restaurant health grades
           </Link>{" "}
-          page. Borough hubs:{" "}
-          <Link href="/nyc/manhattan/healthy-restaurants" className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
-            healthy restaurants in Manhattan
+          page. Grade A neighborhood lists:{" "}
+          <Link href={gradeANeighborhoodPath("Brooklyn", "Borough Park")} className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
+            Grade A restaurants in Borough Park
+          </Link>
+          ,{" "}
+          <Link href={gradeANeighborhoodPath("Brooklyn", "Kensington")} className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
+            Grade A restaurants in Kensington
+          </Link>
+          ,{" "}
+          <Link href={gradeANeighborhoodPath("Manhattan", "Upper West Side")} className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
+            Grade A restaurants on the Upper West Side
+          </Link>
+          , and{" "}
+          <Link href={gradeANeighborhoodPath("Queens", "Forest Hills")} className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
+            Grade A restaurants in Forest Hills
+          </Link>
+          . December 22 kosher Grade A additions include{" "}
+          <Link href="/restaurants/abaita-kosher-dairy" className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
+            Abaita Kosher Dairy
           </Link>{" "}
           and{" "}
-          <Link href="/nyc/brooklyn/healthy-restaurants" className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
-            healthy restaurants in Brooklyn
-          </Link>.
+          <Link href="/restaurants/subsational" className="font-semibold text-jade underline underline-offset-2 hover:text-forest">
+            Subsational in Kensington
+          </Link>
+          .
         </p>
+        <OwnerPartnerCtaBar source="kosher_guide" />
         <GuideTOC
           items={[
+            { href: "#how-nyc-dohmh-inspects-kosher-restaurants", label: "How NYC DOHMH inspects kosher restaurants" },
             { href: "#kosher-restaurants-manhattan", label: "Kosher restaurants in Manhattan" },
             { href: "#kosher-restaurants-brooklyn", label: "Kosher restaurants in Brooklyn" },
+            { href: "#kosher-restaurants-queens", label: "Kosher restaurants in Queens" },
+            { href: "#kosher-restaurants-bronx", label: "Kosher restaurants in the Bronx" },
+            { href: "#kosher-restaurants-staten-island", label: "Kosher restaurants in Staten Island" },
             { href: "#what-is-kosher", label: "What is kosher?" },
             { href: "#nyc-kosher-scene", label: "NYC's kosher scene" },
             { href: "#best-neighborhoods", label: "Best neighborhoods" },
@@ -197,9 +253,9 @@ export default async function KosherGuide() {
               source: "Published listings tagged kosher in Brooklyn",
             },
             {
-              stat: stats.dietary.topNeighborhoodsByTag["kosher"]?.[0]?.neighborhood ?? "",
-              label: "Neighborhood with the most listings",
-              source: `${stats.dietary.topNeighborhoodsByTag["kosher"]?.[0]?.count ?? 0} kosher restaurants`,
+              stat: queens.toLocaleString(),
+              label: "Kosher restaurants in Queens",
+              source: "Published listings tagged kosher in Queens",
             },
           ]}
           sourceNote="A kosher tag is applied when a restaurant identifies as kosher or has substantial kosher menu coverage. It is not a certification this directory issues."
@@ -250,6 +306,34 @@ export default async function KosherGuide() {
           </p>
           <GuideOwnerOffers />
         </section>
+
+        {KOSHER_BOROUGHS.filter((borough) => borough !== "Manhattan" && borough !== "Brooklyn").map((borough) => {
+          const boroughCount = boroughCounts[borough]
+          const slug = boroughToSlug(borough)
+          return (
+            <section key={borough} id={`kosher-restaurants-${slug}`} className="mb-16 scroll-mt-24">
+              <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+                Kosher restaurants in {spokenBorough(borough)}
+              </h2>
+              <p className="mb-4 text-lg leading-relaxed text-gray-700">
+                {publishedIn(boroughCount, spokenBorough(borough))} Open{" "}
+                <Link href={`/nyc/${slug}/healthy-restaurants`} className="font-semibold text-jade hover:text-forest">
+                  healthy restaurants in {spokenBorough(borough)}
+                </Link>{" "}
+                for the full borough hub.
+                {boroughCount >= COMBO_MIN_RESTAURANTS ? (
+                  <>
+                    {" "}
+                    <Link href={`/nyc/${slug}/kosher-restaurants`} className="font-semibold text-jade hover:text-forest">
+                      Kosher restaurants in {spokenBorough(borough)}
+                    </Link>{" "}
+                    opens the kosher slice of that borough.
+                  </>
+                ) : null}
+              </p>
+            </section>
+          )
+        })}
 
         <section id="what-is-kosher" className="mb-16 scroll-mt-24">
           <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>

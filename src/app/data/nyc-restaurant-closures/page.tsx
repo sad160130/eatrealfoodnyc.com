@@ -4,6 +4,7 @@ import { pageMeta } from "@/lib/page-meta"
 import { ClosuresUnavailable } from "@/components/closures-unavailable"
 import { OriginalResearch, researchJsonLd } from "@/components/original-research"
 import { BoroughCountTable, ClosureEventTable } from "@/components/closure-tables"
+import OwnerPartnerCtaBar from "@/components/owner-partner-cta-bar"
 import { FOOD_SAFETY_SENTENCE } from "@/lib/nta-grade-share"
 import { getClosuresReport } from "@/lib/restaurant-closures-load"
 import {
@@ -19,6 +20,8 @@ import {
   closureMonthPath,
   closureMonthsThrough,
   closuresHubDescription,
+  closuresNinetyDayAnswer,
+  closuresNinetyDaySummary,
   closuresWeekParagraph,
   coverageSentence,
   dayLabel,
@@ -58,7 +61,9 @@ export default async function ClosuresHubPage() {
   const window = recentClosureWindow(report.recordDay)
   const recent = eventsInWindow(report.events, window.start, window.end)
   const faqs = closureFaqs(report, now)
-  const cite = `How to cite: Eat Real Food NYC. “${TITLE}.” Record date ${report.recordDateLabel} (${report.recordDate}). NYC Open Data dataset ${DOHMH_DATASET_ID}. https://www.eatrealfoodnyc.com${CLOSURES_HUB_PATH}`
+  const ninety = closuresNinetyDaySummary(report)
+  const ninetyAnswer = closuresNinetyDayAnswer(report)
+  const cite = `How to cite: Eat Real Food NYC. "${TITLE}." Record date ${report.recordDateLabel} (${report.recordDate}). NYC Open Data dataset ${DOHMH_DATASET_ID}. https://www.eatrealfoodnyc.com${CLOSURES_HUB_PATH}`
   return (
     <OriginalResearch
       path={CLOSURES_HUB_PATH}
@@ -90,6 +95,22 @@ export default async function ClosuresHubPage() {
       <p className="text-sm" style={{ color: "var(--color-muted)" }}>
         {closureFreshnessLine(report, view.stale)}
       </p>
+      <section id="last-90-days" className="mt-8 scroll-mt-24">
+        <h2 className="h2-serif">How many NYC restaurants did the Health Department close in the last 90 days?</h2>
+        <p className="mt-3 text-base leading-relaxed" style={{ maxWidth: "65ch" }}>
+          {ninetyAnswer} Look up a published listing grade on{" "}
+          <Link href="/nyc/grade-lookup" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+            NYC restaurant grade lookup
+          </Link>
+          .
+        </p>
+        <BoroughCountTable
+          rows={ninety.byBorough}
+          caption={`Closure events and restaurants by borough, ${dayLabel(ninety.start)} through ${dayLabel(ninety.end)}`}
+          hrefFor={(name) => ((BOROUGHS as readonly string[]).includes(name) ? closureBoroughPath(name) : null)}
+        />
+      </section>
+      <OwnerPartnerCtaBar source="closures_hub" />
       <h2 id="last-7-days" className="h2-serif mt-8 scroll-mt-24">
         Closed in the last 7 days
       </h2>
