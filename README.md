@@ -56,6 +56,11 @@ npx tsx src/scripts/unpublish-ineligible.ts --apply
 npx tsx src/scripts/create-user-submissions-table.ts
 npx tsx src/scripts/create-user-submissions-table.ts --apply
 
+# List pending listing claims, preview one, then approve it
+npx tsx src/scripts/approve-claim.ts
+npx tsx src/scripts/approve-claim.ts --id 12
+npx tsx src/scripts/approve-claim.ts --id 12 --apply
+
 # Refresh DOHMH grades. Dry-run, then apply. Do not point this at production
 # until the dry-run sample looks right.
 npx tsx src/scripts/refresh-dohmh-inspections.ts
