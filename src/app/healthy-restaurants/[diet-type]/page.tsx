@@ -26,6 +26,7 @@ import { gradeStatsFor } from "@/lib/hub-grade-stats"
 import { dietCtrDescription, dietCtrTitle, dietHubTitle, fitDescription, halalHubDescription, halalHubTitle, kosherHealthGradesDescription, kosherHealthGradesTitle, LOW_CALORIE_NEAR_ME_LEAD, lowCalorieNearMeDescription, lowCalorieNearMeTitle, shortMonth } from "@/lib/seo-titles"
 import { calorieMenuParts, dietFaqs, dietIntro, kosherGradeFaqs, lowCalorieNearMeFaqs, NYC_CALORIE_LABELING_URL, pluralVerb } from "@/lib/hub-copy"
 import { veganBestFaq } from "@/lib/vegan-best-faq"
+import { glutenFreeBestFaq } from "@/lib/gluten-free-best-faq"
 import { FOOD_SAFETY_SENTENCE } from "@/lib/nta-grade-share"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
 import { dietCapsule } from "@/lib/answer-capsule"
@@ -253,11 +254,24 @@ export default async function DietTypePage({
           topNeighborhood: topNeighborhood,
           policy: `We tag a restaurant ${config.label.toLowerCase()} only when it identifies that way or has substantial ${config.label.toLowerCase()} menu coverage. A single dish is not enough, and a missing grade is not a dietary claim.`,
         })
-  // Shared diet template. This exact question stays on the vegan hub only.
+  // Shared diet template. These exact questions stay on their diet hubs.
   let faqs = sharedFaqs
   if (tag === "vegan") {
     faqs = [
       veganBestFaq({
+        count: totalCount,
+        gradeA: gradeSplit.gradeA,
+        graded: gradeSplit.graded,
+        names: restaurants
+          .filter((row) => displayedGradeCode(row) === "A")
+          .map((row) => displayListingName(row.name, row.address, nameCounts)),
+      }),
+      ...sharedFaqs,
+    ]
+  }
+  if (tag === "gluten-free") {
+    faqs = [
+      glutenFreeBestFaq({
         count: totalCount,
         gradeA: gradeSplit.gradeA,
         graded: gradeSplit.graded,
