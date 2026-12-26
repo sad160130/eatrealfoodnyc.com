@@ -18,11 +18,11 @@ export const metadata = pageMeta({
 export default async function ClaimPage({
   searchParams,
 }: {
-  searchParams: Promise<{ r?: string; ref?: string }>
+  searchParams: Promise<{ r?: string; restaurant?: string; ref?: string }>
 }) {
-  const { r, ref } = await searchParams
+  const { r, restaurant, ref } = await searchParams
   const claimRef = normalizeClaimRef(ref)
-  const slug = r?.trim() ?? ""
+  const slug = (restaurant?.trim() || r?.trim() || "")
   const match = slug
     ? await prisma.restaurant.findFirst({
         where: { slug, is_published: true },
