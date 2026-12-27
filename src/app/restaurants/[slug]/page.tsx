@@ -511,12 +511,15 @@ export default async function RestaurantPage({
                 </Link>
                 .
               </p>
-              <ClaimListing restaurantSlug={restaurant.slug} restaurantName={restaurant.name} showBadge={current.status === "A"} />
+              {restaurant.isVerified ? null : (
+                <ClaimListing restaurantSlug={restaurant.slug} restaurantName={restaurant.name} showBadge={current.status === "A"} />
+              )}
               <OwnerPartnerPricing path={`/restaurants/${restaurant.slug}`} place={restaurant.neighborhood ?? undefined} />
               <ClaimedFeaturedPanel
                 path={`/restaurants/${restaurant.slug}`}
                 claimed={Boolean(restaurant.isVerified)}
                 restaurantName={shownName}
+                partnerStatus={partnerStatus}
               />
               <ClaimQrBlock slug={restaurant.slug} isVerified={restaurant.isVerified} />
               <InspectionGlanceBlock

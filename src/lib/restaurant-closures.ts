@@ -615,7 +615,7 @@ export function closureFaqs(report: ClosuresReport, now = new Date()): ClosureFa
     },
     {
       question: `How many closure events does ${monthLabel(month)} have?`,
-      answer: `${monthAnswer(report, month, now)} That is ${summary.restaurants.toLocaleString("en-US")} restaurants and ${summary.reopenings.toLocaleString("en-US")} reopening events. Inspections in the file run through ${report.inspectionMaxLabel}.`,
+      answer: `${monthAnswer(report, month, now)} That is ${summary.events.toLocaleString("en-US")} closure ${summary.events === 1 ? "event" : "events"} at ${summary.restaurants.toLocaleString("en-US")} ${summary.restaurants === 1 ? "restaurant" : "restaurants"}. Separately, the file shows ${summary.reopenings.toLocaleString("en-US")} ${summary.reopenings === 1 ? "reopening event" : "reopening events"}. Inspections in the file run through ${report.inspectionMaxLabel}.`,
     },
     {
       question: "What counts as a closure event?",

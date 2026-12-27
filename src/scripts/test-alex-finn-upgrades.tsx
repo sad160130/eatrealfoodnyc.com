@@ -54,6 +54,10 @@ assert.equal(inspectionRefreshAllowedOnPath("/nyc/brooklyn/healthy-restaurants")
 assert.equal(inspectionRefreshAllowedOnPath("/data"), true)
 assert.equal(claimedFeaturedPanelAllowed({ path: "/restaurants/sweetgreen", claimed: true }), true)
 assert.equal(claimedFeaturedPanelAllowed({ path: "/restaurants/sweetgreen", claimed: false }), false)
+assert.equal(
+  claimedFeaturedPanelAllowed({ path: "/restaurants/sweetgreen", claimed: true, partnerStatus: "partner" }),
+  false
+)
 
 const ownerHtml = renderToStaticMarkup(
   <OwnerPartnerPricing path="/nyc/brooklyn/williamsburg/healthy-restaurants" place="Williamsburg" />
@@ -100,6 +104,17 @@ assert.equal(
 assert.equal(
   renderToStaticMarkup(
     <ClaimedFeaturedPanel path="/restaurants/sweetgreen" claimed={false} restaurantName="Sweetgreen" />
+  ),
+  ""
+)
+assert.equal(
+  renderToStaticMarkup(
+    <ClaimedFeaturedPanel
+      path="/restaurants/sweetgreen"
+      claimed
+      restaurantName="Sweetgreen"
+      partnerStatus="partner"
+    />
   ),
   ""
 )
@@ -200,6 +215,8 @@ const breakfastGuide = read("../app/guides/healthy-breakfast-nyc/page.tsx")
 assert.match(listingPage, /<OwnerPartnerPricing path=\{`\/restaurants\/\$\{restaurant\.slug\}`\}/)
 assert.match(listingPage, /<ClaimedFeaturedPanel/)
 assert.match(listingPage, /claimed=\{Boolean\(restaurant\.isVerified\)\}/)
+assert.match(listingPage, /restaurant\.isVerified \? null :/)
+assert.match(listingPage, /partnerStatus=\{partnerStatus\}/)
 assert.match(neighborhoodPage, /<OwnerPartnerPricing path=\{hubPath\}/)
 assert.match(neighborhoodPage, /<InspectionRefreshStamp path=\{hubPath\}/)
 assert.match(boroughPage, /<InspectionRefreshStamp path=\{`\/nyc\/\$\{boroughSlug\}\/healthy-restaurants`\}/)
