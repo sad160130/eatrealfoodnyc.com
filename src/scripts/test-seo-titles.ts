@@ -224,15 +224,26 @@ for (const gradeA of counts) {
     assert.ok(breakfastTitle.startsWith("Healthy Breakfast Near Me"), breakfastTitle)
     assert.match(breakfastTitle, /NYC/)
     assert.ok(breakfastTitle.length <= TITLE_MAX, `${breakfastTitle.length}: ${breakfastTitle}`)
-    assert.ok(breakfastDescription.length <= 155, `${breakfastDescription.length}: ${breakfastDescription}`)
+    assert.ok(breakfastDescription.length >= 135 && breakfastDescription.length <= 155, `${breakfastDescription.length}: ${breakfastDescription}`)
     assert.ok(!breakfastDescription.includes("…"), breakfastDescription)
+    assert.equal(breakfastTitle.includes("\u2014"), false)
+    assert.equal(breakfastTitle.includes("\u2013"), false)
     assert.equal(breakfastDescription.includes("\u2014"), false)
+    assert.equal(breakfastDescription.includes("\u2013"), false)
+    assert.match(breakfastDescription, /healthy breakfast near me/i)
+    assert.match(breakfastDescription, /NYC/)
     assert.match(breakfastDescription, /8 AM/)
     assert.match(breakfastDescription, /neighborhood/i)
-    if (gradeA > 0 && earlyOpeners > 0) {
+    assert.match(breakfastDescription, /NYC Health Department/)
+    assert.doesNotMatch(breakfastDescription, /\bbest\b/i)
+    assert.doesNotMatch(breakfastDescription, /\bsafe\b/i)
+    if (gradeA > 0) {
+      assert.ok(breakfastTitle.length >= 48 && breakfastTitle.length <= 58, `${breakfastTitle.length}: ${breakfastTitle}`)
       assert.match(breakfastDescription, /Grade A/)
+      assert.match(breakfastDescription, new RegExp(gradeA.toLocaleString("en-US")))
       assert.match(breakfastTitle, /Grade A/)
-      assert.match(breakfastTitle, /Open by 8 AM/)
+      assert.match(breakfastTitle, /by 8 AM/)
+      assert.match(breakfastTitle, new RegExp(gradeA.toLocaleString("en-US")))
     }
   }
 }
@@ -246,14 +257,17 @@ const nearMeSnippet = breakfastGuideDescription({
 })
 assert.equal(
   nearMeSnippet,
-  "281 Grade A breakfast spots open by 8 AM on weekdays. Pick Manhattan (160), Brooklyn, Queens or your neighborhood.",
+  "Healthy breakfast near me in NYC: 281 Grade A restaurants open by 8 AM on weekdays. Midtown has 26 Grade A. Official NYC Health Department grades.",
 )
-assert.ok(nearMeSnippet.length <= 155, String(nearMeSnippet.length))
+assert.ok(nearMeSnippet.length >= 135 && nearMeSnippet.length <= 155, String(nearMeSnippet.length))
 assert.equal(
   breakfastGuideTitle(276),
-  "Healthy Breakfast Near Me in NYC: 276 Grade A Open by 8 AM",
+  "Healthy Breakfast Near Me in NYC: 276 Grade A by 8 AM",
 )
+assert.equal(breakfastGuideTitle(276).length, 53)
 assert.equal(breakfastGuideTitle(276).length <= TITLE_MAX, true)
+assert.equal(breakfastGuideTitle(321), "Healthy Breakfast Near Me in NYC: 321 Grade A by 8 AM")
+assert.equal(breakfastGuideTitle(0), "Healthy Breakfast Near Me in NYC")
 const datedBreakfast = breakfastGuideDescription({
   earlyOpeners: 442,
   gradeA: 276,
@@ -263,9 +277,9 @@ const datedBreakfast = breakfastGuideDescription({
 })
 assert.equal(
   datedBreakfast,
-  "276 Grade A breakfast spots open by 8 AM on weekdays. Pick Manhattan (156), Brooklyn, Queens or your neighborhood. Updated December 4, 2026.",
+  "Healthy breakfast near me in NYC: 276 Grade A restaurants open by 8 AM on weekdays. Manhattan has 156 Grade A. Official NYC Health Department grades.",
 )
-assert.ok(datedBreakfast.length <= 155, String(datedBreakfast.length))
+assert.ok(datedBreakfast.length >= 135 && datedBreakfast.length <= 155, String(datedBreakfast.length))
 const longNeighborhood = breakfastGuideDescription({
   earlyOpeners: 442,
   gradeA: 281,
@@ -274,10 +288,26 @@ const longNeighborhood = breakfastGuideDescription({
   neighborhoodName: "A Very Long Neighborhood Name That Will Not Fit In The Snippet",
   neighborhoodGradeA: 3,
 })
-assert.ok(longNeighborhood.length <= 155, `${longNeighborhood.length}: ${longNeighborhood}`)
+assert.ok(longNeighborhood.length >= 135 && longNeighborhood.length <= 155, `${longNeighborhood.length}: ${longNeighborhood}`)
 assert.match(longNeighborhood, /Staten Island/)
 assert.doesNotMatch(longNeighborhood, /Very Long Neighborhood/)
-assert.match(breakfastGuideDescription({ earlyOpeners: 1, gradeA: 1 }), /1 Grade A breakfast spot open/)
+assert.match(breakfastGuideDescription({ earlyOpeners: 1, gradeA: 1 }), /1 Grade A restaurant open/)
+assert.equal(
+  GUIDE_DESCRIPTIONS["healthy-breakfast-nyc"],
+  "Healthy breakfast near me in NYC: published Grade A restaurants open by 8 AM on weekdays, listed by borough and neighborhood.",
+)
+assert.equal(lateNightGuideTitle(), "Healthy Restaurants Open Late in NYC (2026): DOHMH Grade A")
+assert.equal(healthGradesGuideTitle(), "What Does an NYC Grade Mean? A, B, C and Grade Pending")
+assert.equal(
+  boroughHubTitle("Manhattan", 686, 2026, 1103, "Dec 2026"),
+  "Healthy Restaurants in Manhattan: 686 Grade A of 1,103",
+)
+assert.equal("Bony's FiDi Deli Reviews & FiDi NYC Health Grade".length <= TITLE_MAX, true)
+const breakfastGuidePage = readFileSync(new URL("../app/guides/healthy-breakfast-nyc/page.tsx", import.meta.url), "utf8")
+assert.match(breakfastGuidePage, /breakfastGuideTitle\(data\.gradeA\)/)
+assert.match(breakfastGuidePage, /breakfastGuideDescription\(/)
+assert.equal(breakfastGuidePage.includes("\u2014"), false)
+assert.equal(breakfastGuidePage.includes("\u2013"), false)
 
 for (const openLate of counts) {
   for (const gradeA of counts) {
