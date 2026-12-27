@@ -86,6 +86,9 @@ import { OwnerLogoMark } from "@/components/owner-logo"
 import { listingRecordPhoto, usablePhotoUrl } from "@/lib/photo-url"
 import OwnerPartnerPricing from "@/components/owner-partner-pricing"
 import ClaimedFeaturedPanel from "@/components/claimed-featured-panel"
+import ClaimQrBlock from "@/components/claim-qr-block"
+import DirectoryProvenance from "@/components/directory-provenance"
+import { listingProvenanceAllowed } from "@/lib/claim-qr"
 
 export const revalidate = 86400
 export const dynamicParams = true
@@ -302,7 +305,7 @@ export default async function RestaurantPage({
   const { slug } = await params
   if (isClosedSlug(slug)) notFound()
   const pauseNotice = pausedNotice(slug)
-  // Fetch restaurant + reviews in parallel — reviews query keys on slug
+  // Fetch restaurant + reviews in parallel. Reviews query keys on slug
   // so it doesn't depend on the restaurant fetch resolving first.
   const [restaurant, reviewsSummary] = await Promise.all([
     getRestaurantBySlug(slug),
@@ -316,7 +319,7 @@ export default async function RestaurantPage({
   const partnerStatus =
     (await softRead("partner status", () => loadPartnerStatuses([restaurant.slug]), new Map())).get(restaurant.slug) ?? null
 
-  // Memoised — see neighborhood-hubs.ts. Gates the breadcrumb, the Explore
+  // Memoised. See neighborhood-hubs.ts. Gates the breadcrumb, the Explore
   // card, and getListingHubLinks below so none of them can link to a
   // neighbourhood hub that fell under NEIGHBORHOOD_HUB_MIN_RESTAURANTS.
   const validHubs = await softRead("neighborhood hubs", getBuiltNeighborhoodHubs, new Set<string>())
@@ -437,7 +440,7 @@ export default async function RestaurantPage({
           Name first, monumental plaque beside it as subject anchor. The
           letter carries the meaning; jade stays constant across A/B/C. */}
       <header className="mx-auto max-w-7xl px-6 pb-10 pt-8">
-        {/* Eyebrow — restaurant type if known, else generic */}
+        {/* Eyebrow: restaurant type if known, else generic */}
         <p className="eyebrow">
           {hostKitchen ? "Wonder delivery and pickup" : restaurant.type || "Healthy restaurant"}
           {restaurant.is_hidden_gem && (
@@ -510,6 +513,7 @@ export default async function RestaurantPage({
                 claimed={Boolean(restaurant.isVerified)}
                 restaurantName={shownName}
               />
+              <ClaimQrBlock slug={restaurant.slug} isVerified={restaurant.isVerified} />
               <InspectionGlanceBlock
                 glance={glance}
                 name={correction ? shownName : restaurant.inspection_permit_dba || restaurant.name}
@@ -586,7 +590,7 @@ export default async function RestaurantPage({
             </div>
           </div>
 
-          {/* The subject anchor — monumental plaque echoing the DOHMH inspection placard */}
+          {/* The subject anchor: monumental plaque echoing the DOHMH inspection placard */}
           <div className="hidden flex-shrink-0 flex-col items-center gap-2 sm:flex">
             <span
               className="plaque"
@@ -608,7 +612,7 @@ export default async function RestaurantPage({
           </div>
         </div>
 
-        {/* Inline metadata: rating + open status — no pill chips */}
+        {/* Inline metadata: rating + open status, no pill chips */}
         <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           {restaurant.rating != null && (
             <span
@@ -624,7 +628,7 @@ export default async function RestaurantPage({
             </span>
           )}
           <OpenNowBadge workingHours={restaurant.working_hours} showClosingTime={true} size="md" />
-          {/* Inline dietary tags — quiet, lowercase, with mid-dot separators */}
+          {/* Inline dietary tags: quiet, lowercase, with mid-dot separators */}
           {tags.length > 0 && (
             <span className="inline-flex flex-wrap items-center gap-x-1.5">
               {tags.slice(0, 4).map((tag, i) => (
@@ -643,7 +647,7 @@ export default async function RestaurantPage({
           )}
         </div>
 
-        {/* Action row — typographic actions, no pill buttons */}
+        {/* Action row: typographic actions, no pill buttons */}
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-5" style={{ borderTopColor: "var(--hairline)" }}>
           {restaurant.website && (
             <OutboundWebsiteLink
@@ -745,7 +749,7 @@ export default async function RestaurantPage({
         <BadgeReferral />
       </header>
 
-      {/* ─── PHOTO GALLERY — comes after the hero, editorial-style ─── */}
+      {/* PHOTO GALLERY: comes after the hero, editorial-style */}
       {restaurant.slug === HEAVY_PLATE.slug ? (
         <HeavyPlatePhotos />
       ) : (
@@ -812,7 +816,7 @@ export default async function RestaurantPage({
               <ListingBodyLinks restaurant={restaurant} validHubs={validHubs} />
             </section>
 
-            {/* NYC Health Inspection — the placard, the explanation. No bespoke colors. */}
+            {/* NYC Health Inspection: the placard, the explanation. No bespoke colors. */}
             <section>
                 <p className="eyebrow">Health inspection</p>
                 <h2 className="h2-serif mt-2" {...(official ? { id: "official-grade" } : {})}>
@@ -929,7 +933,7 @@ export default async function RestaurantPage({
               address={restaurant.address ?? ""}
             />
 
-            {/* Real Google reviews — renders nothing when hasReviews is false */}
+            {/* Real Google reviews: renders nothing when hasReviews is false */}
             <ReviewsSection summary={reviewsSummary} restaurantName={restaurant.name} />
 
             {/* Share Experience */}
@@ -971,9 +975,13 @@ export default async function RestaurantPage({
                 , verified with official NYC Department of Health inspection data.
               </p>
             </div>
+
+            {listingProvenanceAllowed(restaurant.slug) ? (
+              <DirectoryProvenance correctionHref="/contact" />
+            ) : null}
           </div>
 
-          {/* ── RIGHT COLUMN (sidebar) ── */}
+          {/* RIGHT COLUMN (sidebar) */}
           <aside className="lg:col-span-1">
             <HealthScoreCard restaurant={restaurant} />
 
@@ -986,7 +994,7 @@ export default async function RestaurantPage({
               The directory publish date is on the homepage.
             </p>
 
-            {/* Location & contact card — hairline, 4px, no emoji */}
+            {/* Location and contact card: hairline, 4px, no emoji */}
             <div
               className="sticky top-24 mt-6 border"
               style={{

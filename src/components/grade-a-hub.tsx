@@ -56,6 +56,7 @@ import UpperEastSideGradeAAnswer, {
 import InspectionRefreshStamp from "@/components/inspection-refresh-stamp"
 import NewlyGradedASection from "@/components/newly-graded-a"
 import NeighborhoodGradeAShort from "@/components/neighborhood-grade-a-short"
+import GradeACuisineLinks from "@/components/grade-a-cuisine-links"
 
 export interface GradeAScope {
   boroughName?: string
@@ -389,6 +390,13 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
             </ul>
           </div>
         )}
+        {scope.page <= 1 ? (
+          <GradeACuisineLinks
+            borough={scope.boroughName}
+            neighborhood={scope.neighborhoodName}
+            citywide={!scope.boroughName && !scope.neighborhoodName}
+          />
+        ) : null}
         {scope.boroughName && (
           <p className="mt-10 text-sm">
             <Link href={gradeACityPath()} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>

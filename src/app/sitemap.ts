@@ -18,6 +18,7 @@ import {
   gradeAPageCount,
 } from "@/lib/grade-a"
 import { listNeighborhoodDietCombos, neighborhoodDietPath } from "@/lib/neighborhood-diet"
+import { GRADE_A_CUISINE_STARTERS, gradeACuisinePath } from "@/lib/grade-a-cuisine"
 import { CLOSURES_HUB_PATH, closureSitemapPaths, isClosureBoroughPath, nycCalendarDay } from "@/lib/restaurant-closures"
 import { getClosuresRecordDay } from "@/lib/restaurant-closures-load"
 import { HOLIDAY_CATERING_PATH } from "@/lib/holiday-catering"
@@ -366,6 +367,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     )
   )
 
+  const gradeACuisinePages = GRADE_A_CUISINE_STARTERS.map((starter) =>
+    entry(siteUrl, gradeACuisinePath(starter), 0.8, "weekly", directoryUpdated)
+  )
+
   const holidayCateringPage = entry(
     siteUrl,
     HOLIDAY_CATERING_PATH,
@@ -384,6 +389,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...neighborhoodPages,
     ...comboPages,
     ...gradeAPages,
+    ...gradeACuisinePages,
     ...neighborhoodDietPages,
     ...newsletterIssuePages,
     ...htmlSitemapPaths(
