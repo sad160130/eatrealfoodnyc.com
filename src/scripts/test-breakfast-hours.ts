@@ -187,8 +187,8 @@ assert.deepEqual(getGuideBySlug("healthy-breakfast-nyc")?.keywords, ["healthy br
 assert.equal(getGuideBySlug("healthy-breakfast-nyc")?.updatedDate, "2026-12-13")
 assert.equal(guideContentDate(getGuideBySlug("healthy-breakfast-nyc")!), "2026-12-13")
 assert.equal(formatLongDate(new Date("2026-12-13T00:00:00Z")), "December 13, 2026")
-assert.equal(breakfastGuideTitle(239), "Healthy Breakfast Near Me in NYC: 239 Grade A Open by 8 AM")
-assert.equal(breakfastGuideTitle(1), "Healthy Breakfast Near Me in NYC: 1 Grade A Open by 8 AM")
+assert.equal(breakfastGuideTitle(239), "Healthy Breakfast Near Me in NYC: 239 Grade A by 8 AM")
+assert.equal(breakfastGuideTitle(1), "Healthy Breakfast Near Me in NYC: 1 Grade A by 8 AM")
 assert.ok(breakfastGuideTitle(8835).length <= 60)
 
 const page = readFileSync(new URL("../app/guides/healthy-breakfast-nyc/page.tsx", import.meta.url), "utf8")

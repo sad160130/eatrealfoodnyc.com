@@ -844,15 +844,11 @@ function formatCount(value: number): string {
  */
 export function breakfastGuideTitle(gradeA: number): string {
   const count = formatCount(gradeA)
-  const spots = gradeA === 1 ? "Spot" : "Spots"
   return fitTitle(
     [
-      gradeA > 0 ? `Healthy Breakfast Near Me in NYC: ${count} Grade A ${spots} Open by 8 AM` : null,
-      gradeA > 0 ? `Healthy Breakfast Near Me in NYC: ${count} Grade A Open by 8 AM` : null,
-      gradeA > 0 ? `Healthy Breakfast Near Me (NYC): ${count} Grade A Open by 8 AM` : null,
-      gradeA > 0 ? `Healthy Breakfast Near Me (NYC): ${count} Grade A` : null,
+      gradeA > 0 ? `Healthy Breakfast Near Me in NYC: ${count} Grade A by 8 AM` : null,
       "Healthy Breakfast Near Me in NYC",
-      "Healthy Breakfast Near Me (NYC)",
+      "Healthy Breakfast NYC",
     ],
     { allowBrand: false, max: TITLE_MAX, cap: TITLE_MAX },
   )
@@ -914,10 +910,11 @@ export function dietCtrTitle(label: string, gradeA: number, count: number): stri
 }
 
 /**
- * Snippet for "healthy breakfast near me". The title already carries the
- * Grade A count. The description adds the borough and neighborhood leaders
- * the page computed, then the reason to click. A long neighborhood name
- * drops off before the sentence is cut mid-thought. Counts are the caller's.
+ * Snippet for "healthy breakfast near me". The query leads. Counts are the
+ * caller's Grade A and early-opener totals. A neighborhood leader is added
+ * only when that name and count fit the 135 to 155 character band. Official
+ * NYC Health Department Grade A is the inspection letter the page already
+ * shows. Nothing here is invented.
  */
 export function breakfastGuideDescription(input: {
   earlyOpeners: number
@@ -929,26 +926,48 @@ export function breakfastGuideDescription(input: {
   /** The updated line the page already shows, such as "Updated December 4, 2026." */
   updatedLabel?: string | null
 }): string {
-  const spot = input.gradeA === 1 ? "spot" : "spots"
-  const lead = input.gradeA > 0
-    ? `${formatCount(input.gradeA)} Grade A breakfast ${spot} open by 8 AM on weekdays.`
-    : "No Grade A breakfast spot is open by 8 AM on weekdays."
-  const pick = input.boroughName === "Manhattan" && (input.boroughGradeA ?? 0) > 0
-    ? `Pick Manhattan (${formatCount(input.boroughGradeA!)}), Brooklyn, Queens or your neighborhood.`
-    : input.boroughName && (input.boroughGradeA ?? 0) > 0
-      ? `Pick ${input.boroughName} (${formatCount(input.boroughGradeA!)}), or your neighborhood.`
-      : "Pick a borough or your neighborhood."
-  const updated = input.updatedLabel?.replace(/\s+/g, " ").trim() ?? ""
-  const candidates = [
-    [lead, pick, updated],
-    [lead, pick],
-    [lead, updated],
-    [lead],
-  ].map((parts) => parts.filter(Boolean).join(" "))
-  for (const text of candidates) {
-    if (text.length <= CTR_DESCRIPTION_MAX) return text
+  const restaurants = input.gradeA === 1 ? "restaurant" : "restaurants"
+  const count = formatCount(input.gradeA)
+  const neighborhood = input.neighborhoodName?.replace(/\s+/g, " ").trim() || null
+  const neighborhoodGradeA = input.neighborhoodGradeA ?? 0
+  const neighborhoodBit = neighborhood && neighborhoodGradeA > 0
+    ? `${neighborhood} has ${formatCount(neighborhoodGradeA)} Grade A.`
+    : null
+  const borough = input.boroughName?.replace(/\s+/g, " ").trim() || null
+  const boroughGradeA = input.boroughGradeA ?? 0
+  const boroughBit = borough && boroughGradeA > 0
+    ? `${borough} has ${formatCount(boroughGradeA)} Grade A.`
+    : null
+  const candidates: string[] = []
+  if (input.gradeA > 0) {
+    const lead = `Healthy breakfast near me in NYC: ${count} Grade A ${restaurants} open by 8 AM on weekdays.`
+    if (neighborhoodBit) {
+      candidates.push(`${lead} ${neighborhoodBit} Official NYC Health Department grades.`)
+    }
+    if (boroughBit) {
+      candidates.push(`${lead} ${boroughBit} Official NYC Health Department grades.`)
+    }
+    candidates.push(`${lead} Official NYC Health Department grades, listed by neighborhood.`)
+    if (input.earlyOpeners > 0) {
+      const hold = input.gradeA === 1 ? "holds" : "hold"
+      candidates.push(
+        `Healthy breakfast near me in NYC: ${count} of ${formatCount(input.earlyOpeners)} restaurants open by 8 AM ${hold} official NYC Health Department Grade A. Listed by neighborhood.`,
+      )
+    }
+  } else {
+    candidates.push(
+      "Healthy breakfast near me in NYC: published restaurants open by 8 AM on weekdays, listed by neighborhood with official NYC Health Department grades.",
+    )
   }
-  return fitCtrBand(candidates[0])
+  for (const text of candidates) {
+    const plain = text.replace(/\s+/g, " ").trim()
+    if (plain.length >= 135 && plain.length <= CTR_DESCRIPTION_MAX) return plain
+  }
+  for (const text of candidates) {
+    const plain = text.replace(/\s+/g, " ").trim()
+    if (plain.length <= CTR_DESCRIPTION_MAX) return plain
+  }
+  return fitCtrBand(candidates[0] ?? "")
 }
 
 export function lateNightGuideLede(input: { openLate: number; gradeA: number }): string {
