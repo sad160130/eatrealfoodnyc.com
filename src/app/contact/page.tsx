@@ -148,6 +148,13 @@ export default function ContactPage() {
               </a>{" "}
               with the subject line &quot;Restaurant Owner: [Your Restaurant Name].&quot;
             </p>
+            <p className="mt-4 text-base leading-relaxed text-gray-700">
+              To claim a listing you operate, use the{" "}
+              <Link href="/claim" className="font-semibold text-jade hover:text-forest">
+                claim form
+              </Link>
+              . A person reviews every claim. Claiming is free and does not change a grade or directory ranking.
+            </p>
             <p className="mt-4 text-sm leading-relaxed" style={{ color: "var(--color-muted)" }}>
               Listing in the directory is free. We do not sell health grades, Health Scores, dietary tags,
               or a higher place in organic rankings. An optional Partner placement is labeled and described

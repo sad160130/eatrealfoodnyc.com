@@ -22,6 +22,7 @@ export default function ClaimForm({
   const [pickedName, setPickedName] = useState(restaurantName)
   const [query, setQuery] = useState("")
   const [matches, setMatches] = useState<Match[]>([])
+  const [searched, setSearched] = useState(false)
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle")
   const [errorMsg, setErrorMsg] = useState("")
   const [startedAt, setStartedAt] = useState("")
@@ -41,6 +42,12 @@ export default function ClaimForm({
     const data = await response.json().catch(() => ({}))
     const rows = Array.isArray(data.restaurants) ? data.restaurants : []
     setMatches(rows.map((row: Match) => ({ slug: row.slug, name: row.name, neighborhood: row.neighborhood ?? null })))
+    setSearched(true)
+  }
+
+  function changeRestaurant() {
+    setSlug("")
+    setPickedName("")
   }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -108,9 +115,19 @@ export default function ClaimForm({
   return (
     <div>
       {slug ? (
-        <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-          Listing: <span style={{ color: "var(--color-forest)" }}>{pickedName || slug}</span>
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-sm" style={{ color: "var(--color-muted)" }}>
+            Listing: <span style={{ color: "var(--color-forest)" }}>{pickedName || slug}</span>
+          </p>
+          <button
+            type="button"
+            className="h-11 rounded-md border px-4 text-sm font-semibold"
+            style={{ borderColor: "var(--hairline-strong)", color: "var(--color-forest)" }}
+            onClick={changeRestaurant}
+          >
+            Change restaurant
+          </button>
+        </div>
       ) : (
         <form onSubmit={search} className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <label className="grid flex-1 gap-1 text-sm font-medium" style={{ color: "var(--color-forest)" }}>
@@ -120,6 +137,11 @@ export default function ClaimForm({
           <button type="submit" className="h-11 rounded-md border px-4 text-sm font-semibold" style={{ borderColor: "var(--hairline-strong)" }}>Search</button>
         </form>
       )}
+      {searched && matches.length === 0 && !slug ? (
+        <p role="status" className="mt-3 text-sm leading-relaxed" style={{ color: "var(--color-muted)" }}>
+          No published restaurant matched that search. Try the restaurant name as it appears on the listing, or a shorter part of the name.
+        </p>
+      ) : null}
       {matches.length > 0 && !slug ? (
         <ul className="mt-3 divide-y border" style={{ borderColor: "var(--hairline)" }}>
           {matches.map((match) => (
@@ -182,6 +204,11 @@ export default function ClaimForm({
           <textarea name="notes" rows={4} maxLength={2000} className="rounded-md border bg-white px-3 py-2 font-normal" style={{ borderColor: "var(--hairline-strong)" }} />
         </label>
         {errorMsg ? <p role="alert" className="text-sm">{errorMsg}</p> : null}
+        {!slug ? (
+          <p className="text-sm leading-relaxed" style={{ color: "var(--color-muted)" }}>
+            Submit claim stays disabled until you select a restaurant from the search results.
+          </p>
+        ) : null}
         <button type="submit" disabled={status === "submitting" || !slug} className="h-11 w-fit rounded-md bg-forest px-5 text-sm font-semibold text-cream disabled:opacity-60">
           {status === "submitting" ? "Sending…" : "Submit claim"}
         </button>

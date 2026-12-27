@@ -90,7 +90,7 @@ export default async function InspectionReportPage() {
           <p className="eyebrow">Original research · dated extract</p>
           <h1 className="display-2 mt-3">{TITLE}</h1>
           <p className="mt-3 text-sm" style={{ color: "var(--color-muted)" }}>
-            Last updated November 15, 2026, America/New_York. This is a dated extract, not a live ticker. Figures are from NYC Open Data dataset {R.datasetId}, recorded {R.extractRecordedAt.slice(0, 10)}, inspections through {R.inspectionCutoff}. {dataAsOfSentence(stats.dataAsOfLabel)} The directory date is the newest inspection on a published listing.
+            Last updated November 15, 2026, America/New_York. This is a dated extract, not a live ticker. Figures are from NYC Open Data dataset {R.datasetId}, recorded {R.extractRecordedAt.slice(0, 10)}, inspections through {R.inspectionCutoff}.
           </p>
           <DataSectionLink />
         </div>
@@ -133,7 +133,7 @@ export default async function InspectionReportPage() {
           rows={R.neighborhoods.map((row) => [row.name, row.code, fmt(row.a), fmt(row.letterGraded), row.share])}
         />
 
-        <h2 id="closures" className="h2-serif mt-12 scroll-mt-24">Closures, September 1–November 10</h2>
+        <h2 id="closures" className="h2-serif mt-12 scroll-mt-24">Closures, September 1 to November 10</h2>
         <p className="mt-3 text-base leading-relaxed">
           An event is a unique combination of CAMIS, inspection date, and closure action. The actions counted are “Establishment Closed by DOHMH…” and “Establishment re-closed by DOHMH.” A same-day closure and re-closure counts as two events. This fall: {R.closures.restaurants} restaurants and {R.closures.events} events. The same dates in 2025, as they still appear in today’s active file: {R.closures.priorRestaurants} restaurants and {R.closures.priorEvents} events.
         </p>
@@ -167,7 +167,7 @@ export default async function InspectionReportPage() {
         <h2 className="h2-serif mt-12">How to check a restaurant’s grade</h2>
         <div className="mt-4 space-y-3 text-base leading-relaxed">
           <p>
-            Look up a restaurant in the <a href={R.datasetUrl} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>DOHMH New York City Restaurant Inspection Results</a> on NYC Open Data, and search by name or address. A is 0–13 points, B is 14–27, and C is 28 or more. N means not yet graded. Z means grade pending.
+            Look up a restaurant in the <a href={R.datasetUrl} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>DOHMH New York City Restaurant Inspection Results</a> on NYC Open Data, and search by name or address. A is 0 to 13 points, B is 14 to 27, and C is 28 or more. N means not yet graded. Z means grade pending.
           </p>
           <p>
             The same records are in <a href={R.datasetUrl} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>NYC Open Data dataset {R.datasetId}</a>. Eat Real Food NYC joins a matched grade onto published healthy-dining listings. A grade is a food-safety score, not a claim that a restaurant is healthy.

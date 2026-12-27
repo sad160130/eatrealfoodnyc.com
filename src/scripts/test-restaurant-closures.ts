@@ -170,6 +170,14 @@ assert.equal(
   closureFaqs(report, NOW)[0]?.question,
   "Which NYC restaurants were closed by the health department this week?"
 )
+const monthFaq = closureFaqs(report, NOW)[1]
+assert.match(monthFaq?.question ?? "", /How many closure events does .+ have\?/)
+assert.match(monthFaq?.answer ?? "", /closure events at /)
+assert.match(monthFaq?.answer ?? "", /Separately, the file shows /)
+assert.match(monthFaq?.answer ?? "", /reopening events/)
+assert.equal((monthFaq?.answer ?? "").includes("restaurants and "), false)
+assert.equal((monthFaq?.answer ?? "").includes("\u2013"), false)
+assert.equal((monthFaq?.answer ?? "").includes("\u2014"), false)
 const emptyWeek = buildClosuresReport(
   [row({ camis: "8", inspectionDate: "2026-11-24T00:00:00.000", action: CLOSED_ACTION, dba: "LATEST" })],
   { recordDate: "2026-12-01T06:00:00.000", inspectionMax: "2026-11-24T00:00:00.000" }

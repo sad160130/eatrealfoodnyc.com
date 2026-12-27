@@ -1,9 +1,10 @@
 import { claimedFeaturedPanelAllowed } from "@/lib/owner-conversion"
 
 /**
- * Approving a claim is a person's decision. Only src/scripts/approve-claim.ts
- * uses this file, and that script needs DATABASE_URL. Do not call it from a
- * route, a server action, or a component.
+ * Approving a claim is a person's decision. src/scripts/approve-claim.ts and
+ * POST /api/admin/approve-claim use this file. The route requires the cron
+ * bearer secret. Do not call it from a public route, a server action, or a
+ * component.
  */
 export type ClaimQuery = <Row>(text: string, values: unknown[]) => Promise<{ rows: Row[] }>
 

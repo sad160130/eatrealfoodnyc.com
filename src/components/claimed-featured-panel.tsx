@@ -11,12 +11,14 @@ export default function ClaimedFeaturedPanel({
   path,
   claimed,
   restaurantName,
+  partnerStatus = null,
 }: {
   path: string
   claimed: boolean
   restaurantName: string
+  partnerStatus?: string | null
 }) {
-  if (!claimedFeaturedPanelAllowed({ path, claimed })) return null
+  if (!claimedFeaturedPanelAllowed({ path, claimed, partnerStatus })) return null
   const featured = PARTNER_TIERS.find((tier) => tier.id === "featured")
   if (!featured) return null
 
