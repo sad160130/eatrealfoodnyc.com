@@ -56,6 +56,9 @@ import {
   manhattanHubDescription,
   listingQueryDescription,
   listingQueryTitle,
+  listingSnippetOverride,
+  BONY_FIDI_LISTING_SLUG,
+  BONY_FIDI_LISTING_TITLE,
   restaurantListingDescription,
   restaurantListingTitle,
   REVIEWS_INTENT_SLUGS,
@@ -744,6 +747,50 @@ assert.doesNotMatch(bonyDescription, /Nov 2026/)
 assert.equal(bonyDescription.includes("\u2014"), false)
 assert.equal(bonyDescription.includes([" ", "--", " "].join("")), false)
 
+assert.equal(BONY_FIDI_LISTING_SLUG, "bonys-fidi-deli")
+assert.equal(BONY_FIDI_LISTING_TITLE, "Bony's FiDi Deli Reviews & FiDi NYC Health Grade")
+assert.ok(BONY_FIDI_LISTING_TITLE.startsWith("Bony's FiDi Deli Reviews"))
+assert.ok(BONY_FIDI_LISTING_TITLE.length <= TITLE_MAX, BONY_FIDI_LISTING_TITLE)
+assert.ok(BONY_FIDI_LISTING_TITLE.length <= 60, BONY_FIDI_LISTING_TITLE)
+assert.doesNotMatch(BONY_FIDI_LISTING_TITLE, /Grade A/)
+assert.equal(BONY_FIDI_LISTING_TITLE.includes("\u2014"), false)
+assert.equal(BONY_FIDI_LISTING_TITLE.includes("\u2013"), false)
+const bonyOverride = listingSnippetOverride({
+  slug: "bonys-fidi-deli",
+  rating: 4.7,
+  reviews: 44,
+})
+assert.ok(bonyOverride)
+assert.equal(bonyOverride.title, BONY_FIDI_LISTING_TITLE)
+assert.equal(
+  bonyOverride.description,
+  "Bony's FiDi Deli reviews: 4.7 stars from 44 Google reviews in Financial District, NYC. NYC Health Department inspection: not yet inspected."
+)
+assert.ok(bonyOverride.description.length >= 135, `${bonyOverride.description.length}: ${bonyOverride.description}`)
+assert.ok(bonyOverride.description.length <= 155, `${bonyOverride.description.length}: ${bonyOverride.description}`)
+assert.match(bonyOverride.description, /Bony's FiDi Deli reviews/)
+assert.match(bonyOverride.description, /NYC Health Department inspection/)
+assert.match(bonyOverride.description, /not yet inspected/)
+assert.doesNotMatch(bonyOverride.description, /Grade A/)
+assert.doesNotMatch(bonyOverride.description, /50102700/)
+assert.equal(bonyOverride.description.includes("\u2014"), false)
+assert.equal(bonyOverride.description.includes("\u2013"), false)
+const bonyOverrideUnrated = listingSnippetOverride({
+  slug: "bonys-fidi-deli",
+  rating: null,
+  reviews: 0,
+})
+assert.ok(bonyOverrideUnrated)
+assert.equal(bonyOverrideUnrated.title, BONY_FIDI_LISTING_TITLE)
+assert.ok(bonyOverrideUnrated.description.length >= 135, `${bonyOverrideUnrated.description.length}: ${bonyOverrideUnrated.description}`)
+assert.ok(bonyOverrideUnrated.description.length <= 155, `${bonyOverrideUnrated.description.length}: ${bonyOverrideUnrated.description}`)
+assert.match(bonyOverrideUnrated.description, /NYC Health Department inspection/)
+assert.doesNotMatch(bonyOverrideUnrated.description, /Grade A/)
+assert.equal(listingSnippetOverride({ slug: "astro", rating: 4.5, reviews: 10 }), null)
+assert.equal(listingSnippetOverride({ slug: "annapurna-bhavan", rating: 4.9, reviews: 928 }), null)
+assert.equal(listingSnippetOverride({ slug: "healthy-breakfast-nyc", rating: null, reviews: null }), null)
+assert.equal(listingQueryTitle({ slug: "bonys-fidi-deli", grade: null, inspectionDate: null }), null)
+
 assert.deepEqual([...REVIEWS_INTENT_SLUGS], ["annapurna-bhavan", "boon-dee-moo-ka-ta-thai-bbq"])
 assert.equal(reviewsIntentSnippet("annapurna-bhavan", 4.9, 928), true)
 assert.equal(reviewsIntentSnippet("annapurna-bhavan", null, 928), false)
@@ -839,6 +886,9 @@ assert.match(listingPage, /reviewsIntentSnippet\(restaurant\.slug/)
 assert.match(listingPage, /ctrListingTitle\(/)
 assert.match(listingPage, /ctrListingDescription\(/)
 assert.match(listingPage, /listingQueryTitle\(/)
+assert.match(listingPage, /listingSnippetOverride\(/)
+assert.match(listingPage, /snippetOverride\?\.title \?\? queryTitle \?\?/)
+assert.match(listingPage, /snippetOverride\?\.description \?\? queryDescription \?\?/)
 assert.match(listingPage, /queryTitle \?\?/)
 assert.equal(listingPage.includes("buildReviewSchema"), false)
 
