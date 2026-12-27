@@ -446,6 +446,30 @@ export function listingQueryDescription(input: {
   })
 }
 
+/**
+ * One listing title rewrite for the reviews query. Grade A is not this
+ * listing's grade: CAMIS 50189225 has only the city not-yet-inspected
+ * placeholder. Other slugs return null so their current snippet stays.
+ */
+export const BONY_FIDI_LISTING_SLUG = "bonys-fidi-deli"
+export const BONY_FIDI_LISTING_TITLE = "Bony's FiDi Deli Reviews & FiDi NYC Health Grade"
+
+export function listingSnippetOverride(input: {
+  slug: string | null | undefined
+  rating: number | null | undefined
+  reviews: number | null | undefined
+}): { title: string; description: string } | null {
+  if (input.slug !== BONY_FIDI_LISTING_SLUG) return null
+  const title = BONY_FIDI_LISTING_TITLE
+  const reviews = input.reviews ?? 0
+  const rated = input.rating != null && input.rating > 0 && reviews > 0
+  const noun = reviews === 1 ? "Google review" : "Google reviews"
+  const description = rated
+    ? `Bony's FiDi Deli reviews: ${input.rating!.toFixed(1)} stars from ${reviews.toLocaleString("en-US")} ${noun} in Financial District, NYC. NYC Health Department inspection: not yet inspected.`
+    : "Bony's FiDi Deli reviews and NYC Health Department inspection details for this Financial District, NYC listing. Inspection status: not yet inspected."
+  return { title, description }
+}
+
 /** Listings whose Search Console query is the reviews intent. Other listings stay on the inspection title. */
 export const REVIEWS_INTENT_SLUGS = ["annapurna-bhavan", "boon-dee-moo-ka-ta-thai-bbq"] as const
 

@@ -15,7 +15,7 @@ import {
   parseWorkingHours,
   getRestaurantImageAlt,
 } from "@/lib/utils"
-import { ctrListingDescription, ctrListingPreference, ctrListingTitle, listingQueryDescription, listingQueryTitle, restaurantListingDescription, restaurantListingTitle, reviewsIntentDescription, reviewsIntentSnippet, reviewsIntentTitle, uninspectedReviewsDescription, uninspectedReviewsTitle } from "@/lib/seo-titles"
+import { ctrListingDescription, ctrListingPreference, ctrListingTitle, listingQueryDescription, listingQueryTitle, listingSnippetOverride, restaurantListingDescription, restaurantListingTitle, reviewsIntentDescription, reviewsIntentSnippet, reviewsIntentTitle, uninspectedReviewsDescription, uninspectedReviewsTitle } from "@/lib/seo-titles"
 import { buildInspectionGlance, descriptionFacts } from "@/lib/inspection-glance"
 import {
   inspectionCorrectionFor,
@@ -202,7 +202,12 @@ export async function generateMetadata({
     score: restaurant.inspection_score,
     inspectionDate: restaurant.inspection_date,
   })
-  const title = queryTitle ?? (reviewsIntent
+  const snippetOverride = listingSnippetOverride({
+    slug: restaurant.slug,
+    rating: restaurant.rating,
+    reviews: restaurant.reviews,
+  })
+  const title = snippetOverride?.title ?? queryTitle ?? (reviewsIntent
     ? reviewsIntentTitle({
         name: shownName,
         neighborhood: restaurant.neighborhood,
@@ -221,7 +226,7 @@ export async function generateMetadata({
     reviews: restaurant.reviews,
     hostPermit,
   }))
-  const description = queryDescription ?? (reviewsIntent
+  const description = snippetOverride?.description ?? queryDescription ?? (reviewsIntent
     ? reviewsIntentDescription({
         name: shownName,
         neighborhood: restaurant.neighborhood,
