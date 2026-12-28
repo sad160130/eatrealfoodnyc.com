@@ -96,6 +96,7 @@ export default async function HalalFoodGuide() {
             { href: "#certification", label: "Halal certification" },
             { href: "#halal-vs-kosher", label: "Halal vs. kosher" },
             { href: "#price-guide", label: "Price guide" },
+            { href: "#december-2026-halal", label: "Newly added halal listings" },
             { href: "#faq", label: "FAQ" },
           ]}
         />
@@ -335,6 +336,90 @@ export default async function HalalFoodGuide() {
             <Link href="/guides/how-eat-healthy-nyc-15-dollars" className="font-semibold text-jade hover:text-forest">
               how to eat healthy in NYC for under $15
             </Link>.
+          </p>
+        </section>
+
+        <section id="december-2026-halal" className="mb-16 scroll-mt-24">
+          <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+            Grade A halal listings added in December 2026
+          </h2>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">
+            These halal-tagged listings were added to the directory on December 22, 2026. Each held a NYC DOHMH Grade A when checked.
+          </p>
+          <ul className="mb-4 list-disc space-y-2 pl-5 text-lg leading-relaxed text-gray-700">
+            <li>
+              <Link href="/restaurants/afghan-kebab-house" className="font-semibold text-jade hover:text-forest">
+                Afghan Kebab House
+              </Link>
+              {", Upper East Side, Manhattan"}
+            </li>
+            <li>
+              <Link href="/restaurants/ariana-afghan-kebab" className="font-semibold text-jade hover:text-forest">
+                Ariana Afghan Kebab
+              </Link>
+              {", Hell's Kitchen, Manhattan"}
+            </li>
+            <li>
+              <Link href="/restaurants/sami-susu" className="font-semibold text-jade hover:text-forest">
+                Sami &amp; Susu
+              </Link>
+              {", East Village, Manhattan"}
+            </li>
+            <li>
+              <Link href="/restaurants/batata" className="font-semibold text-jade hover:text-forest">
+                Batata
+              </Link>
+              {", Kensington, Brooklyn"}
+            </li>
+            <li>
+              <Link href="/restaurants/holy-pita" className="font-semibold text-jade hover:text-forest">
+                Holy Pita
+              </Link>
+              {", Fort Greene, Brooklyn"}
+            </li>
+            <li>
+              <Link href="/restaurants/yemen-whdah-restaurant" className="font-semibold text-jade hover:text-forest">
+                Yemen Whdah Restaurant
+              </Link>
+              {", Bay Ridge, Brooklyn"}
+            </li>
+            <li>
+              <Link href="/restaurants/halal-kitchen" className="font-semibold text-jade hover:text-forest">
+                Halal Kitchen
+              </Link>
+              {", Elmhurst, Queens"}
+            </li>
+            <li>
+              <Link href="/restaurants/pahal-zan" className="font-semibold text-jade hover:text-forest">
+                Pahal Zan
+              </Link>
+              {", Forest Hills, Queens"}
+            </li>
+            <li>
+              <Link href="/restaurants/patoug-persian-cuisine" className="font-semibold text-jade hover:text-forest">
+                Patoug Persian Cuisine
+              </Link>
+              {", Bayside, Queens"}
+            </li>
+            <li>
+              <Link href="/restaurants/greek-express" className="font-semibold text-jade hover:text-forest">
+                Greek Express
+              </Link>
+              {", Riverdale, Bronx"}
+            </li>
+            <li>
+              <Link href="/restaurants/lebanese-eatery" className="font-semibold text-jade hover:text-forest">
+                Lebanese Eatery
+              </Link>
+              {", Port Richmond, Staten Island"}
+            </li>
+          </ul>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">
+            See{" "}
+            <Link href="/healthy-restaurants/halal" className="font-semibold text-jade hover:text-forest">
+              all halal restaurants in NYC
+            </Link>
+            .
           </p>
         </section>
 

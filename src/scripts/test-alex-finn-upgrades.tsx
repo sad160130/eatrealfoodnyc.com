@@ -78,6 +78,12 @@ assert.equal(
   ""
 )
 assert.equal(
+  renderToStaticMarkup(
+    <OwnerPartnerPricing path="/restaurants/annapurna-bhavan" claimSlug="annapurna-bhavan" />
+  ),
+  ""
+)
+assert.equal(
   renderToStaticMarkup(<OwnerPartnerPricing path="/nyc/manhattan/healthy-restaurants" />),
   ""
 )

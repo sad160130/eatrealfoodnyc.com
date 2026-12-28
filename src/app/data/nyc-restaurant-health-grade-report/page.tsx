@@ -6,7 +6,6 @@ import { DataSectionLink } from "@/components/data-section-link"
 import { FALL_2026_REPORT as R } from "@/data/fall-2026-inspection-report"
 import { InspectionLeadsCta } from "@/components/product-ctas"
 import { dohmhInspectionDataset } from "@/lib/schema"
-import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
 
 const PATH = "/data/nyc-restaurant-health-grade-report"
 const URL = `https://www.eatrealfoodnyc.com${PATH}`
@@ -78,7 +77,6 @@ const dataset = {
 }
 
 export default async function InspectionReportPage() {
-  const stats = await getSiteStats()
   const lowest = R.neighborhoods[0]
   const highest = R.neighborhoods[R.neighborhoods.length - 1]
   return (
@@ -228,7 +226,7 @@ export default async function InspectionReportPage() {
         <h2 className="h2-serif mt-12">Method</h2>
         <div className="mt-4 space-y-3 text-base leading-relaxed">
           <p>
-            Source file: DOHMH New York City Restaurant Inspection Results, Socrata id {R.datasetId}. The extract’s record_date is stored as {R.extractRecordedAt}. The latest inspection date in the file is {R.inspectionCutoff}. The file had {fmt(R.rows)} rows and {fmt(R.establishments)} distinct CAMIS values. These aggregates were computed on {R.computedOn}. {dataAsOfSentence(stats.dataAsOfLabel)}
+            Source file: DOHMH New York City Restaurant Inspection Results, Socrata id {R.datasetId}. The extract’s record_date is stored as {R.extractRecordedAt}. The latest inspection date in the file is {R.inspectionCutoff}. The file had {fmt(R.rows)} rows and {fmt(R.establishments)} distinct CAMIS values. These aggregates were computed on {R.computedOn}.
           </p>
           <p>
             Current grade is one latest grade per CAMIS. When a grade date exists, the most recent grade_date is used; otherwise the most recent inspection_date that has a grade is used. Neighborhood names use 2010 Neighborhood Tabulation Areas.
