@@ -68,6 +68,7 @@ const STATIC_LASTMOD: Record<string, string> = {
 export function editorialPaths(): string[] {
   return [
     ...GUIDES.map((guide) => `/guides/${guide.slug}`),
+    "/data/nyc-clean-kitchen-index",
     "/data/nyc-restaurant-health-grade-report",
     "/data/best-rated-restaurants",
     "/data/nyc-restaurant-score-13-cliff",
@@ -258,6 +259,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     )
 
   const dataPages = [
+    entry(
+      siteUrl,
+      "/data/nyc-clean-kitchen-index",
+      0.9,
+      "monthly",
+      directoryUpdated
+    ),
     entry(
       siteUrl,
       "/data/nyc-restaurant-health-grade-report",
