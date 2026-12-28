@@ -193,6 +193,8 @@ export default async function InspectionReportPage() {
             {" · "}
             <Link href="/data/nyc-restaurant-closures" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>NYC restaurant closures</Link>
             {" · "}
+            <Link href="/data/nyc-clean-kitchen-index" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>NYC Clean Kitchen Index</Link>
+            {" · "}
             <Link href="/data/nyc-restaurant-pest-report" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>NYC restaurant pest report</Link>
             {" · "}
             <Link href="/data/nyc-restaurant-closures-2026-11" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>November 2026 closures</Link>

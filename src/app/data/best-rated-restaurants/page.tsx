@@ -780,6 +780,21 @@ export default async function BestRatedRestaurantsPage() {
           </h2>
           <DataSectionLink />
           <Link
+            href="/data/nyc-clean-kitchen-index"
+            className="group mb-3 flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all hover:border-sage/30 hover:shadow-md"
+          >
+            <span aria-hidden="true" className="text-3xl">A</span>
+            <div>
+              <p className="font-bold text-forest transition-colors group-hover:text-jade">
+                NYC Clean Kitchen Index
+              </p>
+              <p className="mt-0.5 text-sm" style={{ color: "var(--color-muted)" }}>
+                Grade A streaks, critical-violation-free rates, and zip code inspection rates from DOHMH records.
+              </p>
+            </div>
+            <span className="ml-auto flex-shrink-0 text-sm font-semibold text-jade">Read</span>
+          </Link>
+          <Link
             href="/data/nyc-restaurant-health-grade-report"
             className="group flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm transition-all hover:border-sage/30 hover:shadow-md"
           >

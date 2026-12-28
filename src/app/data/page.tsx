@@ -127,6 +127,8 @@ export default async function DataProductPage({
           </div>
           <p className="mt-4 text-base leading-relaxed" style={{ maxWidth: "65ch" }}>
             The dated extracts are the{" "}
+            <a href="/data/nyc-clean-kitchen-index" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>NYC Clean Kitchen Index</a>
+            , the{" "}
             <a href="/data/nyc-restaurant-health-grade-report" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>Fall 2026 inspection report</a>
             , the{" "}
             <a href="/data/nyc-restaurant-score-13-cliff" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>score 13 cliff</a>
@@ -144,8 +146,27 @@ export default async function DataProductPage({
             </Link>
             .
           </p>
+          <section
+            className="mt-8 border p-5"
+            style={{ borderColor: "var(--hairline-strong)", backgroundColor: "#fff" }}
+            aria-labelledby="clean-kitchen-index"
+          >
+            <p className="eyebrow">Quarterly research</p>
+            <h2 id="clean-kitchen-index" className="mt-2 text-xl font-bold" style={{ fontFamily: "var(--font-display)", color: "var(--color-forest)" }}>
+              NYC Clean Kitchen Index
+            </h2>
+            <p className="mt-2 text-base leading-relaxed" style={{ maxWidth: "65ch" }}>
+              Consecutive Grade A streaks, critical-violation-free rates by neighborhood and cuisine, and zip code inspection rates. Computed from published listings joined to NYC Open Data 43nn-pn8j. Grade A is a food-safety grade, not a health claim.
+            </p>
+            <a
+              href="/data/nyc-clean-kitchen-index"
+              className="mt-4 inline-flex h-11 items-center rounded-md bg-forest px-5 text-sm font-semibold text-cream"
+            >
+              Open the NYC Clean Kitchen Index
+            </a>
+          </section>
           <NewlyGradedASection />
-          <ExplainerAudio page="data" transcript={[...dataIntro, "The dated extracts are the Fall 2026 inspection report, the score 13 cliff, restaurants not yet inspected, NYC restaurant closures, the NYC Restaurant Pest Report 2026, and the best-rated ranking. Each of those pages links back to this section."].join("\n\n")} />
+          <ExplainerAudio page="data" transcript={[...dataIntro, "The dated extracts are the NYC Clean Kitchen Index, the Fall 2026 inspection report, the score 13 cliff, restaurants not yet inspected, NYC restaurant closures, the NYC Restaurant Pest Report 2026, and the best-rated ranking. Each of those pages links back to this section."].join("\n\n")} />
           <p className="dek mt-4">
             A Grade Pending sign, a score at the Grade C line, a closure, or a restaurant that has not been inspected yet is the week a vendor can still help. By the time that restaurant is in a directory roundup, the week is gone.
           </p>

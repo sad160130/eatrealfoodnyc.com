@@ -21,6 +21,12 @@ const bestRatedSummary = `${bestRated.summary.total.toLocaleString("en-US")} res
 export function dataPageIndex(): DataPageEntry[] {
   return [
     {
+      href: "/data/nyc-clean-kitchen-index",
+      title: "NYC Clean Kitchen Index",
+      summary:
+        "Quarterly index of consecutive Grade A inspection streaks, critical-violation-free rates by neighborhood and cuisine, and zip code Grade A rates. Figures are computed from published listings joined to NYC Open Data 43nn-pn8j. Neighborhood, cuisine, and zip rows need n of at least 10. Grade A is a food-safety grade, not a health claim.",
+    },
+    {
       href: PEST_PATH,
       title: "NYC Restaurant Pest Report 2026",
       summary: pestSummary(),
