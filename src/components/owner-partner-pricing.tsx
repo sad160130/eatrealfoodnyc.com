@@ -13,9 +13,12 @@ import { ownerConversionAllowedOnPath } from "@/lib/owner-conversion"
 export default function OwnerPartnerPricing({
   path,
   place,
+  claimSlug,
 }: {
   path: string
   place?: string
+  /** Listing slug. When set, the primary action is the free claim for that listing. */
+  claimSlug?: string
 }) {
   if (!ownerConversionAllowedOnPath(path)) return null
   const featured = PARTNER_TIERS.find((tier) => tier.id === "featured")
@@ -59,13 +62,31 @@ export default function OwnerPartnerPricing({
       <p className="mt-3 font-semibold" style={{ color: "var(--color-forest)" }}>
         Payment never changes an official grade.
       </p>
-      <p className="mt-4">
-        <Link
-          href="/partner-with-us"
-          className="inline-flex h-11 items-center rounded-md bg-forest px-5 text-sm font-semibold text-cream"
-        >
-          Partner with us
-        </Link>
+      <p className="mt-4 flex flex-wrap items-center gap-4">
+        {claimSlug ? (
+          <>
+            <Link
+              href={`/claim?r=${claimSlug}`}
+              className="inline-flex h-11 items-center rounded-md bg-forest px-5 text-sm font-semibold text-cream"
+            >
+              Claim this listing
+            </Link>
+            <Link
+              href="/partner-with-us"
+              className="font-semibold underline underline-offset-4"
+              style={{ color: "var(--color-jade)" }}
+            >
+              Partner with us
+            </Link>
+          </>
+        ) : (
+          <Link
+            href="/partner-with-us"
+            className="inline-flex h-11 items-center rounded-md bg-forest px-5 text-sm font-semibold text-cream"
+          >
+            Partner with us
+          </Link>
+        )}
       </p>
     </aside>
   )

@@ -38,7 +38,7 @@ export default async function GradeLookupPage({
         <p className="eyebrow">NYC DOHMH inspection lookup</p>
         <h1 className="display-2 mt-3">{GRADE_LOOKUP_H1}</h1>
         <p className="dek mt-4">
-          Enter a restaurant name. This tool shows the official NYC DOHMH grade, numeric score, and inspection date stored for a published listing in this directory.
+          Enter a restaurant name to look up the official NYC DOHMH grade, numeric score, and inspection date stored for a published listing in this directory. For any NYC restaurant, including one that is not a published listing here, use ABCEats, the City&apos;s restaurant inspection lookup.
         </p>
         <InspectionRefreshStamp path={GRADE_LOOKUP_PATH} />
 
