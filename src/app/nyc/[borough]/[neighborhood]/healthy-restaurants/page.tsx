@@ -258,7 +258,6 @@ export default async function NeighborhoodPage({
           <h1 className="display-1 mt-3">
             Healthy restaurants in {neighborhoodName}, {spokenBorough(boroughName)}
           </h1>
-          <InspectionRefreshStamp path={hubPath} />
           <HubRecord
             place={`${neighborhoodName}, ${boroughName}`}
             urlPath={hubPath}
@@ -274,6 +273,7 @@ export default async function NeighborhoodPage({
           <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
             {capsule}
           </p>
+          <InspectionRefreshStamp path={hubPath} />
           <p className="mt-4 text-sm" style={{ maxWidth: "62ch" }}>
             <ClaimListingCta source="neighborhood_hub">{LIST_CLAIM_LABEL}</ClaimListingCta>
           </p>

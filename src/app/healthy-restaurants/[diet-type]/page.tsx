@@ -382,10 +382,6 @@ export default async function DietTypePage({
                 ? LOW_CALORIE_NEAR_ME_LEAD
                 : `${config.label} restaurants in NYC`}
           </h1>
-          <InspectionRefreshStamp path={`/healthy-restaurants/${tag}`} />
-          {showsPublisherAttribution(`/healthy-restaurants/${tag}`) ? (
-            <PublisherAttribution />
-          ) : null}
           <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
             {tag === "low-calorie"
               ? lowCalorieNearMeDescription({ gradeA: gradeSplit.gradeA, latestDate: lowCalorieDate })
@@ -393,6 +389,10 @@ export default async function DietTypePage({
                 ? kosherHealthGradesDescription({ count: totalCount, gradeA: gradeSplit.gradeA, graded: gradeSplit.graded })
                 : capsule}
           </p>
+          <InspectionRefreshStamp path={`/healthy-restaurants/${tag}`} />
+          {showsPublisherAttribution(`/healthy-restaurants/${tag}`) ? (
+            <PublisherAttribution />
+          ) : null}
           <p className="mt-4 text-sm" style={{ maxWidth: "62ch" }}>
             <ClaimListingCta source="diet_hub">{LIST_CLAIM_LABEL}</ClaimListingCta>
           </p>

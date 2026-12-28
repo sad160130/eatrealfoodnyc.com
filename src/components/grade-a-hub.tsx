@@ -254,7 +254,6 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
           <TopicalBreadcrumb items={crumbs} />
           <p className="eyebrow mt-6">NYC DOHMH Grade A</p>
           <h1 className="display-1 mt-3">Grade A restaurants in {place}</h1>
-          <InspectionRefreshStamp path={pathFor({ ...scope, page: scope.page })} />
           {isWilliamsburg ? (
             <WilliamsburgCityFile publishedCount={total} publishedAsOf={countAsOf} />
           ) : null}
@@ -285,6 +284,7 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
           <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
             {`${total.toLocaleString("en-US")} published operational restaurants in this directory, in ${place}, hold a matched NYC Department of Health and Mental Hygiene Grade A.${latestMonth ? ` The newest matched inspection month among those listings is ${latestMonth}.` : ""} That count is not every restaurant in ${place} with a Grade A. A blank, pending, or ungraded record is not listed here.`}
           </p>
+          <InspectionRefreshStamp path={pathFor({ ...scope, page: scope.page })} />
         </div>
       </header>
       {scope.page <= 1 ? (
