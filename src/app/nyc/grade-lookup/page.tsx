@@ -4,6 +4,7 @@ import BreadcrumbJsonLd from "@/components/breadcrumb-jsonld"
 import AboutThisData from "@/components/about-this-data"
 import NewsletterSignup from "@/components/newsletter-signup"
 import InspectionRefreshStamp from "@/components/inspection-refresh-stamp"
+import GradeLookupRiskChecker from "@/components/grade-lookup-risk-checker"
 import {
   GRADE_LOOKUP_H1,
   GRADE_LOOKUP_PATH,
@@ -34,7 +35,7 @@ export default async function GradeLookupPage({
   return (
     <div className="min-h-screen pt-16" style={{ backgroundColor: "var(--color-cream)" }}>
       <BreadcrumbJsonLd items={[{ name: GRADE_LOOKUP_TITLE, path: GRADE_LOOKUP_PATH }]} />
-      <div className="mx-auto max-w-3xl px-6 pb-16 pt-10">
+      <div className="mx-auto max-w-5xl px-6 pb-16 pt-10">
         <p className="eyebrow">NYC DOHMH inspection lookup</p>
         <h1 className="display-2 mt-3">{GRADE_LOOKUP_H1}</h1>
         <p className="dek mt-4">
@@ -141,6 +142,14 @@ export default async function GradeLookupPage({
             )}
           </section>
         ) : null}
+
+        <section aria-labelledby="risk-checker" className="mt-12">
+          <h2 id="risk-checker" className="h2-serif">Clean Dining &amp; Inspection Risk Checker</h2>
+          <p className="mt-3 text-base leading-relaxed">
+            Filter published, operational listings in this directory by neighborhood, stored hours, cuisine, and NYC DOHMH critical violation rows from the last 24 months. Select two or three results to open the comparison page with those listings already loaded.
+          </p>
+          <GradeLookupRiskChecker />
+        </section>
 
         <div className="mt-12">
           <NewsletterSignup
