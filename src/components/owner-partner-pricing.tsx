@@ -14,11 +14,14 @@ export default function OwnerPartnerPricing({
   path,
   place,
   claimSlug,
+  claimed = false,
 }: {
   path: string
   place?: string
   /** Listing slug. When set, the primary action is the free claim for that listing. */
   claimSlug?: string
+  /** A verified listing already has a claim. Hide the claim button. */
+  claimed?: boolean
 }) {
   if (!ownerConversionAllowedOnPath(path)) return null
   const featured = PARTNER_TIERS.find((tier) => tier.id === "featured")
@@ -63,7 +66,7 @@ export default function OwnerPartnerPricing({
         Payment never changes an official grade.
       </p>
       <p className="mt-4 flex flex-wrap items-center gap-4">
-        {claimSlug ? (
+        {claimSlug && !claimed ? (
           <>
             <Link
               href={`/claim?r=${claimSlug}`}

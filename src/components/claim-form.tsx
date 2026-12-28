@@ -1,7 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Link from "next/link"
 import { track } from "@vercel/analytics"
+import OpenGmailButton from "@/components/open-gmail-button"
 import { CLAIM_DIET_TAGS, CLAIM_FIXES } from "@/lib/claim-submission"
 import { normalizeClaimRef } from "@/lib/claim-ref"
 import { persistClaimRef, readClaimRef } from "@/lib/claim-ref-browser"
@@ -106,9 +108,23 @@ export default function ClaimForm({
 
   if (status === "success") {
     return (
-      <p role="status" className="text-base font-medium" style={{ color: "var(--color-jade)" }}>
-        We received your claim. A person reviews every claim. Claiming does not change your grade or your place in the directory.
-      </p>
+      <div>
+        <p role="status" className="text-base font-medium" style={{ color: "var(--color-jade)" }}>
+          We received your claim. A person reviews every claim. If the claim is approved, we will email you. Claiming does not change your grade or your place in the directory.
+        </p>
+        <OpenGmailButton />
+        <p className="mt-4 text-sm leading-relaxed" style={{ color: "var(--color-text)" }}>
+          After a listing is verified, Featured is optional at $49/month.{" "}
+          <Link
+            href="/partner-with-us?ref=listing#featured"
+            className="font-semibold underline underline-offset-4"
+            style={{ color: "var(--color-jade)" }}
+          >
+            Partner with us
+          </Link>
+          . Payment never changes an official grade or a ranking.
+        </p>
+      </div>
     )
   }
 

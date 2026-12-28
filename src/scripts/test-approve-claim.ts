@@ -143,6 +143,8 @@ async function main() {
 
   const script = read("./approve-claim.ts")
   assert.ok(script.indexOf("if (!apply)") < script.indexOf("await approveClaim("), "a dry run stops before the write")
+  assert.match(script, /notifyClaimApproved/)
+  assert.ok(script.indexOf("await approveClaim(") < script.indexOf("await notifyClaimApproved("), "approval mail runs after the write")
   for (const file of ["../lib/claim-approval.ts", "../lib/claim-approval-mail.ts", "./approve-claim.ts"]) {
     assert.equal(/[\u2013\u2014]/.test(read(file)), false, file)
   }
