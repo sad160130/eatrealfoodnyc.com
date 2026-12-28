@@ -65,6 +65,7 @@ assert.match(action, /turnstileMode\.mode !== "enforced" && trap\.detail === "em
 assert.match(subscribers, /confirmed,/)
 assert.match(subscribers, /\$\{confirmed\}/)
 assert.match(form, /NEWSLETTER_SIGNUP_SUCCESS/)
+assert.match(form, /OpenGmailButton/)
 assert.equal(form.includes("after you confirm"), false)
 assert.equal(form.includes("confirmation link"), false)
 assert.equal(page.includes("after you confirm"), false)

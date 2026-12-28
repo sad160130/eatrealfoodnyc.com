@@ -36,6 +36,7 @@ async function main() {
     assert.match(page, /loadNewsletterConfirmView/)
     assert.match(page, /Confirm my email/)
     assert.match(page, /Confirm your subscription/)
+    assert.match(page, /OpenGmailButton/)
     assert.match(page, /index: false/)
     assert.match(action, /confirmNewsletterFromToken/)
     assert.match(subscribers, /unsubscribed_at/)

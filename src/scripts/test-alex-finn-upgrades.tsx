@@ -83,6 +83,12 @@ assert.equal(
   ),
   ""
 )
+const verifiedOwnerHtml = renderToStaticMarkup(
+  <OwnerPartnerPricing path="/restaurants/sweetgreen" claimSlug="sweetgreen" claimed />
+)
+assert.equal(verifiedOwnerHtml.includes("Claim this listing"), false)
+assert.match(verifiedOwnerHtml, />Partner with us</)
+assert.match(verifiedOwnerHtml, /Featured \$49\/month/)
 assert.equal(
   renderToStaticMarkup(<OwnerPartnerPricing path="/nyc/manhattan/healthy-restaurants" />),
   ""
@@ -238,6 +244,7 @@ const manhattanGuide = read("../app/guides/nyc-health-grades-explained/page.tsx"
 const breakfastGuide = read("../app/guides/healthy-breakfast-nyc/page.tsx")
 const stampComponent = read("../components/inspection-refresh-stamp.tsx")
 assert.match(listingPage, /<OwnerPartnerPricing path=\{`\/restaurants\/\$\{restaurant\.slug\}`\}/)
+assert.match(listingPage, /claimed=\{Boolean\(restaurant\.isVerified\)\}/)
 assert.match(listingPage, /<ClaimedFeaturedPanel/)
 assert.match(listingPage, /claimed=\{Boolean\(restaurant\.isVerified\)\}/)
 assert.match(listingPage, /restaurant\.isVerified \? null :/)

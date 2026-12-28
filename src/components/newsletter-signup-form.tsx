@@ -6,6 +6,7 @@ import Link from "next/link"
 import { track } from "@vercel/analytics"
 import { subscribeNewsletter } from "@/app/actions/newsletter"
 import NewsletterTurnstile from "@/components/newsletter-turnstile"
+import OpenGmailButton from "@/components/open-gmail-button"
 import { NEWSLETTER_PROMPT_SIGNED_UP_KEY } from "@/lib/newsletter-prompt"
 import { NEWSLETTER_SIGNUP_SUCCESS } from "@/lib/newsletter-signup"
 import { NEWSLETTER_HONEYPOT_FIELD, normalizeNewsletterSource } from "@/lib/newsletter-trap"
@@ -126,9 +127,12 @@ export default function NewsletterSignupForm({
         </p>
       ) : null}
       {status === "confirm" || status === "already" ? (
-        <p role="status" className="mt-4 text-sm font-medium" style={{ color: dark ? "var(--color-sage)" : "var(--color-jade)" }}>
-          {NEWSLETTER_SIGNUP_SUCCESS}
-        </p>
+        <div className="mt-4">
+          <p role="status" className="text-sm font-medium" style={{ color: dark ? "var(--color-sage)" : "var(--color-jade)" }}>
+            {NEWSLETTER_SIGNUP_SUCCESS}
+          </p>
+          <OpenGmailButton tone={tone} />
+        </div>
       ) : (
         <form action={onSubmit} className="mt-4" onFocus={stampIfEmpty} onPointerDown={stampIfEmpty} onKeyDown={stampIfEmpty}>
           <input type="hidden" name="source_path" value={source} />

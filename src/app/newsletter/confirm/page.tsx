@@ -6,6 +6,7 @@ import { confirmNewsletterAction } from "@/app/newsletter/confirm/actions"
 import { loadNewsletterConfirmView } from "@/lib/newsletter-subscribers"
 import NewsletterStatus from "@/components/newsletter-status"
 import GoogleFavoritesLink from "@/components/google-favorites-link"
+import OpenGmailButton from "@/components/open-gmail-button"
 
 export const dynamic = "force-dynamic"
 
@@ -132,9 +133,12 @@ function ConfirmPageExtras({ showConfirmNudge = true }: { showConfirmNudge?: boo
   return (
     <div className="mt-8 space-y-3 border-t pt-6" style={{ borderTopColor: "var(--hairline)" }}>
       {showConfirmNudge ? (
-        <p className="text-sm leading-relaxed">
-          Just signed up? Open the confirmation email from us and click the link inside. If it is not in your inbox, check spam or promotions.
-        </p>
+        <>
+          <p className="text-sm leading-relaxed">
+            Just signed up? Open the confirmation email from us and click the link inside. If it is not in your inbox, check spam or promotions.
+          </p>
+          <OpenGmailButton />
+        </>
       ) : null}
       <GoogleFavoritesLink />
     </div>

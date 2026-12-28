@@ -99,7 +99,6 @@ export default function NewsletterPagePrompt() {
           subhead={NEWSLETTER_PROMPT_SUBHEAD}
           buttonLabel={NEWSLETTER_PROMPT_BUTTON}
           compact
-          onSuccess={() => setVisible(false)}
         />
       </div>
       <p id={headingId} className="sr-only">

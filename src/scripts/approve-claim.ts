@@ -5,7 +5,8 @@
  * Dry-run by default. Nothing is written unless --apply is passed.
  * --apply marks the claim approved and sets restaurants.is_verified, which
  * shows the Verified mark and the Featured offer on that listing.
- * It sends no email and does not change a grade, a ranking, or a partner label.
+ * After the write it emails the claimant when an address is on the claim.
+ * It does not change a grade, a ranking, or a partner label.
  *
  *   npx tsx src/scripts/approve-claim.ts
  *   npx tsx src/scripts/approve-claim.ts --id 12
@@ -27,6 +28,7 @@ import {
   printableClaim,
   type ClaimQuery,
 } from "../lib/claim-approval"
+import { claimantEmailFromContent, notifyClaimApproved } from "../lib/claim-approval-mail"
 
 dotenv.config({ path: path.join(process.cwd(), ".env.local") })
 dotenv.config({ path: path.join(process.cwd(), ".env") })
@@ -57,6 +59,17 @@ async function run(query: ClaimQuery, args: string[]) {
   if (!slug) throw new Error("Nothing was changed. The claim or listing changed while this ran.")
   console.log(`Approved claim ${id}. /restaurants/${slug} is now verified.`)
   console.log(featuredPanelNote(slug))
+  const to = claimantEmailFromContent(claim.content)
+  if (!to) {
+    console.log("No claimant email on this claim. Approval mail was not sent.")
+    return
+  }
+  const email = await notifyClaimApproved({
+    to,
+    restaurantName: claim.restaurant_name,
+    restaurantSlug: slug,
+  })
+  console.log(`Approval email: ${email}`)
 }
 
 async function main() {
