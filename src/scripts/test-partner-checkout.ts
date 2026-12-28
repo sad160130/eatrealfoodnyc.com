@@ -1,5 +1,6 @@
 import { GET, POST } from "../app/api/partner-checkout/route"
 import {
+  FIRST_TEN_BODY,
   GROUP_AND_AGENCY_PLANS,
   PARTNER_TIERS,
 } from "../config/partner-tiers"
@@ -98,12 +99,6 @@ assert(neighborhoodBody.get("allow_promotion_codes") === "true", "neighborhood s
 
 const pack6Body = buildCheckoutSessionBody(pack6)
 assert(pack6Body.get("custom_fields[0][key]") === "locations", "group pack 6 custom field key")
-assert(
-  pack6Body.get("custom_text[submit][message]") ===
-    "First 10 accounts: your first month is refundable on request and your price is locked for 12 months.",
-  "group pack 6 submit message",
-)
-assert(pack6Body.get("subscription_data[metadata][offer]") === "first10", "group pack 6 offer metadata")
 assert(pack6Body.get("allow_promotion_codes") === null, "group pack 6 does not send promotion codes")
 
 const agencyBody = buildCheckoutSessionBody(agency)
@@ -120,6 +115,25 @@ assert(
     "https://www.eatrealfoodnyc.com/partner-with-us?status=canceled&tier=group_pack_12",
   "group pack 12 cancel helper",
 )
+
+// The site promises the first-10 offer on every paid plan, so every checkout has to carry it.
+for (const [tier, planName] of [
+  [featured, "Featured"],
+  [neighborhood, "Neighborhood Sponsor"],
+  [pack6, "Group Pack"],
+  [pack12, "Group Pack"],
+  [agency, "Agency plan"],
+] as const) {
+  const body = buildCheckoutSessionBody(tier)
+  assert(FIRST_TEN_BODY.includes(planName), `${tier.id} is named in the first-10 offer`)
+  assert(
+    body.get("custom_text[submit][message]") ===
+      "First 10 accounts: your first month is refundable on request and your price is locked for 12 months.",
+    `${tier.id} shows the first-10 line at checkout`,
+  )
+  assert(body.get("subscription_data[metadata][offer]") === "first10", `${tier.id} tags the subscription first10`)
+  assert(body.get("subscription_data[metadata][tier]") === tier.id, `${tier.id} keeps its tier tag`)
+}
 
 for (const body of [featuredBody, neighborhoodBody, pack6Body, buildCheckoutSessionBody(pack12), agencyBody]) {
   const text = body.toString()
@@ -239,6 +253,21 @@ async function runRouteTests() {
       posted.get("success_url") ===
         "https://www.eatrealfoodnyc.com/partner-with-us?status=success&tier=featured",
       "route builds the exact featured success_url",
+    )
+
+    assert(
+      posted.get("subscription_data[metadata][offer]") === "first10" &&
+        posted.get("custom_text[submit][message]")?.startsWith("First 10 accounts:") === true,
+      "route sends the first-10 offer for featured",
+    )
+
+    captured.length = 0
+    await locationOf("/api/partner-checkout", postTier("neighborhood-sponsor"))
+    const sponsorPosted = new URLSearchParams(captured[0].body)
+    assert(
+      sponsorPosted.get("subscription_data[metadata][offer]") === "first10" &&
+        sponsorPosted.get("custom_text[submit][message]")?.startsWith("First 10 accounts:") === true,
+      "route sends the first-10 offer for neighborhood sponsor",
     )
 
     captured.length = 0

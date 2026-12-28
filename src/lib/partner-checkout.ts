@@ -33,8 +33,8 @@ const PAID_CHECKOUT_TIERS: Record<PaidCheckoutTierId, PaidCheckoutTier> = {
     customFieldKey: "restaurant",
     customFieldLabel: "Restaurant name and listing URL",
     allowPromotionCodes: true,
-    submitMessage: null,
-    firstTenOffer: false,
+    submitMessage: FIRST_TEN_SUBMIT,
+    firstTenOffer: true,
     adjustableQuantity: false,
   },
   neighborhood_sponsor: {
@@ -44,8 +44,8 @@ const PAID_CHECKOUT_TIERS: Record<PaidCheckoutTierId, PaidCheckoutTier> = {
     customFieldKey: "restaurant",
     customFieldLabel: "Restaurant name and listing URL",
     allowPromotionCodes: true,
-    submitMessage: null,
-    firstTenOffer: false,
+    submitMessage: FIRST_TEN_SUBMIT,
+    firstTenOffer: true,
     adjustableQuantity: false,
   },
   group_pack_6: {
