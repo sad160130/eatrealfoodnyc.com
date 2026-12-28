@@ -268,10 +268,6 @@ export default async function BoroughPage({
           <h1 className="display-1 mt-3">
             Healthy restaurants in {spokenBorough(boroughName)}
           </h1>
-          <InspectionRefreshStamp path={`/nyc/${boroughSlug}/healthy-restaurants`} />
-          {showsPublisherAttribution(`/nyc/${boroughSlug}/healthy-restaurants`) ? (
-            <PublisherAttribution />
-          ) : null}
           <HubRecord
             place={boroughName}
             urlPath={`/nyc/${boroughSlug}/healthy-restaurants`}
@@ -286,6 +282,10 @@ export default async function BoroughPage({
           {boroughParagraphs.map((paragraph) => (
             <p key={paragraph.slice(0, 48)} className="dek mt-4" style={{ maxWidth: "62ch" }}>{paragraph}</p>
           ))}
+          <InspectionRefreshStamp path={`/nyc/${boroughSlug}/healthy-restaurants`} />
+          {showsPublisherAttribution(`/nyc/${boroughSlug}/healthy-restaurants`) ? (
+            <PublisherAttribution />
+          ) : null}
           <p className="mt-4 text-sm" style={{ maxWidth: "62ch" }}>
             <ClaimListingCta source="borough_hub">{LIST_CLAIM_LABEL}</ClaimListingCta>
           </p>
