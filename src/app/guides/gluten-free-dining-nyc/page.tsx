@@ -55,6 +55,8 @@ const GUIDE_FAQS = [
 
 export default async function GlutenFreeGuide() {
   const stats = await getLiveGuideStats()
+  const glutenFreeCount = stats.dietary.counts["gluten-free"] ?? 0
+  const glutenFreeCountLabel = glutenFreeCount.toLocaleString()
   return (
     <GuideLayout guide={guide}>
       <FAQSchema faqs={GUIDE_FAQS} />
@@ -79,7 +81,7 @@ export default async function GlutenFreeGuide() {
         guide={guide}
         subtitle="How to find genuinely gluten-free restaurants in NYC, what questions to ask about cross-contamination, and which neighborhoods are safest for celiac diners."
         stats={[
-          { label: "Verified GF", stat: "47" },
+          { label: "Verified GF", stat: glutenFreeCountLabel },
           { label: "Dedicated kitchens", stat: "15" },
           { label: "All health graded", stat: "Yes" },
           { label: "Boroughs covered", stat: "5" },
@@ -290,7 +292,7 @@ export default async function GlutenFreeGuide() {
         </GuideReportNote>
         <GuideCTA
           heading="Find verified gluten-free restaurants"
-          body="Browse 47 verified gluten-free restaurants across NYC, including 15 with dedicated kitchens. Filter by neighborhood, cuisine, and health grade."
+          body={`Browse ${glutenFreeCountLabel} verified gluten-free restaurants across NYC. Filter by neighborhood, cuisine, and health grade.`}
           primaryLabel="Browse gluten-free →"
           primaryHref="/healthy-restaurants/gluten-free"
           secondaryLabel="Near me"

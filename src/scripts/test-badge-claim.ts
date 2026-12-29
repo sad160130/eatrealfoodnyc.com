@@ -70,6 +70,7 @@ assert(listingPage.includes("slug === SOOM_SOOM_SLUG") && listingPage.includes("
 assert(listingPage.includes("OwnerLogoMark"), "the listing renders an owner logo when one is on file")
 assert(badgePage.includes("OwnerLogoMark"), "the badge page previews an owner logo when one is on file")
 assert(badgePage.includes("badgeSnippet(restaurant.slug, kind, logo)"), "the badge embed receives the owner logo")
+assert(badgePage.includes("`/claim?restaurant=${restaurant.slug}`"), "the badge page links to the claim form for that listing")
 
 assert(validateClaim({ restaurantSlug: "dirt-candy", name: "Ada", role: "Owner", email: "ada@example.com", phone: "2125550100" }) === null, "a complete claim is valid")
 assert(validateClaim({ restaurantSlug: "", name: "Ada", role: "Owner", email: "ada@example.com", phone: "2125550100" }) === "missing", "a claim needs a restaurant")

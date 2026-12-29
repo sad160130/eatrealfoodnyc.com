@@ -32,7 +32,7 @@ const PAID_CHECKOUT_TIERS: Record<PaidCheckoutTierId, PaidCheckoutTier> = {
     fallbackPaymentLink: "https://buy.stripe.com/4gM4gzgNt7Is3cab9HcV200",
     customFieldKey: "restaurant",
     customFieldLabel: "Restaurant name and listing URL",
-    allowPromotionCodes: true,
+    allowPromotionCodes: false,
     submitMessage: FIRST_TEN_SUBMIT,
     firstTenOffer: true,
     adjustableQuantity: false,
@@ -43,7 +43,7 @@ const PAID_CHECKOUT_TIERS: Record<PaidCheckoutTierId, PaidCheckoutTier> = {
     fallbackPaymentLink: "https://buy.stripe.com/dRmdR9gNtfaUcMKfpXcV202",
     customFieldKey: "restaurant",
     customFieldLabel: "Restaurant name and listing URL",
-    allowPromotionCodes: true,
+    allowPromotionCodes: false,
     submitMessage: FIRST_TEN_SUBMIT,
     firstTenOffer: true,
     adjustableQuantity: false,
@@ -120,7 +120,7 @@ export function buildCheckoutSessionBody(tier: PaidCheckoutTier): URLSearchParam
   body.set("custom_fields[0][label][type]", "custom")
   body.set("custom_fields[0][label][custom]", tier.customFieldLabel)
   body.set("custom_fields[0][type]", "text")
-  if (tier.allowPromotionCodes) body.set("allow_promotion_codes", "true")
+  body.set("allow_promotion_codes", tier.allowPromotionCodes ? "true" : "false")
   if (tier.submitMessage) body.set("custom_text[submit][message]", tier.submitMessage)
   if (tier.firstTenOffer) body.set("subscription_data[metadata][offer]", "first10")
   if (tier.adjustableQuantity) {

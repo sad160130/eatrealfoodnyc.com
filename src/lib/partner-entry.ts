@@ -1,4 +1,5 @@
 import { PARTNER_TIERS, partnerTierPrice } from "@/config/partner-tiers"
+import { isCtrTestPath } from "@/lib/page-freshness"
 import { neighborhoodToSlug } from "@/lib/utils"
 
 /** `partner_cta_click` payload for the neighborhood page slot. */
@@ -34,6 +35,8 @@ export const SPONSOR_SLOT_LEAD = "This page has one sponsor slot. It is open."
 export const SPONSOR_SLOT_CTA = "See sponsor details"
 export const CLAIM_BAND_LEAD = "Is this your restaurant?"
 export const CLAIM_BAND_LINK = "Claim it free and get your Grade A badge"
+export const CLAIM_BAND_LEAD_NEUTRAL = "Own this restaurant?"
+export const CLAIM_BAND_LINK_NEUTRAL = "Claim your free listing"
 export const LIST_CLAIM_LABEL = "Own a restaurant on this list? Claim it free"
 export const GRADE_A_BADGE_LABEL = "Get the free Grade A badge"
 export const LISTING_CLAIM_SOURCE = "listing"
@@ -60,6 +63,17 @@ export function neighborhoodSponsorHref(neighborhoodSlug: string): string {
 
 export function listingOwnerPartnerHref(): string {
   return "/partner-with-us?ref=listing#featured"
+}
+
+/**
+ * Grade A badge wording stays on current Grade A listings.
+ * Frozen CTR restaurant pages keep the previous claim-band copy.
+ */
+export function claimBandCopy(slug: string, currentGradeA: boolean): { lead: string; link: string } {
+  if (currentGradeA || isCtrTestPath(`/restaurants/${slug}`)) {
+    return { lead: CLAIM_BAND_LEAD, link: CLAIM_BAND_LINK }
+  }
+  return { lead: CLAIM_BAND_LEAD_NEUTRAL, link: CLAIM_BAND_LINK_NEUTRAL }
 }
 
 /**

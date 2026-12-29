@@ -35,6 +35,11 @@ assert(resolvePaidCheckoutTier("spotlight") === null, "spotlight is not a checko
 assert(resolvePaidCheckoutTier(null) === null, "missing tier does not resolve")
 assert(resolvePaidCheckoutTier("not-a-plan") === null, "unknown tier does not resolve")
 
+assert(featured?.allowPromotionCodes === false, "featured promotion codes stay off")
+assert(neighborhood?.allowPromotionCodes === false, "neighborhood sponsor promotion codes stay off")
+assert(pack6?.allowPromotionCodes === false, "group pack 6 promotion codes stay off")
+assert(pack12?.allowPromotionCodes === false, "group pack 12 promotion codes stay off")
+assert(agency?.allowPromotionCodes === false, "agency promotion codes stay off")
 assert(featured?.priceId === "price_1UcAmoHcL01LkckaM7SYdixy", "featured price id")
 assert(neighborhood?.priceId === "price_1UcAmsHcL01LkckaeCZXuoRo", "neighborhood sponsor price id")
 assert(pack6?.priceId === "price_1UmJmaHcL01LkckamlDlV6OK", "group pack 6 price id")
@@ -80,7 +85,7 @@ assert(
 )
 assert(featuredBody.get("line_items[0][price]") === featured.priceId, "featured line item price")
 assert(featuredBody.get("line_items[0][quantity]") === "1", "featured quantity is 1")
-assert(featuredBody.get("allow_promotion_codes") === "true", "featured allows promotion codes")
+assert(featuredBody.get("allow_promotion_codes") === "false", "featured does not allow promotion codes")
 assert(featuredBody.get("custom_fields[0][key]") === "restaurant", "featured custom field key")
 assert(
   featuredBody.get("custom_fields[0][label][custom]") === "Restaurant name and listing URL",
@@ -95,14 +100,16 @@ assert(
     "https://www.eatrealfoodnyc.com/partner-with-us?status=canceled&tier=neighborhood_sponsor",
   "neighborhood sponsor cancel_url uses the canonical underscore tier",
 )
-assert(neighborhoodBody.get("allow_promotion_codes") === "true", "neighborhood sponsor allows promotion codes")
+assert(neighborhoodBody.get("allow_promotion_codes") === "false", "neighborhood sponsor does not allow promotion codes")
 
 const pack6Body = buildCheckoutSessionBody(pack6)
 assert(pack6Body.get("custom_fields[0][key]") === "locations", "group pack 6 custom field key")
-assert(pack6Body.get("allow_promotion_codes") === null, "group pack 6 does not send promotion codes")
+assert(pack6Body.get("allow_promotion_codes") === "false", "group pack 6 does not allow promotion codes")
 
 const agencyBody = buildCheckoutSessionBody(agency)
 assert(agencyBody.get("custom_fields[0][key]") === "clients", "agency custom field key")
+assert(agencyBody.get("allow_promotion_codes") === "false", "agency does not allow promotion codes")
+assert(buildCheckoutSessionBody(pack12).get("allow_promotion_codes") === "false", "group pack 12 does not allow promotion codes")
 assert(agencyBody.get("line_items[0][adjustable_quantity][enabled]") === "true", "agency adjustable quantity")
 assert(agencyBody.get("line_items[0][adjustable_quantity][minimum]") === "1", "agency minimum quantity")
 assert(
@@ -260,6 +267,7 @@ async function runRouteTests() {
         posted.get("custom_text[submit][message]")?.startsWith("First 10 accounts:") === true,
       "route sends the first-10 offer for featured",
     )
+    assert(posted.get("allow_promotion_codes") === "false", "route does not allow promotion codes for featured")
 
     captured.length = 0
     await locationOf("/api/partner-checkout", postTier("neighborhood-sponsor"))

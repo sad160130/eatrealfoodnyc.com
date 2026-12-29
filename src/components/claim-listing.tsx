@@ -4,11 +4,10 @@ import Link from "next/link"
 import { track } from "@vercel/analytics"
 import { PartnerCta } from "@/components/tracked-external-link"
 import {
-  CLAIM_BAND_LEAD,
-  CLAIM_BAND_LINK,
   GRADE_A_BADGE_LABEL,
   LISTING_CLAIM_SOURCE,
   LISTING_OWNER_TRACK,
+  claimBandCopy,
   listingOwnerPartnerHref,
   listingOwnerPartnerLabel,
 } from "@/lib/partner-entry"
@@ -23,21 +22,22 @@ export default function ClaimListing({
   restaurantName: string
   showBadge?: boolean
 }) {
+  const claimCopy = claimBandCopy(restaurantSlug, showBadge)
   return (
     <aside
-      aria-label={`${CLAIM_BAND_LEAD} ${CLAIM_BAND_LINK}`}
+      aria-label={`${claimCopy.lead} ${claimCopy.link}`}
       className="mt-4"
       style={{ maxWidth: "62ch" }}
     >
       <p className="text-sm leading-relaxed" style={{ color: "var(--color-text)" }}>
-        {CLAIM_BAND_LEAD}{" "}
+        {claimCopy.lead}{" "}
         <Link
           href={`/claim?r=${restaurantSlug}`}
           className={freeLinkClass}
           style={{ color: "var(--color-jade)" }}
           onClick={() => track("claim_listing_click", { source: LISTING_CLAIM_SOURCE })}
         >
-          {CLAIM_BAND_LINK}
+          {claimCopy.link}
         </Link>
       </p>
       <p className="mt-2 text-xs leading-relaxed">
