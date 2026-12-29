@@ -32,7 +32,9 @@ import {
 } from "../config/partner-tiers"
 import {
   CLAIM_BAND_LEAD,
+  CLAIM_BAND_LEAD_NEUTRAL,
   CLAIM_BAND_LINK,
+  CLAIM_BAND_LINK_NEUTRAL,
   FOOTER_PARTNER_TRACK,
   GRADE_A_BADGE_LABEL,
   GRADES_GUIDE_PARTNER_TRACK,
@@ -44,6 +46,7 @@ import {
   SPONSOR_SLOT_CTA,
   SPONSOR_SLOT_LEAD,
   SPONSOR_SLOT_TITLE,
+  claimBandCopy,
   listingOwnerPartnerHref,
   listingOwnerPartnerLabel,
   neighborhoodNameFromRef,
@@ -214,9 +217,14 @@ assert(HEADER_PARTNER_TRACK.tier === "inquiry" && HEADER_PARTNER_TRACK.source ==
 assert(FOOTER_PARTNER_TRACK.tier === "inquiry" && FOOTER_PARTNER_TRACK.source === "footer", "footer partner tracking")
 assert(GRADES_GUIDE_PARTNER_TRACK.tier === "inquiry" && GRADES_GUIDE_PARTNER_TRACK.source === "grades_guide", "grades guide partner tracking")
 assert(LISTING_CLAIM_SOURCE === "listing", "listing claim source")
-for (const line of [CLAIM_BAND_LEAD, CLAIM_BAND_LINK, LIST_CLAIM_LABEL]) {
+for (const line of [CLAIM_BAND_LEAD, CLAIM_BAND_LINK, CLAIM_BAND_LEAD_NEUTRAL, CLAIM_BAND_LINK_NEUTRAL, LIST_CLAIM_LABEL]) {
   assert(!line.includes("\u2014") && !line.includes(" -- "), "claim copy has no em dash: " + line)
 }
+assert(claimBandCopy("dirt-candy", true).link === CLAIM_BAND_LINK, "Grade A listings keep the badge claim wording")
+assert(claimBandCopy("la-sova", false).link === CLAIM_BAND_LINK_NEUTRAL, "non Grade A listings use neutral claim wording")
+assert(claimBandCopy("la-sova", false).lead === CLAIM_BAND_LEAD_NEUTRAL, "non Grade A listings use the neutral claim lead")
+assert(claimBandCopy("annapurna-bhavan", false).link === CLAIM_BAND_LINK, "frozen CTR listings keep the previous claim wording")
+assert(claimBandCopy("tonys-di-napoli", true).link === CLAIM_BAND_LINK, "frozen Grade A listings keep the badge claim wording")
 
 const neighborhoodNames = ["Harlem", "Kips Bay", "Hell's Kitchen"]
 assert(neighborhoodNameFromRef("nbhd-kips-bay", neighborhoodNames) === "Kips Bay", "kips bay ref maps to the neighborhood")
@@ -255,7 +263,15 @@ const noBadgeHtml = renderToStaticMarkup(
   createElement(ClaimListing, { restaurantSlug: "dirt-candy", restaurantName: "Dirt Candy" }),
 )
 assert(!noBadgeHtml.includes(GRADE_A_BADGE_LABEL), "badge step is omitted without a Grade A")
-assert(noBadgeHtml.indexOf(CLAIM_BAND_LINK) < noBadgeHtml.indexOf(listingOwnerPartnerLabel()), "paid step stays after the claim without a badge")
+assert(noBadgeHtml.includes(CLAIM_BAND_LINK_NEUTRAL), "non Grade A claim band uses neutral wording")
+assert(!noBadgeHtml.includes(CLAIM_BAND_LINK), "non Grade A claim band does not promise a Grade A badge")
+assert(noBadgeHtml.indexOf(CLAIM_BAND_LINK_NEUTRAL) < noBadgeHtml.indexOf(listingOwnerPartnerLabel()), "paid step stays after the claim without a badge")
+
+const frozenHtml = renderToStaticMarkup(
+  createElement(ClaimListing, { restaurantSlug: "annapurna-bhavan", restaurantName: "Annapurna Bhavan" }),
+)
+assert(frozenHtml.includes(CLAIM_BAND_LEAD), "frozen CTR claim band keeps the previous lead")
+assert(frozenHtml.includes(CLAIM_BAND_LINK), "frozen CTR claim band keeps the previous link text")
 
 const tracked = readFileSync(new URL("../components/tracked-external-link.tsx", import.meta.url), "utf8")
 assert(tracked.includes('track(name, { tier: tierValue, source })') || tracked.includes("partner_cta_click"), "PartnerCta fires partner_cta_click")

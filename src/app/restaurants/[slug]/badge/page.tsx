@@ -1,3 +1,4 @@
+import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/db"
 import { pageMeta } from "@/lib/page-meta"
@@ -107,6 +108,11 @@ export default async function BadgePage({ params }: { params: Promise<{ slug: st
           </figure>
         </div>
         <BadgeSnippet snippet={snippet} />
+        <p className="mt-8 text-sm leading-relaxed">
+          <Link href={`/claim?restaurant=${restaurant.slug}`} className="font-semibold text-jade hover:text-forest">
+            Claim your free listing
+          </Link>
+        </p>
       </div>
     </div>
   )

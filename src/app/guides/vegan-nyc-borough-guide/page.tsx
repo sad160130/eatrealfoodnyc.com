@@ -18,31 +18,53 @@ import GuideReportNote from "@/components/guide-report-note"
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
 const guide = getGuideBySlug("vegan-nyc-borough-guide")!
 
-export const metadata: Metadata = {
-  title: guide.metaTitle, description: guide.description,
-  alternates: { canonical: getCanonicalUrl(`/guides/${guide.slug}`) },
-  robots: { index: true, follow: true },
-  openGraph: { title: guide.metaTitle, description: guide.description, type: "article", url: `${siteUrl}/guides/${guide.slug}`, images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: guide.metaTitle }] },
+function veganCountLabel(count: number): string {
+  return count.toLocaleString()
 }
 
-const GUIDE_FAQS = [
-  { question: "How many vegan restaurants are in NYC?", answer: "Our directory lists over 107 dedicated vegan restaurants across all five NYC boroughs, plus hundreds more that offer significant vegan menus alongside non-vegan options. The number continues to grow as plant-based dining becomes more mainstream in New York City." },
+export async function generateMetadata(): Promise<Metadata> {
+  let description = guide.description
+  try {
+    const stats = await getLiveGuideStats()
+    const veganCount = stats.dietary.counts["vegan"] ?? 0
+    if (veganCount > 0) {
+      description = `How Eat Real Food NYC tags vegan restaurants. The directory currently lists ${veganCountLabel(veganCount)} dedicated vegan restaurants across the five boroughs.`
+    }
+  } catch {
+    description = guide.description
+  }
+  return {
+    title: guide.metaTitle, description,
+    alternates: { canonical: getCanonicalUrl(`/guides/${guide.slug}`) },
+    robots: { index: true, follow: true },
+    openGraph: { title: guide.metaTitle, description, type: "article", url: `${siteUrl}/guides/${guide.slug}`, images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: guide.metaTitle }] },
+  }
+}
+
+function veganGuideFaqs(veganCount: number) {
+  const listed = veganCountLabel(veganCount)
+  return [
+  { question: "How many vegan restaurants are in NYC?", answer: `Our directory lists ${listed} dedicated vegan restaurants across all five NYC boroughs, plus hundreds more that offer significant vegan menus alongside non-vegan options. The number continues to grow as plant-based dining becomes more mainstream in New York City.` },
   { question: "Which NYC borough has the most vegan restaurants?", answer: "Manhattan and Brooklyn lead NYC in vegan restaurant density. Manhattan's East Village, West Village, and Lower East Side have the highest concentration. Brooklyn's Williamsburg, Bushwick, and Park Slope follow closely. Queens is emerging as a strong third option with diverse plant-based cuisines." },
   { question: "Is vegan food expensive in NYC?", answer: "Vegan dining in NYC spans all price ranges. Budget-friendly options include falafel shops, Caribbean restaurants with plant-based stews, and Chinese vegetable-forward restaurants. Mid-range vegan restaurants typically cost $15-25 per person. High-end plant-based tasting menus can exceed $100." },
   { question: "What is the difference between vegan and vegetarian restaurants?", answer: "Vegan restaurants use no animal products at all: no meat, dairy, eggs, or honey. Vegetarian restaurants exclude meat and fish but may use dairy, eggs, and honey. In our directory, you can filter by either vegan or vegetarian to find exactly what you need." },
   { question: "Are vegan restaurants in NYC health-graded?", answer: "Yes. Every restaurant in NYC is inspected by the Department of Health regardless of its cuisine type. Vegan restaurants receive the same A, B, or C grades as any other restaurant. Our directory shows the current health grade on every listing." },
   { question: "Can I find vegan restaurants open late in NYC?", answer: "Yes, several vegan restaurants in Manhattan and Brooklyn stay open past 10 PM. Use our Open Now filter to find currently open vegan restaurants, or check our guide to late night healthy eating in NYC for specific recommendations." },
-]
+  ]
+}
 
 export default async function VeganNYCGuide() {
   const stats = await getLiveGuideStats()
+  const veganCount = stats.dietary.counts["vegan"] ?? 0
+  const veganCountText = veganCountLabel(veganCount)
+  const faqs = veganGuideFaqs(veganCount)
   return (
     <GuideLayout guide={guide}>
-      <FAQSchema faqs={GUIDE_FAQS} />
+      <FAQSchema faqs={faqs} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ "@context": "https://schema.org", "@type": "Article", headline: guide.title, description: guide.description, author: guideAuthors(), publisher: { "@type": "Organization", name: "Eat Real Food NYC", url: siteUrl }, datePublished: guide.publishedDate, dateModified: guideContentDate(guide), mainEntityOfPage: { "@type": "WebPage", "@id": `${siteUrl}/guides/${guide.slug}` } }) }} />
 
       <GuideHero guide={guide} subtitle="The definitive guide to vegan dining across all five NYC boroughs. Best neighborhoods, what to expect, and how to find the most committed plant-based kitchens." stats={[
-        { stat: "107+", label: "Vegan restaurants" },
+        { stat: veganCountText, label: "Vegan restaurants" },
         { stat: "5", label: "Boroughs covered" },
         { stat: "12", label: "Dietary filters" },
         { stat: "All", label: "Health graded" },
@@ -103,7 +125,7 @@ export default async function VeganNYCGuide() {
           <p className="text-lg leading-relaxed text-gray-700"><Link href="/restaurants/coletta-italian-vegan-restaurant" className="font-semibold text-jade hover:text-forest">Coletta Italian Vegan Restaurant in Kips Bay</Link> is the most cross-tagged addition in the directory this month: fully plant-based Italian that also carries gluten-free, dairy-free, and kosher certification, rated 4.7 across more than a thousand reviews.</p>
         </section>
 
-        {/* Pattern break — conversational aside */}
+        {/* Pattern break: conversational aside */}
         <div className="mb-16 border-l-4 border-sage pl-5">
           <p className="text-base italic text-gray-600">
             A quick observation from building this directory: Manhattan gets the credit, but
@@ -127,10 +149,10 @@ export default async function VeganNYCGuide() {
           <p className="text-lg leading-relaxed text-gray-700">Check out <Link href="/nyc/queens/healthy-restaurants" className="font-semibold text-jade hover:text-forest">healthy restaurants in Queens</Link>. For budget-conscious vegan diners, Queens often offers better value than Manhattan: see our guide on <Link href="/guides/how-eat-healthy-nyc-15-dollars" className="font-semibold text-jade hover:text-forest">eating healthy in NYC on $15 a day</Link>.</p>
         </section>
 
-        {/* Data callout — breaks the h2/p/p/p rhythm with a different format */}
+        {/* Data callout: breaks the h2/p/p/p rhythm with a different format */}
         <div className="mb-16 grid grid-cols-3 gap-4 rounded-2xl bg-forest p-6 text-center text-white">
           <div>
-            <p className="text-2xl font-bold text-sage">107+</p>
+            <p className="text-2xl font-bold text-sage">{veganCountText}</p>
             <p className="mt-1 text-xs text-white/60">Vegan-tagged restaurants in our directory</p>
           </div>
           <div>
@@ -138,7 +160,7 @@ export default async function VeganNYCGuide() {
             <p className="mt-1 text-xs text-white/60">Boroughs covered</p>
           </div>
           <div>
-            <p className="text-2xl font-bold text-sage">$8–$80</p>
+            <p className="text-2xl font-bold text-sage">$8 to $80</p>
             <p className="mt-1 text-xs text-white/60">Price range per meal</p>
           </div>
         </div>
@@ -189,12 +211,12 @@ export default async function VeganNYCGuide() {
         <section id="faq" className="mb-16 scroll-mt-24">
           <h2 className="mb-8 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>Frequently asked questions</h2>
           <div className="space-y-0 overflow-hidden rounded-2xl border border-gray-100 bg-white">
-            {GUIDE_FAQS.map((faq, i) => (
+            {faqs.map((faq, i) => (
               <FAQItem
                 key={i}
                 question={faq.question}
                 answer={faq.answer}
-                isLast={i === GUIDE_FAQS.length - 1}
+                isLast={i === faqs.length - 1}
               />
             ))}
           </div>
