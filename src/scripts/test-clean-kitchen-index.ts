@@ -9,13 +9,17 @@ import {
   buildCleanKitchenIndex,
   cleanKitchenAnswer,
   cleanKitchenCsv,
+  cleanKitchenStamp,
   cuisineLabel,
   gradeAStreak,
   hasForbiddenDash,
+  rankRateRows,
   unavailableCleanKitchenIndex,
   zipFromAddress,
   type CleanKitchenHistory,
+  type CleanKitchenIndex,
   type CleanKitchenListing,
+  type RateRow,
 } from "../lib/clean-kitchen-index"
 
 function listing(partial: Partial<CleanKitchenListing> & Pick<CleanKitchenListing, "name" | "slug">): CleanKitchenListing {
@@ -69,6 +73,30 @@ assert.equal(
 )
 assert.equal(
   gradeAStreak([{ dateIso: "2026-12-01", letter: "B", gradePending: false }]),
+  0
+)
+assert.equal(
+  gradeAStreak([
+    { dateIso: "2026-12-01", letter: "A", gradePending: false },
+    { dateIso: "2026-12-01", letter: "A", gradePending: false },
+    { dateIso: "2025-11-01", letter: "A", gradePending: false },
+  ]),
+  2
+)
+assert.equal(
+  gradeAStreak([
+    { dateIso: "2026-12-01", letter: "A", gradePending: false },
+    { dateIso: "2026-12-01", letter: "B", gradePending: false },
+    { dateIso: "2025-11-01", letter: "A", gradePending: false },
+  ]),
+  0
+)
+assert.equal(
+  gradeAStreak([
+    { dateIso: "2025-11-01", letter: "A", gradePending: false },
+    { dateIso: "2026-12-01", letter: "B", gradePending: false },
+    { dateIso: "2026-12-01", letter: "A", gradePending: false },
+  ]),
   0
 )
 
@@ -264,5 +292,133 @@ assert.match(csvRoute, /filename=\\"nyc-clean-kitchen-index.csv\\"/)
 
 assert.equal(CLEAN_KITCHEN_PATH, "/data/nyc-clean-kitchen-index")
 assert.equal(CLEAN_KITCHEN_CSV_PATH, "/data/nyc-clean-kitchen-index.csv")
+
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = []
+  let row: string[] = []
+  let cell = ""
+  let quoted = false
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text[i]
+    if (quoted) {
+      if (char === '"') {
+        if (text[i + 1] === '"') {
+          cell += '"'
+          i += 1
+        } else {
+          quoted = false
+        }
+      } else {
+        cell += char
+      }
+      continue
+    }
+    if (char === '"') {
+      quoted = true
+      continue
+    }
+    if (char === ",") {
+      row.push(cell)
+      cell = ""
+      continue
+    }
+    if (char === "\n") {
+      row.push(cell)
+      rows.push(row)
+      row = []
+      cell = ""
+      continue
+    }
+    if (char !== "\r") cell += char
+  }
+  if (cell.length > 0 || row.length > 0) {
+    row.push(cell)
+    rows.push(row)
+  }
+  return rows.filter((entry) => entry.some((value) => value.length > 0))
+}
+
+function csvTable(text: string, table: string): string[][] {
+  return parseCsv(text).filter((row) => row[0] === table)
+}
+
+function pageModelRows(model: CleanKitchenIndex): Record<string, string[][]> {
+  return {
+    streak_distribution: model.streakDistribution.map((row) => [row.streak, String(row.restaurants)]),
+    streak_restaurants: model.topStreakRestaurants.map((row) => [row.slug, row.name, String(row.streak)]),
+    streak_neighborhoods: model.streakNeighborhoods.map((row) => [row.neighborhood, row.borough, String(row.n), row.meanStreak]),
+    critical_free_neighborhoods: model.criticalNeighborhoods.map((row) => [row.key, row.label, String(row.n), String(row.numerator), row.share]),
+    critical_free_cuisines: model.criticalCuisines.map((row) => [row.key, row.label, String(row.n), String(row.numerator), row.share]),
+    zip_grade_a_high: model.zipGradeAHigh.map((row) => [row.zip, String(row.n), String(row.numerator), row.share]),
+    zip_grade_a_low: model.zipGradeALow.map((row) => [row.zip, String(row.n), String(row.numerator), row.share]),
+    zip_critical_free_high: model.zipCriticalHigh.map((row) => [row.zip, String(row.n), String(row.numerator), row.share]),
+    zip_critical_free_low: model.zipCriticalLow.map((row) => [row.zip, String(row.n), String(row.numerator), row.share]),
+  }
+}
+
+function csvModelRows(text: string): Record<string, string[][]> {
+  return {
+    streak_distribution: csvTable(text, "streak_distribution").map((row) => [row[1], row[4]]),
+    streak_restaurants: csvTable(text, "streak_restaurants").map((row) => [row[1], row[2], row[5]]),
+    streak_neighborhoods: csvTable(text, "streak_neighborhoods").map((row) => [row[2], row[3], row[4], row[6]]),
+    critical_free_neighborhoods: csvTable(text, "critical_free_neighborhoods").map((row) => [row[1], row[2], row[4], row[5], row[6]]),
+    critical_free_cuisines: csvTable(text, "critical_free_cuisines").map((row) => [row[1], row[2], row[4], row[5], row[6]]),
+    zip_grade_a_high: csvTable(text, "zip_grade_a_high").map((row) => [row[1], row[4], row[5], row[6]]),
+    zip_grade_a_low: csvTable(text, "zip_grade_a_low").map((row) => [row[1], row[4], row[5], row[6]]),
+    zip_critical_free_high: csvTable(text, "zip_critical_free_high").map((row) => [row[1], row[4], row[5], row[6]]),
+    zip_critical_free_low: csvTable(text, "zip_critical_free_low").map((row) => [row[1], row[4], row[5], row[6]]),
+  }
+}
+
+const stamp = cleanKitchenStamp(index)
+assert.equal(stamp, "Computed at 2026-12-28, America/New_York. Data as of December 1, 2026.")
+assert.match(csv, /stamp,snapshot/)
+assert.equal(csv.includes(stamp), true)
+assert.deepEqual(csvModelRows(csv), pageModelRows(index))
+
+const reversedListings = [...listings].reverse()
+const reversedHistory: Record<string, CleanKitchenHistory> = {}
+for (const [camis, record] of Object.entries(historyByCamis)) {
+  reversedHistory[camis] = { ...record, visits: [...record.visits].reverse() }
+}
+const reversedIndex = buildCleanKitchenIndex({
+  listings: reversedListings,
+  historyByCamis: reversedHistory,
+  computedOn: "2026-12-28",
+  historySource: "fixture",
+})
+assert.equal(cleanKitchenCsv(reversedIndex), csv)
+assert.deepEqual(pageModelRows(reversedIndex), pageModelRows(index))
+
+const tiedRates: RateRow[] = [
+  { key: "Cafe", label: "Cafe", borough: null, neighborhood: null, href: null, n: 10, numerator: 5, share: "50.0" },
+  { key: "Bakery", label: "Bakery", borough: null, neighborhood: null, href: null, n: 20, numerator: 10, share: "50.0" },
+  { key: "Diner", label: "Diner", borough: null, neighborhood: null, href: null, n: 20, numerator: 10, share: "50.0" },
+  { key: "Vegan", label: "Vegan", borough: null, neighborhood: null, href: null, n: 12, numerator: 9, share: "75.0" },
+]
+assert.deepEqual(
+  rankRateRows(tiedRates, "high").map((row) => row.label),
+  ["Vegan", "Bakery", "Diner", "Cafe"]
+)
+assert.deepEqual(
+  rankRateRows([...tiedRates].reverse(), "high").map((row) => row.label),
+  ["Vegan", "Bakery", "Diner", "Cafe"]
+)
+
+const loadSource = readFileSync(new URL("../lib/clean-kitchen-index-load.ts", import.meta.url), "utf8")
+assert.match(loadSource, /unstable_cache/)
+assert.match(loadSource, /CLEAN_KITCHEN_CACHE_KEY/)
+assert.match(loadSource, /nyc-clean-kitchen-index/)
+assert.match(loadSource, /CLEAN_KITCHEN_REVALIDATE_SECONDS = 86400/)
+assert.match(loadSource, /revalidate: CLEAN_KITCHEN_REVALIDATE_SECONDS/)
+assert.match(pageSource, /export const revalidate = 86400/)
+assert.match(pageSource, /cleanKitchenStamp/)
+assert.match(pageSource, /loadCleanKitchenIndex/)
+
+const publicCsvRoute = readFileSync(new URL("../app/data/nyc-clean-kitchen-index.csv/route.ts", import.meta.url), "utf8")
+assert.match(publicCsvRoute, /export const revalidate = 86400/)
+assert.match(publicCsvRoute, /loadCleanKitchenIndex/)
+assert.match(csvRoute, /export const revalidate = 86400/)
+assert.match(csvRoute, /loadCleanKitchenIndex/)
 
 console.log("clean kitchen index tests passed")

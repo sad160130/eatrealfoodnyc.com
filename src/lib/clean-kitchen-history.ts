@@ -95,7 +95,7 @@ function groupByCamis(rows: unknown[]): Map<string, unknown[]> {
 }
 
 export async function loadCleanKitchenHistory(camisIds: string[]): Promise<CleanKitchenHistoryLoad> {
-  const unique = [...new Set(camisIds.filter((id) => /^\d{1,12}$/.test(id)))]
+  const unique = [...new Set(camisIds.filter((id) => /^\d{1,12}$/.test(id)))].sort()
   const byCamis: Record<string, CleanKitchenHistory> = {}
   let liveCount = 0
   let snapshotCount = 0
