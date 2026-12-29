@@ -437,6 +437,14 @@ export default async function CleanKitchenIndexPage() {
         csvPath={CLEAN_KITCHEN_CSV_PATH}
         datasetId={CLEAN_KITCHEN_DATASET_ID}
         cite={`How to cite: Eat Real Food NYC. NYC Clean Kitchen Index. Computed ${index.computedOn}. Based on NYC Open Data dataset ${CLEAN_KITCHEN_DATASET_ID}. https://www.eatrealfoodnyc.com${CLEAN_KITCHEN_PATH}`}
+        afterCsvLink={
+          <>
+            {" "}
+            <a href="/data/nyc-clean-kitchen-index-2026-q4.pdf" className="underline underline-offset-4">
+              Download the PDF companion
+            </a>
+          </>
+        }
       />
     </OriginalResearch>
   )

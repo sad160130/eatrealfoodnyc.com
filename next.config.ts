@@ -220,6 +220,19 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async headers() {
+    return [
+      {
+        source: "/data/nyc-clean-kitchen-index-2026-q4.pdf",
+        headers: [
+          {
+            key: "Link",
+            value: '<https://www.eatrealfoodnyc.com/data/nyc-clean-kitchen-index>; rel="canonical"',
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;
