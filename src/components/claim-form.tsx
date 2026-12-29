@@ -1,13 +1,13 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import Link from "next/link"
 import { track } from "@vercel/analytics"
 import OpenGmailButton from "@/components/open-gmail-button"
 import { CLAIM_DIET_TAGS, CLAIM_FIXES } from "@/lib/claim-submission"
 import { normalizeClaimRef } from "@/lib/claim-ref"
 import { persistClaimRef, readClaimRef } from "@/lib/claim-ref-browser"
 import { CLAIM_HONEYPOT_FIELD, repairFormStartedAt } from "@/lib/form-trap"
+import ClaimSuccessPartnerNextStep from "@/components/claim-success-partner-next-step"
 
 type Match = { slug: string; name: string; neighborhood: string | null }
 
@@ -26,6 +26,7 @@ export default function ClaimForm({
   const [matches, setMatches] = useState<Match[]>([])
   const [searched, setSearched] = useState(false)
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle")
+  const [ignoredSubmission, setIgnoredSubmission] = useState(false)
   const [errorMsg, setErrorMsg] = useState("")
   const [startedAt, setStartedAt] = useState("")
   useEffect(() => {
@@ -93,6 +94,7 @@ export default function ClaimForm({
     }
     // A filled honeypot looks received. claim_submitted fires only after an accepted claim.
     if (data.ignored === true) {
+      setIgnoredSubmission(true)
       setStatus("success")
       return
     }
@@ -103,6 +105,7 @@ export default function ClaimForm({
     }
     if (ref) track("claim_submitted", { ref })
     else track("claim_submitted")
+    setIgnoredSubmission(false)
     setStatus("success")
   }
 
@@ -113,17 +116,9 @@ export default function ClaimForm({
           We received your claim. A person reviews every claim. If the claim is approved, we will email you. Claiming does not change your grade or your place in the directory.
         </p>
         <OpenGmailButton />
-        <p className="mt-4 text-sm leading-relaxed" style={{ color: "var(--color-text)" }}>
-          After a listing is verified, Featured is optional at $49/month.{" "}
-          <Link
-            href="/partner-with-us?ref=listing#featured"
-            className="font-semibold underline underline-offset-4"
-            style={{ color: "var(--color-jade)" }}
-          >
-            Partner with us
-          </Link>
-          . Payment never changes an official grade or a ranking.
-        </p>
+        {ignoredSubmission ? null : (
+          <ClaimSuccessPartnerNextStep restaurantSlug={slug} restaurantName={pickedName} />
+        )}
       </div>
     )
   }
