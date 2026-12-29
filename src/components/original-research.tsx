@@ -109,16 +109,19 @@ export function ResearchDownload({
   csvPath,
   datasetId,
   cite,
+  afterCsvLink,
 }: {
   csvPath: string
   datasetId: string
   cite: string
+  afterCsvLink?: ReactNode
 }) {
   return (
     <>
       <h2 className="h2-serif mt-12">Download and how to cite</h2>
       <p className="mt-3 text-base leading-relaxed">
         <a href={csvPath} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>Download the aggregate CSV</a>
+        {afterCsvLink}
         . It is licensed <a href="https://creativecommons.org/licenses/by/4.0/" className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>CC BY 4.0</a>. Attribute the NYC Department of Health and Mental Hygiene via NYC Open Data dataset {datasetId}, and Eat Real Food NYC for this aggregation. The city file has its own terms. {FOOD_SAFETY_SENTENCE}
       </p>
       <p className="mt-3 text-base leading-relaxed">{cite}</p>

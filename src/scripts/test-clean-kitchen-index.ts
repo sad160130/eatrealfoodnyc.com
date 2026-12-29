@@ -285,6 +285,32 @@ assert.match(dataPage, /\/data\/nyc-clean-kitchen-index/)
 
 const sitemap = readFileSync(new URL("../app/sitemap.ts", import.meta.url), "utf8")
 assert.match(sitemap, /\/data\/nyc-clean-kitchen-index/)
+assert.equal(sitemap.includes("nyc-clean-kitchen-index-2026-q4.pdf"), false)
+assert.equal(sitemap.includes(".pdf"), false)
+
+assert.equal((pageSource.match(/nyc-clean-kitchen-index-2026-q4\.pdf/g) || []).length, 1)
+assert.match(pageSource, /Download the PDF companion/)
+assert.equal(pageSource.includes("noindex"), false)
+
+const nextConfig = readFileSync(new URL("../../next.config.ts", import.meta.url), "utf8")
+assert.match(nextConfig, /source: "\/data\/nyc-clean-kitchen-index-2026-q4\.pdf"/)
+assert.match(
+  nextConfig,
+  /<https:\/\/www\.eatrealfoodnyc\.com\/data\/nyc-clean-kitchen-index>; rel="canonical"/
+)
+assert.equal(nextConfig.includes("X-Robots-Tag"), false)
+
+const pdfLinkHits = [
+  "src/app/data/page.tsx",
+  "src/app/data/best-rated-restaurants/page.tsx",
+  "src/app/data/nyc-restaurant-health-grade-report/page.tsx",
+  "src/lib/llms-txt.ts",
+  "src/app/sitemap.ts",
+]
+for (const file of pdfLinkHits) {
+  const source = readFileSync(new URL(`../../${file}`, import.meta.url), "utf8")
+  assert.equal(source.includes("nyc-clean-kitchen-index-2026-q4.pdf"), false, file)
+}
 
 const csvRoute = readFileSync(new URL("../app/api/data/nyc-clean-kitchen-index.csv/route.ts", import.meta.url), "utf8")
 assert.match(csvRoute, /text\/csv; charset=utf-8/)
