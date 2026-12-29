@@ -2,6 +2,7 @@ import { currentInspectionStatus } from "./current-inspection-status"
 import { inspectionCorrectionFor } from "./inspection-correction"
 import { isGradedCode, toStoredDate } from "./dohmh-grade"
 import { parseInspectionDate } from "./inspection-dates"
+import { isClosedNoReopen } from "./closure-status-load"
 
 /**
  * The letter columns stay the last graded inspection. These fields are the
@@ -68,6 +69,7 @@ export function isCurrentGradeA(row: {
   inspection_camis?: string | null
 }): boolean {
   if (inspectionCorrectionFor(row.slug)?.notYetInspected) return false
+  if (isClosedNoReopen(row.inspection_camis)) return false
   if (row.inspection_grade !== "A") return false
   const status = currentInspectionStatus(row)
   if (status.status !== "A") return false

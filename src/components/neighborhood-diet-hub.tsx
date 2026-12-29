@@ -30,6 +30,7 @@ import {
 import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
 import HubOwnerCallout from "@/components/hub-owner-callout"
 import AstoriaHalalGradeAAnswer from "@/components/astoria-halal-grade-a-answer"
+import { loadClosedNoReopenIndex } from "@/lib/closure-status-load"
 
 const CARD_CAP = 48
 
@@ -68,6 +69,7 @@ async function loadListed(input: {
   neighborhoodName: string
   tag: NeighborhoodDietTag
 }) {
+  await loadClosedNoReopenIndex()
   const rows = await prisma.restaurant.findMany({
     where: {
       ...PUBLISHED_LISTING_WHERE,

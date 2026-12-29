@@ -10,6 +10,7 @@ import {
 } from "@/lib/dohmh-refresh-marker"
 import { inspectionRefreshPaths } from "@/lib/inspection-revalidate"
 import { CLOSURES_CACHE_TAG, CLOSURES_CSV_PATH, closurePagePaths } from "@/lib/restaurant-closures"
+import { CLOSURE_STATUS_CACHE_TAG } from "@/lib/closure-status"
 import {
   DOHMH_CRON_MAX_ROWS,
   DOHMH_CRON_PAGE_SIZE,
@@ -82,6 +83,7 @@ function revalidateInspectionPages(result: DohmhRefreshResult) {
   if (!result.dryRun) {
     revalidatePath(CLOSURES_CSV_PATH)
     revalidateTag(CLOSURES_CACHE_TAG, "max")
+    revalidateTag(CLOSURE_STATUS_CACHE_TAG, "max")
   }
 }
 

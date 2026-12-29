@@ -6,6 +6,7 @@ import {
   PUBLISHED_LISTING_WHERE,
 } from "@/lib/directory-stats"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
+import { loadClosedNoReopenIndex } from "@/lib/closure-status-load"
 import {
   summarizePublishedGrades,
   type PublishedGradeSnapshot,
@@ -99,6 +100,7 @@ function emptyBorough(): BoroughGradeStats {
  * cannot disagree with the homepage or the data footer.
  */
 export const getLiveGuideStats = cache(async (): Promise<LiveGuideStats> => {
+  await loadClosedNoReopenIndex()
   const [counts, rows] = await Promise.all([
     getPublishedDirectoryCounts(),
     prisma.restaurant.findMany({

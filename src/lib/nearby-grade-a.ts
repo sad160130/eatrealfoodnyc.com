@@ -5,6 +5,7 @@ import { inspectionCorrectionFor } from "@/lib/inspection-correction"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import { parseInspectionDate } from "@/lib/inspection-dates"
 import { parseDietaryTags } from "@/lib/utils"
+import { isClosedNoReopen, loadClosedNoReopenIndex } from "@/lib/closure-status-load"
 
 const KM_PER_DEG_LAT = 111
 const MILES_PER_KM = 0.621371
@@ -84,6 +85,7 @@ export const nearbyGradeA = cache(async function nearbyGradeA(input: {
   dietaryTags: string | null
 }): Promise<NearbyGradeA[]> {
   if (input.latitude == null || input.longitude == null) return fallback(input)
+  await loadClosedNoReopenIndex()
   const tags = new Set(parseDietaryTags(input.dietaryTags))
   const hood = (input.neighborhood ?? "").trim().toLowerCase()
   const box = async (miles: number): Promise<NearbyCandidate[]> => {
@@ -114,6 +116,7 @@ export const nearbyGradeA = cache(async function nearbyGradeA(input: {
     })
     return rows
       .filter((row) => row.latitude != null && row.longitude != null)
+      .filter((row) => !isClosedNoReopen(row.inspection_camis))
       .map((row) => {
         const sharedTags = parseDietaryTags(row.dietary_tags).filter((tag) => tags.has(tag))
         const shown = shownNearbyGrade(row)
@@ -152,6 +155,7 @@ async function fallback(input: {
   dietaryTags?: string | null
 }): Promise<NearbyGradeA[]> {
   if (!input.neighborhood || !input.borough) return []
+  await loadClosedNoReopenIndex()
   const tags = new Set(parseDietaryTags(input.dietaryTags ?? null))
   const rows = await prisma.restaurant.findMany({
     where: {
@@ -175,7 +179,7 @@ async function fallback(input: {
       rating: true,
     },
   })
-  return rows.map((row) => {
+  return rows.filter((row) => !isClosedNoReopen(row.inspection_camis)).map((row) => {
     const shown = shownNearbyGrade(row)
     return {
       slug: row.slug,

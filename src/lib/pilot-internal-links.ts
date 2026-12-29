@@ -216,6 +216,8 @@ export function plannedPilotSourcePaths(
 
 export const loadPilotListings = cache(async function loadPilotListings(): Promise<PilotListing[]> {
   const { prisma } = await import("@/lib/db")
+  const { loadClosedNoReopenIndex } = await import("@/lib/closure-status-load")
+  await loadClosedNoReopenIndex()
   const rows = await prisma.restaurant.findMany({
     where: {
       slug: { in: [...UNINDEXED_PILOT_SLUGS] },

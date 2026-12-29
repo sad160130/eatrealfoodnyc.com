@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db"
 import { currentGradeAWhere } from "@/lib/current-grade-a-query"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/site-stats"
 import { memoizeSuccess } from "@/lib/success-memo"
+import { loadClosedNoReopenIndex } from "@/lib/closure-status-load"
 import {
   selectNewlyGradedA,
   type NewlyGradedASelection,
@@ -34,6 +35,7 @@ async function queryNewlyGradedARows(): Promise<NewlyGradedASource[]> {
 }
 
 export const loadNewlyGradedA = cache(async (): Promise<NewlyGradedASelection> => {
+  await loadClosedNoReopenIndex()
   const rows = await memoizeSuccess("newly-graded-a-rows", TTL_MS, queryNewlyGradedARows)
   return selectNewlyGradedA(rows)
 })

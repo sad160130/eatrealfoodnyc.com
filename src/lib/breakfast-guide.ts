@@ -2,6 +2,7 @@ import { cache } from "react"
 import { prisma } from "@/lib/db"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import { buildBreakfastGuideData, type BreakfastGuideData } from "@/lib/breakfast-hours"
+import { loadClosedNoReopenIndex } from "@/lib/closure-status-load"
 
 export type { BreakfastBorough, BreakfastGuideData, BreakfastNeighborhood, BreakfastSpot } from "@/lib/breakfast-hours"
 export { BREAKFAST_NEIGHBORHOOD_TABLE_LIMIT } from "@/lib/breakfast-hours"
@@ -14,6 +15,7 @@ export { BREAKFAST_NEIGHBORHOOD_TABLE_LIMIT } from "@/lib/breakfast-hours"
  * interval is copied onto the prerender store.
  */
 export const getBreakfastGuideData = cache(async (): Promise<BreakfastGuideData> => {
+  await loadClosedNoReopenIndex()
   const rows = await prisma.restaurant.findMany({
     where: {
       ...PUBLISHED_LISTING_WHERE,
