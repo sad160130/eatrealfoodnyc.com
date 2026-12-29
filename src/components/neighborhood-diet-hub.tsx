@@ -17,7 +17,7 @@ import { withUsablePhoto } from "@/lib/photo-url"
 import FAQSection from "@/components/faq-section"
 import TopicalBreadcrumb from "@/components/topical-breadcrumb"
 import AboutThisData from "@/components/about-this-data"
-import { formatMonthYear, latestInspectionDate } from "@/lib/inspection-dates"
+import { formatLongDate, formatMonthYear, latestInspectionDate } from "@/lib/inspection-dates"
 import { displayedGradeCode } from "@/lib/current-inspection-status"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { HubRecord } from "@/components/hub-record"
@@ -29,6 +29,7 @@ import {
 } from "@/lib/neighborhood-diet"
 import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
 import HubOwnerCallout from "@/components/hub-owner-callout"
+import AstoriaHalalGradeAAnswer from "@/components/astoria-halal-grade-a-answer"
 
 const CARD_CAP = 48
 
@@ -106,6 +107,7 @@ export async function NeighborhoodDietHub(input: {
   )
   const latest = latestInspectionDate(restaurants.map((row) => row.inspection_date))
   const latestMonth = latest ? formatMonthYear(latest) : null
+  const pageStamp = hubStamp(restaurants)
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
   const path = neighborhoodDietPath(input.boroughName, input.neighborhoodName, input.tag)
   const pageName = input.tag === "kosher"
@@ -170,7 +172,7 @@ export async function NeighborhoodDietHub(input: {
             urlPath={path}
             total={restaurants.length}
             gradeA={gradeA}
-            updated={hubStamp(restaurants)}
+            updated={pageStamp}
             mode="diet"
             dietLabel={label}
           />
@@ -185,6 +187,15 @@ export async function NeighborhoodDietHub(input: {
           </p>
         </div>
       </header>
+      <AstoriaHalalGradeAAnswer
+        boroughName={input.boroughName}
+        neighborhoodName={input.neighborhoodName}
+        tag={input.tag}
+        path={path}
+        listings={restaurants}
+        nameCounts={nameCounts}
+        dataDate={pageStamp ? formatLongDate(pageStamp) : null}
+      />
       <section className="mx-auto max-w-7xl px-6 py-12">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {restaurants.slice(0, CARD_CAP).map((restaurant) => (

@@ -49,6 +49,7 @@ import HubOwnerCallout from "@/components/hub-owner-callout"
 import PilotGradeALinks from "@/components/pilot-grade-a-links"
 import { pilotLinksAllowedOnPath } from "@/lib/pilot-internal-links"
 import InspectionRefreshStamp from "@/components/inspection-refresh-stamp"
+import QueensNeighborhoodPages from "@/components/queens-neighborhood-pages"
 
 export async function generateStaticParams() {
   return ["manhattan", "brooklyn", "queens", "bronx", "staten-island"].map((borough) => ({
@@ -537,6 +538,14 @@ export default async function BoroughPage({
           )
         })}
       </div>
+
+      {boroughSlug === "queens" ? (
+        <QueensNeighborhoodPages
+          path={`/nyc/${boroughSlug}/healthy-restaurants`}
+          listings={restaurants}
+          dataDate={updated ? formatLongDate(updated) : null}
+        />
+      ) : null}
 
       {/* ─── BOROUGH SUMMARY — forest tonal break ─── */}
       <div className="mx-auto max-w-7xl px-4 pb-16 md:px-6">
