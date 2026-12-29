@@ -293,6 +293,7 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
           borough={scope.boroughName}
           neighborhood={scope.neighborhoodName}
           citywide={!scope.boroughName && !scope.neighborhoodName}
+          powerPage={scope.boroughName === "Queens" && !scope.neighborhoodName}
         />
       ) : null}
       {scope.page <= 1 && scope.boroughName && scope.neighborhoodName && !isUpperEastSide ? (
@@ -366,14 +367,29 @@ export async function GradeAHub({ scope }: { scope: GradeAScope }) {
           ))}
         </div>
         {pages > 1 && (
-          <nav className="mt-10 flex items-center justify-between text-sm" aria-label="Grade A pages">
-            {scope.page > 1 ? (
-              <Link href={pathFor(scope, scope.page - 1)} className="font-semibold text-jade">Previous</Link>
-            ) : <span />}
-            <span className="tabular" style={{ color: "var(--color-muted)" }}>Page {scope.page} of {pages}</span>
-            {scope.page < pages ? (
-              <Link href={pathFor(scope, scope.page + 1)} className="font-semibold text-jade">Next</Link>
-            ) : <span />}
+          <nav className="mt-10 flex flex-col gap-4 text-sm" aria-label="Grade A pages">
+            <div className="flex items-center justify-between">
+              {scope.page > 1 ? (
+                <a href={pathFor(scope, scope.page - 1)} className="font-semibold text-jade">Previous</a>
+              ) : <span />}
+              <span className="tabular" style={{ color: "var(--color-muted)" }}>Page {scope.page} of {pages}</span>
+              {scope.page < pages ? (
+                <a href={pathFor(scope, scope.page + 1)} className="font-semibold text-jade">Next</a>
+              ) : <span />}
+            </div>
+            <ol className="flex flex-wrap gap-2">
+              {Array.from({ length: pages }, (_, index) => index + 1).map((page) => (
+                <li key={page}>
+                  {page === scope.page ? (
+                    <span className="tabular font-semibold" aria-current="page">{page}</span>
+                  ) : (
+                    <a href={pathFor(scope, page)} className="underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+                      {page}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ol>
           </nav>
         )}
         {!scope.boroughName && boroughs.length > 0 && (

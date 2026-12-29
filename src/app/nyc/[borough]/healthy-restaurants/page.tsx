@@ -370,6 +370,20 @@ export default async function BoroughPage({
         />
       ) : null}
 
+      {boroughSlug !== "manhattan" ? (
+        <section className="border-b" style={{ borderBottomColor: "var(--hairline)" }}>
+          <div className="mx-auto max-w-7xl px-6 py-8">
+            <p className="text-base leading-relaxed" style={{ maxWidth: "62ch", color: "var(--color-text)" }}>
+              This borough hub sits beside the citywide list of published Grade A restaurants.{" "}
+              <Link href="/healthy-restaurants/grade-a" className="font-medium underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+                Grade A restaurants in NYC
+              </Link>
+              {" "}lists published listings whose matched NYC DOHMH grade is A.
+            </p>
+          </div>
+        </section>
+      ) : null}
+
       {/* ─── STICKY JUMP NAV ─── */}
       <div
         className="sticky top-16 z-30 border-b"

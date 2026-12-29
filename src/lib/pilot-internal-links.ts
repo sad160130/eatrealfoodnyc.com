@@ -1,22 +1,48 @@
 import { cache } from "react"
 import batch from "../../data/published-batch-2026-12-22.json"
+import unindexed from "../data/pilot-unindexed-2026-12-29.json"
 import { DIET_CONFIG } from "@/config/dietary-tags"
 import { isCtrTestPath } from "@/lib/page-freshness"
+import { currentInspectionStatus } from "@/lib/current-inspection-status"
+import { isCurrentGradeA } from "@/lib/latest-city-inspection"
+import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { boroughToSlug, neighborhoodToSlug, parseDietaryTags, spokenBorough } from "@/lib/utils"
 
 export const PILOT_BATCH_DATE = "2026-12-22"
 export const PILOT_BATCH_SLUGS: readonly string[] = batch.slugs
+export const UNINDEXED_PILOT_SLUGS: readonly string[] = unindexed.slugs
+export const UNINDEXED_PILOT_COUNT = unindexed.count
+export const UNINDEXED_QUEENS_COUNT = unindexed.queensCount
 
-export const PILOT_LINKS_HEADING_FALLBACK = "Newly added Grade A restaurants"
+export const PILOT_LINKS_HEADING_FALLBACK = "Recently added Grade A restaurants"
+
+/** Hubs Google has indexed and crawled since the 22 December 2026 pilot. */
+export const CRAWLED_UNINDEXED_SOURCE_PATHS = [
+  "/healthy-restaurants",
+  "/healthy-restaurants/whole-foods",
+  "/healthy-restaurants/halal",
+  "/healthy-restaurants/gluten-free",
+  "/nyc/queens/healthy-restaurants",
+  "/nyc/queens/grade-a-restaurants",
+  "/nyc/brooklyn/healthy-restaurants",
+  "/nyc/bronx/healthy-restaurants",
+  "/nyc/staten-island/healthy-restaurants",
+  "/nyc/manhattan/midtown/healthy-restaurants",
+] as const
 
 export interface PilotListing {
   slug: string
   name: string
   borough: string | null
   neighborhood: string | null
+  type: string | null
   dietary_tags: string | null
   inspection_grade: string | null
   inspection_score: number | null
+  inspection_date: string | null
+  inspection_camis: string | null
+  latest_inspection_date: string | null
+  latest_inspection_score: number | null
 }
 
 export interface PilotHubScope {
@@ -25,12 +51,20 @@ export interface PilotHubScope {
   neighborhood?: string | null
   dietTag?: string | null
   citywide?: boolean
+  /** Crawled power pages list every unindexed Grade A listing, Queens first. */
+  powerPage?: boolean
 }
 
 const PILOT_SLUG_SET = new Set(PILOT_BATCH_SLUGS)
+const UNINDEXED_SLUG_SET = new Set(UNINDEXED_PILOT_SLUGS)
+const BOROUGH_ORDER = ["Queens", "Brooklyn", "Manhattan", "Bronx", "Staten Island"]
 
 export function isPilotBatchSlug(slug: string): boolean {
   return PILOT_SLUG_SET.has(slug)
+}
+
+export function isUnindexedPilotSlug(slug: string): boolean {
+  return UNINDEXED_SLUG_SET.has(slug)
 }
 
 /** Frozen CTR paths never render the new block, including the Manhattan borough hub. */
@@ -41,8 +75,20 @@ export function pilotLinksAllowedOnPath(path: string): boolean {
   return true
 }
 
+export function listingIsCurrentGradeA(listing: PilotListing): boolean {
+  return isCurrentGradeA(listing)
+}
+
 export function listingMatchesPilotHub(listing: PilotListing, scope: PilotHubScope): boolean {
-  if (!isPilotBatchSlug(listing.slug)) return false
+  if (!isUnindexedPilotSlug(listing.slug)) return false
+  if (!listingIsCurrentGradeA(listing)) return false
+  if (scope.powerPage || scope.citywide) {
+    if (scope.neighborhood && scope.borough) {
+      return listing.borough === scope.borough && listing.neighborhood === scope.neighborhood
+    }
+    if (scope.borough) return listing.borough === scope.borough
+    return true
+  }
   if (scope.dietTag) {
     return parseDietaryTags(listing.dietary_tags).includes(scope.dietTag)
   }
@@ -52,44 +98,71 @@ export function listingMatchesPilotHub(listing: PilotListing, scope: PilotHubSco
   if (scope.borough) {
     return listing.borough === scope.borough
   }
-  return Boolean(scope.citywide)
+  return false
+}
+
+function boroughRank(borough: string | null): number {
+  const index = BOROUGH_ORDER.indexOf(borough ?? "")
+  return index === -1 ? BOROUGH_ORDER.length : index
 }
 
 export function selectPilotListings(listings: PilotListing[], scope: PilotHubScope): PilotListing[] {
   if (!pilotLinksAllowedOnPath(scope.path)) return []
   return listings
     .filter((listing) => listingMatchesPilotHub(listing, scope))
-    .sort((a, b) => a.name.localeCompare(b.name) || a.slug.localeCompare(b.slug))
+    .sort((a, b) => {
+      const borough = boroughRank(a.borough) - boroughRank(b.borough)
+      if (borough !== 0) return borough
+      return a.name.localeCompare(b.name) || a.slug.localeCompare(b.slug)
+    })
 }
 
 export function pilotHubHeading(scope: PilotHubScope): string {
-  if (scope.dietTag) {
+  if (scope.dietTag && !scope.powerPage) {
     const label = DIET_CONFIG[scope.dietTag]?.label ?? scope.dietTag
-    return `Newly added ${label.toLowerCase()} Grade A restaurants`
+    return `Recently added ${label.toLowerCase()} Grade A restaurants`
   }
   if (scope.neighborhood) {
-    return `Newly added Grade A restaurants in ${scope.neighborhood}`
+    return `Recently added Grade A restaurants in ${scope.neighborhood}`
   }
   if (scope.borough) {
-    return `Newly added Grade A restaurants in ${spokenBorough(scope.borough)}`
+    return `Recently added Grade A restaurants in ${spokenBorough(scope.borough)}`
   }
   return PILOT_LINKS_HEADING_FALLBACK
 }
 
-export function pilotHubIntro(scope: PilotHubScope, count: number): string {
+export function latestInspectionLabel(listing: PilotListing): string | null {
+  const current = currentInspectionStatus(listing)
+  if (current.dateLong) return current.dateLong
+  const parsed = parseInspectionDate(listing.inspection_date)
+  return parsed ? formatLongDate(parsed) : listing.inspection_date?.trim() || null
+}
+
+export function pilotHubIntro(scope: PilotHubScope, listings: PilotListing[]): string {
+  const count = listings.length
   const noun = count === 1 ? "listing" : "listings"
+  const queens = listings.filter((listing) => listing.borough === "Queens").length
+  const dates = listings
+    .map((listing) => latestInspectionLabel(listing))
+    .filter((label): label is string => Boolean(label))
+  const dateBit = dates.length > 0
+    ? ` Each row names the restaurant, the neighborhood or cuisine, and the latest NYC DOHMH inspection date on file.`
+    : " Each row names the restaurant and the neighborhood or cuisine."
   const place = scope.neighborhood
     ? scope.neighborhood
     : scope.borough
       ? spokenBorough(scope.borough)
-      : scope.dietTag
+      : scope.dietTag && !scope.powerPage
         ? `${(DIET_CONFIG[scope.dietTag]?.label ?? scope.dietTag).toLowerCase()} restaurants`
         : "New York City"
-  return `${count.toLocaleString("en-US")} Grade A ${noun} in ${place} joined the directory on 22 December 2026. Each listing holds a matched NYC DOHMH Grade A.`
+  const queensBit = queens > 0 && !scope.neighborhood && scope.borough !== "Queens"
+    ? ` ${queens.toLocaleString("en-US")} of them ${queens === 1 ? "is" : "are"} in Queens.`
+    : ""
+  return `${count.toLocaleString("en-US")} Grade A ${noun} in ${place} joined the directory on 22 December 2026 and ${count === 1 ? "was" : "were"} still unindexed on 29 December 2026.${queensBit}${dateBit}`
 }
 
 export function pilotListingAnchor(listing: PilotListing): string {
-  const where = listing.neighborhood || listing.borough
+  const where = listing.neighborhood || listing.type || listing.borough
   return where ? `${listing.name} in ${where}` : listing.name
 }
 
@@ -106,16 +179,20 @@ export function dietHubPath(tag: string): string {
 }
 
 /**
- * Non-frozen hubs that should emit a contextual link to this pilot listing.
+ * Crawled hubs that should emit a contextual link to this unindexed listing.
  * Manhattan's borough healthy-restaurants hub is frozen, so Manhattan rows
- * use the neighborhood hub, matching diet hubs, and the citywide Grade A list.
+ * use the neighborhood hub, matching diet hubs, and the crawled power pages.
  */
 export function plannedPilotSourcePaths(
   listing: PilotListing,
   builtNeighborhoodHubs: Set<string>
 ): string[] {
+  if (!isUnindexedPilotSlug(listing.slug) || !listingIsCurrentGradeA(listing)) return []
   const paths: string[] = []
-  if (listing.borough && listing.borough !== "Manhattan") {
+  if (listing.borough === "Queens") {
+    paths.push("/nyc/queens/healthy-restaurants")
+    paths.push("/nyc/queens/grade-a-restaurants")
+  } else if (listing.borough && listing.borough !== "Manhattan") {
     paths.push(boroughHubPath(listing.borough))
   }
   if (listing.borough && listing.neighborhood) {
@@ -125,12 +202,15 @@ export function plannedPilotSourcePaths(
     }
   }
   for (const tag of parseDietaryTags(listing.dietary_tags)) {
-    if (DIET_CONFIG[tag]) paths.push(dietHubPath(tag))
+    if (tag === "halal" || tag === "gluten-free" || tag === "whole-foods") {
+      paths.push(dietHubPath(tag))
+    }
   }
-  paths.push("/healthy-restaurants/grade-a")
-  if (listing.borough === "Manhattan") {
-    paths.push("/nyc/manhattan/grade-a-restaurants")
+  if (listing.neighborhood === "Midtown" && listing.borough === "Manhattan") {
+    paths.push("/nyc/manhattan/midtown/healthy-restaurants")
   }
+  paths.push("/healthy-restaurants/whole-foods")
+  paths.push("/healthy-restaurants")
   return [...new Set(paths)].filter((path) => pilotLinksAllowedOnPath(path))
 }
 
@@ -138,7 +218,7 @@ export const loadPilotListings = cache(async function loadPilotListings(): Promi
   const { prisma } = await import("@/lib/db")
   const rows = await prisma.restaurant.findMany({
     where: {
-      slug: { in: [...PILOT_BATCH_SLUGS] },
+      slug: { in: [...UNINDEXED_PILOT_SLUGS] },
       is_published: true,
       business_status: "OPERATIONAL",
     },
@@ -147,10 +227,15 @@ export const loadPilotListings = cache(async function loadPilotListings(): Promi
       name: true,
       borough: true,
       neighborhood: true,
+      type: true,
       dietary_tags: true,
       inspection_grade: true,
       inspection_score: true,
+      inspection_date: true,
+      inspection_camis: true,
+      latest_inspection_date: true,
+      latest_inspection_score: true,
     },
   })
-  return rows
+  return rows.filter((row) => listingIsCurrentGradeA(row))
 })

@@ -582,7 +582,11 @@ export default async function DietTypePage({
         </div>
       </header>
 
-      <PilotGradeALinks path={`/healthy-restaurants/${tag}`} dietTag={tag} />
+      <PilotGradeALinks
+        path={`/healthy-restaurants/${tag}`}
+        dietTag={tag}
+        powerPage={tag === "whole-foods"}
+      />
 
       <main className="mx-auto max-w-7xl px-6 py-12">
         {/* ─── Restaurant grid ─── */}
