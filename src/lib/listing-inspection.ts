@@ -31,7 +31,12 @@ export interface ListingInspectionTarget {
 function namesMatch(listingName: string | null | undefined, dba: string): boolean {
   const left = normalizePlaceName(listingName ?? "")
   const right = normalizePlaceName(dba)
-  return left.length > 0 && left === right
+  if (!left || !right) return false
+  if (left === right) return true
+  if (left.includes(right) || right.includes(left)) return true
+  const leftTokens = left.split(" ").filter((token) => token.length > 2)
+  const rightTokens = new Set(right.split(" ").filter((token) => token.length > 2))
+  return leftTokens.filter((token) => rightTokens.has(token)).length >= 2
 }
 
 function boroughAgrees(listingBorough: string | null | undefined, cityBorough: string | null): boolean {

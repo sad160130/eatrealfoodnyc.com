@@ -65,6 +65,31 @@ const fuel = {
   inspection_camis: null,
 }
 assert.equal(resolveListingCamis(fuel), "50080112")
+assert.equal(resolveListingCamis({
+  slug: "dos-toros-burritos-bowls-and-tacos-upper-mn",
+  name: "Dos Toros - Burritos, Bowls, and Tacos",
+  borough: "Manhattan",
+  address: "1115 Lexington Ave, New York, NY 10075",
+  inspection_grade: "A",
+  inspection_score: 12,
+}), "50145734")
+assert.equal(currentInspectionStatus({
+  slug: "dos-toros-burritos-bowls-and-tacos-upper-mn",
+  name: "Dos Toros - Burritos, Bowls, and Tacos",
+  borough: "Manhattan",
+  address: "1115 Lexington Ave, New York, NY 10075",
+  inspection_grade: "A",
+  inspection_score: 12,
+  inspection_date: "11/26/2024",
+}).score, 13)
+assert.equal(resolveListingCamis({
+  slug: "gyro-king-staten-island-forest-ave",
+  name: "Gyro King (Staten Island ) FOREST AVE",
+  borough: "Staten Island",
+  address: "1267 Forest Ave, Staten Island, NY 10302",
+  inspection_grade: "A",
+  inspection_score: 12,
+}), "50006350")
 const fuelStatus = currentInspectionStatus({ ...fuel, visits: undefined })
 assert.equal(fuelStatus.status, "grade pending")
 assert.equal(fuelStatus.score, 18)
