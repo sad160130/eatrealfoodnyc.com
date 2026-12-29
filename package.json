@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && NEXT_PHASE=phase-production-build next build",
     "start": "next start",
     "lint": "tsc --noEmit",
     "lint:editorial": "node scripts/editorial-lint.mjs --changed --new-only",

@@ -6,9 +6,8 @@ import { CONFIG_NEIGHBORHOOD_HUB_REDIRECTS } from "./src/lib/neighborhood-hub-re
 
 const nextConfig: NextConfig = {
   experimental: {
-    // One worker keeps the preview build inside the memory limit after the
-    // latest-city extract and the closed-no-reopen index are both loaded.
-    cpus: 1,
+    // Two workers keep the preview build inside the memory limit.
+    cpus: 2,
     memoryBasedWorkersCount: true,
   },
   async rewrites() {

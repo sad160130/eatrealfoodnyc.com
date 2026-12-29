@@ -260,7 +260,11 @@ async function resolveIndex(): Promise<ClosedNoReopenIndex> {
 }
 
 function productionBuild(): boolean {
-  return process.env.NEXT_PHASE === "phase-production-build" || process.env.npm_lifecycle_event === "build"
+  return (
+    process.env.NEXT_PHASE === "phase-production-build" ||
+    process.env.npm_lifecycle_event === "build" ||
+    process.argv.includes("build")
+  )
 }
 
 export const loadClosedNoReopenIndex = cache(async (): Promise<ClosedNoReopenIndex> => {
