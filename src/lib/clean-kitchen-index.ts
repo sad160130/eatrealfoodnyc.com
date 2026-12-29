@@ -17,7 +17,7 @@ export const ANSWER_MIN_WORDS = 40
 export const ANSWER_MAX_WORDS = 60
 
 export const STREAK_DEFINITION =
-  "A Grade A streak is the count of consecutive inspection dates, walking backward from the newest date, whose NYC DOHMH letter is A. A date with B, C, Grade Pending, or no letter ends the streak. A truncated history is left out of the streak tables."
+  "A Grade A streak is the count of consecutive inspection dates, walking backward from the newest date, whose NYC DOHMH letter is A. A date with B, C, Grade Pending, or no letter ends the streak. When several rows share an inspection date, that date counts as Grade A only when every letter on the date is A. A truncated history is left out of the streak tables."
 
 export const CRITICAL_DEFINITION =
   "A latest inspection is critical-violation-free when NYC DOHMH dataset 43nn-pn8j records no violation row on that newest inspection date with critical_flag equal to Critical. The window is the latest inspection, not a 24-month span, because the stored violation lines cover the newest date."
@@ -162,11 +162,38 @@ export function letterGrade(value: string | null | undefined): "A" | "B" | "C" |
   return null
 }
 
+export function compareCleanKitchenText(a: string, b: string): number {
+  return a.localeCompare(b, "en")
+}
+
+export function newestVisitDate(visits: CleanKitchenVisit[]): string | null {
+  let newest: string | null = null
+  for (const visit of visits) {
+    if (!newest || visit.dateIso > newest) newest = visit.dateIso
+  }
+  return newest
+}
+
+function visitsByDate(visits: CleanKitchenVisit[]): Map<string, CleanKitchenVisit[]> {
+  const byDate = new Map<string, CleanKitchenVisit[]>()
+  for (const visit of visits) {
+    const list = byDate.get(visit.dateIso) ?? []
+    list.push(visit)
+    byDate.set(visit.dateIso, list)
+  }
+  return byDate
+}
+
+function dateIsUniformGradeA(visits: CleanKitchenVisit[]): boolean {
+  return visits.length > 0 && visits.every((visit) => visit.letter === "A" && !visit.gradePending)
+}
+
 export function gradeAStreak(visits: CleanKitchenVisit[]): number {
-  const ordered = [...visits].sort((a, b) => (a.dateIso < b.dateIso ? 1 : a.dateIso > b.dateIso ? -1 : 0))
+  const byDate = visitsByDate(visits)
+  const dates = [...byDate.keys()].sort((a, b) => compareCleanKitchenText(b, a))
   let streak = 0
-  for (const visit of ordered) {
-    if (visit.letter === "A") streak += 1
+  for (const date of dates) {
+    if (dateIsUniformGradeA(byDate.get(date) ?? [])) streak += 1
     else break
   }
   return streak
@@ -255,12 +282,14 @@ export function unavailableCleanKitchenIndex(
   return emptyIndex(computedOn, reason)
 }
 
-function rankRateRows(rows: RateRow[], direction: "high" | "low"): RateRow[] {
+export function rankRateRows(rows: RateRow[], direction: "high" | "low"): RateRow[] {
   return [...rows].sort((a, b) => {
     const shareCmp = Number(a.share) - Number(b.share)
     if (shareCmp !== 0) return direction === "high" ? -shareCmp : shareCmp
     if (a.n !== b.n) return b.n - a.n
-    return a.label.localeCompare(b.label)
+    const labelCmp = compareCleanKitchenText(a.label, b.label)
+    if (labelCmp !== 0) return labelCmp
+    return compareCleanKitchenText(a.key, b.key)
   })
 }
 
@@ -269,8 +298,15 @@ function rankZipRows(rows: ZipRateRow[], direction: "high" | "low"): ZipRateRow[
     const shareCmp = Number(a.share) - Number(b.share)
     if (shareCmp !== 0) return direction === "high" ? -shareCmp : shareCmp
     if (a.n !== b.n) return b.n - a.n
-    return a.zip.localeCompare(b.zip)
+    return compareCleanKitchenText(a.zip, b.zip)
   })
+}
+
+export function cleanKitchenStamp(index: CleanKitchenIndex): string {
+  const computed = `Computed at ${index.computedOn}, America/New_York.`
+  if (index.dataAsOfLabel) return `${computed} Data as of ${index.dataAsOfLabel}.`
+  if (index.dataAsOf) return `${computed} Data as of ${index.dataAsOf}.`
+  return computed
 }
 
 export function buildCleanKitchenIndex(input: {
@@ -361,7 +397,7 @@ export function buildCleanKitchenIndex(input: {
       streakEligible += 1
       const streak = gradeAStreak(history.visits)
       streakCounts.set(streak, (streakCounts.get(streak) ?? 0) + 1)
-      const latestDate = [...history.visits].sort((a, b) => (a.dateIso < b.dateIso ? 1 : -1))[0]?.dateIso ?? null
+      const latestDate = newestVisitDate(history.visits)
       if (streak >= 2) {
         streakRestaurants.push({
           name: listing.name,
@@ -448,7 +484,7 @@ export function buildCleanKitchenIndex(input: {
   }
 
   const topStreakRestaurants = streakRestaurants
-    .sort((a, b) => b.streak - a.streak || a.name.localeCompare(b.name))
+    .sort((a, b) => b.streak - a.streak || compareCleanKitchenText(a.name, b.name) || compareCleanKitchenText(a.slug, b.slug))
     .slice(0, TOP_STREAK_RESTAURANTS)
 
   const streakNeighborhoods = [...neighborhoodStreaks.values()]
@@ -465,7 +501,7 @@ export function buildCleanKitchenIndex(input: {
         shareAtLeast2: shareOneDecimal(streakAtLeast2, row.streaks.length) ?? "0.0",
       }
     })
-    .sort((a, b) => Number(b.meanStreak) - Number(a.meanStreak) || b.n - a.n || a.neighborhood.localeCompare(b.neighborhood))
+    .sort((a, b) => Number(b.meanStreak) - Number(a.meanStreak) || b.n - a.n || compareCleanKitchenText(a.neighborhood, b.neighborhood) || compareCleanKitchenText(a.borough, b.borough))
 
   const criticalNeighborhoods = rankRateRows(
     [...neighborhoodCritical.values()]
@@ -502,7 +538,7 @@ export function buildCleanKitchenIndex(input: {
   function zipPlace(
     neighborhoods: Map<string, { borough: string; neighborhood: string; n: number }>
   ): { neighborhood: string | null; borough: string | null; href: string | null } {
-    const top = [...neighborhoods.values()].sort((a, b) => b.n - a.n || a.neighborhood.localeCompare(b.neighborhood))[0]
+    const top = [...neighborhoods.values()].sort((a, b) => b.n - a.n || compareCleanKitchenText(a.neighborhood, b.neighborhood) || compareCleanKitchenText(a.borough, b.borough))[0]
     if (!top) return { neighborhood: null, borough: null, href: "/nyc/grade-lookup" }
     return {
       neighborhood: top.neighborhood,
@@ -613,7 +649,24 @@ export function cleanKitchenCsv(index: CleanKitchenIndex): string {
       "min_sample",
     ]),
   ]
+  const stamp = cleanKitchenStamp(index)
   if (!index.available) {
+    lines.push(
+      csvLine([
+        "stamp",
+        "snapshot",
+        stamp,
+        "",
+        0,
+        0,
+        "",
+        CLEAN_KITCHEN_PATH,
+        index.computedOn,
+        index.dataAsOf,
+        index.historySource,
+        MIN_SAMPLE,
+      ])
+    )
     lines.push(
       csvLine([
         "status",
@@ -634,6 +687,7 @@ export function cleanKitchenCsv(index: CleanKitchenIndex): string {
   }
 
   const meta = [index.computedOn, index.dataAsOf, index.historySource, MIN_SAMPLE] as const
+  lines.push(csvLine(["stamp", "snapshot", stamp, "", index.published, index.streakEligible, "", CLEAN_KITCHEN_PATH, ...meta]))
   for (const row of index.streakDistribution) {
     lines.push(csvLine(["streak_distribution", row.streak, `Streak ${row.streak}`, "", row.restaurants, row.restaurants, row.streak, CLEAN_KITCHEN_PATH, ...meta]))
   }
@@ -673,7 +727,7 @@ export function cleanKitchenFaqs(index: CleanKitchenIndex): Array<{ question: st
     },
     {
       question: "How is a Grade A streak counted?",
-      answer: `${STREAK_DEFINITION} The history window is every inspection date returned for that CAMIS, from ${index.historyOldest ?? "the oldest stored date"} through ${index.historyNewest ?? "the newest stored date"}.`,
+      answer: `${STREAK_DEFINITION} The history window is every inspection date returned for that CAMIS, from ${index.historyOldest ?? "the oldest stored date"} through ${index.historyNewest ?? "the newest stored date"}. ${cleanKitchenStamp(index)}`,
     },
     {
       question: "What is a critical-violation-free rate?",

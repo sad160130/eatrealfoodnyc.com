@@ -16,11 +16,13 @@ import {
   cleanKitchenAnswer,
   cleanKitchenDescription,
   cleanKitchenFaqs,
+  cleanKitchenStamp,
   type CleanKitchenIndex,
   type RateRow,
   type ZipRateRow,
 } from "@/lib/clean-kitchen-index"
 
+// Same 24-hour window as both CSV routes and the shared loader cache key.
 export const revalidate = 86400
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -126,7 +128,7 @@ function Unavailable({ index }: { index: CleanKitchenIndex }) {
         {index.unavailableReason} The tables below stay empty until the published directory query succeeds. No placeholder rates are shown.
       </p>
       <p className="mt-4 text-sm" style={{ color: "var(--color-muted)" }}>
-        Computed {index.computedOn}, America/New_York. Source: NYC DOHMH dataset {CLEAN_KITCHEN_DATASET_ID}.
+        {cleanKitchenStamp(index)} Source: NYC DOHMH dataset {CLEAN_KITCHEN_DATASET_ID}.
       </p>
     </>
   )
@@ -203,8 +205,7 @@ export default async function CleanKitchenIndexPage() {
       ) : (
         <>
           <p className="text-sm" style={{ color: "var(--color-muted)" }}>
-            Computed {index.computedOn}, America/New_York.
-            {index.dataAsOfLabel ? ` Data as of ${index.dataAsOfLabel}.` : ""}
+            {cleanKitchenStamp(index)}
             {" "}NYC Open Data dataset 43nn-pn8j
             {index.historyRecordDate ? `, inspection history record date ${index.historyRecordDate}` : ""}.
             {" "}History source: {index.historySource}.
@@ -409,8 +410,8 @@ export default async function CleanKitchenIndexPage() {
           . {FOOD_SAFETY_SENTENCE}
         </p>
         <p>
-          Sample-size floor: neighborhood, cuisine, and zip rows appear only when n is at least {MIN_SAMPLE}. Computed {index.computedOn}, America/New_York.
-          {index.dataAsOfLabel ? ` Data as of ${index.dataAsOfLabel}, the newest inspection_date on a published listing.` : ""}
+          Sample-size floor: neighborhood, cuisine, and zip rows appear only when n is at least {MIN_SAMPLE}. {cleanKitchenStamp(index)}
+          {index.dataAsOfLabel ? " That as-of date is the newest inspection_date on a published listing." : ""}
         </p>
       </div>
 
