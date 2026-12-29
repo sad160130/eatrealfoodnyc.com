@@ -1,5 +1,6 @@
 import { isExcludedFromRankedLists } from "@/config/listing-overrides"
 import { currentInspectionStatus } from "@/lib/current-inspection-status"
+import { isClosedNoReopen } from "@/lib/closure-status-load"
 import { hasPendingReinspection } from "@/lib/latest-city-inspection"
 
 /**
@@ -62,6 +63,7 @@ export function selectTopPicks<T extends TopPickListing>(
   const fallback: T[] = []
   for (const listing of listings) {
     if (isExcludedFromRankedLists(listing.slug)) continue
+    if (isClosedNoReopen(listing.inspection_camis)) continue
     if (hasPendingReinspection(listing.latest_inspection_date)) continue
     const storedLetter = letterGrade(listing.inspection_grade)
     if (storedLetter && currentInspectionStatus(listing).status === "grade pending") continue

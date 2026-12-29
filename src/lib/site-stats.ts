@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db"
 import { shortenRevalidate } from "@/lib/db-fallback"
 import { formatLongDate, latestInspectionDate } from "@/lib/inspection-dates"
 import { currentGradeAWhere } from "@/lib/current-grade-a-query"
+import { loadClosedNoReopenIndex } from "@/lib/closure-status-load"
 import { correctionSlugs } from "@/lib/inspection-correction"
 import { memoizeSuccess } from "@/lib/success-memo"
 
@@ -69,6 +70,7 @@ export function cityRecordsScreenedPhrase(tracked: number, published: number): s
 }
 
 async function querySiteStats(): Promise<SiteStats> {
+  await loadClosedNoReopenIndex()
   const where = PUBLISHED_LISTING_WHERE
   const [publishedListings, restaurantsTracked, gradeAListings, gradedListings, hiddenGems, neighborhoodGroups, inspectionDates] =
     await Promise.all([

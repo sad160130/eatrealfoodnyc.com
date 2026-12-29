@@ -31,6 +31,7 @@ import { UpdatedWebPage } from "@/components/updated-webpage"
 import { CLOSED_LISTINGS, pausedSlugs } from "@/config/listing-overrides"
 import { IMPRESSION_404_RESTAURANT_SLUGS } from "@/lib/impression-404-redirects"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
+import { isClosedNoReopen } from "@/lib/closure-status-load"
 import PublisherAttribution from "@/components/publisher-attribution"
 import { showsPublisherAttribution } from "@/lib/publisher-attribution"
 
@@ -198,9 +199,12 @@ export default async function HomePage() {
   const dietTags = new Set(indexableDiets.map((diet) => diet.tag))
   const visibleDiets = ALL_DIETS.filter((diet) => dietTags.has(diet.tag))
   const faqs = homeFaqs()
-  const journalPicks = editorsPicks.filter((restaurant) => isDirectoryEligible(restaurant)).slice(0, 8)
-  const featuredGem = hiddenGems.filter((restaurant) => isDirectoryEligible(restaurant))[0] ?? journalPicks[1] ?? null
+  const journalPicks = editorsPicks
+    .filter((restaurant) => isDirectoryEligible(restaurant) && !isClosedNoReopen(restaurant.inspection_camis))
+    .slice(0, 8)
+  const featuredGem = hiddenGems.filter((restaurant) => isDirectoryEligible(restaurant) && !isClosedNoReopen(restaurant.inspection_camis))[0] ?? journalPicks[1] ?? null
   const inBodyListings = pickInBodyRows(strikingRows, featuredGem?.slug ?? null)
+    .filter((row) => !isClosedNoReopen(row.inspection_camis))
   const inBodyGradeA = inBodyListings.length > 0 && inBodyListings.every((row) => isCurrentGradeA(row))
 
   return (

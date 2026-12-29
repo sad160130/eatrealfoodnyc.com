@@ -2,6 +2,7 @@ import { cache } from "react"
 import { prisma } from "@/lib/db"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import { currentGradeAWhere } from "@/lib/current-grade-a-query"
+import { loadClosedNoReopenIndex } from "@/lib/closure-status-load"
 import { isDirectoryEligible } from "@/config/publishable-types"
 import {
   buildOfficeCateringData,
@@ -35,6 +36,7 @@ const SELECT = {
  * `revalidate = 86400`, so the HTML refreshes daily.
  */
 const loadGradeARows = cache(async (where: Record<string, unknown> = {}): Promise<ClusterGuideRow[]> => {
+  await loadClosedNoReopenIndex()
   const rows = await prisma.restaurant.findMany({
     where: { ...PUBLISHED_LISTING_WHERE, ...(await currentGradeAWhere()), ...where },
     select: SELECT,

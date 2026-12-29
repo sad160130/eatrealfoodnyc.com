@@ -89,6 +89,9 @@ import ClaimedFeaturedPanel from "@/components/claimed-featured-panel"
 import ClaimQrBlock from "@/components/claim-qr-block"
 import DirectoryProvenance from "@/components/directory-provenance"
 import { listingProvenanceAllowed } from "@/lib/claim-qr"
+import ClosureNotice from "@/components/closure-notice"
+import { getClosureStatus } from "@/lib/closure-status-load"
+import { isCtrTestPath } from "@/lib/page-freshness"
 
 export const revalidate = 86400
 export const dynamicParams = true
@@ -356,6 +359,9 @@ export default async function RestaurantPage({
   const shownName = displayListingName(restaurant.name, restaurant.address, await getSharedDisplayNameCounts())
   const series = await seriesPromise
   const correction = inspectionCorrectionFor(restaurant.slug)
+  const ctrFrozen = isCtrTestPath(`/restaurants/${restaurant.slug}`)
+  const closureStatus = ctrFrozen ? null : await getClosureStatus(restaurant.inspection_camis)
+  const closedNoReopen = Boolean(closureStatus?.closedNoReopen && closureStatus.closureDate && closureStatus.checkedOn)
   const seriesVisits = correction ? null : series?.visits
   const current = currentInspectionStatus({ ...restaurant, visits: seriesVisits })
   const gradeView = correction?.notYetInspected
@@ -483,6 +489,14 @@ export default async function RestaurantPage({
                   {pauseNotice}
                 </p>
               ) : null}
+              {closedNoReopen && closureStatus?.closureDate && closureStatus.checkedOn ? (
+                <ClosureNotice
+                  name={restaurant.inspection_permit_dba || restaurant.name}
+                  camis={restaurant.inspection_camis}
+                  closureDate={closureStatus.closureDate}
+                  checkedOn={closureStatus.checkedOn}
+                />
+              ) : null}
 
               <p className="mt-4 text-base leading-relaxed" style={{ maxWidth: "62ch", color: "var(--color-text)" }}>
                 {restaurantCapsule({
@@ -511,17 +525,23 @@ export default async function RestaurantPage({
                 </Link>
                 .
               </p>
-              {restaurant.isVerified ? null : (
+              {closedNoReopen || restaurant.isVerified ? null : (
                 <ClaimListing restaurantSlug={restaurant.slug} restaurantName={restaurant.name} showBadge={current.status === "A"} />
               )}
-              <OwnerPartnerPricing path={`/restaurants/${restaurant.slug}`} place={restaurant.neighborhood ?? undefined} claimSlug={restaurant.slug} claimed={Boolean(restaurant.isVerified)} />
-              <ClaimedFeaturedPanel
-                path={`/restaurants/${restaurant.slug}`}
-                claimed={Boolean(restaurant.isVerified)}
-                restaurantName={shownName}
-                partnerStatus={partnerStatus}
-              />
-              <ClaimQrBlock slug={restaurant.slug} isVerified={restaurant.isVerified} />
+              {closedNoReopen ? null : (
+                <OwnerPartnerPricing path={`/restaurants/${restaurant.slug}`} place={restaurant.neighborhood ?? undefined} claimSlug={restaurant.slug} claimed={Boolean(restaurant.isVerified)} />
+              )}
+              {closedNoReopen ? null : (
+                <ClaimedFeaturedPanel
+                  path={`/restaurants/${restaurant.slug}`}
+                  claimed={Boolean(restaurant.isVerified)}
+                  restaurantName={shownName}
+                  partnerStatus={partnerStatus}
+                />
+              )}
+              {closedNoReopen ? null : (
+                <ClaimQrBlock slug={restaurant.slug} isVerified={restaurant.isVerified} />
+              )}
               <InspectionGlanceBlock
                 glance={glance}
                 name={correction ? shownName : restaurant.inspection_permit_dba || restaurant.name}
@@ -1151,7 +1171,7 @@ export default async function RestaurantPage({
         </div>
       </div>
 
-      {weeklyPicksExcluded(restaurant.slug) ? (
+      {weeklyPicksExcluded(restaurant.slug) || closedNoReopen ? (
         <div className="border-t px-6 py-16" style={{ borderTopColor: "var(--hairline)", backgroundColor: "var(--color-cream)" }}>
           <div className="mx-auto max-w-7xl">
             <NewsletterSignup sourcePath={`/restaurants/${restaurant.slug}`} />

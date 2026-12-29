@@ -19,6 +19,7 @@ export interface ScorecardListing {
   neighborhood: string | null
   inspection_grade: string | null
   latest_inspection_date?: string | null
+  inspection_camis?: string | null
   is_hidden_gem: boolean
   dietary_tags: string | null
 }

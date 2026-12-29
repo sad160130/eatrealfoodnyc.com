@@ -3,6 +3,7 @@ import { currentInspectionStatus } from "@/lib/current-inspection-status"
 import { correctionSlugs } from "@/lib/inspection-correction"
 import { CURRENT_GRADE_A_WHERE } from "@/lib/latest-city-inspection"
 import { memoizeSuccess } from "@/lib/success-memo"
+import { closedNoReopenCamisIds, loadClosedNoReopenIndex } from "@/lib/closure-status-load"
 
 const TTL_MS = 60_000
 
@@ -39,7 +40,8 @@ export function camisExcludedFromCurrentGradeA(): Promise<string[]> {
 
 /** Column Grade A filter, plus snapshot CAMIS that are no longer current Grade A. */
 export async function currentGradeAWhere() {
-  const excluded = await camisExcludedFromCurrentGradeA()
+  await loadClosedNoReopenIndex()
+  const excluded = [...new Set([...(await camisExcludedFromCurrentGradeA()), ...closedNoReopenCamisIds()])]
   const slugs = correctionSlugs()
   const slugClause = slugs.length > 0 ? { slug: { notIn: slugs } } : {}
   if (excluded.length === 0) return { ...CURRENT_GRADE_A_WHERE, ...slugClause }
