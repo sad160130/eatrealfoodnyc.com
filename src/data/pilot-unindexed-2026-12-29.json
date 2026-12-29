@@ -1,0 +1,493 @@
+{
+  "checkedOn": "2026-12-29",
+  "source": "pilot-2026-12-22-index-check-2026-12-29.csv",
+  "count": 69,
+  "queensCount": 24,
+  "slugs": [
+    "astoria-taco-factory",
+    "pita-hot",
+    "bens-kosher-delicatessen-restaurant-caterers-bayside",
+    "patoug-persian-cuisine",
+    "taste-of-kerala-kitchen",
+    "annies-kitchen-kosher-chinese-food-11367-sushi-11367",
+    "halal-kitchen",
+    "na-rath-restaurant",
+    "pahal-zan",
+    "fortune-glatt-kosher-chinese-take-out",
+    "hug-esan",
+    "nepali-momo-cafe",
+    "annam-brahma",
+    "halal-dynasty-restaurant",
+    "oh-calcutta",
+    "rajs",
+    "salute-restaurant",
+    "tandoor-restaurant",
+    "desi-bites-cafe-s-richmond-hill",
+    "lucky-dhaba-indian-restaurant",
+    "punjabi-dhaba-original-2006",
+    "tandoori-pizza-bellerose",
+    "oven-grill-chill",
+    "woodside-cafe",
+    "ruzana-middle-eastern-restaurant-arabic-shawarma-falafel",
+    "yemen-whdah-restaurant",
+    "bati-ethiopian-kitchen",
+    "thaism",
+    "xochitl-taqueria",
+    "golda",
+    "holy-pita",
+    "rana-fifteen",
+    "levantine",
+    "batata",
+    "subsational",
+    "newtown",
+    "wok-wok-noodle-house",
+    "flames-indian-aroma",
+    "ishq",
+    "mughlai-grill",
+    "sami-susu",
+    "shiraz-kitchen-wine-bar-flatiron",
+    "tarallucci-e-vino-union-square",
+    "spicy-moon-west-village",
+    "tsion-cafe",
+    "ariana-afghan-kebab",
+    "lattanzi-cucina-italiana",
+    "turco-mediterranean-grill",
+    "turkuaz-halal-turkish-mediterranean",
+    "estiatorio-milos-hudson-yards",
+    "sabai-thai",
+    "abaita-kosher-dairy",
+    "charoen-krung-thai",
+    "omar-mediterranean-cuisine",
+    "montagus-gusto",
+    "afghan-kebab-house",
+    "yia-yias-homemade-greek-food",
+    "gracie-mews-diner",
+    "kossars-bagels-bialys",
+    "om",
+    "thai-hot-box",
+    "liebmans-deli-kingsbridge",
+    "mamar-bari-indian-cuisine",
+    "carlos-and-gabbys",
+    "greek-express",
+    "neem-indian-cuisine",
+    "lilyas-restaurant-grill-cafe-gourmand",
+    "gyro-king-staten-island-forest-ave",
+    "lebanese-eatery"
+  ],
+  "rows": [
+    {
+      "slug": "astoria-taco-factory",
+      "borough": "Queens",
+      "neighborhood": "Astoria",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "pita-hot",
+      "borough": "Queens",
+      "neighborhood": "Astoria",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "bens-kosher-delicatessen-restaurant-caterers-bayside",
+      "borough": "Queens",
+      "neighborhood": "Bayside",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "patoug-persian-cuisine",
+      "borough": "Queens",
+      "neighborhood": "Bayside",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "taste-of-kerala-kitchen",
+      "borough": "Queens",
+      "neighborhood": "Bayside",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "annies-kitchen-kosher-chinese-food-11367-sushi-11367",
+      "borough": "Queens",
+      "neighborhood": "Briarwood",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "halal-kitchen",
+      "borough": "Queens",
+      "neighborhood": "Elmhurst",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "na-rath-restaurant",
+      "borough": "Queens",
+      "neighborhood": "Elmhurst",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "pahal-zan",
+      "borough": "Queens",
+      "neighborhood": "Forest Hills",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "fortune-glatt-kosher-chinese-take-out",
+      "borough": "Queens",
+      "neighborhood": "Fresh Meadows",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "hug-esan",
+      "borough": "Queens",
+      "neighborhood": "Jackson Heights",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "nepali-momo-cafe",
+      "borough": "Queens",
+      "neighborhood": "Jackson Heights",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "annam-brahma",
+      "borough": "Queens",
+      "neighborhood": "Jamaica",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "halal-dynasty-restaurant",
+      "borough": "Queens",
+      "neighborhood": "Jamaica",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "oh-calcutta",
+      "borough": "Queens",
+      "neighborhood": "Long Island City",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "rajs",
+      "borough": "Queens",
+      "neighborhood": "Long Island City",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "salute-restaurant",
+      "borough": "Queens",
+      "neighborhood": "Rego Park",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "tandoor-restaurant",
+      "borough": "Queens",
+      "neighborhood": "Rego Park",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "desi-bites-cafe-s-richmond-hill",
+      "borough": "Queens",
+      "neighborhood": "Richmond Hill",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "lucky-dhaba-indian-restaurant",
+      "borough": "Queens",
+      "neighborhood": "Richmond Hill",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "punjabi-dhaba-original-2006",
+      "borough": "Queens",
+      "neighborhood": "Richmond Hill",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "tandoori-pizza-bellerose",
+      "borough": "Queens",
+      "neighborhood": "St. Albans",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "oven-grill-chill",
+      "borough": "Queens",
+      "neighborhood": "Sunnyside",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "woodside-cafe",
+      "borough": "Queens",
+      "neighborhood": "Woodside",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "ruzana-middle-eastern-restaurant-arabic-shawarma-falafel",
+      "borough": "Brooklyn",
+      "neighborhood": "Bay Ridge",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "yemen-whdah-restaurant",
+      "borough": "Brooklyn",
+      "neighborhood": "Bay Ridge",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "bati-ethiopian-kitchen",
+      "borough": "Brooklyn",
+      "neighborhood": "Clinton Hill",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "thaism",
+      "borough": "Brooklyn",
+      "neighborhood": "Cobble Hill",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "xochitl-taqueria",
+      "borough": "Brooklyn",
+      "neighborhood": "Cobble Hill",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "golda",
+      "borough": "Brooklyn",
+      "neighborhood": "Crown Heights",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "holy-pita",
+      "borough": "Brooklyn",
+      "neighborhood": "Fort Greene",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "rana-fifteen",
+      "borough": "Brooklyn",
+      "neighborhood": "Gowanus",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "levantine",
+      "borough": "Brooklyn",
+      "neighborhood": "Greenpoint",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "batata",
+      "borough": "Brooklyn",
+      "neighborhood": "Kensington",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "subsational",
+      "borough": "Brooklyn",
+      "neighborhood": "Kensington",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "newtown",
+      "borough": "Brooklyn",
+      "neighborhood": "Williamsburg",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "wok-wok-noodle-house",
+      "borough": "Manhattan",
+      "neighborhood": "Chinatown",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "flames-indian-aroma",
+      "borough": "Manhattan",
+      "neighborhood": "East Harlem",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "ishq",
+      "borough": "Manhattan",
+      "neighborhood": "East Village",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "mughlai-grill",
+      "borough": "Manhattan",
+      "neighborhood": "East Village",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "sami-susu",
+      "borough": "Manhattan",
+      "neighborhood": "East Village",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "shiraz-kitchen-wine-bar-flatiron",
+      "borough": "Manhattan",
+      "neighborhood": "Flatiron District",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "tarallucci-e-vino-union-square",
+      "borough": "Manhattan",
+      "neighborhood": "Flatiron District",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "spicy-moon-west-village",
+      "borough": "Manhattan",
+      "neighborhood": "Greenwich Village",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "tsion-cafe",
+      "borough": "Manhattan",
+      "neighborhood": "Hamilton Heights",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "ariana-afghan-kebab",
+      "borough": "Manhattan",
+      "neighborhood": "Hell's Kitchen",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "lattanzi-cucina-italiana",
+      "borough": "Manhattan",
+      "neighborhood": "Hell's Kitchen",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "turco-mediterranean-grill",
+      "borough": "Manhattan",
+      "neighborhood": "Hell's Kitchen",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "turkuaz-halal-turkish-mediterranean",
+      "borough": "Manhattan",
+      "neighborhood": "Hell's Kitchen",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "estiatorio-milos-hudson-yards",
+      "borough": "Manhattan",
+      "neighborhood": "Hudson Yards",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "sabai-thai",
+      "borough": "Manhattan",
+      "neighborhood": "Kips Bay",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "abaita-kosher-dairy",
+      "borough": "Manhattan",
+      "neighborhood": "Midtown East",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "charoen-krung-thai",
+      "borough": "Manhattan",
+      "neighborhood": "Midtown East",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "omar-mediterranean-cuisine",
+      "borough": "Manhattan",
+      "neighborhood": "Midtown East",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "montagus-gusto",
+      "borough": "Manhattan",
+      "neighborhood": "Murray Hill",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "afghan-kebab-house",
+      "borough": "Manhattan",
+      "neighborhood": "Upper East Side",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "yia-yias-homemade-greek-food",
+      "borough": "Manhattan",
+      "neighborhood": "Upper East Side",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "gracie-mews-diner",
+      "borough": "Manhattan",
+      "neighborhood": "Yorkville",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "kossars-bagels-bialys",
+      "borough": "Manhattan",
+      "neighborhood": "Yorkville",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "om",
+      "borough": "Manhattan",
+      "neighborhood": "Yorkville",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "thai-hot-box",
+      "borough": "Manhattan",
+      "neighborhood": "Yorkville",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "liebmans-deli-kingsbridge",
+      "borough": "Bronx",
+      "neighborhood": "Kingsbridge",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "mamar-bari-indian-cuisine",
+      "borough": "Bronx",
+      "neighborhood": "Melrose",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "carlos-and-gabbys",
+      "borough": "Bronx",
+      "neighborhood": "Riverdale",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "greek-express",
+      "borough": "Bronx",
+      "neighborhood": "Riverdale",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "neem-indian-cuisine",
+      "borough": "Bronx",
+      "neighborhood": "Riverdale",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "lilyas-restaurant-grill-cafe-gourmand",
+      "borough": "Staten Island",
+      "neighborhood": "New Dorp",
+      "coverage_state": "URL is unknown to Google"
+    },
+    {
+      "slug": "gyro-king-staten-island-forest-ave",
+      "borough": "Staten Island",
+      "neighborhood": "Port Richmond",
+      "coverage_state": "Discovered - currently not indexed"
+    },
+    {
+      "slug": "lebanese-eatery",
+      "borough": "Staten Island",
+      "neighborhood": "Port Richmond",
+      "coverage_state": "Discovered - currently not indexed"
+    }
+  ]
+}

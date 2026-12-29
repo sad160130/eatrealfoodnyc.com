@@ -632,6 +632,13 @@ export default async function HomePage() {
                 {cityRecordsScreenedPhrase(stats.restaurantsTracked, stats.publishedListings)}.{" "}
                 {dataAsOfSentence(stats.dataAsOfLabel)}
               </p>
+              <p className="mt-5 text-base leading-relaxed" style={{ maxWidth: "62ch", color: "var(--color-text)" }}>
+                {stats.gradeAListings.toLocaleString("en-US")} of {stats.publishedListings.toLocaleString("en-US")} published listings hold a matched NYC DOHMH Grade A.{" "}
+                <Link href="/healthy-restaurants/grade-a" className="font-medium underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+                  Grade A restaurants in NYC
+                </Link>
+                {" "}lists those published Grade A pages, with the inspection date on each listing.
+              </p>
               {inBodyListings.length >= 3 ? (
                 <p className="mt-5 text-base leading-relaxed" style={{ maxWidth: "62ch", color: "var(--color-text)" }}>
                   {inBodyGradeA ? "Published Grade A listings include " : "Published listings include "}

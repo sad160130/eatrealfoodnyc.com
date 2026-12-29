@@ -8,6 +8,8 @@ import AboutThisData from "@/components/about-this-data"
 import PillarVideo from "@/components/pillar-video"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
+import PilotGradeALinks from "@/components/pilot-grade-a-links"
+import { getSiteStats } from "@/lib/site-stats"
 
 export const revalidate = 86400
 
@@ -22,14 +24,17 @@ export const metadata = pageMeta({
 
 export default async function HealthyRestaurantsIndexPage() {
   const tags = Object.entries(DIET_CONFIG)
-  const counts = await Promise.all(
-    tags.map(async ([tag]) => {
-      const count = await prisma.restaurant.count({
-        where: { ...PUBLISHED_LISTING_WHERE, dietary_tags: { contains: tag } },
+  const [counts, stats] = await Promise.all([
+    Promise.all(
+      tags.map(async ([tag]) => {
+        const count = await prisma.restaurant.count({
+          where: { ...PUBLISHED_LISTING_WHERE, dietary_tags: { contains: tag } },
+        })
+        return [tag, count] as const
       })
-      return [tag, count] as const
-    })
-  )
+    ),
+    getSiteStats(),
+  ])
   const countByTag = new Map(counts)
 
   return (
@@ -46,8 +51,16 @@ export default async function HealthyRestaurantsIndexPage() {
             </a>
             .
           </p>
+          <p className="dek mt-4" style={{ maxWidth: "62ch" }}>
+            {stats.gradeAListings.toLocaleString("en-US")} of {stats.publishedListings.toLocaleString("en-US")} published listings hold a matched NYC DOHMH Grade A.{" "}
+            <Link href="/healthy-restaurants/grade-a" className="font-semibold underline underline-offset-4" style={{ color: "var(--color-jade)" }}>
+              Grade A restaurants in NYC
+            </Link>
+            {" "}lists those published Grade A pages.
+          </p>
         </div>
       </header>
+      <PilotGradeALinks path="/healthy-restaurants" citywide powerPage />
       <section className="mx-auto max-w-7xl px-6 py-12">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {tags.map(([tag, config]) => {

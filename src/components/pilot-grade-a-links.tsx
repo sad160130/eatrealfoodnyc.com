@@ -1,5 +1,6 @@
 import Link from "next/link"
 import {
+  latestInspectionLabel,
   loadPilotListings,
   pilotHubHeading,
   pilotHubIntro,
@@ -16,7 +17,7 @@ export default async function PilotGradeALinks(scope: PilotHubScope) {
   if (listings.length === 0) return null
 
   const heading = pilotHubHeading(scope)
-  const intro = pilotHubIntro(scope, listings.length)
+  const intro = pilotHubIntro(scope, listings)
 
   return (
     <section
@@ -34,8 +35,8 @@ export default async function PilotGradeALinks(scope: PilotHubScope) {
         </p>
         <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {listings.map((listing) => {
-            const score =
-              listing.inspection_score == null ? null : `score ${listing.inspection_score}`
+            const inspected = latestInspectionLabel(listing)
+            const cuisine = listing.type?.trim() || null
             return (
               <li
                 key={listing.slug}
@@ -58,8 +59,9 @@ export default async function PilotGradeALinks(scope: PilotHubScope) {
                     A
                   </span>
                   Grade A
-                  {score ? ` · ${score}` : ""}
                   {listing.neighborhood ? ` · ${listing.neighborhood}` : ""}
+                  {cuisine ? ` · ${cuisine}` : ""}
+                  {inspected ? ` · NYC DOHMH inspection ${inspected}` : ""}
                 </p>
               </li>
             )
