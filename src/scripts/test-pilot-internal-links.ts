@@ -221,8 +221,10 @@ async function loadLiveRows(): Promise<PilotListing[] | null> {
       inspection_score: true,
       inspection_date: true,
       inspection_camis: true,
+      inspection_attribution: true,
       latest_inspection_date: true,
       latest_inspection_score: true,
+      address: true,
     },
   })
   return rows.filter((row) => listingIsCurrentGradeA(row))

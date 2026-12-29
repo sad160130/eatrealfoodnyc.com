@@ -87,10 +87,13 @@ function letterFromCity(grade: string | null): "A" | "B" | "C" | null {
 }
 
 function resolveVisits(input: InspectionStatusInput): StatusVisit[] | null {
-  if (input.visits !== undefined) return input.visits
-  const camis = resolveListingCamis(input as ListingInspectionTarget) ?? input.inspection_camis?.trim() ?? ""
-  const history = /^\d{1,12}$/.test(camis) ? storedInspection(camis)?.visits ?? null : null
+  const camis = resolveListingCamis(input as ListingInspectionTarget)
   const city = latestInspectionForListing(input as ListingInspectionTarget)
+  const history = input.visits !== undefined
+    ? input.visits
+    : camis
+      ? storedInspection(camis)?.visits ?? null
+      : null
   if (!city) return history
   const latest: StatusVisit = {
     dateIso: city.inspectionDate,

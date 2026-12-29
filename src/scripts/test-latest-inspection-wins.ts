@@ -126,6 +126,24 @@ assert.equal(resolveListingCamis(oyishi), "50184479")
 assert.equal(camisAddressMatchesListing(oyishi.address, latestCityInspection("50189485")), false)
 assert.equal(currentInspectionStatus(oyishi).score, 24)
 assert.equal(currentInspectionStatus(oyishi).dateIso, "2026-10-19")
+assert.equal(currentInspectionStatus({
+  ...oyishi,
+  inspection_camis: "50189485",
+  visits: [{ dateIso: "2026-09-01", score: 29, letter: "A" }],
+}).score, 24)
+
+const mismatchedStored = {
+  slug: "unpinned-mismatch",
+  name: "Unpinned Mismatch",
+  borough: "Manhattan",
+  address: "230 E 80th St, New York, NY 10075",
+  inspection_grade: "A",
+  inspection_score: 9,
+  inspection_date: "1/1/2025",
+  inspection_camis: "50189485",
+}
+assert.equal(camisAddressMatchesListing(mismatchedStored.address, latestCityInspection("50189485")), false)
+assert.notEqual(resolveListingCamis(mismatchedStored), "50189485")
 
 const chopt = {
   slug: "chopt-battery",

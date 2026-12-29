@@ -55,10 +55,21 @@ export function camisAddressMatchesListing(
   return listingKey === city.addressKey
 }
 
+/** True only when both addresses are known and they are different places. */
+export function camisAddressConflictsListing(
+  listingAddress: string | null | undefined,
+  city: Pick<LatestCityInspection, "addressKey"> | null | undefined
+): boolean {
+  const listingKey = addressKeyFromListing(listingAddress)
+  if (!listingKey || !city?.addressKey) return false
+  return listingKey !== city.addressKey
+}
+
 /**
- * CAMIS a listing may display. A stored or pinned CAMIS is refused when its
- * city address does not match the listing. A name-only hit at another
- * address is never used. A shared building needs a unique name match.
+ * CAMIS a listing may display. A stored CAMIS is refused when its city
+ * address does not match the listing. A reviewed pin stays the write key
+ * for that slug. A name-only hit at another address is never used. A
+ * shared building needs a unique name match.
  */
 export function resolveListingCamis(listing: ListingInspectionTarget): string | null {
   const correction = inspectionCorrectionFor(listing.slug)
@@ -74,10 +85,7 @@ export function resolveListingCamis(listing: ListingInspectionTarget): string | 
   const stored = listing.inspection_camis?.trim() || ""
   if (stored) {
     const city = latestCityInspection(stored)
-    if (city && camisAddressMatchesListing(listing.address, city)) return stored
-    if (city && listing.inspection_attribution === "inspected_under_host_kitchen_permit") {
-      if (camisAddressMatchesListing(listing.address, city)) return stored
-    }
+    if (city && !camisAddressConflictsListing(listing.address, city)) return stored
     // Stored CAMIS belongs to another address. Fall through to this listing's address.
   }
 
@@ -113,7 +121,7 @@ export function applyLatestCityInspection<T extends ListingInspectionTarget>(row
     const stored = row.inspection_camis?.trim() || ""
     if (stored) {
       const storedCity = latestCityInspection(stored)
-      if (storedCity && !camisAddressMatchesListing(row.address, storedCity) && !pinnedCamisForSlug(row.slug)) {
+      if (storedCity && camisAddressConflictsListing(row.address, storedCity) && !pinnedCamisForSlug(row.slug)) {
         return {
           ...row,
           inspection_camis: null,

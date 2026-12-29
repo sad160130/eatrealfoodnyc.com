@@ -73,9 +73,9 @@ const pendingColumns = currentInspectionStatus({
   visits: null,
 })
 assert.equal(pendingColumns.status, "grade pending")
-assert.equal(pendingColumns.score, 29)
-assert.equal(pendingColumns.dateLabel, "May 28, 2026")
-assert.equal(pendingColumns.pendingLine, "Latest city inspection: May 28, 2026, 29 points, grade pending re-inspection")
+assert.equal(pendingColumns.score, 27)
+assert.equal(pendingColumns.dateLabel, "Dec 10, 2026")
+assert.equal(pendingColumns.pendingLine, "Latest city inspection: Dec 10, 2026, 27 points, grade pending re-inspection")
 assert.equal(pendingColumns.lastLetter?.letter, "A")
 assert.equal(pendingColumns.lastLetter?.score, 13)
 assert.equal(isCurrentGradeA({
