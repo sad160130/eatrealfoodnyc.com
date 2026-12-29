@@ -7,6 +7,7 @@ import {
 } from "@/lib/directory-stats"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { loadClosedNoReopenIndex } from "@/lib/closure-status-load"
+import { currentInspectionStatus } from "@/lib/current-inspection-status"
 import {
   summarizePublishedGrades,
   type PublishedGradeSnapshot,
@@ -20,7 +21,6 @@ export const BOROUGH_NAMES = [
   "Staten Island",
 ] as const
 
-const LETTERS = new Set(["A", "B", "C"])
 const MIN_NEIGHBORHOOD = 10
 
 export interface BoroughGradeStats {
@@ -112,8 +112,12 @@ export const getLiveGuideStats = cache(async (): Promise<LiveGuideStats> => {
         inspection_date: true,
         inspection_score: true,
         inspection_camis: true,
+        inspection_attribution: true,
         latest_inspection_date: true,
         latest_inspection_score: true,
+        name: true,
+        address: true,
+        slug: true,
         is_hidden_gem: true,
         dietary_tags: true,
       },
@@ -139,8 +143,8 @@ export const getLiveGuideStats = cache(async (): Promise<LiveGuideStats> => {
   const gemsByBorough: Record<string, number> = {}
 
   for (const row of rows) {
-    const grade = (row.inspection_grade ?? "").trim().toUpperCase()
-    const isLetter = LETTERS.has(grade)
+    const grade = currentInspectionStatus(row).status
+    const isLetter = grade === "A" || grade === "B" || grade === "C"
 
     const borough = row.borough && boroughs[row.borough] ? row.borough : null
     if (!borough) unassignedBorough += 1

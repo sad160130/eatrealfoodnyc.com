@@ -35,6 +35,12 @@ export const DOHMH_CAMIS_PINS: Readonly<Record<string, string>> = {
   "el-campeon-de-los-pollos-1": "50091553",
   // Phone match 3475875777. DOHMH DBA FIGO PIZZA, 8774 Bay Parkway, 11214. Listing name FiGo Pizza (Halal), 8774b Bay Pkwy, 11214. That phone returns only this CAMIS. Latest graded row 2025-08-04, score 9, grade A. Verified 2026-12-17.
   "figo-pizza-halal": "50166155",
+  // Address match. Listing Oyishi Sushi 80 ST, 230 E 80th St, 10075. DOHMH DBA OYISHI SUSHI, CAMIS 50184479, 230 East 80 Street, 10075. Latest row 2026-10-19, score 24, grade N. CAMIS 50189485 is the other Oyishi at 172 East 91 Street. Verified 2026-12-29.
+  "oyishi-sushi-80-st": "50184479",
+  // Address and name match. Listing Chopt, 225 Liberty St, 10281. DOHMH DBA CHOP'T, CAMIS 50008140, 225 Liberty Street, 10280. Latest row 2026-08-06, score 10, grade A. The same building also holds NAYA and Liberty Bistro. Verified 2026-12-29.
+  "chopt-battery": "50008140",
+  // Reviewed address alias. Listing Morton's The Steakhouse, 551 5th Ave, 10017. DOHMH DBA MORTON'S THE STEAKHOUSE, CAMIS 40397676, 5 East 45 Street, 10017. Latest row 2026-11-23, score 11, grade A. 551 Fifth Avenue is the same dining room. Verified 2026-12-29.
+  "mortons-the-steakhouse-midtown": "40397676",
 }
 
 export function pinnedCamisForSlug(slug: string | null | undefined): string | null {

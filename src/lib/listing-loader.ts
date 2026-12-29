@@ -3,6 +3,7 @@ import { DEGRADED_REVALIDATE_SECONDS, errorLabel, restSelect } from "@/lib/db-fa
 import { isTransientConnectionError } from "@/lib/connection-retry"
 import { correctCityIslandListing } from "@/lib/city-island"
 import { applyInspectionCorrection } from "@/lib/inspection-correction"
+import { applyLatestCityInspection } from "@/lib/listing-inspection"
 import { clearedOfficialWebsite } from "@/lib/official-website"
 import { correctRosebankListing } from "@/lib/rosebank"
 import { RESTAURANT_REST_COLUMNS } from "@/lib/rest-snapshot"
@@ -41,7 +42,7 @@ export function listingRestQuery(slug: string): string {
 function applyListingCorrections(row: ListingRestaurant): ListingRestaurant {
   const website = clearedOfficialWebsite(row.slug, row.website)
   const next = website === row.website ? row : { ...row, website }
-  return applyInspectionCorrection(correctCityIslandListing(correctRosebankListing(next)))
+  return applyLatestCityInspection(applyInspectionCorrection(correctCityIslandListing(correctRosebankListing(next))))
 }
 
 /**

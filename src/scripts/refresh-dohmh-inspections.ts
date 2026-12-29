@@ -51,7 +51,7 @@ function sinceDate(): string {
 async function main() {
   const apply = process.argv.includes("--apply")
   const since = sinceDate()
-  console.log(apply ? "Mode: APPLY" : "Mode: dry run — no rows will be changed")
+  console.log(apply ? "Mode: APPLY" : "Mode: dry run. No rows will be changed")
   console.log(`Graded inspections on or after ${since}`)
 
   const [restaurants, inspections] = await Promise.all([
@@ -74,8 +74,9 @@ async function main() {
       token: process.env.DOHMH_APP_TOKEN,
       pageSize: DOHMH_SCRIPT_PAGE_SIZE,
       maxRows: DOHMH_SCRIPT_MAX_ROWS,
+      includeUngraded: true,
       onPage: ({ offset, pageRows }) => {
-        console.log(`Fetched ${pageRows} graded rows (offset ${offset})`)
+        console.log(`Fetched ${pageRows} inspection rows (offset ${offset})`)
       },
     }),
   ])
@@ -99,13 +100,13 @@ async function main() {
   console.log("\nNamed examples:")
   for (const write of interesting) {
     const name = byId.get(write.id)?.name
-    console.log(`  ${name}: ${write.fromGrade ?? "—"} -> ${write.toGrade ?? "—"} (${write.toDate}, CAMIS ${write.camis}, via ${write.matchedBy})`)
+    console.log(`  ${name}: ${write.fromGrade ?? "none"} -> ${write.toGrade ?? "none"} (${write.toDate}, CAMIS ${write.camis}, via ${write.matchedBy})`)
   }
   console.log("\nSample of other writes:")
   for (const write of plan.writes.filter((row) => !interesting.includes(row)).slice(0, 12)) {
     const name = byId.get(write.id)?.name
     console.log(
-      `  ${name}: ${write.fromGrade ?? "—"} -> ${write.toGrade ?? "—"} on ${write.toDate} (was ${write.fromDate ?? "—"})`
+      `  ${name}: ${write.fromGrade ?? "none"} -> ${write.toGrade ?? "none"} on ${write.toDate} (was ${write.fromDate ?? "none"})`
     )
   }
 

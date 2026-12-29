@@ -28,6 +28,12 @@ export const getLateNightGuideData = cache(async (): Promise<LateNightGuideData>
       reviews: true,
       inspection_grade: true,
       inspection_date: true,
+      inspection_score: true,
+      inspection_camis: true,
+      inspection_attribution: true,
+      latest_inspection_date: true,
+      latest_inspection_score: true,
+      address: true,
       working_hours: true,
     },
   })

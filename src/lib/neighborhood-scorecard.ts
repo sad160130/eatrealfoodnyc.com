@@ -1,5 +1,6 @@
 import { DIET_CONFIG } from "@/config/dietary-tags"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
+import { currentInspectionStatus } from "@/lib/current-inspection-status"
 import { parseDietaryTags } from "@/lib/utils"
 
 /**
@@ -123,13 +124,14 @@ export function buildNeighborhoodScorecard(rows: readonly ScorecardListing[]): B
       byName.set(name, acc)
     }
     acc.total += 1
+    const current = currentInspectionStatus(row)
     if (isCurrentGradeA(row)) {
       acc.gradeA += 1
       gradeA += 1
-    } else if (row.inspection_grade === "B") {
+    } else if (current.status === "B") {
       acc.gradeB += 1
       gradeB += 1
-    } else if (row.inspection_grade === "C") {
+    } else if (current.status === "C") {
       acc.gradeC += 1
       gradeC += 1
     }

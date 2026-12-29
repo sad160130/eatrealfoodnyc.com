@@ -1,5 +1,6 @@
 import { formatLongDate, latestInspectionDate } from "@/lib/inspection-dates"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
+import { currentInspectionStatus } from "@/lib/current-inspection-status"
 
 /**
  * Counts for the health-grades guide. Every input row is already a published
@@ -31,6 +32,11 @@ export function summarizePublishedGrades(
     latest_inspection_score?: number | null
     inspection_score?: number | null
     inspection_camis?: string | null
+    inspection_attribution?: string | null
+    name?: string | null
+    address?: string | null
+    borough?: string | null
+    slug?: string | null
   }>,
 ): PublishedGradeSnapshot {
   let A = 0
@@ -44,11 +50,12 @@ export function summarizePublishedGrades(
   for (const row of rows) {
     const raw = (row.inspection_grade ?? "").trim()
     const code = raw.toUpperCase()
-    // " a " still counts as A. A canonical A with a newer ungraded visit does not.
-    if (raw === "A" && !isCurrentGradeA(row)) pendingReinspection += 1
-    else if (code === "A") A += 1
-    else if (code === "B") B += 1
-    else if (code === "C") C += 1
+    const currentA = isCurrentGradeA(row)
+    // A stored A is not current when the latest city visit has no letter.
+    if (raw === "A" && !currentA) pendingReinspection += 1
+    else if (currentA) A += 1
+    else if (currentInspectionStatus(row).status === "B") B += 1
+    else if (currentInspectionStatus(row).status === "C") C += 1
     else if (code === "Z") pendingZ += 1
     else if (code === "P") pendingP += 1
     dates.push(row.inspection_date)

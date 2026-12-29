@@ -12,6 +12,8 @@ import { getNearbyNeighborhoodLinks, type NearbyNeighborhoodLink } from "@/lib/n
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
 import { neighborhoodGradeBreakdown } from "@/lib/neighborhood-grade-breakdown"
+import { currentInspectionStatus, displayedGradeCode } from "@/lib/current-inspection-status"
+import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { isEnrichedNeighborhoodRestaurantPath, pageFreshnessDate } from "@/lib/page-freshness"
 
 export const revalidate = 86400
@@ -57,10 +59,9 @@ export default async function NeighborhoodRestaurantsPage({
   const roster = await loadNeighborhoodRoster(resolved.boroughName, resolved.neighborhoodName)
   const total = roster.length
   if (total === 0) notFound()
-  const grade = (letter: string) => roster.filter((row) => row.inspection_grade === letter).length
-  const gradeA = grade("A")
-  const gradeB = grade("B")
-  const gradeC = grade("C")
+  const gradeA = roster.filter((row) => isCurrentGradeA(row)).length
+  const gradeB = roster.filter((row) => currentInspectionStatus(row).status === "B").length
+  const gradeC = roster.filter((row) => currentInspectionStatus(row).status === "C").length
   const updated = hubStamp(roster)
   const indexPath = neighborhoodIndexPath(resolved.boroughName, resolved.neighborhoodName)
   const enrich = isEnrichedNeighborhoodRestaurantPath(indexPath)
@@ -81,7 +82,7 @@ export default async function NeighborhoodRestaurantsPage({
       updated={updated}
       pageUpdated={pageUpdated}
       gradeBreakdown={enrich ? neighborhoodGradeBreakdown(roster) : undefined}
-      listings={pageRows.map((row) => ({ name: row.name, grade: row.inspection_grade }))}
+      listings={pageRows.map((row) => ({ name: row.name, grade: displayedGradeCode(row) }))}
       afterRecord={
         <>
           <LocalInspectionFacts

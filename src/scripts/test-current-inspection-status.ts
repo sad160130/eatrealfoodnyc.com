@@ -107,7 +107,7 @@ assert.equal(isCurrentGradeA({
   inspection_score: 20,
   inspection_date: "1/2/2024",
   visits: [{ dateIso: "2026-11-02", score: 9, letter: "A" }],
-}), false)
+}), true)
 
 const unchanged = currentInspectionStatus({
   inspection_grade: "A",

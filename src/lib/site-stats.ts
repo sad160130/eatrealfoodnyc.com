@@ -3,22 +3,22 @@ import { unstable_rethrow } from "next/navigation"
 import { prisma } from "@/lib/db"
 import { shortenRevalidate } from "@/lib/db-fallback"
 import { formatLongDate, latestInspectionDate } from "@/lib/inspection-dates"
-import { currentGradeAWhere } from "@/lib/current-grade-a-query"
+import { isCurrentGradeA } from "@/lib/latest-city-inspection"
+import { currentInspectionStatus } from "@/lib/current-inspection-status"
 import { loadClosedNoReopenIndex } from "@/lib/closure-status-load"
-import { correctionSlugs } from "@/lib/inspection-correction"
 import { memoizeSuccess } from "@/lib/success-memo"
 
 /**
  * Headline directory counts. Every public claim about how big the directory
  * is should read this object, then say which field it is using.
  *
- * publishedListings — operational rows with is_published true. A diner can open these.
- * restaurantsTracked — every restaurant row, published or not.
- * gradedListings — published listings whose matched grade is A, B, or C.
- * gradedPercent — gradedListings ÷ publishedListings, rounded.
- * gradeAListings — published listings whose matched grade is A. Not the full city file.
- * neighborhoods — distinct borough + neighborhood pairs among published listings.
- * dataAsOf — newest parsed inspection_date among those published listings.
+ * publishedListings: operational rows with is_published true. A diner can open these.
+ * restaurantsTracked: every restaurant row, published or not.
+ * gradedListings: published listings whose latest inspection is A, B, or C.
+ * gradedPercent: gradedListings divided by publishedListings, rounded.
+ * gradeAListings: published listings whose latest inspection is A. Not the full city file.
+ * neighborhoods: distinct borough + neighborhood pairs among published listings.
+ * dataAsOf: newest parsed inspection date among those published listings.
  */
 export const PUBLISHED_LISTING_WHERE = {
   business_status: "OPERATIONAL" as const,
@@ -72,30 +72,38 @@ export function cityRecordsScreenedPhrase(tracked: number, published: number): s
 async function querySiteStats(): Promise<SiteStats> {
   await loadClosedNoReopenIndex()
   const where = PUBLISHED_LISTING_WHERE
-  const [publishedListings, restaurantsTracked, gradeAListings, gradedListings, hiddenGems, neighborhoodGroups, inspectionDates] =
+  const [publishedRows, restaurantsTracked, hiddenGems, neighborhoodGroups] =
     await Promise.all([
-      prisma.restaurant.count({ where }),
-      prisma.restaurant.count(),
-      prisma.restaurant.count({ where: { ...where, ...(await currentGradeAWhere()) } }),
-      prisma.restaurant.count({
-        where: {
-          ...where,
-          inspection_grade: { in: ["A", "B", "C"] },
-          ...(correctionSlugs().length > 0 ? { slug: { notIn: correctionSlugs() } } : {}),
+      prisma.restaurant.findMany({
+        where,
+        select: {
+          slug: true,
+          name: true,
+          borough: true,
+          address: true,
+          inspection_grade: true,
+          inspection_score: true,
+          inspection_date: true,
+          inspection_camis: true,
+          inspection_attribution: true,
+          latest_inspection_date: true,
+          latest_inspection_score: true,
         },
       }),
+      prisma.restaurant.count(),
       prisma.restaurant.count({ where: { ...where, is_hidden_gem: true } }),
       prisma.restaurant.groupBy({
         by: ["borough", "neighborhood"],
         where: { ...where, borough: { not: null }, neighborhood: { not: null } },
       }),
-      prisma.restaurant.findMany({
-        where: { ...where, inspection_date: { not: null } },
-        distinct: ["inspection_date"],
-        select: { inspection_date: true },
-      }),
     ])
-  const latest = latestInspectionDate(inspectionDates.map((row) => row.inspection_date))
+  const publishedListings = publishedRows.length
+  const gradeAListings = publishedRows.filter((row) => isCurrentGradeA(row)).length
+  const gradedListings = publishedRows.filter((row) => {
+    const status = currentInspectionStatus(row).status
+    return status === "A" || status === "B" || status === "C"
+  }).length
+  const latest = latestInspectionDate(publishedRows.map((row) => currentInspectionStatus(row).dateIso ?? row.inspection_date))
   return {
     publishedListings,
     restaurantsTracked,

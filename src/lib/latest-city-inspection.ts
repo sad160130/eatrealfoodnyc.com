@@ -61,16 +61,19 @@ export function hasPendingReinspection(latestDate: string | null | undefined): b
  */
 export function isCurrentGradeA(row: {
   slug?: string | null
+  name?: string | null
+  borough?: string | null
+  address?: string | null
   inspection_grade?: string | null
   latest_inspection_date?: string | null
   latest_inspection_score?: number | null
   inspection_score?: number | null
   inspection_date?: string | null
   inspection_camis?: string | null
+  inspection_attribution?: string | null
 }): boolean {
   if (inspectionCorrectionFor(row.slug)?.notYetInspected) return false
   if (isClosedNoReopen(row.inspection_camis)) return false
-  if (row.inspection_grade !== "A") return false
   const status = currentInspectionStatus(row)
   if (status.status !== "A") return false
   // A pending date with no score is still not a current A. The helper cannot

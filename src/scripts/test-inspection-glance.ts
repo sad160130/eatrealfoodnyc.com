@@ -74,8 +74,8 @@ const drifted = buildInspectionGlance({
   ],
   inspectionCount: 2,
 })
-assert.equal(drifted.score, 9)
-assert.equal(drifted.history[0].line, "Nov 15, 2025: score 9, Grade A, 3 violations")
+assert.equal(drifted.score, 12)
+assert.equal(drifted.history[0].line, "Nov 15, 2025: score 12, Grade B, 3 violations")
 assert.equal(drifted.previousScore, 13)
 assert.equal(drifted.trend, "better")
 

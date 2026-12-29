@@ -14,7 +14,20 @@ export interface IndexedRestaurant {
 export async function loadNeighborhoodRoster(boroughName: string, neighborhoodName: string) {
   return prisma.restaurant.findMany({
     where: { is_published: true, borough: boroughName, neighborhood: neighborhoodName },
-    select: { name: true, slug: true, inspection_grade: true, inspection_date: true, updated_at: true },
+    select: {
+      name: true,
+      slug: true,
+      borough: true,
+      address: true,
+      inspection_grade: true,
+      inspection_date: true,
+      inspection_score: true,
+      inspection_camis: true,
+      inspection_attribution: true,
+      latest_inspection_date: true,
+      latest_inspection_score: true,
+      updated_at: true,
+    },
     orderBy: { name: "asc" },
   })
 }
