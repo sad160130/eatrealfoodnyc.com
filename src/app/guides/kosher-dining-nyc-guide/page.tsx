@@ -388,7 +388,7 @@ export default async function KosherGuide() {
             </Link>&apos;s kosher scene is more upscale and geographically dispersed. The Upper West Side has a strong cluster of kosher restaurants catering to the neighborhood&apos;s significant Modern Orthodox population. Midtown has kosher steakhouses and business-lunch spots. The Lower East Side, historically the heart of Jewish New York, retains a few iconic kosher establishments alongside newer additions. Chelsea and the Flatiron District have seen kosher restaurant growth driven by the broader kosher-curious market.
           </p>
           <p className="mb-4 text-lg leading-relaxed text-gray-700">
-            Recent additions extend the kosher map beyond Borough Park: <Link href="/restaurants/falafalafa" className="font-semibold text-jade hover:text-forest">FalafaLafa in Sheepshead Bay</Link> holds a Grade A inspection and runs a menu that is simultaneously kosher, fully vegan, and <Link href="/healthy-restaurants/gluten-free" className="font-semibold text-jade hover:text-forest">gluten-free</Link>: a rare four-way overlap in the directory.
+            Recent additions extend the kosher map beyond Borough Park. <Link href="/restaurants/falafalafa" className="font-semibold text-jade hover:text-forest">FalafaLafa in Sheepshead Bay</Link> is tagged kosher, vegan, and <Link href="/healthy-restaurants/gluten-free" className="font-semibold text-jade hover:text-forest">gluten-free</Link>.
           </p>
         </section>
 

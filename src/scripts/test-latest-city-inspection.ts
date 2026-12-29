@@ -69,7 +69,7 @@ const letterPlan = planInspectionUpdates(
     } satisfies GradeSnapshot,
   ]
 )
-assert.equal(letterPlan.writes.length, 0, "the older letter is not rewritten by the ungraded visit")
+assert.equal(letterPlan.writes.length, 0, "a snapshot that still carries the older letter does not invent a newer visit")
 
 const pending = pendingReinspection({
   gradeDate: mogadorListing.inspection_date,
@@ -377,12 +377,15 @@ const refresh = await runDohmhRefresh({
     return batch.length
   },
 })
-assert.equal(letterWrites.length, 0)
+assert.equal(letterWrites.length, 1)
+assert.equal((letterWrites[0] as { toGrade: string | null; toScore: number | null; toDate: string }).toGrade, null)
+assert.equal((letterWrites[0] as { toScore: number | null }).toScore, 25)
+assert.equal((letterWrites[0] as { toDate: string }).toDate, "9/22/2026")
 assert.equal(latestWrites.length, 1)
 assert.equal(latestWrites[0].score, 25)
 assert.equal(refresh.latestInspectionsPlanned, 1)
 assert.equal(refresh.latestInspectionsUpdated, 1)
-assert.equal(refresh.restaurantsUpdated, 1)
+assert.equal(refresh.restaurantsUpdated, 2)
 }
 
 const page = readFileSync(new URL("../app/restaurants/[slug]/page.tsx", import.meta.url), "utf8")

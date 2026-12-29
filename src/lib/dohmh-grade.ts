@@ -9,7 +9,8 @@ import { parseInspectionDate } from "./inspection-dates"
  *
  * The latest inspection row is often ungraded: a first visit scoring 14 or
  * more does not receive a letter yet, so `grade` is blank while `score` is
- * set. The grade to display is the newest row that actually has a grade code.
+ * set. The grade, score, and date to display come from that newest visit.
+ * An older letter is not kept after a later ungraded inspection.
  */
 
 export const GRADED_CODES = ["A", "B", "C", "Z", "P", "N"] as const
@@ -32,7 +33,8 @@ export interface GradeSnapshot {
   camis: string
   name: string
   borough: string | null
-  grade: GradedCode
+  /** Letter, Z, P, N, or null when the newest visit has a blank grade. */
+  grade: GradedCode | null
   score: number | null
   inspectionDate: string
   addressKey: string | null
@@ -138,6 +140,8 @@ export function normalizePlaceName(value: string): string {
  * under either ZIP. Other adjacent ZIPs are different blocks and stay distinct.
  */
 const ZIP_SPLIT_11211 = ["11211", "11249"] as const
+/** Brookfield Place: city file uses 10280, some listing ZIPs use 10281. */
+const ZIP_SPLIT_10280 = ["10280", "10281"] as const
 
 const SPELLED_ORDINALS: Record<string, string> = {
   first: "1",
@@ -155,7 +159,9 @@ const SPELLED_ORDINALS: Record<string, string> = {
 }
 
 function canonicalZip(zip: string): string {
-  return zip === "11249" ? "11211" : zip
+  if (zip === "11249") return "11211"
+  if (zip === "10281") return "10280"
+  return zip
 }
 
 /**
@@ -223,7 +229,9 @@ export function addressWithCityZip(address: string, cityZip: string): string | n
   const city = cityZip.match(/\d{5}/)?.[0]
   const current = address.match(/\b(\d{5})(?:-\d{4})?\b/)?.[1]
   if (!city || !current || current === city) return null
-  const split = (ZIP_SPLIT_11211 as readonly string[]).includes(current) && (ZIP_SPLIT_11211 as readonly string[]).includes(city)
+  const split =
+    ((ZIP_SPLIT_11211 as readonly string[]).includes(current) && (ZIP_SPLIT_11211 as readonly string[]).includes(city))
+    || ((ZIP_SPLIT_10280 as readonly string[]).includes(current) && (ZIP_SPLIT_10280 as readonly string[]).includes(city))
   if (!split) return null
   return address.replace(new RegExp(`\\b${current}\\b`), city)
 }
@@ -233,8 +241,8 @@ export function isGradedCode(value: string | null | undefined): value is GradedC
 }
 
 /**
- * Newest inspection that has a grade code. Later ungraded visits (blank
- * grade, score present) do not erase the last real grade.
+ * Newest inspection that has a grade code. Kept for callers that still need
+ * the last letter on file. Display and sync use latestInspection instead.
  */
 export function latestGradedInspection(rows: DohmhInspection[]): GradeSnapshot | null {
   const graded = rows
@@ -253,9 +261,35 @@ export function latestGradedInspection(rows: DohmhInspection[]): GradeSnapshot |
   }
 }
 
-export function toStoredGrade(grade: GradedCode): string | null {
-  // N means not yet graded. Storing it as a letter would paint a fake badge.
-  if (grade === "N") return null
+/**
+ * Newest inspection date for a CAMIS. A letter on that day wins over a blank
+ * grade on the same day. A later day with no letter is the current status.
+ */
+export function latestInspection(rows: DohmhInspection[]): GradeSnapshot | null {
+  const dated = rows
+    .filter((row) => row.inspectionDate && row.inspectionDate.slice(0, 10) !== "1900-01-01")
+    .sort((a, b) => (a.inspectionDate! < b.inspectionDate! ? 1 : a.inspectionDate! > b.inspectionDate! ? -1 : 0))
+  const newestDay = dated[0]?.inspectionDate?.slice(0, 10)
+  if (!newestDay) return null
+  const sameDay = dated.filter((row) => row.inspectionDate!.slice(0, 10) === newestDay)
+  const graded = sameDay.find((row) => isGradedCode(row.grade))
+  const row = graded ?? sameDay[0]
+  if (!row?.inspectionDate) return null
+  const grade = isGradedCode(row.grade) ? row.grade : null
+  return {
+    camis: row.camis,
+    name: row.name,
+    borough: normalizeBorough(row.borough),
+    grade,
+    score: row.score,
+    inspectionDate: newestDay,
+    addressKey: addressKeyFromDohmh(row),
+  }
+}
+
+export function toStoredGrade(grade: GradedCode | string | null | undefined): string | null {
+  // N and a blank grade mean not yet graded. Storing N as a letter would paint a fake badge.
+  if (!grade || grade === "N") return null
   return grade
 }
 
@@ -347,7 +381,10 @@ function chooseSnapshot(
   if (storedCamis) {
     const snapshot = indexes.byCamis.get(storedCamis)
     if (!snapshot) return null
-    return { snapshot, matchedBy: "camis" }
+    const listingKey = addressKeyFromListing(restaurant.address)
+    const addressMismatch = Boolean(listingKey && snapshot.addressKey && listingKey !== snapshot.addressKey)
+    if (!addressMismatch) return { snapshot, matchedBy: "camis" }
+    // A stored CAMIS whose address does not match is not this listing's permit.
   }
 
   const addressHits = addressHitsFor(restaurant, indexes)

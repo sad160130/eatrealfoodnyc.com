@@ -49,7 +49,7 @@ assert.equal(
   listings.length
 )
 assert.equal(scorecard.neighborhoods.find((hood) => hood.neighborhood === "Williamsburg")?.total, 48)
-assert.equal(scorecard.gradeA, 30 + 1 + 5 + 1)
+assert.equal(scorecard.gradeA, 30 + 1 + 5 + 1 + 1)
 assert.equal(scorecard.gradeB, 10 + 1 + 5)
 assert.equal(scorecard.gradeC, 4)
 assert.equal(scorecard.graded, scorecard.gradeA + scorecard.gradeB + scorecard.gradeC)
@@ -80,9 +80,9 @@ assert.equal(parkSlope.topDietaryCount, 5)
 
 const redHook = scorecard.neighborhoods.find((hood) => hood.neighborhood === "Red Hook")!
 assert.equal(redHook.total, 6)
-assert.equal(redHook.graded, 5)
-assert.equal(redHook.gradeA, 0)
-assert.equal(redHook.gradeARate, 0)
+assert.equal(redHook.graded, 6)
+assert.equal(redHook.gradeA, 1)
+assert.equal(redHook.gradeARate, Math.round((1 / 6) * 100))
 
 assert.equal(scorecard.gradeALeader?.neighborhood, "Park Slope")
 assert.notEqual(scorecard.gradeALeader?.neighborhood, "Carroll Gardens")

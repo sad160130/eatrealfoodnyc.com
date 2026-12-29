@@ -1,7 +1,7 @@
 import { cache } from "react"
 import { prisma } from "@/lib/db"
 import { NEIGHBORHOOD_HUB_MIN_RESTAURANTS } from "@/lib/neighborhood-hubs"
-import { loadLiveSiteStats, PUBLISHED_LISTING_WHERE, SITE_STATS_TTL_MS } from "@/lib/site-stats"
+import { loadLiveSiteStats, loadProductionSiteStats, PUBLISHED_LISTING_WHERE, SITE_STATS_TTL_MS } from "@/lib/site-stats"
 
 /**
  * Footer, homepage, and listing metadata all read these totals. One minute
@@ -28,6 +28,17 @@ export interface PublishedDirectoryCounts {
  */
 export const getPublishedDirectoryCounts = cache(async (): Promise<PublishedDirectoryCounts> => {
   const stats = await loadLiveSiteStats()
+  return {
+    restaurants: stats.publishedListings,
+    neighborhoods: stats.neighborhoods,
+    gradeA: stats.gradeAListings,
+    letterGraded: stats.gradedListings,
+    hiddenGems: stats.hiddenGems,
+  }
+})
+
+export const getProductionDirectoryCounts = cache(async (): Promise<PublishedDirectoryCounts> => {
+  const stats = await loadProductionSiteStats()
   return {
     restaurants: stats.publishedListings,
     neighborhoods: stats.neighborhoods,

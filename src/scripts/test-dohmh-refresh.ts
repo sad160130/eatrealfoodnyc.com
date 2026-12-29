@@ -345,7 +345,7 @@ const snapshots = snapshotsFromInspections([
     zip: "10001",
   },
 ])
-assert(snapshots.length === 1 && snapshots[0].grade === "A" && snapshots[0].inspectionDate === "2026-11-18", "a later blank grade does not hide the newest letter")
+assert(snapshots.length === 1 && snapshots[0].grade == null && snapshots[0].inspectionDate === "2026-11-20" && snapshots[0].score === 16, "a later blank grade is the current inspection")
 assert(
   newestInspectionIso([
     { inspectionDate: "2026-09-30T00:00:00.000" },
@@ -696,7 +696,7 @@ const dry = await runDohmhRefresh({
 assert(dry.dryRun && dry.restaurantsUpdated === 0 && dry.plannedUpdates === 1 && !dryApplied, "a dry run plans the write and does not apply it")
 
 assert(
-  pinnedCamisIds().join("|") === "40373113|41577301|50035115|50153941|50100184|50107414|50073822|50144424|50105429|50126944|50002692|50093238|50091553|50166155",
+  pinnedCamisIds().join("|") === "40373113|41577301|50035115|50153941|50100184|50107414|50073822|50144424|50105429|50126944|50002692|50093238|50091553|50166155|50184479|50008140|40397676",
   "the reviewed pin list is the verified CAMIS ids"
 )
 assert(pinnedCamisForSlug("astro") === "40373113", "astro stays pinned to 40373113")
@@ -713,6 +713,9 @@ assert(pinnedCamisForSlug("tao-downtown-restaurant") === "50002692", "tao downto
 assert(pinnedCamisForSlug("cheli-flushing") === "50093238", "cheli flushing is pinned to 50093238")
 assert(pinnedCamisForSlug("el-campeon-de-los-pollos-1") === "50091553", "el campeon de los pollos is pinned to 50091553")
 assert(pinnedCamisForSlug("figo-pizza-halal") === "50166155", "figo pizza halal is pinned to 50166155")
+assert(pinnedCamisForSlug("oyishi-sushi-80-st") === "50184479", "oyishi 80 st is pinned to 50184479")
+assert(pinnedCamisForSlug("chopt-battery") === "50008140", "chopt battery is pinned to 50008140")
+assert(pinnedCamisForSlug("mortons-the-steakhouse-midtown") === "40397676", "mortons midtown is pinned to 40397676")
 const pinWhere = dohmhPinnedCamisWhere(["40373113"])
 assert(pinWhere === "camis in('40373113')", "a pinned CAMIS filter lists that id")
 assert(!pinWhere.includes("inspection_date"), "the pinned CAMIS filter has no inspection date floor")
@@ -738,7 +741,7 @@ const pinFetched = await fetchDohmhInspections({
   },
 })
 assert(
-  pinFetchWhere === "camis in('40373113','41577301','50035115','50153941','50100184','50107414','50073822','50144424','50105429','50126944','50002692','50093238','50091553','50166155')" && !pinFetchWhere.includes("inspection_date"),
+  pinFetchWhere === "camis in('40373113','41577301','50035115','50153941','50100184','50107414','50073822','50144424','50105429','50126944','50002692','50093238','50091553','50166155','50184479','50008140','40397676')" && !pinFetchWhere.includes("inspection_date"),
   "the pin pull requests camis in (...) and no date window"
 )
 assert(pinFetched.length === 1 && pinFetched[0].camis === "40373113" && pinFetched[0].score === 12 && pinFetched[0].grade === "A", "the pin pull keeps the grade and score from the city row")

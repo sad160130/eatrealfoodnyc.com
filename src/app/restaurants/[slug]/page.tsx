@@ -169,6 +169,7 @@ export async function generateMetadata({
     visits: metaSeries?.visits ?? null,
     inspectionCount: metaSeries && !metaSeries.truncated ? metaSeries.visits.length : null,
     hostPermit,
+    slug: restaurant.slug,
   })
   const glanceFacts = descriptionFacts(metaGlance)
   const reviewsIntent = reviewsIntentSnippet(restaurant.slug, restaurant.rating, restaurant.reviews)
@@ -401,6 +402,7 @@ export default async function RestaurantPage({
     visits: seriesVisits ?? null,
     inspectionCount: correction ? 0 : series && !series.truncated ? series.visits.length : null,
     hostPermit: hostKitchen,
+    slug: restaurant.slug,
   })
   const glance = correction?.notYetInspected
     ? { ...glanceBase, ...notYetInspectedGlanceFields(shownName, correction.camis) }

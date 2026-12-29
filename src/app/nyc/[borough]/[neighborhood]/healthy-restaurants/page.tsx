@@ -172,10 +172,10 @@ export default async function NeighborhoodPage({
 
   if (restaurants.length < NEIGHBORHOOD_HUB_MIN_RESTAURANTS) notFound()
 
-  const gradedCount = restaurants.filter((row) => row.inspection_grade === "A" || row.inspection_grade === "B" || row.inspection_grade === "C").length
   const factsGradeA = restaurants.filter((row) => isCurrentGradeA(row)).length
-  const factsGradeB = restaurants.filter((row) => row.inspection_grade === "B").length
-  const factsGradeC = restaurants.filter((row) => row.inspection_grade === "C").length
+  const factsGradeB = restaurants.filter((row) => currentInspectionStatus(row).status === "B").length
+  const factsGradeC = restaurants.filter((row) => currentInspectionStatus(row).status === "C").length
+  const gradedCount = factsGradeA + factsGradeB + factsGradeC
   const listingUpdated = hubStamp(restaurants)
   const hubPath = `/nyc/${boroughSlug}/${neighborhoodSlug}/healthy-restaurants`
   const pageUpdated = pageFreshnessDate(hubPath, listingUpdated) ?? listingUpdated
@@ -548,8 +548,8 @@ export default async function NeighborhoodPage({
             borough: boroughName,
             count: restaurants.length,
             gradeA: gradeACount,
-            gradeB: restaurants.filter((row) => row.inspection_grade === "B").length,
-            gradeC: restaurants.filter((row) => row.inspection_grade === "C").length,
+            gradeB: factsGradeB,
+            gradeC: factsGradeC,
             latestMonth: snapshot.latestInspectionLabel,
             diets: dietLinks.map((link) => ({ label: link.tag, count: link.count })),
           }).map((paragraph) => (

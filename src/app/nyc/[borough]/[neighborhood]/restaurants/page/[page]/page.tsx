@@ -13,6 +13,8 @@ import { hubStamp } from "@/lib/hub-record"
 import { fitTitle } from "@/lib/seo-titles"
 import NeighborhoodRestaurantList from "@/components/neighborhood-restaurant-list"
 import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
+import { currentInspectionStatus, displayedGradeCode } from "@/lib/current-inspection-status"
+import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 
 export const revalidate = 86400
 
@@ -71,7 +73,9 @@ export default async function NeighborhoodRestaurantsPageN({
   const total = roster.length
   const pages = pageCount(total)
   if (pageNumber > pages) notFound()
-  const grade = (letter: string) => roster.filter((row) => row.inspection_grade === letter).length
+  const gradeA = roster.filter((row) => isCurrentGradeA(row)).length
+  const gradeB = roster.filter((row) => currentInspectionStatus(row).status === "B").length
+  const gradeC = roster.filter((row) => currentInspectionStatus(row).status === "C").length
   const pageRows = roster.slice((pageNumber - 1) * RESTAURANT_INDEX_PAGE_SIZE, pageNumber * RESTAURANT_INDEX_PAGE_SIZE)
   return (
     <NeighborhoodRestaurantList
@@ -81,11 +85,11 @@ export default async function NeighborhoodRestaurantsPageN({
       page={pageNumber}
       pages={pages}
       total={total}
-      gradeA={grade("A")}
-      gradeB={grade("B")}
-      gradeC={grade("C")}
+      gradeA={gradeA}
+      gradeB={gradeB}
+      gradeC={gradeC}
       updated={hubStamp(roster)}
-      listings={pageRows.map((row) => ({ name: row.name, grade: row.inspection_grade }))}
+      listings={pageRows.map((row) => ({ name: row.name, grade: displayedGradeCode(row) }))}
     />
   )
 }

@@ -13,8 +13,9 @@ import AboutThisData from "@/components/about-this-data"
 import DataCallout from "@/components/data-callout"
 import GuideLinkIndex from "@/components/guide-link-index"
 import GradeExplainerVideo from "@/components/grade-explainer-video"
-import { getLiveGuideStats } from "@/lib/live-guide-stats"
-import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
+import { getLiveGuideStats, getProductionLiveGuideStats } from "@/lib/live-guide-stats"
+import { dataAsOfSentence, getProductionSiteStats, getSiteStats } from "@/lib/site-stats"
+import { frozenCtrOutputPath } from "@/lib/frozen-ctr-pages"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
 import GradeHubLinks from "@/components/grade-hub-links"
 import { pageMeta } from "@/lib/page-meta"
@@ -30,6 +31,8 @@ import { STRIKING_DISTANCE_LINKS } from "@/lib/striking-distance-links"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
 const guide = getGuideBySlug("nyc-health-grades-explained")!
+
+export const revalidate = 86400
 
 /** Static snapshot of the current-grade graphic. Data as of December 7, 2026. Not computed at render. */
 const GRADES_BY_BOROUGH_EMBED =
@@ -71,7 +74,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NYCHealthGradesGuide() {
-  const [stats, siteStats] = await Promise.all([getLiveGuideStats(), getSiteStats()])
+  const frozen = frozenCtrOutputPath("/guides/nyc-health-grades-explained")
+  const [stats, siteStats] = await Promise.all([
+    frozen ? getProductionLiveGuideStats() : getLiveGuideStats(),
+    frozen ? getProductionSiteStats() : getSiteStats(),
+  ])
   const description = healthGradesGuideDescription()
   const citywide = CITYWIDE_RESTAURANT_GRADES
   const grades = stats.grades
@@ -650,13 +657,13 @@ export default async function NYCHealthGradesGuide() {
               <tbody>
                 <tr className="border-b border-gray-100 bg-green-50/50">
                   <td className="px-4 py-3 text-lg font-bold text-green-700">A</td>
-                  <td className="px-4 py-3 text-gray-700">0 – 13 points</td>
+                  <td className="px-4 py-3 text-gray-700">0–13 points</td>
                   <td className="px-4 py-3 text-gray-700">Excellent food safety</td>
                   <td className="px-4 py-3 text-right font-semibold text-green-700">{gradeAShare}%</td>
                 </tr>
                 <tr className="border-b border-gray-100 bg-yellow-50/50">
                   <td className="px-4 py-3 text-lg font-bold text-yellow-700">B</td>
-                  <td className="px-4 py-3 text-gray-700">14 – 27 points</td>
+                  <td className="px-4 py-3 text-gray-700">14–27 points</td>
                   <td className="px-4 py-3 text-gray-700">Some violations found</td>
                   <td className="px-4 py-3 text-right font-semibold text-yellow-700">{gradeBShare}%</td>
                 </tr>
@@ -1057,7 +1064,7 @@ export default async function NYCHealthGradesGuide() {
           secondaryHref="/map"
         />
       </div>
-        <AboutThisData variant="guide" />
+        <AboutThisData variant="guide" productionCounts={frozen} />
     </GuideLayout>
   )
 }

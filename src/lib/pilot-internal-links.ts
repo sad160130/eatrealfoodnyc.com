@@ -41,8 +41,10 @@ export interface PilotListing {
   inspection_score: number | null
   inspection_date: string | null
   inspection_camis: string | null
+  inspection_attribution?: string | null
   latest_inspection_date: string | null
   latest_inspection_score: number | null
+  address?: string | null
 }
 
 export interface PilotHubScope {
@@ -235,9 +237,17 @@ export const loadPilotListings = cache(async function loadPilotListings(): Promi
       inspection_score: true,
       inspection_date: true,
       inspection_camis: true,
+      inspection_attribution: true,
       latest_inspection_date: true,
       latest_inspection_score: true,
+      address: true,
     },
   })
-  return rows.filter((row) => listingIsCurrentGradeA(row))
+  return rows
+    .filter((row) => listingIsCurrentGradeA(row))
+    .map((row) => ({
+      ...row,
+      inspection_grade: "A",
+      inspection_score: currentInspectionStatus(row).score,
+    }))
 })

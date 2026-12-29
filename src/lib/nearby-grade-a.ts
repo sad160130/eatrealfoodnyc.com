@@ -14,10 +14,14 @@ const NEARBY_MIN = 4
 
 function shownNearbyGrade(row: {
   slug?: string | null
+  name?: string | null
+  borough?: string | null
+  address?: string | null
   inspection_grade: string | null
   inspection_score: number | null
   inspection_date: string | null
   inspection_camis?: string | null
+  inspection_attribution?: string | null
   latest_inspection_date?: string | null
   latest_inspection_score?: number | null
 }) {
@@ -34,8 +38,8 @@ function shownNearbyGrade(row: {
       : row.inspection_grade
   return {
     grade,
-    score: shifted && current.score != null ? current.score : row.inspection_score,
-    inspectionDate: shifted && current.dateIso ? current.dateIso : row.inspection_date,
+    score: current.score,
+    inspectionDate: current.dateIso ?? row.inspection_date,
     gradeA: current.status === "A" ? 1 : 0,
   }
 }
@@ -108,8 +112,11 @@ export const nearbyGradeA = cache(async function nearbyGradeA(input: {
         inspection_score: true,
         inspection_date: true,
         inspection_camis: true,
+        inspection_attribution: true,
         latest_inspection_date: true,
         latest_inspection_score: true,
+        address: true,
+        borough: true,
         dietary_tags: true,
         rating: true,
       },
@@ -173,8 +180,11 @@ async function fallback(input: {
       inspection_score: true,
       inspection_date: true,
       inspection_camis: true,
+      inspection_attribution: true,
       latest_inspection_date: true,
       latest_inspection_score: true,
+      address: true,
+      borough: true,
       dietary_tags: true,
       rating: true,
     },

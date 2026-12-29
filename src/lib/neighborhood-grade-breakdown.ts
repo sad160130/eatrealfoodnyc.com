@@ -7,6 +7,8 @@ export interface NeighborhoodGradeBreakdown {
   total: number
 }
 
+import { currentInspectionStatus } from "@/lib/current-inspection-status"
+
 function gradeCode(value: string | null | undefined): string {
   return (value ?? "").trim().toUpperCase()
 }
@@ -17,7 +19,18 @@ function gradeCode(value: string | null | undefined): string {
  * N, or any other unmatched code is "no matched letter".
  */
 export function neighborhoodGradeBreakdown(
-  rows: Array<{ inspection_grade?: string | null }>
+  rows: Array<{
+    slug?: string | null
+    name?: string | null
+    borough?: string | null
+    address?: string | null
+    inspection_grade?: string | null
+    inspection_score?: number | null
+    inspection_date?: string | null
+    inspection_camis?: string | null
+    latest_inspection_date?: string | null
+    latest_inspection_score?: number | null
+  }>
 ): NeighborhoodGradeBreakdown {
   let gradeA = 0
   let gradeB = 0
@@ -25,7 +38,12 @@ export function neighborhoodGradeBreakdown(
   let gradePending = 0
   let noLetter = 0
   for (const row of rows) {
-    const code = gradeCode(row.inspection_grade)
+    const status = currentInspectionStatus(row).status
+    const code = status === "A" || status === "B" || status === "C"
+      ? status
+      : status === "grade pending"
+        ? "Z"
+        : gradeCode(row.inspection_grade)
     if (code === "A") gradeA += 1
     else if (code === "B") gradeB += 1
     else if (code === "C") gradeC += 1

@@ -1,6 +1,6 @@
 import { latestInspectionDate } from "./inspection-dates"
 import {
-  latestGradedInspection,
+  latestInspection,
   planInspectionUpdates,
   addressKeyFromDohmh,
   type DohmhInspection,
@@ -137,7 +137,7 @@ export function snapshotsFromInspections(rows: DohmhInspection[]): GradeSnapshot
   }
   const snapshots: GradeSnapshot[] = []
   for (const group of byCamis.values()) {
-    const latest = latestGradedInspection(group)
+    const latest = latestInspection(group)
     if (!latest) continue
     const source = group.find((row) => row.inspectionDate?.slice(0, 10) === latest.inspectionDate) ?? group[0]
     latest.addressKey = addressKeyFromDohmh(source)

@@ -259,7 +259,19 @@ async function resolveIndex(): Promise<ClosedNoReopenIndex> {
   return resolved.value
 }
 
+function productionBuild(): boolean {
+  return (
+    process.env.NEXT_PHASE === "phase-production-build" ||
+    process.env.npm_lifecycle_event === "build" ||
+    process.argv.includes("build")
+  )
+}
+
 export const loadClosedNoReopenIndex = cache(async (): Promise<ClosedNoReopenIndex> => {
+  // The static build already holds the latest-city extract. Reading the
+  // checked-in closure snapshot keeps that build inside the memory limit.
+  // Runtime and ISR still refresh from NYC Open Data.
+  if (productionBuild()) return remember(snapshotIndex())
   const index = await memoizeSuccess("closed-no-reopen-index", INDEX_TTL_MS, resolveIndex)
   return remember(index)
 })

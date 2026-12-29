@@ -2,6 +2,8 @@ import { BOROUGH_MAP } from "@/config/boroughs"
 import { parsePiece } from "@/lib/breakfast-hours"
 import { boroughToSlug } from "@/lib/utils"
 import { formatLongDate, latestInspectionDate } from "@/lib/inspection-dates"
+import { isCurrentGradeA } from "@/lib/latest-city-inspection"
+import { currentInspectionStatus } from "@/lib/current-inspection-status"
 
 /**
  * A published listing is open past 10pm when stored hours on at least one
@@ -33,6 +35,12 @@ export interface LateSourceRow {
   reviews: number | null
   inspection_grade: string | null
   inspection_date: string | null
+  inspection_score?: number | null
+  inspection_camis?: string | null
+  inspection_attribution?: string | null
+  latest_inspection_date?: string | null
+  latest_inspection_score?: number | null
+  address?: string | null
   working_hours: string | null
 }
 
@@ -134,8 +142,8 @@ export function lateClosing(raw: string | null | undefined): LateClosing | null 
   return { label: formatClose(latest), detail }
 }
 
-function isGradeA(grade: string | null | undefined): boolean {
-  return (grade ?? "").trim().toUpperCase() === "A"
+function isGradeA(row: LateSourceRow): boolean {
+  return isCurrentGradeA(row)
 }
 
 function compareSpots(a: LateSourceRow, b: LateSourceRow): number {
@@ -147,7 +155,8 @@ function compareSpots(a: LateSourceRow, b: LateSourceRow): number {
 }
 
 function toSpot(row: LateSourceRow, closing: LateClosing): LateSpot {
-  const parsed = row.inspection_date ? latestInspectionDate([row.inspection_date]) : null
+  const current = currentInspectionStatus(row)
+  const parsed = current.date ?? (row.inspection_date ? latestInspectionDate([row.inspection_date]) : null)
   return {
     slug: row.slug,
     name: row.name,
@@ -182,7 +191,7 @@ export function buildLateNightGuideData(rows: LateSourceRow[]): LateNightGuideDa
     const borough = item.row.borough && known.has(item.row.borough) ? item.row.borough : null
     if (!borough) {
       unassignedOpenLate += 1
-      if (isGradeA(item.row.inspection_grade)) unassignedGradeA += 1
+      if (isGradeA(item.row)) unassignedGradeA += 1
       continue
     }
     buckets.get(borough)!.push(item)
@@ -191,7 +200,7 @@ export function buildLateNightGuideData(rows: LateSourceRow[]): LateNightGuideDa
   const boroughs: LateBorough[] = BOROUGH_NAMES.map((borough) => {
     const items = buckets.get(borough) ?? []
     const gradeAItems = items
-      .filter((item) => isGradeA(item.row.inspection_grade))
+      .filter((item) => isGradeA(item.row))
       .sort((a, b) => compareSpots(a.row, b.row))
     return {
       borough,
@@ -204,7 +213,7 @@ export function buildLateNightGuideData(rows: LateSourceRow[]): LateNightGuideDa
 
   return {
     openLate: late.length,
-    gradeA: late.filter((item) => isGradeA(item.row.inspection_grade)).length,
+    gradeA: late.filter((item) => isGradeA(item.row)).length,
     boroughs,
     unassignedOpenLate,
     unassignedGradeA,
