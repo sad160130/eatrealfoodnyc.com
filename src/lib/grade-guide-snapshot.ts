@@ -38,6 +38,7 @@ export function summarizePublishedGrades(
     borough?: string | null
     slug?: string | null
   }>,
+  options?: { production?: boolean },
 ): PublishedGradeSnapshot {
   let A = 0
   let B = 0
@@ -46,16 +47,19 @@ export function summarizePublishedGrades(
   let pendingP = 0
   let pendingReinspection = 0
   const dates: Array<string | null | undefined> = []
+  const production = Boolean(options?.production)
 
   for (const row of rows) {
     const raw = (row.inspection_grade ?? "").trim()
     const code = raw.toUpperCase()
-    const currentA = isCurrentGradeA(row)
+    const currentA = isCurrentGradeA(row, { production })
     // A stored A is not current when the latest city visit has no letter.
     if (raw === "A" && !currentA) pendingReinspection += 1
-    else if (currentA) A += 1
-    else if (currentInspectionStatus(row).status === "B") B += 1
-    else if (currentInspectionStatus(row).status === "C") C += 1
+    else if (production ? code === "A" : currentA) A += 1
+    else if (production && code === "B") B += 1
+    else if (production && code === "C") C += 1
+    else if (!production && currentInspectionStatus(row).status === "B") B += 1
+    else if (!production && currentInspectionStatus(row).status === "C") C += 1
     else if (code === "Z") pendingZ += 1
     else if (code === "P") pendingP += 1
     dates.push(row.inspection_date)

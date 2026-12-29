@@ -1,7 +1,9 @@
 import { prisma } from "@/lib/db"
-import { isCurrentGradeA } from "@/lib/latest-city-inspection"
+import { currentInspectionStatus } from "@/lib/current-inspection-status"
+import { correctionSlugs } from "@/lib/inspection-correction"
+import { CURRENT_GRADE_A_WHERE, isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { memoizeSuccess } from "@/lib/success-memo"
-import { loadClosedNoReopenIndex } from "@/lib/closure-status-load"
+import { closedNoReopenCamisIds, loadClosedNoReopenIndex } from "@/lib/closure-status-load"
 
 const TTL_MS = 60_000
 
@@ -39,4 +41,52 @@ export function currentGradeASlugs(): Promise<string[]> {
 export async function currentGradeAWhere() {
   const slugs = await currentGradeASlugs()
   return { slug: { in: slugs.length > 0 ? slugs : ["__no-current-grade-a__"] } }
+}
+
+/**
+ * CAMIS ids whose stored letter is A and whose pending columns are empty,
+ * but the production history snapshot shows a newer visit that is not Grade A.
+ * Frozen CTR pages use this until FROZEN_UNTIL.
+ */
+export function productionCamisExcludedFromCurrentGradeA(): Promise<string[]> {
+  return memoizeSuccess("production-camis-excluded-from-current-grade-a", TTL_MS, async () => {
+    const rows = await prisma.restaurant.findMany({
+      where: {
+        ...CURRENT_GRADE_A_WHERE,
+        inspection_camis: { not: null },
+      },
+      select: {
+        inspection_camis: true,
+        inspection_grade: true,
+        inspection_score: true,
+        inspection_date: true,
+        latest_inspection_date: true,
+        latest_inspection_score: true,
+      },
+    })
+    const excluded: string[] = []
+    for (const row of rows) {
+      if (currentInspectionStatus({ ...row, productionInspection: true }).status === "A") continue
+      const camis = row.inspection_camis?.trim()
+      if (camis) excluded.push(camis)
+    }
+    return excluded
+  })
+}
+
+/** Production Grade A filter used by frozen CTR pages until FROZEN_UNTIL. */
+export async function productionCurrentGradeAWhere() {
+  await loadClosedNoReopenIndex()
+  const excluded = [...new Set([...(await productionCamisExcludedFromCurrentGradeA()), ...closedNoReopenCamisIds()])]
+  const slugs = correctionSlugs()
+  const slugClause = slugs.length > 0 ? { slug: { notIn: slugs } } : {}
+  if (excluded.length === 0) return { ...CURRENT_GRADE_A_WHERE, ...slugClause }
+  return {
+    ...CURRENT_GRADE_A_WHERE,
+    ...slugClause,
+    OR: [
+      { inspection_camis: null },
+      { inspection_camis: { notIn: excluded } },
+    ],
+  }
 }

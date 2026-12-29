@@ -22,7 +22,8 @@ import { formatLongDate } from "@/lib/inspection-dates"
 import { ClaimListingCta } from "@/components/product-ctas"
 import { displayListingName } from "@/lib/listing-display-name"
 import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
-import { getSiteStats } from "@/lib/site-stats"
+import { getProductionSiteStats, getSiteStats } from "@/lib/site-stats"
+import { frozenCtrOutputPath } from "@/lib/frozen-ctr-pages"
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
 const guide = getGuideBySlug("healthy-breakfast-nyc")!
@@ -167,11 +168,12 @@ function BreakfastBoroughPicker({ boroughs }: { boroughs: BreakfastBorough[] }) 
 }
 
 export default async function HealthyBreakfastGuide() {
+  const frozen = frozenCtrOutputPath("/guides/healthy-breakfast-nyc")
   const [data, hubs, nameCounts, siteStats] = await Promise.all([
     getBreakfastGuideData(),
     getBuiltNeighborhoodHubs(),
     getSharedDisplayNameCounts(),
-    getSiteStats(),
+    frozen ? getProductionSiteStats() : getSiteStats(),
   ])
   const spotName = (spot: { name: string; address: string | null }) => displayListingName(spot.name, spot.address, nameCounts)
   const description = breakfastMetaDescription(data)
@@ -507,7 +509,7 @@ export default async function HealthyBreakfastGuide() {
           </ClaimListingCta>
         </p>
       </div>
-      <AboutThisData variant="guide" />
+      <AboutThisData variant="guide" productionCounts={frozen} />
     </GuideLayout>
   )
 }

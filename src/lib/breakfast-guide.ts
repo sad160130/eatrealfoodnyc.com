@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import { buildBreakfastGuideData, type BreakfastGuideData } from "@/lib/breakfast-hours"
 import { loadClosedNoReopenIndex } from "@/lib/closure-status-load"
+import { frozenCtrOutputPath } from "@/lib/frozen-ctr-pages"
 
 export type { BreakfastBorough, BreakfastGuideData, BreakfastNeighborhood, BreakfastSpot } from "@/lib/breakfast-hours"
 export { BREAKFAST_NEIGHBORHOOD_TABLE_LIMIT } from "@/lib/breakfast-hours"
@@ -39,5 +40,7 @@ export const getBreakfastGuideData = cache(async (): Promise<BreakfastGuideData>
       address: true,
     },
   })
-  return buildBreakfastGuideData(rows)
+  return buildBreakfastGuideData(rows, {
+    production: frozenCtrOutputPath("/guides/healthy-breakfast-nyc"),
+  })
 })

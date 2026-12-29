@@ -2,6 +2,7 @@ import { cache } from "react"
 import { DOHMH_SODA_URL } from "@/lib/dohmh-refresh"
 import { reduceInspectionRows, type InspectionSeries, type InspectionVisit } from "@/lib/inspection-glance"
 import { storedInspectionSeries } from "@/lib/inspection-history-store"
+import { frozenCtrCamis } from "@/lib/frozen-ctr-pages"
 import { latestCityInspection } from "@/lib/latest-city-file"
 
 const ROW_LIMIT = 100
@@ -55,7 +56,9 @@ export const loadInspectionSeries = cache(async (
 ): Promise<InspectionSeries | null> => {
   const id = camis?.trim() ?? ""
   if (!/^\d{1,12}$/.test(id)) return null
-  const stored = withLatestCityVisit(id, storedInspectionSeries(id))
+  const stored = frozenCtrCamis(id)
+    ? storedInspectionSeries(id)
+    : withLatestCityVisit(id, storedInspectionSeries(id))
   if (stored) return stored
   const url = new URL(DOHMH_SODA_URL)
   url.searchParams.set("$select", "inspection_date,score,grade,count(violation_code) as violations")

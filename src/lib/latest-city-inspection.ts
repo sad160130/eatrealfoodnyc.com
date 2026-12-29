@@ -71,10 +71,12 @@ export function isCurrentGradeA(row: {
   inspection_date?: string | null
   inspection_camis?: string | null
   inspection_attribution?: string | null
-}): boolean {
+}, options?: { production?: boolean }): boolean {
   if (inspectionCorrectionFor(row.slug)?.notYetInspected) return false
   if (isClosedNoReopen(row.inspection_camis)) return false
-  const status = currentInspectionStatus(row)
+  const production = Boolean(options?.production)
+  if (production && row.inspection_grade !== "A") return false
+  const status = currentInspectionStatus(production ? { ...row, productionInspection: true } : row)
   if (status.status !== "A") return false
   // A pending date with no score is still not a current A. The helper cannot
   // build a visit from a date alone, and the column already says the letter is stale.

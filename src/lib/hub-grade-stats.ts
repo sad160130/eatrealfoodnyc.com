@@ -3,6 +3,8 @@ import { prisma } from "./db"
 import { formatMonthYear, latestInspectionDate } from "./inspection-dates"
 import { isCurrentGradeA } from "./latest-city-inspection"
 import { currentInspectionStatus } from "./current-inspection-status"
+import { productionCurrentGradeAWhere } from "./current-grade-a-query"
+import { loadClosedNoReopenIndex } from "./closure-status-load"
 
 type GradeWhere = {
   borough?: string
@@ -17,7 +19,39 @@ type GradeWhere = {
  * `cache()` dedupes generateMetadata and the page. The key is a string
  * because React compares arguments with Object.is.
  */
-async function queryGradeStats(where: GradeWhere) {
+async function queryProductionGradeStats(where: GradeWhere) {
+  await loadClosedNoReopenIndex()
+  const published = {
+    ...where,
+    is_published: true,
+    business_status: "OPERATIONAL" as const,
+  }
+  const gradeAWhere = await productionCurrentGradeAWhere()
+  const [count, gradeA, gradeB, gradeC, dated] = await Promise.all([
+    prisma.restaurant.count({ where: published }),
+    prisma.restaurant.count({ where: { ...published, ...gradeAWhere } }),
+    prisma.restaurant.count({ where: { ...published, inspection_grade: "B" } }),
+    prisma.restaurant.count({ where: { ...published, inspection_grade: "C" } }),
+    prisma.restaurant.findMany({
+      where: { ...published, inspection_date: { not: null } },
+      distinct: ["inspection_date"],
+      select: { inspection_date: true },
+    }),
+  ])
+  const latest = latestInspectionDate(dated.map((row) => row.inspection_date))
+  return {
+    count,
+    gradeA,
+    gradeB,
+    gradeC,
+    graded: gradeA + gradeB + gradeC,
+    latestMonth: latest ? formatMonthYear(latest) : null,
+    latestIso: latest ? latest.toISOString().slice(0, 10) : null,
+  }
+}
+
+async function queryGradeStats(where: GradeWhere, production = false) {
+  if (production) return queryProductionGradeStats(where)
   const published = {
     ...where,
     is_published: true,
@@ -64,18 +98,19 @@ async function queryGradeStats(where: GradeWhere) {
 }
 
 const loadGradeStats = cache((key: string) => {
-  const parsed = JSON.parse(key) as { borough: string | null; neighborhood: string | null; tag: string | null }
+  const parsed = JSON.parse(key) as { borough: string | null; neighborhood: string | null; tag: string | null; production: boolean }
   const where: GradeWhere = {}
   if (parsed.borough) where.borough = parsed.borough
   if (parsed.neighborhood) where.neighborhood = parsed.neighborhood
   if (parsed.tag) where.dietary_tags = { contains: parsed.tag }
-  return queryGradeStats(where)
+  return queryGradeStats(where, parsed.production)
 })
 
-export function gradeStatsFor(where: GradeWhere) {
+export function gradeStatsFor(where: GradeWhere, options?: { production?: boolean }) {
   return loadGradeStats(JSON.stringify({
     borough: where.borough ?? null,
     neighborhood: where.neighborhood ?? null,
     tag: where.dietary_tags?.contains ?? null,
+    production: Boolean(options?.production),
   }))
 }

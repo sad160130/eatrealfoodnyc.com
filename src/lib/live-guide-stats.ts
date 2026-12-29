@@ -2,6 +2,7 @@ import { cache } from "react"
 import { prisma } from "@/lib/db"
 import { DIET_CONFIG } from "@/config/dietary-tags"
 import {
+  getProductionDirectoryCounts,
   getPublishedDirectoryCounts,
   PUBLISHED_LISTING_WHERE,
 } from "@/lib/directory-stats"
@@ -99,10 +100,10 @@ function emptyBorough(): BoroughGradeStats {
  * Headline totals are taken from getPublishedDirectoryCounts so a guide
  * cannot disagree with the homepage or the data footer.
  */
-export const getLiveGuideStats = cache(async (): Promise<LiveGuideStats> => {
+async function loadGuideStats(production: boolean): Promise<LiveGuideStats> {
   await loadClosedNoReopenIndex()
   const [counts, rows] = await Promise.all([
-    getPublishedDirectoryCounts(),
+    production ? getProductionDirectoryCounts() : getPublishedDirectoryCounts(),
     prisma.restaurant.findMany({
       where: PUBLISHED_LISTING_WHERE,
       select: {
@@ -137,13 +138,14 @@ export const getLiveGuideStats = cache(async (): Promise<LiveGuideStats> => {
     dietHoods.set(tag, new Map())
   }
 
-  const grades = summarizePublishedGrades(rows)
+  const grades = summarizePublishedGrades(rows, { production })
   let unassignedBorough = 0
   let hiddenGemGradeA = 0
   const gemsByBorough: Record<string, number> = {}
 
   for (const row of rows) {
-    const grade = currentInspectionStatus(row).status
+    const stored = (row.inspection_grade ?? "").trim().toUpperCase()
+    const grade = production ? stored : currentInspectionStatus(row).status
     const isLetter = grade === "A" || grade === "B" || grade === "C"
 
     const borough = row.borough && boroughs[row.borough] ? row.borough : null
@@ -151,7 +153,7 @@ export const getLiveGuideStats = cache(async (): Promise<LiveGuideStats> => {
     else {
       const bucket = boroughs[borough]
       bucket.total += 1
-      if (isCurrentGradeA(row)) bucket.gradeA += 1
+      if (isCurrentGradeA(row, { production })) bucket.gradeA += 1
       if (grade === "B") bucket.gradeB += 1
       if (grade === "C") bucket.gradeC += 1
       if (isLetter) bucket.letterGrades += 1
@@ -168,14 +170,14 @@ export const getLiveGuideStats = cache(async (): Promise<LiveGuideStats> => {
         gems: 0,
       }
       hood.total += 1
-      if (isCurrentGradeA(row)) hood.gradeA += 1
+      if (isCurrentGradeA(row, { production })) hood.gradeA += 1
       if (row.is_hidden_gem) hood.gems += 1
       hoods.set(key, hood)
     }
 
     if (row.is_hidden_gem) {
       if (borough) gemsByBorough[borough] = (gemsByBorough[borough] ?? 0) + 1
-      if (isCurrentGradeA(row)) hiddenGemGradeA += 1
+      if (isCurrentGradeA(row, { production })) hiddenGemGradeA += 1
     }
 
     const tags = (row.dietary_tags ?? "").split("|").map((tag) => tag.trim()).filter((tag) => tag in dietCounts)
@@ -259,4 +261,13 @@ export const getLiveGuideStats = cache(async (): Promise<LiveGuideStats> => {
     letters: { A: grades.A, B: grades.B, C: grades.C },
     grades,
   }
+}
+
+export const getLiveGuideStats = cache(async (): Promise<LiveGuideStats> => {
+  return loadGuideStats(false)
+})
+
+/** Production guide counts for the frozen health-grades page until FROZEN_UNTIL. */
+export const getProductionLiveGuideStats = cache(async (): Promise<LiveGuideStats> => {
+  return loadGuideStats(true)
 })

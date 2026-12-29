@@ -92,7 +92,11 @@ function topDiet(counts: Map<string, number>): { tag: string; count: number } | 
  * the hub already loaded. Totals are sums of those rows, so they match the
  * introduction and the neighborhood sections on the same page.
  */
-export function buildNeighborhoodScorecard(rows: readonly ScorecardListing[]): BoroughScorecard {
+export function buildNeighborhoodScorecard(
+  rows: readonly ScorecardListing[],
+  options?: { production?: boolean }
+): BoroughScorecard {
+  const production = Boolean(options?.production)
   type Acc = {
     neighborhood: string
     total: number
@@ -124,14 +128,14 @@ export function buildNeighborhoodScorecard(rows: readonly ScorecardListing[]): B
       byName.set(name, acc)
     }
     acc.total += 1
-    const current = currentInspectionStatus(row)
-    if (isCurrentGradeA(row)) {
+    const current = currentInspectionStatus(production ? { ...row, productionInspection: true } : row)
+    if (isCurrentGradeA(row, { production })) {
       acc.gradeA += 1
       gradeA += 1
-    } else if (current.status === "B") {
+    } else if (production ? row.inspection_grade === "B" : current.status === "B") {
       acc.gradeB += 1
       gradeB += 1
-    } else if (current.status === "C") {
+    } else if (production ? row.inspection_grade === "C" : current.status === "C") {
       acc.gradeC += 1
       gradeC += 1
     }

@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { prisma } from "@/lib/db"
-import { getPublishedDirectoryCounts, PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
-import { cityRecordsScreenedPhrase, dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
+import { getProductionDirectoryCounts, getPublishedDirectoryCounts, PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
+import { cityRecordsScreenedPhrase, dataAsOfSentence, getProductionSiteStats, getSiteStats } from "@/lib/site-stats"
 
 type Variant = "hub" | "guide" | "full"
 
@@ -14,6 +14,8 @@ interface AboutThisDataProps {
   dietaryCount?: number
   borough?: string
   className?: string
+  /** Frozen CTR pages keep production directory counts until FROZEN_UNTIL. */
+  productionCounts?: boolean
 }
 
 const DOHMH_URL =
@@ -28,13 +30,14 @@ export default async function AboutThisData({
   dietaryCount,
   borough,
   className = "",
+  productionCounts = false,
 }: AboutThisDataProps) {
-  const siteStats = await getSiteStats()
+  const siteStats = productionCounts ? await getProductionSiteStats() : await getSiteStats()
   const inspectionNote = lastRefreshed
     ? `Data as of ${lastRefreshed}.`
     : dataAsOfSentence(siteStats.dataAsOfLabel)
   const [live, taggedCount] = await Promise.all([
-    getPublishedDirectoryCounts(),
+    productionCounts ? getProductionDirectoryCounts() : getPublishedDirectoryCounts(),
     prisma.restaurant.count({
       where: {
         ...PUBLISHED_LISTING_WHERE,

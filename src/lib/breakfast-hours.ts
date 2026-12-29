@@ -221,11 +221,11 @@ function isGradeA(row: {
   inspection_score?: number | null
   inspection_date?: string | null
   inspection_camis?: string | null
-}): boolean {
+}, production = false): boolean {
   const raw = (row.inspection_grade ?? "").trim()
   if (raw.toUpperCase() !== "A") return false
   if (raw !== "A") return !hasPendingReinspection(row.latest_inspection_date)
-  return isCurrentGradeA(row)
+  return isCurrentGradeA(row, { production })
 }
 
 function hasPreferredTag(tags: string | null): boolean {
@@ -263,7 +263,11 @@ function toSpot(row: BreakfastSourceRow, opening: WeekdayOpening): BreakfastSpot
  * Rows must already be published and operational. Hours and grades are
  * read from the stored listing. Nothing here is a hardcoded count.
  */
-export function buildBreakfastGuideData(rows: BreakfastSourceRow[]): BreakfastGuideData {
+export function buildBreakfastGuideData(
+  rows: BreakfastSourceRow[],
+  options?: { production?: boolean }
+): BreakfastGuideData {
+  const production = Boolean(options?.production)
   const early: Array<{ row: BreakfastSourceRow; opening: WeekdayOpening }> = []
   for (const row of rows) {
     const opening = weekdayOpening(row.working_hours)
@@ -283,19 +287,19 @@ export function buildBreakfastGuideData(rows: BreakfastSourceRow[]): BreakfastGu
     const borough = item.row.borough && known.has(item.row.borough) ? item.row.borough : null
     if (!borough) {
       unassignedEarlyOpeners += 1
-      if (isGradeA(item.row)) unassignedGradeA += 1
+      if (isGradeA(item.row, production)) unassignedGradeA += 1
       continue
     }
     buckets.get(borough)!.push(item)
     const neighborhood = item.row.neighborhood?.trim() || null
     if (!neighborhood) {
-      if (isGradeA(item.row)) gradeAWithoutNeighborhood += 1
+      if (isGradeA(item.row, production)) gradeAWithoutNeighborhood += 1
       continue
     }
     const key = `${borough}\0${neighborhood}`
     const bucket = neighborhoodBuckets.get(key) ?? { borough, neighborhood, earlyOpeners: 0, gradeA: 0 }
     bucket.earlyOpeners += 1
-    if (isGradeA(item.row)) bucket.gradeA += 1
+    if (isGradeA(item.row, production)) bucket.gradeA += 1
     neighborhoodBuckets.set(key, bucket)
   }
 
@@ -310,7 +314,7 @@ export function buildBreakfastGuideData(rows: BreakfastSourceRow[]): BreakfastGu
   const boroughs: BreakfastBorough[] = BOROUGH_NAMES.map((borough) => {
     const items = buckets.get(borough) ?? []
     const gradeAItems = items
-      .filter((item) => isGradeA(item.row))
+      .filter((item) => isGradeA(item.row, production))
       .sort((a, b) => compareSpots(a.row, b.row))
     return {
       borough,
@@ -323,7 +327,7 @@ export function buildBreakfastGuideData(rows: BreakfastSourceRow[]): BreakfastGu
 
   return {
     earlyOpeners: early.length,
-    gradeA: early.filter((item) => isGradeA(item.row)).length,
+    gradeA: early.filter((item) => isGradeA(item.row, production)).length,
     newestInspection: newest,
     newestInspectionLabel: newest ? formatLongDate(newest) : null,
     boroughs,

@@ -157,9 +157,11 @@ export function buildInspectionGlance(input: {
   /** Null when the city file was not queried or the pull was truncated. */
   inspectionCount: number | null
   hostPermit?: boolean
+  slug?: string | null
 }): InspectionGlance {
   const hostPermit = Boolean(input.hostPermit)
   const current = currentInspectionStatus({
+    slug: input.slug,
     inspection_grade: input.grade,
     inspection_score: input.score,
     inspection_date: input.inspectionDate,

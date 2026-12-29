@@ -10,6 +10,7 @@ import { BOROUGH_MAP } from "@/config/boroughs"
 import { gradeStatsFor } from "@/lib/hub-grade-stats"
 import { displayedGradeCode } from "@/lib/current-inspection-status"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
+import { frozenCtrOutputPath } from "@/lib/frozen-ctr-pages"
 import { boroughHubTitle, fitDescription, manhattanHubDescription, shortMonth, statenIslandHealthyDescription, statenIslandHealthyTitle } from "@/lib/seo-titles"
 import { placeFaqs, placeIntro } from "@/lib/hub-copy"
 import { getDirectorySnapshot } from "@/lib/directory-snapshot"
@@ -88,7 +89,10 @@ export async function generateMetadata({
   const name = BOROUGH_MAP[borough]
   if (!name) return { title: "Not Found" }
 
-  const stats = await gradeStatsFor({ borough: name })
+  const stats = await gradeStatsFor(
+    { borough: name },
+    { production: frozenCtrOutputPath(`/nyc/${borough}/healthy-restaurants`) }
+  )
   const canonicalUrl = getCanonicalUrl(`/nyc/${borough}/healthy-restaurants`)
   const snapshot = await getDirectorySnapshot()
   const year = (snapshot.lastPublishAt ?? new Date()).getUTCFullYear()
@@ -146,9 +150,10 @@ export default async function BoroughPage({
     getSharedDisplayNameCounts(),
   ])
   const restaurants = await withPartnerStatus(restaurantRows)
+  const frozen = frozenCtrOutputPath(`/nyc/${boroughSlug}/healthy-restaurants`)
   // One pass over the same published rows that render the sections below.
   // Introduction, FAQ, JSON-LD, and the scorecard all read this object.
-  const scorecard = buildNeighborhoodScorecard(restaurants)
+  const scorecard = buildNeighborhoodScorecard(restaurants, { production: frozen })
 
   const totalCount = scorecard.totalRestaurants
   const gradeACount = scorecard.gradeA
@@ -196,8 +201,8 @@ export default async function BoroughPage({
   // should render) but must not be linked — those hub URLs are never built.
   const validHubs = await getBuiltNeighborhoodHubs()
   const hubExists = (hood: string) => validHubs.has(hubKey(boroughName, hood))
-  const manhattanLinks = boroughName === "Manhattan" ? pickManhattanLinks(restaurants) : []
-  const manhattanLinksGradeA = manhattanLinks.length > 0 && manhattanLinks.every((row) => isCurrentGradeA(row))
+  const manhattanLinks = boroughName === "Manhattan" ? pickManhattanLinks(restaurants, frozen) : []
+  const manhattanLinksGradeA = manhattanLinks.length > 0 && manhattanLinks.every((row) => isCurrentGradeA(row, { production: frozen }))
 
   const linkedNeighborhoods = boroughName === "Manhattan"
     ? neighborhoodsSorted
@@ -423,7 +428,7 @@ export default async function BoroughPage({
       <div className="mx-auto max-w-7xl px-4 py-12 md:px-6">
         {neighborhoodsSorted.map(([neighborhood, neighborhoodRestaurants], neighborhoodIndex) => {
           const hoodSlug = neighborhoodToSlug(neighborhood)
-          const gradeAInHood = neighborhoodRestaurants.filter((r) => isCurrentGradeA(r)).length
+          const gradeAInHood = neighborhoodRestaurants.filter((r) => isCurrentGradeA(r, { production: frozen })).length
           const hoodAverage = averageRating(neighborhoodRestaurants.map((r) => r.rating))
 
           return (
@@ -509,7 +514,7 @@ export default async function BoroughPage({
                               displayName={displayListingName(restaurant.name, restaurant.address, nameCounts)}
                               priority={neighborhoodIndex === 0 && index < 4}
                               gradeLinkLabel="NYC DOHMH grade"
-                              shownGrade={displayedGradeCode(restaurant)}
+                              shownGrade={displayedGradeCode(restaurant, { productionInspection: frozen })}
                             />
                           ))}
                         </div>
@@ -524,8 +529,8 @@ export default async function BoroughPage({
                                 style={{ color: "var(--color-forest)" }}
                               >
                                 {restaurant.name}
-                                {displayedGradeCode(restaurant)
-                                  ? ` (${presentGrade(displayedGradeCode(restaurant)).title}${isHostKitchenPermit(restaurant.inspection_attribution) ? ", inspected under host kitchen permit" : ""})`
+                                {displayedGradeCode(restaurant, { productionInspection: frozen })
+                                  ? ` (${presentGrade(displayedGradeCode(restaurant, { productionInspection: frozen })).title}${isHostKitchenPermit(restaurant.inspection_attribution) ? ", inspected under host kitchen permit" : ""})`
                                   : ""}
                               </a>
                             </li>
@@ -778,6 +783,7 @@ export default async function BoroughPage({
           gradeACount={gradeACount}
          
           borough={boroughName}
+          productionCounts={frozen}
         />
       </div>
 
@@ -798,7 +804,8 @@ export default async function BoroughPage({
 /* ─── Internal pieces ─── */
 
 function pickManhattanLinks<T extends { slug: string; borough: string | null; neighborhood: string | null; inspection_grade: string | null }>(
-  rows: T[]
+  rows: T[],
+  production = false
 ): T[] {
   const pool = rows.filter((row) => row.borough === "Manhattan" && !DO_NOT_LINK_SLUGS.has(row.slug))
   const bySlug = new Map(pool.map((row) => [row.slug, row]))
@@ -813,7 +820,7 @@ function pickManhattanLinks<T extends { slug: string; borough: string | null; ne
   }
   if (picked.length >= 3) return picked
   for (const row of pool) {
-    if (seen.has(row.slug) || !row.neighborhood || !isCurrentGradeA(row)) continue
+    if (seen.has(row.slug) || !row.neighborhood || !isCurrentGradeA(row, { production })) continue
     picked.push(row)
     seen.add(row.slug)
     if (picked.length === 6) break
