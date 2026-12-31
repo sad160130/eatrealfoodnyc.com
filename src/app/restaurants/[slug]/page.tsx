@@ -3,7 +3,7 @@ import { notFound } from "next/navigation"
 import Link from "next/link"
 import type { Metadata } from "next"
 import { loadListingBySlug } from "@/lib/listing-loader"
-import { softRead } from "@/lib/db-fallback"
+import { shortenRevalidate, softRead } from "@/lib/db-fallback"
 import type { DirectorySnapshot } from "@/lib/directory-snapshot"
 import type { ReviewsSummary } from "@/lib/reviews"
 import {
@@ -379,6 +379,11 @@ export default async function RestaurantPage({
   const series = await seriesPromise
   const correction = inspectionCorrectionFor(restaurant.slug)
   const ctrFrozen = isCtrTestPath(`/restaurants/${restaurant.slug}`)
+  if (!ctrFrozen && restaurant.inspection_camis && (!series || series.latestInspectionType == null)) {
+    await shortenRevalidate()
+  } else if (!ctrFrozen && !series) {
+    await shortenRevalidate()
+  }
   const closureStatus = ctrFrozen ? null : await getClosureStatus(restaurant.inspection_camis)
   const closedNoReopen = Boolean(closureStatus?.closedNoReopen && closureStatus.closureDate && closureStatus.checkedOn)
   const seriesVisits = correction ? null : series?.visits
@@ -606,6 +611,7 @@ export default async function RestaurantPage({
                 gradeDateLabel={gradeDateLabel}
                 factSentence={factSentence}
                 dataAsOf={dataAsOf}
+                cityFileRead={Boolean(series)}
               />
               {!weeklyPicksExcluded(restaurant.slug) && (
                 <GradeChangeAlertForm

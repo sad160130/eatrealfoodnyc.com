@@ -18,7 +18,7 @@ async function sodaJson(params: Record<string, string>, camis: string, label: st
       params,
       revalidateSeconds: 86_400,
       tags: [`dohmh-camis-${camis}`],
-      timeoutMs: 12_000,
+      timeoutMs: 20_000,
       label,
       logEvent: "listing_inspection_series_retry",
     })

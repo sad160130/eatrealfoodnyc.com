@@ -20,6 +20,7 @@ export default function InspectionGlanceBlock({
   gradeDateLabel = null,
   factSentence = null,
   dataAsOf = null,
+  cityFileRead = false,
 }: {
   glance: InspectionGlance
   name: string
@@ -32,6 +33,7 @@ export default function InspectionGlanceBlock({
   gradeDateLabel?: string | null
   factSentence?: string | null
   dataAsOf?: string | null
+  cityFileRead?: boolean
 }) {
   const counts = violationCounts(violationLines)
   const shownLines = enriched ? violationLines : violationLines.slice(0, 25)
@@ -111,7 +113,7 @@ export default function InspectionGlanceBlock({
             </>
           ) : null}
         </p>
-      ) : enriched && glance.dateLabel ? (
+      ) : enriched && cityFileRead && glance.dateLabel ? (
         <p className="mt-2 text-sm" style={{ color: "var(--color-text)" }}>
           The city file lists no violation rows on that inspection.
         </p>

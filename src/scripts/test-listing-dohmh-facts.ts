@@ -155,6 +155,8 @@ assert.equal(listingNamesAgree("Chelsea Juice", "LA BIANCA PIZZERIA"), false)
 const lookup = readFileSync(new URL("../lib/listing-camis-lookup.ts", import.meta.url), "utf8")
 assert.match(lookup, /listingDohmhFactsAllowed/)
 assert.match(page, /resolveListingCamis/)
+assert.match(page, /shortenRevalidate/)
+assert.match(page, /cityFileRead=\{Boolean\(series\)\}/)
 assert.match(series, /FULL_ROW_LIMIT = 5000/)
 assert.doesNotMatch(series, /generateStaticParams/)
 

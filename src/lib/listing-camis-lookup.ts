@@ -52,7 +52,7 @@ async function sodaRows(where: string): Promise<unknown[]> {
         $limit: String(LOOKUP_LIMIT),
       },
       revalidateSeconds: 86_400,
-      timeoutMs: 12_000,
+      timeoutMs: 20_000,
       label: "listing camis lookup",
       logEvent: "listing_camis_lookup_retry",
     })
