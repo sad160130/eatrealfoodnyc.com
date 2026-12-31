@@ -1,5 +1,4 @@
 import { cache } from "react"
-import { DOHMH_SODA_URL } from "@/lib/dohmh-refresh"
 import {
   latestInspectionType,
   latestViolationLines,
@@ -8,43 +7,35 @@ import {
 } from "@/lib/inspection-glance"
 import { storedInspectionSeries } from "@/lib/inspection-history-store"
 import { listingDohmhFactsAllowed } from "@/lib/listing-dohmh-facts"
+import { fetchSodaJson } from "@/lib/soda-fetch"
 
 const GROUPED_ROW_LIMIT = 100
 const FULL_ROW_LIMIT = 5000
 
-function sodaHeaders(): Record<string, string> {
-  const headers: Record<string, string> = {
-    Accept: "application/json",
-    "User-Agent": "eatrealfoodnyc-research",
-  }
-  if (process.env.DOHMH_APP_TOKEN) headers["X-App-Token"] = process.env.DOHMH_APP_TOKEN
-  return headers
-}
-
-async function sodaJson(url: URL, camis: string): Promise<unknown[] | null> {
+async function sodaJson(params: Record<string, string>, camis: string, label: string): Promise<unknown[] | null> {
   try {
-    const response = await fetch(url, {
-      headers: sodaHeaders(),
-      signal: AbortSignal.timeout(12_000),
-      next: { revalidate: 86_400, tags: [`dohmh-camis-${camis}`] },
+    const json = await fetchSodaJson({
+      params,
+      revalidateSeconds: 86_400,
+      tags: [`dohmh-camis-${camis}`],
+      timeoutMs: 12_000,
+      label,
+      logEvent: "listing_inspection_series_retry",
     })
-    if (!response.ok) return null
-    const json: unknown = await response.json()
-    if (!Array.isArray(json)) return null
-    return json
+    return Array.isArray(json) ? json : null
   } catch {
     return null
   }
 }
 
 async function loadGroupedSeries(id: string): Promise<InspectionSeries | null> {
-  const url = new URL(DOHMH_SODA_URL)
-  url.searchParams.set("$select", "inspection_date,score,grade,count(violation_code) as violations")
-  url.searchParams.set("$where", `camis='${id}' AND inspection_date IS NOT NULL`)
-  url.searchParams.set("$group", "inspection_date,score,grade")
-  url.searchParams.set("$order", "inspection_date DESC")
-  url.searchParams.set("$limit", String(GROUPED_ROW_LIMIT))
-  const json = await sodaJson(url, id)
+  const json = await sodaJson({
+    $select: "inspection_date,score,grade,count(violation_code) as violations",
+    $where: `camis='${id}' AND inspection_date IS NOT NULL`,
+    $group: "inspection_date,score,grade",
+    $order: "inspection_date DESC",
+    $limit: String(GROUPED_ROW_LIMIT),
+  }, id, "listing inspection history")
   if (!json) return null
   return reduceInspectionRows(json, GROUPED_ROW_LIMIT)
 }
@@ -54,15 +45,12 @@ async function loadGroupedSeries(id: string): Promise<InspectionSeries | null> {
  * single build step over every published page.
  */
 async function loadFullSeries(id: string): Promise<InspectionSeries | null> {
-  const url = new URL(DOHMH_SODA_URL)
-  url.searchParams.set(
-    "$select",
-    "camis,inspection_date,inspection_type,score,grade,violation_code,violation_description,critical_flag,record_date"
-  )
-  url.searchParams.set("$where", `camis='${id}' AND inspection_date IS NOT NULL`)
-  url.searchParams.set("$order", "inspection_date DESC")
-  url.searchParams.set("$limit", String(FULL_ROW_LIMIT))
-  const json = await sodaJson(url, id)
+  const json = await sodaJson({
+    $select: "camis,inspection_date,inspection_type,score,grade,violation_code,violation_description,critical_flag,record_date",
+    $where: `camis='${id}' AND inspection_date IS NOT NULL`,
+    $order: "inspection_date DESC",
+    $limit: String(FULL_ROW_LIMIT),
+  }, id, "listing inspection facts")
   if (!json) return null
   const series = reduceInspectionRows(json, FULL_ROW_LIMIT)
   const violations = latestViolationLines(json, { fullText: true })

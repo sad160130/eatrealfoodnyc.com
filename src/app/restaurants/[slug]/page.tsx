@@ -98,6 +98,7 @@ import {
   listingDohmhFactSentence,
   listingDohmhFactsAllowed,
 } from "@/lib/listing-dohmh-facts"
+import { resolveListingCamis } from "@/lib/listing-camis-lookup"
 
 export const revalidate = 86400
 export const dynamicParams = true
@@ -162,7 +163,13 @@ export async function generateMetadata({
   const snapshot = await listingSnapshot()
   const hostPermit = isHostKitchenPermit(restaurant.inspection_attribution)
   const shownName = displayListingName(restaurant.name, restaurant.address, await getSharedDisplayNameCounts())
-  const metaSeries = await loadInspectionSeries(restaurant.inspection_camis, restaurant.slug)
+  const metaCamis = await resolveListingCamis({
+    slug: restaurant.slug,
+    camis: restaurant.inspection_camis,
+    name: restaurant.name,
+    address: restaurant.address,
+  })
+  const metaSeries = await loadInspectionSeries(metaCamis, restaurant.slug)
   const current = currentInspectionStatus({ ...restaurant, visits: metaSeries?.visits })
   const titleGrade = current.status === "A" || current.status === "B" || current.status === "C" ? current.status : null
   const correction = inspectionCorrectionFor(restaurant.slug)
@@ -326,7 +333,13 @@ export default async function RestaurantPage({
     softRead("reviews", () => getReviewsForRestaurant(slug, 15), EMPTY_REVIEWS),
   ])
   if (!restaurant || !restaurant.is_published) notFound()
-  const seriesPromise = loadInspectionSeries(restaurant.inspection_camis, restaurant.slug)
+  const resolvedCamis = await resolveListingCamis({
+    slug: restaurant.slug,
+    camis: restaurant.inspection_camis,
+    name: restaurant.name,
+    address: restaurant.address,
+  })
+  const seriesPromise = loadInspectionSeries(resolvedCamis, restaurant.slug)
 
   // Loaded separately so a build can prerender before the partner_status
   // column exists. Null means this listing is not a partner.
@@ -426,7 +439,7 @@ export default async function RestaurantPage({
   const factSentence = dohmhFacts
     ? listingDohmhFactSentence({
         name: shownName,
-        camis: correction ? correction.camis : restaurant.inspection_camis,
+        camis: correction ? correction.camis : resolvedCamis ?? restaurant.inspection_camis,
         statusLabel: glanceShown.statusLabel === "Grade Pending, not yet graded"
           ? "Not yet graded"
           : glanceShown.statusLabel,
@@ -584,7 +597,7 @@ export default async function RestaurantPage({
               <InspectionGlanceBlock
                 glance={glanceShown}
                 name={correction ? shownName : restaurant.inspection_permit_dba || restaurant.name}
-                camis={correction ? correction.camis : restaurant.inspection_camis}
+                camis={correction ? correction.camis : resolvedCamis ?? restaurant.inspection_camis}
                 violationLines={correction ? [] : series?.latestViolationLines ?? []}
                 recordDate={series?.recordDate ?? null}
                 historyTruncated={series?.truncated ?? false}

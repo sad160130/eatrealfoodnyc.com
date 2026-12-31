@@ -10,6 +10,7 @@ import {
   listingDohmhFactsAllowed,
 } from "../lib/listing-dohmh-facts"
 import { CTR_TEST_PATHS } from "../lib/page-freshness"
+import { listingNamesAgree } from "../lib/listing-camis-lookup"
 
 const EM = String.fromCharCode(0x2014)
 const EN = String.fromCharCode(0x2013)
@@ -143,9 +144,17 @@ const series = readFileSync(new URL("../lib/inspection-series.ts", import.meta.u
 assert.match(page, /listingDohmhFactsAllowed/)
 assert.match(page, /enriched=\{dohmhFacts\}/)
 assert.match(page, /ClosureNotice/)
-assert.match(page, /loadInspectionSeries\(restaurant.inspection_camis, restaurant.slug\)/)
+assert.match(page, /loadInspectionSeries\(resolvedCamis, restaurant.slug\)/)
+assert.match(page, /loadInspectionSeries\(metaCamis, restaurant.slug\)/)
 assert.match(series, /listingDohmhFactsAllowed/)
 assert.match(series, /loadFullSeries/)
+assert.equal(listingNamesAgree("51st Bakery & Cafe", "51ST BAKERY & CAFE"), true)
+assert.equal(listingNamesAgree("1803 NYC", "1803 NYC / BON COURAGE"), true)
+assert.equal(listingNamesAgree("456 New Shanghai", "456 NEW SHANGHAI RESTAURANT"), true)
+assert.equal(listingNamesAgree("Chelsea Juice", "LA BIANCA PIZZERIA"), false)
+const lookup = readFileSync(new URL("../lib/listing-camis-lookup.ts", import.meta.url), "utf8")
+assert.match(lookup, /listingDohmhFactsAllowed/)
+assert.match(page, /resolveListingCamis/)
 assert.match(series, /FULL_ROW_LIMIT = 5000/)
 assert.doesNotMatch(series, /generateStaticParams/)
 
