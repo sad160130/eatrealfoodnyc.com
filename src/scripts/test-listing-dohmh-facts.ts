@@ -152,6 +152,7 @@ assert.equal(listingNamesAgree("51st Bakery & Cafe", "51ST BAKERY & CAFE"), true
 assert.equal(listingNamesAgree("1803 NYC", "1803 NYC / BON COURAGE"), true)
 assert.equal(listingNamesAgree("456 New Shanghai", "456 NEW SHANGHAI RESTAURANT"), true)
 assert.equal(listingNamesAgree("Chelsea Juice", "LA BIANCA PIZZERIA"), false)
+assert.equal(listingNamesAgree("abcV", "ABC COCINA / ABC V"), true)
 const lookup = readFileSync(new URL("../lib/listing-camis-lookup.ts", import.meta.url), "utf8")
 assert.match(lookup, /listingDohmhFactsAllowed/)
 assert.match(page, /resolveListingCamis/)

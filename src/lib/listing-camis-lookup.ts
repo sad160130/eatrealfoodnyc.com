@@ -29,6 +29,11 @@ export function listingNamesAgree(listingName: string, dba: string): boolean {
   const right = normalizePlaceName(dba)
   if (!left || !right) return false
   if (left === right || left.includes(right) || right.includes(left)) return true
+  const leftSquash = left.replace(/ /g, "")
+  const rightSquash = right.replace(/ /g, "")
+  if (leftSquash.length >= 4 && rightSquash.length >= 4 && (leftSquash === rightSquash || leftSquash.includes(rightSquash) || rightSquash.includes(leftSquash))) {
+    return true
+  }
   const leftTokens = new Set(left.split(" ").filter((token) => token.length > 2))
   const rightTokens = new Set(right.split(" ").filter((token) => token.length > 2))
   if (leftTokens.size === 0 || rightTokens.size === 0) return false
