@@ -28,6 +28,8 @@ export interface InspectionSeries {
   latestViolationLines?: ViolationLine[]
   /** Newest record_date in the city file for this CAMIS, YYYY-MM-DD. */
   recordDate?: string | null
+  /** NYC Open Data inspection_type on the newest inspection date. */
+  latestInspectionType?: string | null
 }
 
 export type InspectionTrend = "better" | "worse" | "same"
@@ -304,14 +306,17 @@ export function inspectionHistoryNote(historyVisits: number | null): string | nu
 
 const SUMMARY_CAP = 240
 
-function violationSummary(value: string | null): string {
+function violationSummary(value: string | null, fullText = false): string {
   const text = (value ?? "").replace(/\s+/g, " ").trim()
-  if (text.length <= SUMMARY_CAP) return text
+  if (fullText || text.length <= SUMMARY_CAP) return text
   return `${text.slice(0, SUMMARY_CAP - 1).trimEnd()}…`
 }
 
 /** Violation rows on the newest inspection date in a 43nn-pn8j pull. */
-export function latestViolationLines(rows: unknown[]): { lines: ViolationLine[]; recordDate: string | null } {
+export function latestViolationLines(
+  rows: unknown[],
+  options: { fullText?: boolean } = {}
+): { lines: ViolationLine[]; recordDate: string | null } {
   let newest = ""
   let recordDate: string | null = null
   const dated: Array<{ iso: string; line: ViolationLine }> = []
@@ -330,13 +335,35 @@ export function latestViolationLines(rows: unknown[]): { lines: ViolationLine[];
       line: {
         code,
         critical: textField(record.critical_flag) ?? "Not Applicable",
-        summary: violationSummary(textField(record.violation_description)),
+        summary: violationSummary(textField(record.violation_description), Boolean(options.fullText)),
       },
     })
   }
   const lines = dated.filter((row) => row.iso === newest).map((row) => row.line)
   lines.sort((a, b) => a.code.localeCompare(b.code) || a.summary.localeCompare(b.summary))
   return { lines, recordDate }
+}
+
+/** inspection_type on the newest inspection date. Null when the city file omitted it. */
+export function latestInspectionType(rows: unknown[]): string | null {
+  let newest = ""
+  const types = new Set<string>()
+  for (const row of rows) {
+    if (!row || typeof row !== "object") continue
+    const record = row as Record<string, unknown>
+    const iso = textField(record.inspection_date)?.slice(0, 10) ?? ""
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) continue
+    if (iso > newest) {
+      newest = iso
+      types.clear()
+    }
+    if (iso !== newest) continue
+    const type = textField(record.inspection_type)
+    if (type) types.add(type)
+  }
+  if (types.size === 1) return [...types][0]
+  if (types.size > 1) return [...types].sort((a, b) => a.localeCompare(b)).join("; ")
+  return null
 }
 
 /** Grade phrase for the meta description, using the same inspection the glance shows. */
