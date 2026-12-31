@@ -92,6 +92,12 @@ import { listingProvenanceAllowed } from "@/lib/claim-qr"
 import ClosureNotice from "@/components/closure-notice"
 import { getClosureStatus } from "@/lib/closure-status-load"
 import { isCtrTestPath } from "@/lib/page-freshness"
+import {
+  dataAsOfLabel,
+  firstInspectionYear,
+  listingDohmhFactSentence,
+  listingDohmhFactsAllowed,
+} from "@/lib/listing-dohmh-facts"
 
 export const revalidate = 86400
 export const dynamicParams = true
@@ -156,7 +162,7 @@ export async function generateMetadata({
   const snapshot = await listingSnapshot()
   const hostPermit = isHostKitchenPermit(restaurant.inspection_attribution)
   const shownName = displayListingName(restaurant.name, restaurant.address, await getSharedDisplayNameCounts())
-  const metaSeries = await loadInspectionSeries(restaurant.inspection_camis)
+  const metaSeries = await loadInspectionSeries(restaurant.inspection_camis, restaurant.slug)
   const current = currentInspectionStatus({ ...restaurant, visits: metaSeries?.visits })
   const titleGrade = current.status === "A" || current.status === "B" || current.status === "C" ? current.status : null
   const correction = inspectionCorrectionFor(restaurant.slug)
@@ -320,7 +326,7 @@ export default async function RestaurantPage({
     softRead("reviews", () => getReviewsForRestaurant(slug, 15), EMPTY_REVIEWS),
   ])
   if (!restaurant || !restaurant.is_published) notFound()
-  const seriesPromise = loadInspectionSeries(restaurant.inspection_camis)
+  const seriesPromise = loadInspectionSeries(restaurant.inspection_camis, restaurant.slug)
 
   // Loaded separately so a build can prerender before the partner_status
   // column exists. Null means this listing is not a partner.
@@ -405,6 +411,39 @@ export default async function RestaurantPage({
   const glance = correction?.notYetInspected
     ? { ...glanceBase, ...notYetInspectedGlanceFields(shownName, correction.camis) }
     : glanceBase
+  const dohmhFacts = listingDohmhFactsAllowed(restaurant.slug)
+  const glanceShown = dohmhFacts && glance.statusLabel === "No grade on file"
+    ? { ...glance, statusLabel: "Not yet graded" }
+    : glance
+  const gradeDateLabel = current.lastLetter?.dateLong
+    ?? (glanceShown.statusLabel.startsWith("Grade ") ? glanceShown.dateLabel : null)
+  const inspectionType = dohmhFacts
+    ? (series?.latestInspectionType ?? restaurant.latest_inspection_type ?? null)
+    : null
+  const dataAsOf = dohmhFacts
+    ? dataAsOfLabel(series?.recordDate ?? glance.dateIso ?? null)
+    : null
+  const factSentence = dohmhFacts
+    ? listingDohmhFactSentence({
+        name: shownName,
+        camis: correction ? correction.camis : restaurant.inspection_camis,
+        statusLabel: glanceShown.statusLabel === "Grade Pending, not yet graded"
+          ? "Not yet graded"
+          : glanceShown.statusLabel,
+        gradeDateLabel,
+        inspectionDateLabel: glanceShown.dateLabel,
+        inspectionType,
+        score: glanceShown.score,
+        inspectionCount: glanceShown.inspectionCount,
+        sinceYear: firstInspectionYear(seriesVisits ?? null),
+        violationCount: glanceShown.latestViolations,
+        dataAsOf,
+        notYetGraded: glanceShown.statusLabel === "Not yet graded"
+          || glanceShown.statusLabel === "Not yet inspected"
+          || glanceShown.statusLabel === "Grade Pending, not yet graded"
+          || Boolean(correction?.notYetInspected),
+      })
+    : null
   const gradeANeighborhoodTotal = restaurant.borough && restaurant.neighborhood
     ? await countGradeA({ borough: restaurant.borough, neighborhood: restaurant.neighborhood })
     : 0
@@ -543,12 +582,17 @@ export default async function RestaurantPage({
                 <ClaimQrBlock slug={restaurant.slug} isVerified={restaurant.isVerified} />
               )}
               <InspectionGlanceBlock
-                glance={glance}
+                glance={glanceShown}
                 name={correction ? shownName : restaurant.inspection_permit_dba || restaurant.name}
                 camis={correction ? correction.camis : restaurant.inspection_camis}
                 violationLines={correction ? [] : series?.latestViolationLines ?? []}
                 recordDate={series?.recordDate ?? null}
                 historyTruncated={series?.truncated ?? false}
+                enriched={dohmhFacts}
+                inspectionType={inspectionType}
+                gradeDateLabel={gradeDateLabel}
+                factSentence={factSentence}
+                dataAsOf={dataAsOf}
               />
               {!weeklyPicksExcluded(restaurant.slug) && (
                 <GradeChangeAlertForm
@@ -898,7 +942,7 @@ export default async function RestaurantPage({
                       style={{ color: "var(--color-muted)", maxWidth: "52ch", lineHeight: 1.55 }}
                     >
                       {scoreShown != null
-                        ? `Grade ${gradeView.dataGrade || "pending"} means this score of ${scoreShown} ${scoreShown <= 13 ? "falls in the 0–13 point band" : scoreShown <= 27 ? "falls in the 14–27 point band" : "is 28 points or more"}. `
+                        ? `Grade ${gradeView.dataGrade || "pending"} means this score of ${scoreShown} ${scoreShown <= 13 ? (dohmhFacts ? "falls in the 0-13 point band" : "falls in the 0–13 point band") : scoreShown <= 27 ? (dohmhFacts ? "falls in the 14-27 point band" : "falls in the 14–27 point band") : "is 28 points or more"}. `
                         : ""}
                       {gradeView.explanation} A letter grade is not a taste rating and is not a dietary claim.
                     </p>

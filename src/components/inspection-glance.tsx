@@ -15,6 +15,11 @@ export default function InspectionGlanceBlock({
   violationLines = [],
   recordDate = null,
   historyTruncated = false,
+  enriched = false,
+  inspectionType = null,
+  gradeDateLabel = null,
+  factSentence = null,
+  dataAsOf = null,
 }: {
   glance: InspectionGlance
   name: string
@@ -22,9 +27,15 @@ export default function InspectionGlanceBlock({
   violationLines?: ViolationLine[]
   recordDate?: string | null
   historyTruncated?: boolean
+  enriched?: boolean
+  inspectionType?: string | null
+  gradeDateLabel?: string | null
+  factSentence?: string | null
+  dataAsOf?: string | null
 }) {
   const counts = violationCounts(violationLines)
-  const shownLines = violationLines.slice(0, 25)
+  const shownLines = enriched ? violationLines : violationLines.slice(0, 25)
+  const asOf = dataAsOf ?? recordDate
   return (
     <section
       className="mt-8 border-t pt-6"
@@ -44,10 +55,22 @@ export default function InspectionGlanceBlock({
           <dt className="eyebrow">Latest score</dt>
           <dd className="tabular">{glance.score ?? "Not on file"}</dd>
         </div>
+        {enriched ? (
+          <div>
+            <dt className="eyebrow">Grade date</dt>
+            <dd className="tabular">{gradeDateLabel ?? "Not on file"}</dd>
+          </div>
+        ) : null}
         <div>
           <dt className="eyebrow">Latest inspection</dt>
           <dd className="tabular">{glance.dateLabel ?? "Not on file"}</dd>
         </div>
+        {enriched ? (
+          <div>
+            <dt className="eyebrow">Inspection type</dt>
+            <dd>{inspectionType ?? "Not on file"}</dd>
+          </div>
+        ) : null}
         <div>
           <dt className="eyebrow">Inspections on record</dt>
           <dd className="tabular">{glance.inspectionCountLabel}</dd>
@@ -60,6 +83,11 @@ export default function InspectionGlanceBlock({
       <p className="mt-4 text-base leading-relaxed" style={{ color: "var(--color-text)" }}>
         {glance.summary}
       </p>
+      {enriched && factSentence ? (
+        <p className="mt-3 text-base leading-relaxed" style={{ color: "var(--color-text)" }}>
+          {factSentence}
+        </p>
+      ) : null}
       {glance.statusLabel === "Grade pending" ? (
         <p className="mt-3 text-sm">
           <Link
@@ -83,6 +111,10 @@ export default function InspectionGlanceBlock({
             </>
           ) : null}
         </p>
+      ) : enriched && glance.dateLabel ? (
+        <p className="mt-2 text-sm" style={{ color: "var(--color-text)" }}>
+          The city file lists no violation rows on that inspection.
+        </p>
       ) : null}
       {shownLines.length > 0 ? (
         <div className="mt-4">
@@ -97,15 +129,21 @@ export default function InspectionGlanceBlock({
               </li>
             ))}
           </ul>
-          {violationLines.length > shownLines.length ? (
+          {!enriched && violationLines.length > shownLines.length ? (
             <p className="mt-2 text-sm" style={{ color: "var(--color-text)" }}>
               The city file lists {violationLines.length} violation rows on that visit. The first {shownLines.length} are above.
             </p>
           ) : null}
           <p className="mt-2 text-sm" style={{ color: "var(--color-muted)" }}>
             Source: NYC Open Data 43nn-pn8j{recordDate ? `, record date ${recordDate}` : ""}.
+            {enriched && asOf ? ` Data as of ${asOf}.` : ""}
           </p>
         </div>
+      ) : enriched ? (
+        <p className="mt-4 text-sm" style={{ color: "var(--color-muted)" }}>
+          Source: NYC Open Data 43nn-pn8j{recordDate ? `, record date ${recordDate}` : ""}.
+          {asOf ? ` Data as of ${asOf}.` : ""}
+        </p>
       ) : null}
       {glance.history.length > 0 ? (
         <div className="mt-5">
