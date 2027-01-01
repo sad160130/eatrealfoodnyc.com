@@ -1,4 +1,5 @@
-import { boroughToSlug, neighborhoodToSlug, formatDietaryTag, parseDietaryTags, spokenBorough } from "./utils"
+import { boroughToSlug, neighborhoodToSlug, formatDietaryTag, spokenBorough } from "./utils"
+import { effectiveDietaryTags } from "./kosher-tag"
 import { hasBuiltHub } from "./neighborhood-hubs"
 
 export const ANCHOR_TEXT = {
@@ -163,7 +164,7 @@ export function getListingHubLinks(restaurant: {
 
   // 3 — Matching diet-type hubs (capped to keep prose readable; the full set is
   //     already linked in the listing's "Dietary Specializations" section)
-  parseDietaryTags(restaurant.dietary_tags)
+  effectiveDietaryTags(restaurant.slug, restaurant.dietary_tags)
     .slice(0, 3)
     .forEach((tag, i) => {
       if (tag === "kosher") {

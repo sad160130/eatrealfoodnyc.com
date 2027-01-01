@@ -2,7 +2,8 @@ import { prisma } from "@/lib/db"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import { COMBO_MIN_RESTAURANTS, DIET_CONFIG } from "@/config/dietary-tags"
 import { BOROUGH_MAP } from "@/config/boroughs"
-import { boroughToSlug, neighborhoodToSlug, parseDietaryTags } from "@/lib/utils"
+import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
 
 export const NEIGHBORHOOD_DIET_TAGS = ["vegan", "vegetarian", "gluten-free", "halal", "kosher"] as const
 
@@ -54,13 +55,13 @@ export async function listNeighborhoodDietCombos(): Promise<NeighborhoodDietComb
       neighborhood: { not: null },
       dietary_tags: { not: null },
     },
-    select: { borough: true, neighborhood: true, dietary_tags: true },
+    select: { slug: true, borough: true, neighborhood: true, dietary_tags: true },
   })
   const counts = new Map<string, NeighborhoodDietCombo>()
   for (const row of rows) {
     if (!row.borough || !row.neighborhood) continue
     if (!Object.values(BOROUGH_MAP).includes(row.borough)) continue
-    for (const tag of parseDietaryTags(row.dietary_tags)) {
+    for (const tag of effectiveDietaryTags(row.slug, row.dietary_tags)) {
       if (!isNeighborhoodDietTag(tag)) continue
       const key = `${row.borough}::${row.neighborhood}::${tag}`
       const current = counts.get(key) ?? {

@@ -5,7 +5,8 @@ import Link from "next/link"
 import Image from "next/image"
 import { usablePhotoUrl } from "@/lib/photo-url"
 import { useSavedRestaurants } from "@/hooks/use-saved-restaurants"
-import { parseDietaryTags, formatDietaryTag } from "@/lib/utils"
+import { formatDietaryTag } from "@/lib/utils"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
 import { presentGrade } from "@/lib/grade-display"
 
 interface SharedRestaurant {
@@ -230,7 +231,7 @@ export default function SavedPageClient({ sharedRestaurants }: SavedPageClientPr
       {/* Saved restaurant cards */}
       <div className="space-y-4">
         {sorted.map((restaurant) => {
-          const tags = parseDietaryTags(restaurant.dietary_tags)
+          const tags = effectiveDietaryTags(restaurant.slug, restaurant.dietary_tags)
 
           return (
             <div

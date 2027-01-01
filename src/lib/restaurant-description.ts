@@ -1,9 +1,11 @@
-import { formatDietaryTag, formatPriceRange, parseDietaryTags } from "@/lib/utils"
+import { formatDietaryTag, formatPriceRange } from "@/lib/utils"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
 
 const MAX_LENGTH = 160
 
 export interface RestaurantDescriptionInput {
   name: string
+  slug?: string | null
   type: string | null
   neighborhood: string | null
   borough: string | null
@@ -43,7 +45,7 @@ export function buildRestaurantMetaDescription(restaurant: RestaurantDescription
     sentences.push(`NYC health grade ${restaurant.inspection_grade}.`)
   }
 
-  const tags = parseDietaryTags(restaurant.dietary_tags).slice(0, 3).map(formatDietaryTag)
+  const tags = effectiveDietaryTags(restaurant.slug ?? "", restaurant.dietary_tags).slice(0, 3).map(formatDietaryTag)
   if (tags.length > 0) {
     sentences.push(`Tagged ${tags.join(", ")}.`)
   }

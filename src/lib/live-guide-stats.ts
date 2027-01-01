@@ -7,6 +7,7 @@ import {
 } from "@/lib/directory-stats"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { loadClosedNoReopenIndex } from "@/lib/closure-status-load"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
 import {
   summarizePublishedGrades,
   type PublishedGradeSnapshot,
@@ -116,6 +117,7 @@ export const getLiveGuideStats = cache(async (): Promise<LiveGuideStats> => {
         latest_inspection_score: true,
         is_hidden_gem: true,
         dietary_tags: true,
+        slug: true,
       },
     }),
   ])
@@ -174,7 +176,7 @@ export const getLiveGuideStats = cache(async (): Promise<LiveGuideStats> => {
       if (isCurrentGradeA(row)) hiddenGemGradeA += 1
     }
 
-    const tags = (row.dietary_tags ?? "").split("|").map((tag) => tag.trim()).filter((tag) => tag in dietCounts)
+    const tags = effectiveDietaryTags(row.slug, row.dietary_tags).filter((tag) => tag in dietCounts)
     for (const tag of tags) {
       dietCounts[tag] += 1
       if (borough) dietByBorough[tag][borough] = (dietByBorough[tag][borough] ?? 0) + 1

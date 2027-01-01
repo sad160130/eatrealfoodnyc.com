@@ -4,7 +4,7 @@ import { currentInspectionStatus } from "@/lib/current-inspection-status"
 import { inspectionCorrectionFor } from "@/lib/inspection-correction"
 import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import { parseInspectionDate } from "@/lib/inspection-dates"
-import { parseDietaryTags } from "@/lib/utils"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
 import { isClosedNoReopen, loadClosedNoReopenIndex } from "@/lib/closure-status-load"
 
 const KM_PER_DEG_LAT = 111
@@ -78,6 +78,7 @@ function rankNearby(rows: NearbyCandidate[]): NearbyGradeA[] {
 
 export const nearbyGradeA = cache(async function nearbyGradeA(input: {
   id: number
+  slug?: string | null
   latitude: number | null
   longitude: number | null
   neighborhood: string | null
@@ -86,7 +87,7 @@ export const nearbyGradeA = cache(async function nearbyGradeA(input: {
 }): Promise<NearbyGradeA[]> {
   if (input.latitude == null || input.longitude == null) return fallback(input)
   await loadClosedNoReopenIndex()
-  const tags = new Set(parseDietaryTags(input.dietaryTags))
+  const tags = new Set(effectiveDietaryTags(input.slug ?? "", input.dietaryTags))
   const hood = (input.neighborhood ?? "").trim().toLowerCase()
   const box = async (miles: number): Promise<NearbyCandidate[]> => {
     const lat = miles / (KM_PER_DEG_LAT * MILES_PER_KM)
@@ -118,7 +119,7 @@ export const nearbyGradeA = cache(async function nearbyGradeA(input: {
       .filter((row) => row.latitude != null && row.longitude != null)
       .filter((row) => !isClosedNoReopen(row.inspection_camis))
       .map((row) => {
-        const sharedTags = parseDietaryTags(row.dietary_tags).filter((tag) => tags.has(tag))
+        const sharedTags = effectiveDietaryTags(row.slug, row.dietary_tags).filter((tag) => tags.has(tag))
         const shown = shownNearbyGrade(row)
         return {
           slug: row.slug,
@@ -150,13 +151,14 @@ export const nearbyGradeA = cache(async function nearbyGradeA(input: {
 
 async function fallback(input: {
   id: number
+  slug?: string | null
   neighborhood: string | null
   borough: string | null
   dietaryTags?: string | null
 }): Promise<NearbyGradeA[]> {
   if (!input.neighborhood || !input.borough) return []
   await loadClosedNoReopenIndex()
-  const tags = new Set(parseDietaryTags(input.dietaryTags ?? null))
+  const tags = new Set(effectiveDietaryTags(input.slug ?? "", input.dietaryTags ?? null))
   const rows = await prisma.restaurant.findMany({
     where: {
       ...PUBLISHED_LISTING_WHERE,
@@ -187,7 +189,7 @@ async function fallback(input: {
       miles: 0,
       score: shown.score,
       inspectionDate: shown.inspectionDate,
-      tags: parseDietaryTags(row.dietary_tags).filter((tag) => tags.has(tag)).slice(0, 3),
+      tags: effectiveDietaryTags(row.slug, row.dietary_tags).filter((tag) => tags.has(tag)).slice(0, 3),
       rating: row.rating,
       grade: shown.grade,
     }

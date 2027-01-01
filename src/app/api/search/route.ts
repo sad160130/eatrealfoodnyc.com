@@ -6,6 +6,7 @@ import { withPartnerStatus } from "@/lib/partner-status-db";
 import { closedSlugs } from "@/config/listing-overrides";
 import { applyInspectionCorrection, correctionSlugs } from "@/lib/inspection-correction";
 import { withUsablePhoto } from "@/lib/photo-url";
+import { KOSHER_CERTIFIED_SLUGS, withEffectiveDietaryTags } from "@/lib/kosher-tag";
 
 const EXCLUDED_FIELDS = [
   "email",
@@ -168,6 +169,11 @@ async function handleFullTextSearch(params: SearchParams) {
     conditions.push(`dietary_tags ILIKE $${paramIndex}`);
     values.push(`%${diet}%`);
     paramIndex++;
+    if (diet.toLowerCase() === "kosher") {
+      conditions.push(`slug = ANY($${paramIndex}::text[])`);
+      values.push([...KOSHER_CERTIFIED_SLUGS]);
+      paramIndex++;
+    }
   }
 
   if (grade) {
@@ -270,6 +276,12 @@ async function handleFilterSearch(params: SearchParams) {
       dietary_tags: { contains: diet, mode: "insensitive" as const },
     }));
   }
+  if (dietParams.some((diet) => diet.toLowerCase() === "kosher")) {
+    where.AND = [
+      ...(Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : []),
+      { slug: { in: [...KOSHER_CERTIFIED_SLUGS] } },
+    ];
+  }
 
   if (openNow) {
     const fetchLimit = Math.min(limit * 4, 200);
@@ -336,6 +348,12 @@ async function handleGeoSearch(params: SearchParams & { lat: number; lng: number
       dietary_tags: { contains: diet, mode: "insensitive" as const },
     }));
   }
+  if (dietParams.some((diet) => diet.toLowerCase() === "kosher")) {
+    where.AND = [
+      ...(Array.isArray(where.AND) ? where.AND : where.AND ? [where.AND] : []),
+      { slug: { in: [...KOSHER_CERTIFIED_SLUGS] } },
+    ];
+  }
 
   const allRestaurants = await prisma.restaurant.findMany({
     where,
@@ -370,9 +388,12 @@ async function handleGeoSearch(params: SearchParams & { lat: number; lng: number
   });
 }
 
-async function correctedResults<T extends { slug: string }>(rows: T[]) {
+async function correctedResults<T extends { slug: string; dietary_tags?: string | null }>(rows: T[]) {
   const withStatus = await withPartnerStatus(rows);
-  return withStatus.map((row) => withUsablePhoto(applyInspectionCorrection(row)));
+  return withStatus.map((row) => withUsablePhoto(applyInspectionCorrection(withEffectiveDietaryTags({
+    ...row,
+    dietary_tags: row.dietary_tags ?? null,
+  }))));
 }
 
 function serializeRows(rows: Record<string, unknown>[]) {

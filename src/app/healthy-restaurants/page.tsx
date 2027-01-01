@@ -10,6 +10,7 @@ import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
 import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
 import PilotGradeALinks from "@/components/pilot-grade-a-links"
 import { getSiteStats } from "@/lib/site-stats"
+import { filterRowsByEffectiveTag } from "@/lib/kosher-tag"
 
 export const revalidate = 86400
 
@@ -27,6 +28,13 @@ export default async function HealthyRestaurantsIndexPage() {
   const [counts, stats] = await Promise.all([
     Promise.all(
       tags.map(async ([tag]) => {
+        if (tag === "kosher") {
+          const rows = await prisma.restaurant.findMany({
+            where: { ...PUBLISHED_LISTING_WHERE, dietary_tags: { contains: tag } },
+            select: { slug: true, dietary_tags: true },
+          })
+          return [tag, filterRowsByEffectiveTag(rows, "kosher").length] as const
+        }
         const count = await prisma.restaurant.count({
           where: { ...PUBLISHED_LISTING_WHERE, dietary_tags: { contains: tag } },
         })

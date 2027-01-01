@@ -14,10 +14,10 @@ import {
 } from "@/lib/published-links"
 import AboutThisData from "@/components/about-this-data"
 import {
-  parseDietaryTags,
   formatDietaryTag,
   boroughToSlug,
 } from "@/lib/utils"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
 import bestRatedData, { type RestaurantRow } from "@/data/best-rated-restaurants"
 import { dataAsOfSentence, getSiteStats } from "@/lib/site-stats"
 import { presentGrade } from "@/lib/grade-display"
@@ -101,7 +101,7 @@ function MaybeLink({
 }
 
 function FeaturedCard({ r, rank, links }: { r: RestaurantRow; rank?: number; links: LinkIndex }) {
-  const tags = parseDietaryTags(r.dietary_tags).slice(0, 2)
+  const tags = effectiveDietaryTags(r.slug, r.dietary_tags).slice(0, 2)
   const listing = restaurantHref(r.slug, links)
   const hub = neighborhoodHubHref(r.borough, r.neighborhood, links)
 

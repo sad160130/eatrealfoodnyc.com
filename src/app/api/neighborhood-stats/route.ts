@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db"
 import { NEIGHBORHOOD_HUB_MIN_RESTAURANTS } from "@/lib/neighborhood-hubs"
 import { roundAverage } from "@/lib/ratings"
 import { currentGradeAWhere } from "@/lib/current-grade-a-query"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
 
 export async function GET() {
   try {
@@ -38,7 +39,7 @@ export async function GET() {
             n.neighborhood && n.borough && n._count.id >= NEIGHBORHOOD_HUB_MIN_RESTAURANTS
         )
         .map(async (n: typeof neighborhoods[number]) => {
-          const [gradeA, hiddenGems, dietaryData] = await Promise.all([
+          const [gradeA, hiddenGems, dietRows] = await Promise.all([
             prisma.restaurant.count({
               where: {
                 neighborhood: n.neighborhood,
@@ -57,27 +58,28 @@ export async function GET() {
                 is_hidden_gem: true,
               },
             }),
-            prisma.$queryRaw<Array<{ tag: string; count: bigint }>>`
-              SELECT
-                unnest(string_to_array(dietary_tags, '|')) as tag,
-                count(*) as count
-              FROM restaurants
-              WHERE neighborhood = ${n.neighborhood}
-                AND borough = ${n.borough}
-                AND business_status = 'OPERATIONAL'
-                AND is_published = true
-                AND dietary_tags IS NOT NULL
-                AND dietary_tags != ''
-              GROUP BY tag
-              ORDER BY count DESC
-              LIMIT 1
-            `,
+            prisma.restaurant.findMany({
+              where: {
+                neighborhood: n.neighborhood,
+                borough: n.borough,
+                business_status: "OPERATIONAL",
+                is_published: true,
+                dietary_tags: { not: null },
+              },
+              select: { slug: true, dietary_tags: true },
+            }),
           ])
 
           const total = n._count.id
           const gradeAPercent = total > 0 ? Math.round((gradeA / total) * 100) : 0
           const avgRating = avgByHood.get(`${n.borough}::${n.neighborhood}`) ?? null
-          const topTag = dietaryData.length > 0 ? dietaryData[0].tag : null
+          const tagCounts = new Map<string, number>()
+          for (const row of dietRows) {
+            for (const tag of effectiveDietaryTags(row.slug, row.dietary_tags)) {
+              tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1)
+            }
+          }
+          const topTag = [...tagCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? null
 
           const healthScore = Math.round(
             gradeAPercent * 0.4 +

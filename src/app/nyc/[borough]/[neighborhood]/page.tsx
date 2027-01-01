@@ -27,6 +27,8 @@ import { selectTopPicks, TOP_PICKS_EXPLAINER } from "@/lib/top-picks"
 import { HubRecord } from "@/components/hub-record"
 import WeeklyGradeAPicks from "@/components/weekly-grade-a-picks"
 import { comboPageStamp } from "@/lib/page-freshness"
+import { filterRowsByEffectiveTag } from "@/lib/kosher-tag"
+import KosherCertificationNote from "@/components/kosher-certification-note"
 
 // This route serves the diet+borough combo pages, e.g. /nyc/brooklyn/vegan-restaurants.
 // It lives under the [neighborhood] dynamic segment because Next.js requires a single
@@ -50,6 +52,31 @@ function parseCombo(boroughSlug: string, seg: string) {
 export async function generateStaticParams() {
   const params: Array<{ borough: string; neighborhood: string }> = []
   for (const tag of Object.keys(DIET_CONFIG)) {
+    if (tag === "kosher") {
+      const rows = filterRowsByEffectiveTag(
+        await prisma.restaurant.findMany({
+          where: {
+            business_status: "OPERATIONAL",
+            is_published: true,
+            dietary_tags: { contains: tag },
+            borough: { not: null },
+          },
+          select: { slug: true, dietary_tags: true, borough: true },
+        }),
+        "kosher"
+      )
+      const counts = new Map<string, number>()
+      for (const row of rows) {
+        if (!row.borough) continue
+        counts.set(row.borough, (counts.get(row.borough) ?? 0) + 1)
+      }
+      for (const [borough, count] of counts) {
+        if (count >= COMBO_MIN_RESTAURANTS) {
+          params.push({ borough: boroughToSlug(borough), neighborhood: `${tag}${SUFFIX}` })
+        }
+      }
+      continue
+    }
     const rows = await prisma.restaurant.groupBy({
       by: ["borough"],
       where: {
@@ -126,18 +153,20 @@ export default async function DietBoroughPage({
     dietary_tags: { contains: tag },
   }
 
-  const [restaurantRows, totalCount, gradeACount, agg] = await Promise.all([
-    prisma.restaurant.findMany({
-      where: baseWhere,
-      orderBy: [{ priorityRank: "desc" }, { rating: "desc" }, { reviews: "desc" }],
-    }),
-    prisma.restaurant.count({ where: baseWhere }),
-    prisma.restaurant.count({ where: { ...baseWhere, ...(await currentGradeAWhere()) } }),
-    prisma.restaurant.aggregate({
-      where: { ...baseWhere, rating: { gt: 0 } },
-      _avg: { rating: true },
-    }),
-  ])
+  const restaurantRowsRaw = await prisma.restaurant.findMany({
+    where: baseWhere,
+    orderBy: [{ priorityRank: "desc" }, { rating: "desc" }, { reviews: "desc" }],
+  })
+  const restaurantRows = tag === "kosher" ? filterRowsByEffectiveTag(restaurantRowsRaw, "kosher") : restaurantRowsRaw
+  const totalCount = restaurantRows.length
+  const gradeAWhere = await currentGradeAWhere()
+  const gradeACount = tag === "kosher"
+    ? restaurantRows.filter((row) => displayedGradeCode(row) === "A").length
+    : await prisma.restaurant.count({ where: { ...baseWhere, ...gradeAWhere } })
+  const rated = restaurantRows.filter((row) => (row.rating ?? 0) > 0)
+  const avgRating = roundAverage(
+    rated.length ? rated.reduce((sum, row) => sum + (row.rating ?? 0), 0) / rated.length : null
+  )
   const [partnerRows, nameCounts] = await Promise.all([
     withPartnerStatus(restaurantRows),
     getSharedDisplayNameCounts(),
@@ -146,8 +175,6 @@ export default async function DietBoroughPage({
 
   // Gate thin pages — never index a doorway page with too few listings.
   if (totalCount < COMBO_MIN_RESTAURANTS) notFound()
-
-  const avgRating = roundAverage(agg._avg.rating)
   const dietLower = config.label.toLowerCase()
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
   const pageUrl = `${siteUrl}/nyc/${boroughSlug}/${tag}${SUFFIX}`
@@ -315,7 +342,10 @@ export default async function DietBoroughPage({
           </p>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {restaurants.map((r, i) => (
-              <RestaurantCard key={r.id} restaurant={withUsablePhoto(r)} displayName={displayListingName(r.name, r.address, nameCounts)} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" shownGrade={displayedGradeCode(r)} />
+              <div key={r.id}>
+                <RestaurantCard restaurant={withUsablePhoto(r)} displayName={displayListingName(r.name, r.address, nameCounts)} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" shownGrade={displayedGradeCode(r)} showKosherCertification={tag === "kosher"} />
+                {tag === "kosher" ? <KosherCertificationNote slug={r.slug} /> : null}
+              </div>
             ))}
           </div>
         </div>

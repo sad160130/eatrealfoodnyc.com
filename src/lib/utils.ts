@@ -1,4 +1,5 @@
 import type { Restaurant } from "@/types"
+import { kosherCertification } from "@/data/kosher-certifications"
 
 export function formatPriceRange(price: number | null): string {
   if (price === null || price < 1 || price > 4) return ""
@@ -146,7 +147,9 @@ export function computeHealthScore(restaurant: Restaurant): {
   total += gradePoints
 
   // Dietary tag count — max 20 points
-  const tags = parseDietaryTags(restaurant.dietary_tags)
+  const tags = parseDietaryTags(restaurant.dietary_tags).filter(
+    (tag) => tag !== "kosher" || kosherCertification(restaurant.slug) != null
+  )
   const tagPoints = Math.min(tags.length * 4, 20)
   breakdown.push({ label: "Dietary transparency", points: tagPoints, max: 20, earned: tagPoints })
   total += tagPoints

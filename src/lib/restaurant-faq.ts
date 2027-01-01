@@ -9,7 +9,8 @@ import {
 } from "@/lib/inspection-glance"
 import { officialFaqGradeAnswer, officialGradeFacts } from "@/lib/official-grade"
 import { letterGrade } from "@/lib/seo-titles"
-import { parseDietaryTags, parseWorkingHours } from "@/lib/utils"
+import { parseWorkingHours } from "@/lib/utils"
+import { effectiveDietaryTags, kosherCertification, kosherFaqAnswer } from "@/lib/kosher-tag"
 import type { NearbyGradeA } from "@/lib/nearby-grade-a"
 
 export function restaurantFaqs(input: {
@@ -136,7 +137,17 @@ export function restaurantFaqs(input: {
       answer: `${scoreForBand} is in the ${band} band. A covers 0–13 points, B 14–27, and C 28 or more.`,
     })
   }
-  for (const tag of parseDietaryTags(input.dietaryTags).slice(0, 3)) {
+  const slug = input.slug ?? ""
+  for (const tag of effectiveDietaryTags(slug, input.dietaryTags).slice(0, 3)) {
+    if (tag === "kosher") {
+      const cert = kosherCertification(slug)
+      if (!cert) continue
+      faqs.push({
+        question: `Is ${input.name} kosher?`,
+        answer: kosherFaqAnswer(input.name, cert.agency),
+      })
+      continue
+    }
     faqs.push({
       question: `Is ${input.name} ${tag}?`,
       answer: `Yes. We tag it ${tag} because the restaurant identifies that way or has substantial menu coverage.${tag === "gluten-free" ? " A health grade does not measure cross-contact." : ""}`,

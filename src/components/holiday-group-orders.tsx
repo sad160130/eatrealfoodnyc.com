@@ -7,7 +7,8 @@ import {
   HOLIDAY_RESTAURANTS_PER_NEIGHBORHOOD,
   type HolidayGroupOrders,
 } from "@/lib/holiday-catering"
-import { boroughToSlug, parseDietaryTags, formatDietaryTag } from "@/lib/utils"
+import { boroughToSlug, formatDietaryTag } from "@/lib/utils"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
 import { BOROUGH_MAP } from "@/config/boroughs"
 
 const KNOWN_BOROUGHS = new Set(Object.values(BOROUGH_MAP))
@@ -78,7 +79,7 @@ export default function HolidayGroupOrders({ groups }: { groups: HolidayGroupOrd
                         </p>
                         <ul className="mt-3 divide-y" style={{ borderColor: "var(--hairline)" }}>
                           {neighborhood.restaurants.map((restaurant) => {
-                            const tags = parseDietaryTags(restaurant.dietary_tags).slice(0, 3).map(formatDietaryTag)
+                            const tags = effectiveDietaryTags(restaurant.slug, restaurant.dietary_tags).slice(0, 3).map(formatDietaryTag)
                             const rating = formatGoogleRating(restaurant.rating, restaurant.reviews)
                             const cuisine = restaurant.type?.trim() || null
                             return (

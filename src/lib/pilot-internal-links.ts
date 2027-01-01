@@ -6,7 +6,8 @@ import { isCtrTestPath } from "@/lib/page-freshness"
 import { currentInspectionStatus } from "@/lib/current-inspection-status"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { formatLongDate, parseInspectionDate } from "@/lib/inspection-dates"
-import { boroughToSlug, neighborhoodToSlug, parseDietaryTags, spokenBorough } from "@/lib/utils"
+import { boroughToSlug, neighborhoodToSlug, spokenBorough } from "@/lib/utils"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
 
 export const PILOT_BATCH_DATE = "2026-12-22"
 export const PILOT_BATCH_SLUGS: readonly string[] = batch.slugs
@@ -90,7 +91,7 @@ export function listingMatchesPilotHub(listing: PilotListing, scope: PilotHubSco
     return true
   }
   if (scope.dietTag) {
-    return parseDietaryTags(listing.dietary_tags).includes(scope.dietTag)
+    return effectiveDietaryTags(listing.slug, listing.dietary_tags).includes(scope.dietTag)
   }
   if (scope.neighborhood && scope.borough) {
     return listing.borough === scope.borough && listing.neighborhood === scope.neighborhood
@@ -201,7 +202,7 @@ export function plannedPilotSourcePaths(
       paths.push(neighborhoodHubPath(listing.borough, listing.neighborhood))
     }
   }
-  for (const tag of parseDietaryTags(listing.dietary_tags)) {
+  for (const tag of effectiveDietaryTags(listing.slug, listing.dietary_tags)) {
     if (tag === "halal" || tag === "gluten-free" || tag === "whole-foods") {
       paths.push(dietHubPath(tag))
     }

@@ -274,7 +274,7 @@ export function kosherGradeFaqs(input: {
     },
     {
       question: "What does the kosher tag mean on the health grades page?",
-      answer: "A kosher tag means the restaurant identifies as kosher or has substantial kosher menu coverage. It is not a certification this directory issues. This page is the NYC DOHMH grade breakdown for that published set.",
+      answer: "A kosher tag means a named certifying agency is on file for the listing. It is not a certification this directory issues. This page is the NYC DOHMH grade breakdown for that published set.",
     },
   ]
 }

@@ -10,6 +10,8 @@ import {
   formatDietaryTag,
   getRestaurantImageAlt,
 } from "@/lib/utils"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
+import KosherCertificationNote from "@/components/kosher-certification-note"
 import SaveButton from "@/components/save-button"
 import OpenNowBadge from "@/components/open-now-badge"
 import CompareButton from "@/components/compare-button"
@@ -34,6 +36,10 @@ interface RestaurantCardProps {
   gradeLinkLabel?: string
   /** Current grade from the server helper. Omitted on client lists that only have the stored letter. */
   shownGrade?: string | null
+  /** Frozen CTR pages keep the stored tag string so their HTML does not change. */
+  preserveStoredDietaryTags?: boolean
+  /** Kosher hubs show the named certifier under the tags. */
+  showKosherCertification?: boolean
 }
 
 /**
@@ -54,11 +60,14 @@ interface RestaurantCardProps {
  *     (amber's only role on the site)
  *   - Top-rated badge removed: the rating numerals already say it
  */
-export default function RestaurantCard({ restaurant, priority = false, displayName, gradeLinkLabel, shownGrade }: RestaurantCardProps) {
+export default function RestaurantCard({ restaurant, priority = false, displayName, gradeLinkLabel, shownGrade, preserveStoredDietaryTags = false, showKosherCertification = false }: RestaurantCardProps) {
   const [imageError, setImageError] = useState(false)
   const name = normalizeDisplayDashes(displayName?.trim() || restaurant.name)
   const price = formatPriceRange(restaurant.price_range)
-  const tags = parseDietaryTags(restaurant.dietary_tags).slice(0, 3)
+  const tags = (preserveStoredDietaryTags
+    ? parseDietaryTags(restaurant.dietary_tags)
+    : effectiveDietaryTags(restaurant.slug, restaurant.dietary_tags)
+  ).slice(0, 3)
   const restaurantUrl = `/restaurants/${restaurant.slug}`
   const locationLabel = [restaurant.neighborhood, restaurant.borough].filter(Boolean).join(" · ")
   const cardLabel = `${name}: healthy restaurant${locationLabel ? ` in ${locationLabel}` : " in New York City"}`
@@ -292,6 +301,7 @@ export default function RestaurantCard({ restaurant, priority = false, displayNa
             ))}
           </ul>
         )}
+        {showKosherCertification ? <KosherCertificationNote slug={restaurant.slug} className="mt-2 text-xs" /> : null}
       </div>
     </article>
   )
