@@ -1,4 +1,5 @@
 import { weekdayOpening } from "@/lib/breakfast-hours"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
 import { parseDietaryTags } from "@/lib/utils"
 
 export interface GuideLink {
@@ -26,6 +27,7 @@ const TAG_GUIDES: Record<string, GuideLink> = {
 export function listingGuideLinks(input: {
   type: string | null
   name?: string | null
+  slug?: string | null
   dietaryTags: string | null
   workingHours: string | null
   neighborhood?: string | null
@@ -65,7 +67,9 @@ export function listingGuideLinks(input: {
     add({ href: "/guides/best-bagels-nyc", label: "best bagels in NYC" })
   }
   if (/\bseafood\b/i.test(type)) add(TAG_GUIDES.seafood)
-  const tags = parseDietaryTags(input.dietaryTags)
+  const tags = input.slug
+    ? effectiveDietaryTags(input.slug, input.dietaryTags)
+    : parseDietaryTags(input.dietaryTags).filter((tag) => tag !== "kosher")
   for (const tag of ["seafood", "halal", "kosher", "vegan", "gluten-free"]) {
     if (tags.includes(tag)) add(TAG_GUIDES[tag])
   }

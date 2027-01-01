@@ -37,6 +37,18 @@ export default async function GradeHubLinks() {
     getBuiltNeighborhoodHubs(),
     Promise.all(
       Object.entries(DIET_CONFIG).map(async ([tag, config]) => {
+        if (tag === "kosher") {
+          const { filterRowsByEffectiveTag } = await import("@/lib/kosher-tag")
+          const rows = await prisma.restaurant.findMany({
+            where: {
+              is_published: true,
+              business_status: "OPERATIONAL",
+              dietary_tags: { contains: tag },
+            },
+            select: { slug: true, dietary_tags: true },
+          })
+          return { tag, label: config.label, count: filterRowsByEffectiveTag(rows, "kosher").length }
+        }
         const count = await prisma.restaurant.count({
           where: {
             is_published: true,

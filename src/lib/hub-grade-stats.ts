@@ -2,6 +2,8 @@ import { cache } from "react"
 import { prisma } from "./db"
 import { formatMonthYear, latestInspectionDate } from "./inspection-dates"
 import { currentGradeAWhere } from "./current-grade-a-query"
+import { filterRowsByEffectiveTag } from "./kosher-tag"
+import { isCurrentGradeA } from "./latest-city-inspection"
 
 type GradeWhere = {
   borough?: string
@@ -21,6 +23,38 @@ async function queryGradeStats(where: GradeWhere) {
     ...where,
     is_published: true,
     business_status: "OPERATIONAL" as const,
+  }
+  const tag = where.dietary_tags?.contains ?? null
+  if (tag === "kosher") {
+    const rows = filterRowsByEffectiveTag(
+      await prisma.restaurant.findMany({
+        where: published,
+        select: {
+          slug: true,
+          dietary_tags: true,
+          inspection_grade: true,
+          inspection_score: true,
+          inspection_date: true,
+          inspection_camis: true,
+          latest_inspection_date: true,
+          latest_inspection_score: true,
+        },
+      }),
+      "kosher"
+    )
+    const gradeA = rows.filter((row) => isCurrentGradeA(row)).length
+    const gradeB = rows.filter((row) => row.inspection_grade === "B").length
+    const gradeC = rows.filter((row) => row.inspection_grade === "C").length
+    const latest = latestInspectionDate(rows.map((row) => row.inspection_date))
+    return {
+      count: rows.length,
+      gradeA,
+      gradeB,
+      gradeC,
+      graded: gradeA + gradeB + gradeC,
+      latestMonth: latest ? formatMonthYear(latest) : null,
+      latestIso: latest ? latest.toISOString().slice(0, 10) : null,
+    }
   }
   const gradeAWhere = await currentGradeAWhere()
   const [count, gradeA, gradeB, gradeC, dated] = await Promise.all([

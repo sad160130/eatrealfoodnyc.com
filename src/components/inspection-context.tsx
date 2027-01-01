@@ -30,18 +30,20 @@ export async function InspectionContext({
   type,
   name,
   dietaryTags,
+  slug,
   workingHours,
 }: {
   neighborhood: string | null
   borough: string | null
   type: string | null
   name?: string | null
+  slug?: string | null
   dietaryTags: string | null
   workingHours: string | null
 }) {
   const share = placeGradeShare(neighborhood, borough)
   const stats = await getSiteStats()
-  const guides = listingGuideLinks({ type, name, dietaryTags, workingHours, neighborhood, borough })
+  const guides = listingGuideLinks({ type, name, slug, dietaryTags, workingHours, neighborhood, borough })
   return (
     <div className="mt-3 space-y-2 text-sm" style={{ color: "var(--color-text)", maxWidth: "62ch", lineHeight: 1.55 }}>
       {share ? <ShareSentence share={share} recordDate={stats.dataAsOfLabel} /> : null}

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import { withPartnerStatus } from "@/lib/partner-status-db"
 import { withUsablePhoto } from "@/lib/photo-url"
+import { withEffectiveDietaryTags } from "@/lib/kosher-tag"
 
 export async function GET() {
   try {
@@ -32,7 +33,7 @@ export async function GET() {
     })
 
     return NextResponse.json({
-      restaurants: (await withPartnerStatus(restaurants)).map((restaurant) => withUsablePhoto(restaurant)),
+      restaurants: (await withPartnerStatus(restaurants)).map((restaurant) => withUsablePhoto(withEffectiveDietaryTags(restaurant))),
     })
   } catch (error) {
     console.error("Map API error:", error)

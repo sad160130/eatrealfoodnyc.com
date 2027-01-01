@@ -148,7 +148,9 @@ export default async function BoroughPage({
   const restaurants = await withPartnerStatus(restaurantRows)
   // One pass over the same published rows that render the sections below.
   // Introduction, FAQ, JSON-LD, and the scorecard all read this object.
-  const scorecard = buildNeighborhoodScorecard(restaurants)
+  const scorecard = buildNeighborhoodScorecard(restaurants, {
+    preserveStoredDietaryTags: boroughSlug === "manhattan",
+  })
 
   const totalCount = scorecard.totalRestaurants
   const gradeACount = scorecard.gradeA
@@ -510,6 +512,7 @@ export default async function BoroughPage({
                               priority={neighborhoodIndex === 0 && index < 4}
                               gradeLinkLabel="NYC DOHMH grade"
                               shownGrade={displayedGradeCode(restaurant)}
+                              preserveStoredDietaryTags={boroughSlug === "manhattan"}
                             />
                           ))}
                         </div>

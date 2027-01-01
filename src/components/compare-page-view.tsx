@@ -6,7 +6,6 @@ import Link from "next/link"
 import { track } from "@vercel/analytics"
 import type { Restaurant } from "@/types"
 import {
-  parseDietaryTags,
   formatDietaryTag,
   formatPriceRange,
   computeHealthScore,
@@ -14,6 +13,7 @@ import {
   getClosingTime,
 } from "@/lib/utils"
 import { presentGrade } from "@/lib/grade-display"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
 
 interface ComparePageViewProps {
   restaurants: Restaurant[]
@@ -216,7 +216,7 @@ export default function ComparePageView({ restaurants }: ComparePageViewProps) {
   }
 
   // Shared dietary tags
-  const allTagArrays = restaurants.map((r) => parseDietaryTags(r.dietary_tags))
+  const allTagArrays = restaurants.map((r) => effectiveDietaryTags(r.slug, r.dietary_tags))
   const sharedTags = allTagArrays[0]?.filter((tag) =>
     allTagArrays.slice(1).every((tags) => tags.includes(tag))
   ) ?? []
@@ -325,7 +325,7 @@ export default function ComparePageView({ restaurants }: ComparePageViewProps) {
         </div>
         <div className={`grid ${cols} divide-x divide-gray-50 border-b border-gray-50`}>
           {restaurants.map((r) => {
-            const tags = parseDietaryTags(r.dietary_tags)
+            const tags = effectiveDietaryTags(r.slug, r.dietary_tags)
             return (
               <div key={r.slug} className="px-6 py-5">
                 {tags.length > 0 ? (

@@ -3,7 +3,8 @@ import { notFound } from "next/navigation"
 import Link from "next/link"
 import type { Metadata } from "next"
 import { prisma } from "@/lib/db"
-import { boroughToSlug, hrefWithQuery, neighborhoodToSlug, formatDietaryTag, parseDietaryTags, spokenBorough } from "@/lib/utils"
+import { boroughToSlug, hrefWithQuery, neighborhoodToSlug, formatDietaryTag, spokenBorough } from "@/lib/utils"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
 import { getCanonicalUrl } from "@/config/seo"
 import { BOROUGH_MAP } from "@/config/boroughs"
 import RestaurantCard from "@/components/restaurant-card"
@@ -189,7 +190,7 @@ export default async function NeighborhoodPage({
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.eatrealfoodnyc.com"
   const dietLinks = NEIGHBORHOOD_DIET_TAGS.map((tag) => ({
     tag,
-    count: restaurants.filter((row) => parseDietaryTags(row.dietary_tags).includes(tag)).length,
+    count: restaurants.filter((row) => effectiveDietaryTags(row.slug, row.dietary_tags).includes(tag)).length,
   }))
 
   // Card grid is the curated Top N. The link list below keeps organic order.
@@ -590,7 +591,7 @@ export default async function NeighborhoodPage({
           {
             question: `How many listings in ${neighborhoodName} carry the vegan tag?`,
             answer: (() => {
-              const vegan = restaurants.filter((row) => parseDietaryTags(row.dietary_tags).includes("vegan"))
+              const vegan = restaurants.filter((row) => effectiveDietaryTags(row.slug, row.dietary_tags).includes("vegan"))
               if (vegan.length === 0) return ""
               const names = vegan.slice(0, 3).map((row) => row.name).join(", ")
               return `${vegan.length} of ${restaurants.length} listings in ${neighborhoodName} carry the vegan tag${names ? `: ${names}` : ""}.`

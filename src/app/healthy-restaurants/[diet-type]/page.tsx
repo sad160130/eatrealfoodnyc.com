@@ -40,6 +40,8 @@ import { showsPublisherAttribution } from "@/lib/publisher-attribution"
 import HubOwnerCallout from "@/components/hub-owner-callout"
 import { listNeighborhoodDietCombos, neighborhoodDietPath, topNeighborhoodDietHubs } from "@/lib/neighborhood-diet"
 import PilotGradeALinks from "@/components/pilot-grade-a-links"
+import { filterRowsByEffectiveTag, KOSHER_COMPASS_NYC_URL } from "@/lib/kosher-tag"
+import KosherCertificationNote from "@/components/kosher-certification-note"
 
 const THIN_DIET_DATA_DATE = new Set(["keto", "paleo", "raw-food"])
 
@@ -78,16 +80,33 @@ export async function generateMetadata({
   const [stats, snapshot, boroughs] = await Promise.all([
     gradeStatsFor({ dietary_tags: { contains: tag } }),
     getDirectorySnapshot(),
-    prisma.restaurant.groupBy({
-      by: ["borough"],
-      where: {
-        is_published: true,
-        business_status: "OPERATIONAL",
-        dietary_tags: { contains: tag },
-        borough: { not: null },
-      },
-      _count: { id: true },
-    }),
+    tag === "kosher"
+      ? prisma.restaurant.findMany({
+          where: {
+            is_published: true,
+            business_status: "OPERATIONAL",
+            dietary_tags: { contains: tag },
+            borough: { not: null },
+          },
+          select: { slug: true, dietary_tags: true, borough: true },
+        }).then((rows) => {
+          const counts = new Map<string, number>()
+          for (const row of filterRowsByEffectiveTag(rows, "kosher")) {
+            if (!row.borough) continue
+            counts.set(row.borough, (counts.get(row.borough) ?? 0) + 1)
+          }
+          return [...counts.entries()].map(([borough, id]) => ({ borough, _count: { id } }))
+        })
+      : prisma.restaurant.groupBy({
+          by: ["borough"],
+          where: {
+            is_published: true,
+            business_status: "OPERATIONAL",
+            dietary_tags: { contains: tag },
+            borough: { not: null },
+          },
+          _count: { id: true },
+        }),
   ])
   const year = (snapshot.lastPublishAt ?? new Date()).getUTCFullYear()
   const ctrDiet = tag === "gluten-free" || tag === "vegetarian"
@@ -164,37 +183,47 @@ export default async function DietTypePage({
     is_published: true,
     dietary_tags: { contains: tag },
   }
-  const [restaurantRows, totalCount, boroughBreakdown, ratingAgg, neighborhoodBreakdown, gradeSplit, snapshot, dietCombos] = await Promise.all([
+  const [restaurantRowsRaw, gradeSplit, snapshot, dietCombos] = await Promise.all([
     // Full ordered set, then selectTopPicks. A take: 24 here would keep a
     // Grade C or unrated row that sorts first and drop a later Grade A.
     prisma.restaurant.findMany({
       where: listedWhere,
       orderBy: [{ priorityRank: "desc" }, { rating: "desc" }, { reviews: "desc" }],
     }),
-    prisma.restaurant.count({ where: listedWhere }),
-    prisma.restaurant.groupBy({
-      by: ["borough"],
-      where: { ...listedWhere, borough: { not: null } },
-      _count: { id: true },
-      orderBy: { _count: { id: "desc" } },
-    }),
-    // Average every rated listing, not the first page of cards. Unrated rows
-    // sort first under Postgres DESC (NULLS FIRST) and must not count as 0.
-    prisma.restaurant.aggregate({
-      where: { ...listedWhere, rating: { gt: 0 } },
-      _avg: { rating: true },
-    }),
-    prisma.restaurant.groupBy({
-      by: ["neighborhood", "borough"],
-      where: { ...listedWhere, neighborhood: { not: null }, borough: { not: null } },
-      _count: { id: true },
-      orderBy: { _count: { id: "desc" } },
-      take: tag === "low-calorie" ? 20 : 1,
-    }),
     gradeStatsFor({ dietary_tags: { contains: tag } }),
     getDirectorySnapshot(),
     tag === "halal" ? listNeighborhoodDietCombos() : Promise.resolve([]),
   ])
+  const restaurantRows = tag === "kosher" ? filterRowsByEffectiveTag(restaurantRowsRaw, "kosher") : restaurantRowsRaw
+  const totalCount = restaurantRows.length
+  const boroughCountMap = new Map<string, number>()
+  for (const row of restaurantRows) {
+    if (!row.borough) continue
+    boroughCountMap.set(row.borough, (boroughCountMap.get(row.borough) ?? 0) + 1)
+  }
+  const boroughBreakdown = [...boroughCountMap.entries()]
+    .map(([borough, id]) => ({ borough, _count: { id } }))
+    .sort((a, b) => b._count.id - a._count.id)
+  const ratedRows = restaurantRows.filter((row) => (row.rating ?? 0) > 0)
+  const ratingAgg = {
+    _avg: {
+      rating: ratedRows.length
+        ? ratedRows.reduce((sum, row) => sum + (row.rating ?? 0), 0) / ratedRows.length
+        : null,
+    },
+  }
+  const neighborhoodCountMap = new Map<string, { neighborhood: string; borough: string; id: number }>()
+  for (const row of restaurantRows) {
+    if (!row.neighborhood || !row.borough) continue
+    const key = `${row.borough}::${row.neighborhood}`
+    const current = neighborhoodCountMap.get(key) ?? { neighborhood: row.neighborhood, borough: row.borough, id: 0 }
+    current.id += 1
+    neighborhoodCountMap.set(key, current)
+  }
+  const neighborhoodBreakdown = [...neighborhoodCountMap.values()]
+    .map((row) => ({ neighborhood: row.neighborhood, borough: row.borough, _count: { id: row.id } }))
+    .sort((a, b) => b._count.id - a._count.id)
+    .slice(0, tag === "low-calorie" ? 20 : 1)
   const halalNeighborhoodHubs = tag === "halal" ? topNeighborhoodDietHubs(dietCombos, "halal") : []
   const [partnerRows, nameCounts] = await Promise.all([
     withPartnerStatus(restaurantRows),
@@ -501,12 +530,25 @@ export default async function DietTypePage({
               }}
             >
               {tag === "kosher"
-                ? "Kosher restaurants prepare food in accordance with Jewish dietary law, which includes separation of meat and dairy, prohibition of pork and shellfish, and requirements for how meat is slaughtered and prepared. A kosher tag here means the restaurant identifies as kosher or has substantial kosher menu coverage. It is not a certification this directory issues."
+                ? "Kosher restaurants prepare food in accordance with Jewish dietary law, which includes separation of meat and dairy, prohibition of pork and shellfish, and requirements for how meat is slaughtered and prepared. A kosher tag here means a named certifying agency is on file for the listing. It is not a certification this directory issues."
                 : tag === "low-calorie"
                   ? "Restaurants tagged low-calorie in this directory explicitly market calorie-counted menu options, display calorie information, or specialize in lighter, portion-controlled dishes. A tag is not a calorie count for a dish."
                   : config.whatIs}
             </p>
           </aside>
+          {tag === "kosher" ? (
+            <p className="mt-4 text-base leading-relaxed" style={{ maxWidth: "62ch", color: "var(--color-text)" }}>
+              For certification details, see the{" "}
+              <a
+                href={KOSHER_COMPASS_NYC_URL}
+                className="font-semibold underline underline-offset-2"
+                style={{ color: "var(--color-jade)" }}
+              >
+                Kosher Compass guide to kosher restaurants in New York City
+              </a>
+              .
+            </p>
+          ) : null}
 
           {tag === "low-calorie" ? (
             <section className="mt-8" aria-labelledby="calories-on-menus" style={{ maxWidth: "62ch" }}>
@@ -602,7 +644,10 @@ export default async function DietTypePage({
           </p>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {restaurants.map((r, i) => (
-              <RestaurantCard key={r.id} restaurant={withUsablePhoto(r)} displayName={displayListingName(r.name, r.address, nameCounts)} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" shownGrade={displayedGradeCode(r)} />
+              <div key={r.id}>
+                <RestaurantCard restaurant={withUsablePhoto(r)} displayName={displayListingName(r.name, r.address, nameCounts)} priority={i === 0} gradeLinkLabel="NYC DOHMH grade" shownGrade={displayedGradeCode(r)} showKosherCertification={tag === "kosher"} />
+                {tag === "kosher" ? <KosherCertificationNote slug={r.slug} /> : null}
+              </div>
             ))}
           </div>
         </div>
@@ -634,6 +679,7 @@ export default async function DietTypePage({
                   >
                     {normalizeDisplayDashes(displayListingName(row.name, row.address, nameCounts))}
                   </a>
+                  {tag === "kosher" ? <KosherCertificationNote slug={row.slug} className="mt-1 text-xs" /> : null}
                 </li>
               ))}
             </ul>

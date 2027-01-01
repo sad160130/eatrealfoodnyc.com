@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next"
 import { prisma } from "@/lib/db"
 import { currentGradeAWhere } from "@/lib/current-grade-a-query"
 import { boroughToSlug, neighborhoodToSlug } from "@/lib/utils"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
 import { COMBO_MIN_RESTAURANTS, DIET_CONFIG } from "@/config/dietary-tags"
 import { GUIDES } from "@/config/guides"
 import { NEIGHBORHOOD_HUB_MIN_RESTAURANTS } from "@/lib/neighborhood-hubs"
@@ -160,7 +161,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   for (const row of restaurants) {
     const moment = rowFreshness(row)
-    const tags = (row.dietary_tags ?? "").split("|").map((tag) => tag.trim()).filter(Boolean)
+    const tags = effectiveDietaryTags(row.slug, row.dietary_tags)
     for (const tag of tags) {
       if (!DIET_TYPES.includes(tag)) continue
       const dates = byDiet.get(tag) ?? []

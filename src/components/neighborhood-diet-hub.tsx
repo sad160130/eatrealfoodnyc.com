@@ -6,7 +6,9 @@ import { COMBO_MIN_RESTAURANTS, DIET_CONFIG } from "@/config/dietary-tags"
 import { pageMeta } from "@/lib/page-meta"
 import { buildPipeTitle, kosherNeighborhoodTitle, sohoHalalDescription, sohoHalalTitle } from "@/lib/seo-titles"
 import { buildHubItemList, dohmhInspectionDataset } from "@/lib/schema"
-import { parseDietaryTags, boroughToSlug, neighborhoodToSlug, spokenBorough } from "@/lib/utils"
+import { boroughToSlug, neighborhoodToSlug, spokenBorough } from "@/lib/utils"
+import { effectiveDietaryTags, filterRowsByEffectiveTag } from "@/lib/kosher-tag"
+import KosherCertificationNote from "@/components/kosher-certification-note"
 import { displayListingName } from "@/lib/listing-display-name"
 import { normalizeDisplayDashes } from "@/lib/display-dashes"
 import { getSharedDisplayNameCounts } from "@/lib/listing-name-counts"
@@ -79,7 +81,7 @@ async function loadListed(input: {
     },
     orderBy: [{ rating: "desc" }, { reviews: "desc" }, { name: "asc" }],
   })
-  return rows.filter((row) => parseDietaryTags(row.dietary_tags).includes(input.tag))
+  return filterRowsByEffectiveTag(rows, input.tag)
 }
 
 export async function NeighborhoodDietHub(input: {
@@ -91,13 +93,14 @@ export async function NeighborhoodDietHub(input: {
   if (listed.length < COMBO_MIN_RESTAURANTS) notFound()
   const [restaurants, boroughDietCount, nameCounts] = await Promise.all([
     withPartnerStatus(listed),
-    prisma.restaurant.count({
+    prisma.restaurant.findMany({
       where: {
         ...PUBLISHED_LISTING_WHERE,
         borough: input.boroughName,
         dietary_tags: { contains: input.tag },
       },
-    }),
+      select: { slug: true, dietary_tags: true },
+    }).then((rows) => filterRowsByEffectiveTag(rows, input.tag).length),
     getSharedDisplayNameCounts(),
   ])
   const label = dietLabel(input.tag)
@@ -201,7 +204,10 @@ export async function NeighborhoodDietHub(input: {
       <section className="mx-auto max-w-7xl px-6 py-12">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {restaurants.slice(0, CARD_CAP).map((restaurant) => (
-            <RestaurantCard key={restaurant.slug} restaurant={withUsablePhoto(restaurant)} displayName={displayListingName(restaurant.name, restaurant.address, nameCounts)} gradeLinkLabel="NYC DOHMH grade" shownGrade={displayedGradeCode(restaurant)} />
+            <div>
+              <RestaurantCard key={restaurant.slug} restaurant={withUsablePhoto(restaurant)} displayName={displayListingName(restaurant.name, restaurant.address, nameCounts)} gradeLinkLabel="NYC DOHMH grade" shownGrade={displayedGradeCode(restaurant)} showKosherCertification={input.tag === "kosher"} />
+              {input.tag === "kosher" ? <KosherCertificationNote slug={restaurant.slug} /> : null}
+            </div>
           ))}
         </div>
         {restaurants.length > CARD_CAP && (

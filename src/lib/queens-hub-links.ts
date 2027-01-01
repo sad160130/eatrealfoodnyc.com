@@ -11,7 +11,7 @@ import {
 } from "@/lib/neighborhood-diet"
 import { UNASSIGNED_NEIGHBORHOOD } from "@/lib/neighborhood-scorecard"
 import { isCtrTestPath } from "@/lib/page-freshness"
-import { parseDietaryTags } from "@/lib/utils"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
 
 export const QUEENS_HUB_PATH = "/nyc/queens/healthy-restaurants"
 
@@ -76,7 +76,7 @@ export function queensNeighborhoodPageRows(listings: QueensHubListing[]): Queens
     const gradeAHref = gradeACount >= GRADE_A_MIN ? gradeANeighborhoodPath("Queens", neighborhood) : null
     const dietLinks: QueensDietLink[] = []
     for (const tag of NEIGHBORHOOD_DIET_TAGS) {
-      const count = hoodRows.filter((row) => parseDietaryTags(row.dietary_tags).includes(tag)).length
+      const count = hoodRows.filter((row) => effectiveDietaryTags(row.slug, row.dietary_tags).includes(tag)).length
       if (count < COMBO_MIN_RESTAURANTS) continue
       if (!isNeighborhoodDietTag(tag)) continue
       dietLinks.push({

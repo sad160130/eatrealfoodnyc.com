@@ -8,7 +8,6 @@ import type { DirectorySnapshot } from "@/lib/directory-snapshot"
 import type { ReviewsSummary } from "@/lib/reviews"
 import {
   formatPriceRange,
-  parseDietaryTags,
   formatDietaryTag,
   boroughToSlug,
   neighborhoodToSlug,
@@ -48,6 +47,8 @@ import { buildRestaurantSchema, PUBLISHER_REF } from "@/lib/schema"
 import AccuracyFeedback from "@/components/accuracy-feedback"
 import InspectionRecord from "@/components/inspection-record"
 import { InspectionContext } from "@/components/inspection-context"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
+import KosherCertificationNote from "@/components/kosher-certification-note"
 import YoutubeShortEmbed from "@/components/youtube-short-embed"
 import DeraInspectionHistory from "@/components/dera-inspection-history"
 import { isDeraInspectionListing } from "@/data/dera-inspection-history"
@@ -287,7 +288,7 @@ export async function generateMetadata({
     snapshot: snapshot.lastPublishAt ?? new Date(),
     rating: restaurant.rating,
     reviews: restaurant.reviews,
-    tags: parseDietaryTags(restaurant.dietary_tags),
+    tags: effectiveDietaryTags(restaurant.slug, restaurant.dietary_tags),
     hostPermit: hostPermit && restaurant.inspection_camis
       ? { camis: restaurant.inspection_camis, dba: restaurant.inspection_permit_dba || "host kitchen" }
       : null,
@@ -363,7 +364,7 @@ export default async function RestaurantPage({
           : restaurant.price_range === 4
             ? "Fine Dining"
             : null
-  const tags = parseDietaryTags(restaurant.dietary_tags)
+  const tags = effectiveDietaryTags(restaurant.slug, restaurant.dietary_tags)
   const hours = parseWorkingHours(restaurant.working_hours)
   const phone = restaurant.phone ? formatRestaurantPhone(restaurant.phone) : null
   const boroughSlug = restaurant.borough ? boroughToSlug(restaurant.borough) : null
@@ -737,6 +738,7 @@ export default async function RestaurantPage({
             </span>
           )}
         </div>
+        <KosherCertificationNote slug={restaurant.slug} />
 
         {/* Action row: typographic actions, no pill buttons */}
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 border-t pt-5" style={{ borderTopColor: "var(--hairline)" }}>
@@ -990,6 +992,7 @@ export default async function RestaurantPage({
                       type={restaurant.type}
                       name={restaurant.name}
                       dietaryTags={restaurant.dietary_tags}
+                      slug={restaurant.slug}
                       workingHours={restaurant.working_hours}
                     />
                   </div>
@@ -1341,6 +1344,7 @@ async function NearbyGradeASection({
 }: {
   restaurant: {
     id: number
+    slug: string
     name: string
     latitude: number | null
     longitude: number | null
@@ -1351,6 +1355,7 @@ async function NearbyGradeASection({
 }) {
   const rows = await listingNearby({
     id: restaurant.id,
+    slug: restaurant.slug,
     latitude: restaurant.latitude,
     longitude: restaurant.longitude,
     neighborhood: restaurant.neighborhood,
@@ -1395,6 +1400,7 @@ async function RestaurantFaq({
   const snapshot = await listingSnapshot()
   const nearby = await listingNearby({
     id: restaurant.id,
+    slug: restaurant.slug,
     latitude: restaurant.latitude,
     longitude: restaurant.longitude,
     neighborhood: restaurant.neighborhood,

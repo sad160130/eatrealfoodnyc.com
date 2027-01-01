@@ -15,7 +15,7 @@
  */
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { currentInspectionStatus } from "@/lib/current-inspection-status"
-import { parseDietaryTags } from "@/lib/utils"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
 
 export interface ClusterGuideRow {
   name: string
@@ -89,21 +89,21 @@ export const OFFICE_DIET_TAGS = ["vegan", "vegetarian", "gluten-free", "halal", 
 
 export const BOROUGH_ORDER = ["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"] as const
 
-export function proteinTypeLabel(row: Pick<ClusterGuideRow, "type" | "dietary_tags">): string | null {
+export function proteinTypeLabel(row: Pick<ClusterGuideRow, "type" | "dietary_tags"> & { slug?: string }): string | null {
   const type = row.type?.trim() ?? ""
   if (type && !PROTEIN_TYPE_EXCLUSIONS.test(type)) {
     for (const entry of PROTEIN_TYPE_PATTERNS) {
       if (entry.pattern.test(type)) return entry.label
     }
   }
-  const tags = parseDietaryTags(row.dietary_tags)
+  const tags = effectiveDietaryTags(row.slug ?? "", row.dietary_tags)
   for (const tag of PROTEIN_TAGS) {
     if (tags.includes(tag)) return tag === "keto" ? "Keto tag" : "Paleo tag"
   }
   return null
 }
 
-export function isProteinForward(row: Pick<ClusterGuideRow, "type" | "dietary_tags">): boolean {
+export function isProteinForward(row: Pick<ClusterGuideRow, "type" | "dietary_tags"> & { slug?: string }): boolean {
   return proteinTypeLabel(row) !== null
 }
 
@@ -132,7 +132,7 @@ export function toGradeAListings(rows: ClusterGuideRow[]): ClusterGuideListing[]
       neighborhood: row.neighborhood?.trim() || null,
       rating: row.rating,
       reviews: row.reviews,
-      tags: parseDietaryTags(row.dietary_tags),
+      tags: effectiveDietaryTags(row.slug, row.dietary_tags),
       inspectedOn: status.dateLong,
       inspectedIso: status.dateIso,
     })

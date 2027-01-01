@@ -21,6 +21,11 @@ import { getSiteStats } from "@/lib/site-stats"
 import { COMBO_MIN_RESTAURANTS } from "@/config/dietary-tags"
 import { boroughToSlug, spokenBorough } from "@/lib/utils"
 import { gradeANeighborhoodPath } from "@/lib/grade-a"
+import { prisma } from "@/lib/db"
+import { PUBLISHED_LISTING_WHERE } from "@/lib/directory-stats"
+import { filterRowsByEffectiveTag } from "@/lib/kosher-tag"
+import { kosherCertification } from "@/data/kosher-certifications"
+import KosherCertificationNote from "@/components/kosher-certification-note"
 
 const KOSHER_BOROUGHS = ["Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island"] as const
 const DOHMH_DATASET_URL =
@@ -84,7 +89,16 @@ const GUIDE_FAQS = [
 ]
 
 export default async function KosherGuide() {
-  const [stats, siteStats] = await Promise.all([getLiveGuideStats(), getSiteStats()])
+  const [stats, siteStats, kosherRows] = await Promise.all([
+    getLiveGuideStats(),
+    getSiteStats(),
+    prisma.restaurant.findMany({
+      where: { ...PUBLISHED_LISTING_WHERE, dietary_tags: { contains: "kosher" } },
+      select: { slug: true, name: true, borough: true, neighborhood: true, dietary_tags: true },
+      orderBy: [{ borough: "asc" }, { name: "asc" }],
+    }),
+  ])
+  const keptKosher = filterRowsByEffectiveTag(kosherRows, "kosher")
   const count = stats.dietary.counts.kosher ?? 0
   const manhattan = stats.dietary.byBorough["Manhattan"]?.kosher ?? 0
   const brooklyn = stats.dietary.byBorough["Brooklyn"]?.kosher ?? 0
@@ -104,7 +118,7 @@ export default async function KosherGuide() {
   const faqs = [
     {
       question: "How many kosher restaurants are in NYC?",
-      answer: `${publishedIn(count, "NYC")} The count is the published listings tagged kosher. The tag is not a certification this directory issues.`,
+      answer: `${publishedIn(count, "NYC")} The count is the published listings with a named kosher certifier on file. The tag is not a certification this directory issues.`,
     },
     {
       question: "How many kosher restaurants are in Manhattan?",
@@ -154,7 +168,7 @@ export default async function KosherGuide() {
 
       <div className="mx-auto max-w-4xl px-6 py-16">
         <p className="mb-6 text-lg leading-relaxed" style={{ color: "var(--color-text)" }}>
-          {publishedIn(count, "NYC")} The tag means the restaurant identifies as kosher or has substantial kosher menu coverage. It is not a certification this directory issues.
+          {publishedIn(count, "NYC")} The tag means a named certifying agency is on file for the listing. It is not a certification this directory issues.
         </p>
         <p className="mb-6 text-lg leading-relaxed" style={{ color: "var(--color-text)" }}>
           The inspection record is NYC Open Data dataset{" "}
@@ -222,6 +236,7 @@ export default async function KosherGuide() {
             { href: "#kosher-restaurants-queens", label: "Kosher restaurants in Queens" },
             { href: "#kosher-restaurants-bronx", label: "Kosher restaurants in the Bronx" },
             { href: "#kosher-restaurants-staten-island", label: "Kosher restaurants in Staten Island" },
+            { href: "#certified-kosher-listings", label: "Listings with a named certifier" },
             { href: "#what-is-kosher", label: "What is kosher?" },
             { href: "#nyc-kosher-scene", label: "NYC's kosher scene" },
             { href: "#best-neighborhoods", label: "Best neighborhoods" },
@@ -258,7 +273,7 @@ export default async function KosherGuide() {
               source: "Published listings tagged kosher in Queens",
             },
           ]}
-          sourceNote="A kosher tag is applied when a restaurant identifies as kosher or has substantial kosher menu coverage. It is not a certification this directory issues."
+          sourceNote="A kosher tag is applied when a named certifying agency is on file for the listing. It is not a certification this directory issues."
           variant="green"
         />
 
@@ -334,6 +349,31 @@ export default async function KosherGuide() {
             </section>
           )
         })}
+
+        <section id="certified-kosher-listings" className="mb-16 scroll-mt-24">
+          <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>
+            Published listings with a named certifier
+          </h2>
+          <p className="mb-4 text-lg leading-relaxed text-gray-700">
+            {keptKosher.length.toLocaleString("en-US")} published listings keep the kosher tag because a named certifying agency is on file. Each line names that agency and links the source checked on January 1, 2027.
+          </p>
+          <ul className="space-y-3">
+            {keptKosher.map((row) => {
+              const cert = kosherCertification(row.slug)
+              return (
+                <li key={row.slug}>
+                  <Link href={`/restaurants/${row.slug}`} className="font-semibold text-jade hover:text-forest">
+                    {row.name}
+                  </Link>
+                  {row.neighborhood && row.borough ? (
+                    <span className="text-gray-700">{` in ${row.neighborhood}, ${row.borough}`}</span>
+                  ) : null}
+                  {cert ? <KosherCertificationNote slug={row.slug} className="mt-1 text-sm" /> : null}
+                </li>
+              )
+            })}
+          </ul>
+        </section>
 
         <section id="what-is-kosher" className="mb-16 scroll-mt-24">
           <h2 className="mb-6 text-3xl font-bold text-forest" style={{ fontFamily: "Georgia, serif" }}>

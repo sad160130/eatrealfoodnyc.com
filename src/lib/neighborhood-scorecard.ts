@@ -1,6 +1,7 @@
 import { DIET_CONFIG } from "@/config/dietary-tags"
 import { isCurrentGradeA } from "@/lib/latest-city-inspection"
 import { parseDietaryTags } from "@/lib/utils"
+import { effectiveDietaryTags } from "@/lib/kosher-tag"
 
 /**
  * A neighborhood must have at least this many A/B/C listings before it can
@@ -16,6 +17,7 @@ const CANONICAL_TAGS = Object.keys(DIET_CONFIG)
 const CANONICAL_TAG_SET = new Set(CANONICAL_TAGS)
 
 export interface ScorecardListing {
+  slug?: string
   neighborhood: string | null
   inspection_grade: string | null
   latest_inspection_date?: string | null
@@ -91,7 +93,10 @@ function topDiet(counts: Map<string, number>): { tag: string; count: number } | 
  * the hub already loaded. Totals are sums of those rows, so they match the
  * introduction and the neighborhood sections on the same page.
  */
-export function buildNeighborhoodScorecard(rows: readonly ScorecardListing[]): BoroughScorecard {
+export function buildNeighborhoodScorecard(
+  rows: readonly ScorecardListing[],
+  options?: { preserveStoredDietaryTags?: boolean }
+): BoroughScorecard {
   type Acc = {
     neighborhood: string
     total: number
@@ -136,7 +141,10 @@ export function buildNeighborhoodScorecard(rows: readonly ScorecardListing[]): B
     if (row.is_hidden_gem) acc.hiddenGems += 1
 
     const seen = new Set<string>()
-    for (const tag of parseDietaryTags(row.dietary_tags)) {
+    const tags = options?.preserveStoredDietaryTags || !row.slug
+      ? parseDietaryTags(row.dietary_tags)
+      : effectiveDietaryTags(row.slug, row.dietary_tags)
+    for (const tag of tags) {
       if (!CANONICAL_TAG_SET.has(tag) || seen.has(tag)) continue
       seen.add(tag)
       acc.diets.set(tag, (acc.diets.get(tag) ?? 0) + 1)
