@@ -1,5 +1,5 @@
 import type { Restaurant } from "@/types"
-import { kosherCertification } from "@/data/kosher-certifications"
+import { kosherCertification } from "../data/kosher-certifications"
 
 export function formatPriceRange(price: number | null): string {
   if (price === null || price < 1 || price > 4) return ""
